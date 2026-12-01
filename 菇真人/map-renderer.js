@@ -13,8 +13,42 @@
   const ripples = [];
   const tracks = new WeakMap();
   const furniture = new WeakMap();
+  const ART_CACHE = Object.create(null);
+  const LM_KEYS = { righteous_town: 'lm_righteous_town', black_market: 'lm_black_market', auction_hub: 'lm_auction_hub', stele: 'lm_stele', expedition: 'lm_expedition', boss: 'lm_boss_nest' };
+  const WILD_BY_PATH = { rot: 'wild_rot_toad', blood: 'wild_blood_bat', bone: 'wild_bone_wolf', thunder: 'wild_volt_mantis', illusion: 'wild_abyss_wraith', meta: 'wild_abyss_wraith' };
   let terrainCanvas;
   let veins = [];
+
+  function getArt(key) {
+    if (!key) return null;
+    let img = ART_CACHE[key];
+    if (!img && typeof Image !== 'undefined') {
+      img = new Image();
+      img.src = (window.GzrAssets && window.GzrAssets[key]) || `assets/${key}.jpg`;
+      ART_CACHE[key] = img;
+    }
+    return img && img.complete && img.naturalWidth > 0 ? img : null;
+  }
+
+  function tokenPortrait(g, x, y, r, img, ringCol, isHero) {
+    g.save(); g.translate(x, y);
+    oval(g, 0, r * .68, r * .92, r * .34, '#080c09a8');
+    if (isHero) wash(g, 0, 0, r * 1.75, r * 1.75, ringCol + '4a');
+    g.beginPath(); g.arc(0, 0, r, 0, TAU); g.closePath();
+    g.fillStyle = '#151a15'; g.fill();
+    g.save(); g.clip();
+    const s = r * 2.08;
+    g.drawImage(img, -s / 2, -s / 2, s, s);
+    g.restore();
+    g.lineWidth = isHero ? 2.4 : 1.7;
+    g.strokeStyle = isHero ? GOLD : ringCol;
+    g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke();
+    if (isHero) {
+      g.lineWidth = 1.1; g.strokeStyle = ringCol;
+      g.beginPath(); g.arc(0, 0, r + 3.2, 0, TAU); g.stroke();
+    }
+    g.restore();
+  }
 
   function seeded(seed) {
     return () => {
@@ -227,7 +261,20 @@
 
   function landmark(g,l,col,lit,t) {
     const trim=lit?GOLD:'#858376', light=lit?col:'#7d8076';
-    oval(g,0,10,l.radius*.64,7,'#080c0988');
+    oval(g,0,10,l.radius*.64,7,'#080c0998');
+    const lmImg=getArt(LM_KEYS[l.type]);
+    if(lmImg) {
+      const sz=l.type==='boss'?86:70;
+      g.save();
+      g.globalCompositeOperation='screen';
+      g.drawImage(lmImg,-sz/2,-sz*0.56,sz,sz);
+      g.restore();
+      if(l.type==='boss') {
+        const pulse=1.8*Math.sin(t*2);
+        oval(g,0,0,28+pulse,20+pulse,null,light+'7a',1.2);
+      }
+      return;
+    }
     if(l.type==='righteous_town' || l.type==='auction_hub') {
       const grand=l.type==='auction_hub';
       pen(g,[[-24,12],[-18,7],[17,7],[25,12],[19,15],[-25,15]],'#34372d',trim,1);
@@ -404,7 +451,18 @@
     const hover=(kind,id)=>hoverTarget && hoverTarget.kind===kind && (hoverTarget.id===id || hoverTarget.uid===id);
     const local=(x,y,draw)=>{g.save();g.translate(x,y);draw();g.restore();};
     g.save(); g.fillStyle='#10140f'; g.fillRect(0,0,W,H);g.translate(ox,oy);g.scale(z,z);g.lineCap='round';g.lineJoin='round';
-    g.drawImage(terrainCanvas,0,0,D.MAP_W,D.MAP_H);
+    const scrollImg = getArt('world_map_scroll');
+    if(scrollImg) {
+      g.drawImage(scrollImg,0,0,D.MAP_W,D.MAP_H);
+      g.strokeStyle='#b7a37158'; g.lineWidth=2.5; g.strokeRect(14,14,D.MAP_W-28,D.MAP_H-28);
+      g.textAlign='center'; g.font='bold 38px KaiTi, STKaiti, SimSun, serif';
+      for(const r of D.REGIONS) {
+        g.fillStyle='#0a0e0a88'; g.fillText(r.short,r.center.x+2,r.center.y-(r.radius?110:65)+2);
+        g.fillStyle=r.accent+'6a'; g.fillText(r.short,r.center.x,r.center.y-(r.radius?110:65));
+      }
+    } else {
+      g.drawImage(terrainCanvas,0,0,D.MAP_W,D.MAP_H);
+    }
     for(const v of veins) {
       for(let k=0;k<3;k++) {
         const f=(v.phase+t*v.speed+k/3)%1,[x,y]=veinPoint(v,f);
@@ -484,7 +542,10 @@
     for(const r of state.roamers || []) {
       if(r.respawn>0 || !visible(r.x,r.y) || !unlocked(r.region)) continue;
       const col=D.PATHS[r.path]?.color || '#de5260';
-      local(r.x,r.y,()=>{oval(g,0,9,16,4,'#0c0e0b8f');if(r.isCultivator)figure(g,col,false);else beast(g,col,t*3+r.x*.01);});
+      const rKey=r.artKey || (r.isCultivator ? 'wild_rogue_cultivator' : (WILD_BY_PATH[r.path] || 'wild_rot_toad'));
+      const rImg=getArt(rKey);
+      if(rImg) tokenPortrait(g,r.x,r.y,16,rImg,col,false);
+      else local(r.x,r.y,()=>{oval(g,0,9,16,4,'#0c0e0b8f');if(r.isCultivator)figure(g,col,false);else beast(g,col,t*3+r.x*.01);});
       const selected=hover('roamer',r.uid);
       if(selected || Math.hypot(state.player.x-r.x,state.player.y-r.y)<190) label(r.x,r.y-19,-12,`${r.rank}转 ${r.name}`,col,selected?10:4);
     }
@@ -500,12 +561,22 @@
     window.GzrVfx?.renderWorldWaypoint?.(g,state,t);
     const p=state.player,stage=S.calcPlayerStats(state).mutStage || 0;
     const aura=stage>=3?'#db6679':stage>=1?'#b190d6':'#88c797';
-    local(p.x,p.y,()=>{
-      const rad=20+Math.min(3,stage)*1.5+Math.sin(t*3)*1.4;
-      wash(g,0,1,rad*1.65,rad*1.45,aura+'5a');oval(g,0,1,rad,rad*.88,null,aura,1.7);
-      if(stage>=1) {g.save();g.setLineDash([3+stage,5]);g.lineDashOffset=-t*6;oval(g,0,1,rad+4,rad*.88+4,null,stage>=3?'#c3a4d7':aura+'99');g.restore();}
-      figure(g,aura,true);
-    });
+    const heroArt=getArt(stage>=3?'hero_stage3':stage>=1?'hero_stage2':'hero_stage1');
+    if(heroArt) {
+      local(p.x,p.y,()=>{
+        const rad=22+Math.min(3,stage)*1.5+Math.sin(t*3)*1.4;
+        wash(g,0,1,rad*1.6,rad*1.4,aura+'52');oval(g,0,1,rad,rad*.92,null,aura,1.4);
+        if(stage>=1) {g.save();g.setLineDash([3+stage,5]);g.lineDashOffset=-t*6;oval(g,0,1,rad+4,rad*.92+4,null,stage>=3?'#c3a4d7':aura+'99');g.restore();}
+      });
+      tokenPortrait(g,p.x,p.y,18,heroArt,aura,true);
+    } else {
+      local(p.x,p.y,()=>{
+        const rad=20+Math.min(3,stage)*1.5+Math.sin(t*3)*1.4;
+        wash(g,0,1,rad*1.65,rad*1.45,aura+'5a');oval(g,0,1,rad,rad*.88,null,aura,1.7);
+        if(stage>=1) {g.save();g.setLineDash([3+stage,5]);g.lineDashOffset=-t*6;oval(g,0,1,rad+4,rad*.88+4,null,stage>=3?'#c3a4d7':aura+'99');g.restore();}
+        figure(g,aura,true);
+      });
+    }
     g.restore();
     window.GzrVfx?.renderWorldAtmosphere?.(g,state,camera,t,canvas);
     g.save();g.scale(pixel,pixel);g.font='12px SimSun, Songti SC, serif';

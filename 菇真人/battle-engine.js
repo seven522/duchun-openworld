@@ -132,7 +132,8 @@
       enemy: {
         id: enemyDef.id || 'wild', name: enemyDef.name,
         title: enemyDef.title || (enemyDef.isCultivator ? `${enemyDef.rank || 1}转敌修` : `${enemyDef.rank || 1}转菌兽`),
-        rank: enemyDef.rank || 1, path: enemyDef.path || 'rot', artKey: enemyDef.artKey || null,
+        rank: enemyDef.rank || 1, path: enemyDef.path || 'rot',
+        artKey: enemyDef.artKey || (enemyDef.isDummy ? 'wild_training_dummy' : enemyDef.isCultivator ? 'wild_rogue_cultivator' : ({ rot: 'wild_rot_toad', blood: 'wild_blood_bat', bone: 'wild_bone_wolf', thunder: 'wild_volt_mantis', illusion: 'wild_abyss_wraith', meta: 'wild_abyss_wraith' }[enemyDef.path] || 'wild_rot_toad')),
         isBoss: Boolean(enemyDef.mech && !enemyDef.isDummy), isCultivator: Boolean(enemyDef.isCultivator),
         mech: enemyDef.mech || null, mechName: enemyDef.mechName || '', mechHint: enemyDef.mechHint || '',
         hp: enemyStartHp, maxHp: enemyMaxHp, atk: enemyAtk,
@@ -1356,9 +1357,28 @@
     }
   }
 
-  function background(g, canvas, e) {
+  const BG_BY_PATH = { rot: 'bg_rot_mire', bone: 'bg_bone_pine', blood: 'bg_blood_salt', thunder: 'bg_thunder_ridge', illusion: 'bg_mother_abyss', meta: 'bg_mother_abyss' };
+
+  function coverImage(g, img, W, H) {
+    const iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1;
+    const sc = Math.max(W / iw, H / ih), dw = iw * sc, dh = ih * sc;
+    g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  }
+
+  function background(g, canvas, e, cache) {
     const reg = D.REGIONS.find(r => r.id === e.rawDef?.region);
     const style = reg?.path || e.path, col = pathColor(style), tint = reg?.tint || D.PATHS[style]?.ink || '#39362a';
+    const bgKey = reg ? `bg_${reg.id}` : (BG_BY_PATH[e.path] || 'bg_rot_mire');
+    const bgImg = cache && loaded(cache[bgKey]) ? cache[bgKey] : null;
+    if (bgImg) {
+      coverImage(g, bgImg, canvas.width, canvas.height);
+      const veil = g.createLinearGradient(0, 0, 0, canvas.height);
+      veil.addColorStop(0, '#0a0e0a38');
+      veil.addColorStop(0.55, '#0a0e0a1a');
+      veil.addColorStop(1, '#090d098c');
+      g.fillStyle = veil; g.fillRect(0, 0, canvas.width, canvas.height);
+      return col;
+    }
     const key = style + tint;
     if (!scenery || sceneryKey !== key) {
       const doc = canvas.ownerDocument || (typeof document === 'undefined' ? null : document);
@@ -1544,7 +1564,7 @@
     const portrait = e.artKey ? cache[e.artKey] : null;
 
     g.save();
-    const landColor = background(g, canvas, e);
+    const landColor = background(g, canvas, e, cache);
     g.translate((W - scale * 780) / 2, (H - scale * 340) / 2); g.scale(scale, scale); g.lineCap = 'round'; g.lineJoin = 'round';
     g.save();
     if (session.shake > .3) g.translate((Math.random() - .5) * session.shake, (Math.random() - .5) * session.shake);

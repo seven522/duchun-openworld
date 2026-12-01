@@ -44,7 +44,17 @@
   document.addEventListener('error', e => {
     if (e.target instanceof HTMLImageElement && e.target.hasAttribute('data-art')) e.target.hidden = true;
   }, true);
-  ['hero_stage1', 'hero_stage2', 'hero_stage3', 'npc_ji_qingshuang', 'boss_mire_hydra', 'boss_bone_treant', 'boss_blood_fiend', 'boss_volt_matriarch', 'boss_ancient_mother'].forEach(preloadArtKey);
+  [
+    'hero_stage1', 'hero_stage2', 'hero_stage3', 'npc_ji_qingshuang', 'npc_qinglan_warden', 'npc_mother_envoy',
+    'boss_mire_hydra', 'boss_bone_treant', 'boss_blood_fiend', 'boss_volt_matriarch', 'boss_ancient_mother',
+    'bg_rot_mire', 'bg_bone_pine', 'bg_blood_salt', 'bg_thunder_ridge', 'bg_mother_abyss', 'world_map_scroll',
+    'wild_rot_toad', 'wild_blood_bat', 'wild_bone_wolf', 'wild_volt_mantis', 'wild_salt_ghoul',
+    'wild_volt_ape', 'wild_abyss_wraith', 'wild_rogue_cultivator', 'wild_training_dummy',
+    'herb_rot_spore', 'herb_blood_moss', 'herb_mist_bell', 'herb_bone_bark',
+    'herb_volt_twig', 'herb_plague_lotus', 'herb_thunder_crown', 'herb_primordial_mother',
+    'ui_draw_card_back', 'ui_alchemy_furnace', 'ui_organs_atlas',
+    'lm_righteous_town', 'lm_black_market', 'lm_auction_hub', 'lm_stele', 'lm_expedition', 'lm_boss_nest'
+  ].forEach(preloadArtKey);
 
   function migrateV3State(st) {
     if (!st) return st;
@@ -387,7 +397,7 @@
           const rar = D.GU_RARITIES[c.rarity] || D.GU_RARITIES.common;
           const afx = c.affixId ? D.GU_AFFIXES[c.affixId] : null;
           if (!c.revealed) {
-            return `<div class='draw-card unrevealed' style='--draw-delay:${c.idx * 85}ms' data-flip-card='${c.idx}'><div class='wax-seal'>菌</div><strong>未知菌影 #${c.idx + 1}</strong><span class='card-lore'>点击撕开封蜡</span></div>`;
+            return `<div class='draw-card unrevealed' style='--draw-delay:${c.idx * 85}ms' data-flip-card='${c.idx}'><img class='draw-back-art' data-art='ui_draw_card_back' alt=''/><div class='draw-card-overlay'><div class='wax-seal'>封</div><strong>未知菌影 #${c.idx + 1}</strong><span class='card-lore'>点击撕开火漆封引</span></div></div>`;
           }
           const canGrabFree = ds.freeRemaining > 0 && !c.claimed && ds.ambushCleared;
           const canGrabCage = ds.freeRemaining <= 0 && !c.claimed && ds.ambushCleared && (state.items.wild_cage || 0) > 0;
@@ -476,7 +486,12 @@
     const rankDef = S.getRankDef(state.rank);
     const organs = S.ensureOrgans(state);
     const usedSlots = S.getOrganCount(state);
-    const intro = `<div class='section-bar'><div><strong>五脏活菌融脉（永久免口粮、腾出负荷）</strong><p class='card-desc'>将同道非本命活菌炼入脏腑；支持【以高吞低】覆盖重铸。</p></div>${pill(`已融 ${usedSlots} / ${rankDef.organSlots} 槽`, 'gold')}</div>`;
+    const nodes = D.ORGANS.map(org => {
+      const cur = organs[org.id];
+      const p = D.PATHS[org.path];
+      return `<span class='organ-node ${cur ? 'lit' : ''}' style='--accent:${p.color}'><i>${esc(p.short[0])}</i><span>${esc(org.name.split('·')[0])} · ${cur ? esc(cur.guName) : '待融'}</span></span>`;
+    }).join('');
+    const intro = `<section class='section-bar organs-atlas-bar'>${renderArtBox('ui_organs_atlas', '内景脉图', 'atlas')}<div><div class='card-top'><strong>五脏活菌融脉图（永久免口粮、腾出负荷）</strong>${pill(`已融 ${usedSlots} / ${rankDef.organSlots} 槽`, 'gold')}</div><p class='card-desc'>将同道非本命活菌炼入脏腑五窍，随脉图灵纹共鸣；支持【以高吞低】覆盖重铸。</p><div class='organ-node-row'>${nodes}</div></div></section>`;
     return intro + D.ORGANS.map(org => {
       const cur = organs[org.id];
       const candidates = state.guBag.filter(g => !g.isVital && !g.withered && !g.enemyImprint && D.MUSHROOMS[g.id]?.path === org.path);
@@ -496,7 +511,7 @@
     const reg = S.getRegionAt(state.player.x, state.player.y);
     const calmQty = state.items.calm_powder || 0;
     const useCalm = refineUseCalm && calmQty > 0;
-    const front = `<section class='section-bar furnace ${useCalm ? '' : 'risky'}'>${icon('ding')}<div><span class='rank-line'>当前地气：${reg.short} (${D.PATHS[reg.path].short} +12%) · 词条遗传 55%</span><p class='card-desc'>${useCalm ? '稳菌护主菌，成率 +18%' : `<strong class='gamble'>不放稳菌散：败炼 28% 概率诞生禁忌异种/规则核！</strong>`}</p></div><label class='calm-switch'><input id='chkCalmPowder' type='checkbox' ${useCalm ? 'checked' : ''} ${disabled(!calmQty)}/>稳菌散 · 余 ${calmQty}</label></section>`;
+    const front = `<section class='section-bar furnace ${useCalm ? '' : 'risky'}'>${renderArtBox('ui_alchemy_furnace', '菌鼎')}<div><span class='rank-line'>当前地气：${reg.short} (${D.PATHS[reg.path].short} +12%) · 词条遗传 55%</span><p class='card-desc'>${useCalm ? '稳菌护主菌，成率 +18%' : `<strong class='gamble'>不放稳菌散：败炼 28% 概率诞生禁忌异种/规则核！</strong>`}</p></div><label class='calm-switch'><input id='chkCalmPowder' type='checkbox' ${useCalm ? 'checked' : ''} ${disabled(!calmQty)}/>稳菌散 · 余 ${calmQty}</label></section>`;
     const learned = D.REFINE_RECIPES.filter(r => state.recipes.includes(r.id));
     const renderCard = rec => {
       const out = D.MUSHROOMS[rec.outId];
@@ -864,6 +879,8 @@
   function startBattle(enemy, opts) {
     pauseForModal();
     activeBattle = B.createSession(state, enemy, opts);
+    if (activeBattle?.enemy?.artKey) preloadArtKey(activeBattle.enemy.artKey);
+    preloadArtKey(`bg_${enemy.region || S.getRegionAt(state.player.x, state.player.y).id}`);
     const boss = Boolean(enemy.mech && !enemy.isDummy);
     el('battleModal').classList.toggle('boss', boss);
     el('battleTitle').textContent = enemy.isDummy ? `零耗演武 · ${enemy.name.replace(/^演武木桩\s*·\s*/, '')}` : `${boss ? '域主生死战' : '回合斗法'} · ${enemy.name}`;

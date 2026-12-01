@@ -173,49 +173,49 @@
     rot_spore_cap: {
       id: "rot_spore_cap", name: "腐沼毒伞奇菇", rank: 1, path: "rot", region: "rot_mire", price: 32, freshDays: 4,
       lurePool: ["toxic_umbrella", "mist_spore", "volt_thread", "blood_speck", "skin_veil", "filter_moss_gu", "wind_spore_gu", "cold_sac_gu", "wine_yeast_gu", "corrode_cap"],
-      artKey: "gu_toxic_umbrella",
+      artKey: "herb_rot_spore",
       desc: "腐沼阴根稀植（保鲜 4 日）。散香必引 3 团跃动病菌影（含异道菌、滤瘴/保鲜/酒糟酵菌等），可 3 选 1 捕菌！"
     },
     blood_moss_cap: {
       id: "blood_moss_cap", name: "血窟红伞奇菇", rank: 1, path: "blood", region: "rot_mire", price: 36, freshDays: 4,
       lurePool: ["blood_speck", "toxic_umbrella", "bone_lichen", "volt_thread", "wind_spore_gu", "wine_yeast_gu", "leech_crimson"],
-      artKey: "gu_blood_speck",
+      artKey: "herb_blood_moss",
       desc: "浸血腐木孕育的稀缺血植（保鲜 4 日）。散香诱引嗜血、毒腐与破壁酒糟酵菌，亦可炼作淬窍菌露。"
     },
     bone_bark_cap: {
       id: "bone_bark_cap", name: "枯松骨芝奇菇", rank: 1, path: "bone", region: "bone_pine", price: 38, freshDays: 5,
       lurePool: ["bone_lichen", "volt_thread", "mist_spore", "skin_veil", "bone_wing_gu", "cold_fire_gu", "earth_ear_gu", "wine_yeast_gu", "iron_bone_cap"],
-      artKey: "gu_bone_lichen",
+      artKey: "herb_bone_bark",
       desc: "硬质枯骨奇植（保鲜 5 日）。最易诱出骨癣、骨翼滑翔飞行菌、避火菌与地听菌须！"
     },
     volt_twig_cap: {
       id: "volt_twig_cap", name: "雷焦电伞奇菇", rank: 2, path: "thunder", region: "bone_pine", price: 54, freshDays: 4,
       lurePool: ["volt_thread", "shock_umbrella", "bone_wing_gu", "gill_dive_gu", "brew_rot_gu", "essence_mother", "ks_mana_rot"],
-      artKey: "gu_volt_thread",
+      artKey: "herb_volt_twig",
       desc: "焦雷木裂隙偶生之二转奇菇（保鲜 4 日）。可诱出惊雷伞、飞行/潜水机能菌、百腐精酿提纯菌与天选核！"
     },
     mist_bell_cap: {
       id: "mist_bell_cap", name: "幽潭迷铃奇菇", rank: 2, path: "illusion", region: "bone_pine", price: 56, freshDays: 4,
       lurePool: ["mist_spore", "decoy_cocoon", "gill_dive_gu", "cold_sac_gu", "brew_rot_gu", "thousand_face_cap", "ks_pain_core"],
-      artKey: "gu_mist_spore",
+      artKey: "herb_mist_bell",
       desc: "幽潭吐雾稀植（保鲜 4 日）。常聚替身菌茧、鱼鳃潜水菌与二转提纯菌，极罕见惊出畸变核！"
     },
     plague_lotus_cap: {
       id: "plague_lotus_cap", name: "百瘴母莲奇菇", rank: 3, path: "rot", region: "blood_salt", price: 118, freshDays: 5,
       lurePool: ["corrode_cap", "plague_matriarch", "blood_skull_cap", "bone_king_cap", "blood_wine_gu", "cold_fire_gu", "ks_iron_lock", "ks_mad_eye"],
-      artKey: "gu_plague_matriarch",
+      artKey: "herb_plague_lotus",
       desc: "三域极罕见层叠奇菇（保鲜 5 日，盐漠失水加速！）。能引三转万瘟/血颅/骨王、三转血醴提元菌与规则改写核！"
     },
     thunder_crown_cap: {
       id: "thunder_crown_cap", name: "九霄雷冠奇菇", rank: 4, path: "thunder", region: "thunder_ridge", price: 210, freshDays: 3,
       lurePool: ["abyss_volt_web", "sky_volt_brain", "nightmare_cap", "abyss_rot_cap", "asura_blood_cap", "thunder_wing_gu", "volt_brew_gu", "ks_mad_eye"],
-      artKey: "gu_shock_umbrella",
+      artKey: "herb_thunder_crown",
       desc: "雷崖劫雷催生的极短花期珍植（仅保鲜 3 日！）。引来四转巅峰病菌、雷翼裂空菌与四转紫雷淬元菌！"
     },
     primordial_mother_cap: {
       id: "primordial_mother_cap", name: "太古母芝仙菇", rank: 5, path: "meta", region: "mother_abyss", price: 420, freshDays: 6,
       lurePool: ["hundred_plague_cap", "immortal_bone_cap", "sky_volt_brain", "nightmare_cap", "abyss_rot_cap", "asura_blood_cap", "thunder_wing_gu"],
-      artKey: "gu_mother_hive_cap",
+      artKey: "herb_primordial_mother",
       desc: "太古母菌探出渊表的无上仙植（保鲜 6 日）！凡此菇绽放处，五转百病与诸道绝品病菌蜂拥而至！"
     }
   };
@@ -1023,22 +1023,22 @@
 
   // ==================== 野外菌兽与敌修模板（严格匹配 V3 回合制 3~6 回合防崩曲线） ====================
   const WILD_ENEMIES = [
-    { id: "w_mire_toad", region: "rot_mire", name: "腐背菌蟾", rank: 1, path: "rot", hp: 64, atk: 12, maxEssence: 40, turnRegen: 8, stones: 18, dropItem: "rot_ash", dropHerb: "rot_spore_cap", wildGu: "toxic_umbrella", style: "毒孢慢喷" },
-    { id: "w_blood_bat", region: "rot_mire", name: "血孢盲蝠", rank: 1, path: "blood", hp: 72, atk: 14, maxEssence: 44, turnRegen: 9, stones: 22, dropItem: "beast_blood", dropHerb: "blood_moss_cap", wildGu: "blood_speck", style: "吸血突袭" },
-    { id: "w_rogue_1", region: "rot_mire", name: "劫道散修·黑三", rank: 1, path: "illusion", isCultivator: true, hp: 86, atk: 15, maxEssence: 52, turnRegen: 11, stones: 32, dropItem: "yin_dew", dropHerb: "rot_spore_cap", wildGu: "mist_spore", style: "迷孢偷袭" },
+    { id: "w_mire_toad", region: "rot_mire", name: "腐背菌蟾", rank: 1, path: "rot", artKey: "wild_rot_toad", hp: 64, atk: 12, maxEssence: 40, turnRegen: 8, stones: 18, dropItem: "rot_ash", dropHerb: "rot_spore_cap", wildGu: "toxic_umbrella", style: "毒孢慢喷" },
+    { id: "w_blood_bat", region: "rot_mire", name: "血孢盲蝠", rank: 1, path: "blood", artKey: "wild_blood_bat", hp: 72, atk: 14, maxEssence: 44, turnRegen: 9, stones: 22, dropItem: "beast_blood", dropHerb: "blood_moss_cap", wildGu: "blood_speck", style: "吸血突袭" },
+    { id: "w_rogue_1", region: "rot_mire", name: "劫道散修·黑三", rank: 1, path: "illusion", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 86, atk: 15, maxEssence: 52, turnRegen: 11, stones: 32, dropItem: "yin_dew", dropHerb: "rot_spore_cap", wildGu: "mist_spore", style: "迷孢偷袭" },
 
-    { id: "w_bone_wolf", region: "bone_pine", name: "骨藓白狼", rank: 2, path: "bone", hp: 148, atk: 21, maxEssence: 68, turnRegen: 13, stones: 44, dropItem: "bone_dust", dropHerb: "bone_bark_cap", wildGu: "bone_lichen", style: "叠甲扑咬" },
-    { id: "w_volt_mantis", region: "bone_pine", name: "雷丝菌螳", rank: 2, path: "thunder", hp: 138, atk: 24, maxEssence: 74, turnRegen: 15, stones: 48, dropItem: "thunder_ash", dropHerb: "volt_twig_cap", wildGu: "shock_umbrella", style: "高频雷斩" },
-    { id: "w_rogue_2", region: "bone_pine", name: "盗墓菌修·阴九", rank: 2, path: "rot", isCultivator: true, hp: 175, atk: 25, maxEssence: 86, turnRegen: 16, stones: 68, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "iron_bone_cap", style: "腐甲反制" },
+    { id: "w_bone_wolf", region: "bone_pine", name: "骨藓白狼", rank: 2, path: "bone", artKey: "wild_bone_wolf", hp: 148, atk: 21, maxEssence: 68, turnRegen: 13, stones: 44, dropItem: "bone_dust", dropHerb: "bone_bark_cap", wildGu: "bone_lichen", style: "叠甲扑咬" },
+    { id: "w_volt_mantis", region: "bone_pine", name: "雷丝菌螳", rank: 2, path: "thunder", artKey: "wild_volt_mantis", hp: 138, atk: 24, maxEssence: 74, turnRegen: 15, stones: 48, dropItem: "thunder_ash", dropHerb: "volt_twig_cap", wildGu: "shock_umbrella", style: "高频雷斩" },
+    { id: "w_rogue_2", region: "bone_pine", name: "盗墓菌修·阴九", rank: 2, path: "rot", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 175, atk: 25, maxEssence: 86, turnRegen: 16, stones: 68, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "iron_bone_cap", style: "腐甲反制" },
 
-    { id: "w_salt_ghoul", region: "blood_salt", name: "血锈菌尸", rank: 3, path: "blood", hp: 295, atk: 38, maxEssence: 100, turnRegen: 18, stones: 98, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "leech_crimson", style: "残血狂吸" },
-    { id: "w_rogue_3", region: "blood_salt", name: "血煞劫修·屠七", rank: 3, path: "blood", isCultivator: true, hp: 335, atk: 42, maxEssence: 118, turnRegen: 20, stones: 125, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "plague_matriarch", style: "狂怒血斩" },
+    { id: "w_salt_ghoul", region: "blood_salt", name: "血锈菌尸", rank: 3, path: "blood", artKey: "wild_salt_ghoul", hp: 295, atk: 38, maxEssence: 100, turnRegen: 18, stones: 98, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "leech_crimson", style: "残血狂吸" },
+    { id: "w_rogue_3", region: "blood_salt", name: "血煞劫修·屠七", rank: 3, path: "blood", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 335, atk: 42, maxEssence: 118, turnRegen: 20, stones: 125, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "plague_matriarch", style: "狂怒血斩" },
 
-    { id: "w_volt_ape", region: "thunder_ridge", name: "焦雷菌猿", rank: 4, path: "thunder", hp: 540, atk: 62, maxEssence: 140, turnRegen: 24, stones: 195, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "abyss_volt_web", style: "蓄力雷砸" },
-    { id: "w_enforcer_4", region: "thunder_ridge", name: "药宗执法巡使", rank: 4, path: "bone", isCultivator: true, hp: 590, atk: 68, maxEssence: 160, turnRegen: 26, stones: 235, dropItem: "calm_powder", dropHerb: "thunder_crown_cap", wildGu: "thousand_face_cap", style: "正道护罩" },
+    { id: "w_volt_ape", region: "thunder_ridge", name: "焦雷菌猿", rank: 4, path: "thunder", artKey: "wild_volt_ape", hp: 540, atk: 62, maxEssence: 140, turnRegen: 24, stones: 195, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "abyss_volt_web", style: "蓄力雷砸" },
+    { id: "w_enforcer_4", region: "thunder_ridge", name: "药宗执法巡使", rank: 4, path: "bone", artKey: "npc_qinglan_warden", isCultivator: true, hp: 590, atk: 68, maxEssence: 160, turnRegen: 26, stones: 235, dropItem: "calm_powder", dropHerb: "thunder_crown_cap", wildGu: "thousand_face_cap", style: "正道护罩" },
 
-    { id: "w_abyss_wraith", region: "mother_abyss", name: "太古菌魅", rank: 5, path: "illusion", hp: 920, atk: 96, maxEssence: 200, turnRegen: 32, stones: 380, dropItem: "five_poison_sap", dropHerb: "primordial_mother_cap", wildGu: "nightmare_cap", style: "梦魇控心" },
-    { id: "w_abyss_stalker", region: "mother_abyss", name: "疯魔五转老怪", rank: 5, path: "rot", isCultivator: true, hp: 2150, atk: 128, stones: 540, exp: 490, dropItem: "ancient_marrow", dropHerb: "primordial_mother_cap", wildGu: "abyss_rot_cap", style: "百毒灭生" }
+    { id: "w_abyss_wraith", region: "mother_abyss", name: "太古菌魅", rank: 5, path: "illusion", artKey: "wild_abyss_wraith", hp: 920, atk: 96, maxEssence: 200, turnRegen: 32, stones: 380, dropItem: "five_poison_sap", dropHerb: "primordial_mother_cap", wildGu: "nightmare_cap", style: "梦魇控心" },
+    { id: "w_abyss_stalker", region: "mother_abyss", name: "疯魔五转老怪", rank: 5, path: "rot", artKey: "npc_mother_envoy", isCultivator: true, hp: 2150, atk: 128, stones: 540, exp: 490, dropItem: "ancient_marrow", dropHerb: "primordial_mother_cap", wildGu: "abyss_rot_cap", style: "百毒灭生" }
   ];
 
   // ==================== 6 位暗黑江湖关键人物（三幕恩怨与真实利益博弈） ====================
@@ -1333,8 +1333,8 @@
       title: "腐沼争菇 · 螳螂捕蝉",
       scene: "沼泽断木旁，一名青菌山寨外门弟子正与一名毒沼魔修死斗，只为争夺树洞中刚绽放的一株稀有【腐沼毒伞奇菇】以及伴生奇菌！",
       rivalA: "青菌外门弟子", rivalB: "毒沼散修·烂指",
-      enemyDef: { name: "负伤胜出者·烂指", rank: 1, path: "rot", isCultivator: true, hp: 105, atk: 15, maxEssence: 54, turnRegen: 11, stones: 58, dropItem: "mire_mud", dropHerb: "rot_spore_cap", wildGu: "wine_yeast_gu", style: "残血毒拼" },
-      helpEnemyDef: { name: "毒沼魔修·烂指", rank: 1, path: "rot", isCultivator: true, hp: 96, atk: 14, maxEssence: 50, turnRegen: 10, stones: 44, dropItem: "mire_mud", dropHerb: "rot_spore_cap", wildGu: "toxic_umbrella", style: "毒孢狂攻" },
+      enemyDef: { name: "负伤胜出者·烂指", rank: 1, path: "rot", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 105, atk: 15, maxEssence: 54, turnRegen: 11, stones: 58, dropItem: "mire_mud", dropHerb: "rot_spore_cap", wildGu: "wine_yeast_gu", style: "残血毒拼" },
+      helpEnemyDef: { name: "毒沼魔修·烂指", rank: 1, path: "rot", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 96, atk: 14, maxEssence: 50, turnRegen: 10, stones: 44, dropItem: "mire_mud", dropHerb: "rot_spore_cap", wildGu: "toxic_umbrella", style: "毒孢狂攻" },
       prizeText: "新鲜奇菇 + 概率夺一转提纯【酒糟酵菌】· 毒沼泥",
       prizeGu: "wine_yeast_gu", prizeHerb: "rot_spore_cap", prizeItem: "mire_mud", prizeStones: 58
     },
@@ -1343,8 +1343,8 @@
       title: "松窟火并 · 夺奇菇残方",
       scene: "两伙盗墓菌修在古松骸坑里杀得鲜血淋漓，半截白骨匣滚落石缝——里面盛着【枯松骨芝奇菇】与伴生病菌残方！",
       rivalA: "枯骨盗修·白牙", rivalB: "鬼市劫匪·铁爪",
-      enemyDef: { name: "血战余生·白牙", rank: 2, path: "bone", isCultivator: true, hp: 205, atk: 24, maxEssence: 86, turnRegen: 16, stones: 115, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "bone_wing_gu", recipeDrop: "rec_bone_king_cap", style: "骨甲拼死" },
-      helpEnemyDef: { name: "鬼市劫匪·铁爪", rank: 2, path: "bone", isCultivator: true, hp: 192, atk: 23, maxEssence: 80, turnRegen: 15, stones: 88, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "bone_lichen", style: "铁骨冲撞" },
+      enemyDef: { name: "血战余生·白牙", rank: 2, path: "bone", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 205, atk: 24, maxEssence: 86, turnRegen: 16, stones: 115, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "bone_wing_gu", recipeDrop: "rec_bone_king_cap", style: "骨甲拼死" },
+      helpEnemyDef: { name: "鬼市劫匪·铁爪", rank: 2, path: "bone", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 192, atk: 23, maxEssence: 80, turnRegen: 15, stones: 88, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "bone_lichen", style: "铁骨冲撞" },
       prizeText: "【枯松骨芝奇菇】+ 伴生【骨翼滑翔菌】或三转残方",
       prizeGu: "bone_wing_gu", prizeHerb: "bone_bark_cap", prizeItem: "rock_marrow", prizeStones: 115
     },
@@ -1353,8 +1353,8 @@
       title: "盐漠内讧 · 血菇引菌",
       scene: "血锈盐井边，两名三转血修因分赃【百瘴母莲奇菇】反目成仇，奇菇孢香已招来稀世血道病菌盘旋！",
       rivalA: "血煞堂护法", rivalB: "叛逃血修·赤鳞",
-      enemyDef: { name: "狂血余孽·赤鳞", rank: 3, path: "blood", isCultivator: true, hp: 380, atk: 42, maxEssence: 120, turnRegen: 20, stones: 210, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "blood_skull_cap", style: "燃血搏命" },
-      helpEnemyDef: { name: "叛逃血修·赤鳞", rank: 3, path: "blood", isCultivator: true, hp: 355, atk: 40, maxEssence: 114, turnRegen: 19, stones: 160, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "leech_crimson", style: "血刃乱斩" },
+      enemyDef: { name: "狂血余孽·赤鳞", rank: 3, path: "blood", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 380, atk: 42, maxEssence: 120, turnRegen: 20, stones: 210, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "blood_skull_cap", style: "燃血搏命" },
+      helpEnemyDef: { name: "叛逃血修·赤鳞", rank: 3, path: "blood", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 355, atk: 40, maxEssence: 114, turnRegen: 19, stones: 160, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "leech_crimson", style: "血刃乱斩" },
       prizeText: "【百瘴母莲奇菇】+【血颅洗窍菌】· 精血浆",
       prizeGu: "blood_skull_cap", prizeHerb: "plague_lotus_cap", prizeItem: "blood_plasma", prizeStones: 200
     },
@@ -1363,8 +1363,8 @@
       title: "雷崖围剿 · 渔翁之利",
       scene: "青岚药宗执法队正围攻一名采得【九霄雷冠奇菇】的魔道雷修，漫天紫雷轰碎山石，双方真元俱已见底！",
       rivalA: "药宗执法小队", rivalB: "魔道雷修·雷疯子",
-      enemyDef: { name: "孤注一掷·雷疯子", rank: 4, path: "thunder", isCultivator: true, hp: 660, atk: 68, maxEssence: 164, turnRegen: 26, stones: 360, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "sky_volt_brain", style: "疯雷绝命" },
-      helpEnemyDef: { name: "魔道雷修·雷疯子", rank: 4, path: "thunder", isCultivator: true, hp: 620, atk: 64, maxEssence: 156, turnRegen: 25, stones: 270, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "abyss_volt_web", style: "雷丝截杀" },
+      enemyDef: { name: "孤注一掷·雷疯子", rank: 4, path: "thunder", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 660, atk: 68, maxEssence: 164, turnRegen: 26, stones: 360, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "sky_volt_brain", style: "疯雷绝命" },
+      helpEnemyDef: { name: "魔道雷修·雷疯子", rank: 4, path: "thunder", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 620, atk: 64, maxEssence: 156, turnRegen: 25, stones: 270, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "abyss_volt_web", style: "雷丝截杀" },
       prizeText: "【九霄雷冠奇菇】+ 四转【天雷菌脑】· 紫雷晶灰",
       prizeGu: "sky_volt_brain", prizeHerb: "thunder_crown_cap", prizeItem: "violet_ash", prizeStones: 350
     },
@@ -1373,8 +1373,8 @@
       title: "渊畔互噬 · 夺太古仙芝",
       scene: "太古母菌渊裂隙旁，两名五转老怪为抢一株刚绽放的【太古母芝仙菇】打得菌躯残破，此刻正是黄雀出手绝佳良机！",
       rivalA: "五转幻魔·无面客", rivalB: "五转腐尊·黑沼公",
-      enemyDef: { name: "残躯五转·黑沼公", rank: 5, path: "rot", isCultivator: true, hp: 1120, atk: 102, maxEssence: 215, turnRegen: 34, stones: 640, dropItem: "mother_ichor", dropHerb: "primordial_mother_cap", wildGu: "hundred_plague_cap", style: "百毒绝杀" },
-      helpEnemyDef: { name: "五转腐尊·黑沼公", rank: 5, path: "rot", isCultivator: true, hp: 1050, atk: 96, maxEssence: 205, turnRegen: 32, stones: 460, dropItem: "five_poison_sap", dropHerb: "primordial_mother_cap", wildGu: "abyss_rot_cap", style: "腐渊吞噬" },
+      enemyDef: { name: "残躯五转·黑沼公", rank: 5, path: "rot", artKey: "npc_mother_envoy", isCultivator: true, hp: 1120, atk: 102, maxEssence: 215, turnRegen: 34, stones: 640, dropItem: "mother_ichor", dropHerb: "primordial_mother_cap", wildGu: "hundred_plague_cap", style: "百毒绝杀" },
+      helpEnemyDef: { name: "五转腐尊·黑沼公", rank: 5, path: "rot", artKey: "npc_mother_envoy", isCultivator: true, hp: 1050, atk: 96, maxEssence: 205, turnRegen: 32, stones: 460, dropItem: "five_poison_sap", dropHerb: "primordial_mother_cap", wildGu: "abyss_rot_cap", style: "腐渊吞噬" },
       prizeText: "【太古母芝仙菇】+【太古母菌液】· 五转病菌",
       prizeGu: "hundred_plague_cap", prizeHerb: "primordial_mother_cap", prizeItem: "mother_ichor", prizeStones: 600
     }
@@ -1476,8 +1476,8 @@
       id: "trial_mire", tier: 1, reqRank: 1, region: "rot_mire", name: "一阶死窟 · 腐根双生试炼",
       inscription: "【碑文考题】关底【腐骨双生蛟】每 2 回合回血 18% 并叠厚壳！纯平砍必被耗干真元——试试毒腐配血霉反转回血，或雷丝破招！",
       waves: [
-        { name: "瘴窟巡卫·双腐蟾", rank: 1, path: "rot", hp: 92, atk: 14, maxEssence: 48, turnRegen: 10, style: "双毒合吐" },
-        { name: "腐骨双生蛟（试炼首领）", rank: 2, path: "rot", hp: 310, atk: 21, maxEssence: 76, turnRegen: 14, mech: "mire_regen_shell", mechName: "双生回血壳", mechHint: "每 2 回合强行回血 18% 并叠壳！用【溃血烂疮】反转回血或【腐雷菌爆】封锁！" }
+        { name: "瘴窟巡卫·双腐蟾", rank: 1, path: "rot", artKey: "wild_rot_toad", hp: 92, atk: 14, maxEssence: 48, turnRegen: 10, style: "双毒合吐" },
+        { name: "腐骨双生蛟（试炼首领）", rank: 2, path: "rot", artKey: "boss_mire_hydra", hp: 310, atk: 21, maxEssence: 76, turnRegen: 14, mech: "mire_regen_shell", mechName: "双生回血壳", mechHint: "每 2 回合强行回血 18% 并叠壳！用【溃血烂疮】反转回血或【腐雷菌爆】封锁！" }
       ],
       carryOver: false, turnLimit: 12,
       rewardStones: 115, rewardRelic: "relic_bronze", rewardHerb: "bone_bark_cap", rewardKeystone: "ks_mana_rot"
@@ -1486,8 +1486,8 @@
       id: "trial_bone", tier: 2, reqRank: 2, region: "bone_pine", name: "二阶死窟 · 枯骨十回合炉",
       inscription: "【碑文考题】限定 10 回合内破局！敌方高频开启 45%【百骨反刺】，无脑莽砍必反死自己——需靠【震骨崩阵】掀翻反刺或间伤/骨爆破防！",
       waves: [
-        { name: "炉中骨卫", rank: 2, path: "bone", hp: 175, atk: 22, maxEssence: 72, turnRegen: 14, mech: "bone_thorn_stance", mechName: "小反刺阵", mechHint: "反刺期间切勿硬砍！" },
-        { name: "白骨炼炉主（试炼首领）", rank: 3, path: "bone", hp: 410, atk: 30, maxEssence: 108, turnRegen: 18, mech: "bone_thorn_stance", mechName: "百骨反刺炉", mechHint: "10 回合死限 + 高频反刺！用【雷滞+骨癣(震骨崩阵)】掀翻反刺姿态！" }
+        { name: "炉中骨卫", rank: 2, path: "bone", artKey: "wild_bone_wolf", hp: 175, atk: 22, maxEssence: 72, turnRegen: 14, mech: "bone_thorn_stance", mechName: "小反刺阵", mechHint: "反刺期间切勿硬砍！" },
+        { name: "白骨炼炉主（试炼首领）", rank: 3, path: "bone", artKey: "boss_bone_treant", hp: 410, atk: 30, maxEssence: 108, turnRegen: 18, mech: "bone_thorn_stance", mechName: "百骨反刺炉", mechHint: "10 回合死限 + 高频反刺！用【雷滞+骨癣(震骨崩阵)】掀翻反刺姿态！" }
       ],
       carryOver: false, turnLimit: 10,
       rewardStones: 230, rewardRelic: "relic_iron", rewardHerb: "volt_twig_cap", rewardKeystone: "ks_pain_core"
@@ -1496,9 +1496,9 @@
       id: "trial_blood", tier: 3, reqRank: 3, region: "blood_salt", name: "三阶血渊 · 血锈三连死战",
       inscription: "【碑文考题】三场连续血战，【战间绝不回血、不回真元、不消菌蚀】！检验你自研体系的真实续航引擎！",
       waves: [
-        { name: "血渊先锋·残煞", rank: 3, path: "blood", isCultivator: true, hp: 270, atk: 36, maxEssence: 100, turnRegen: 18, style: "嗜血突袭" },
-        { name: "血渊护法·赤骨", rank: 3, path: "bone", isCultivator: true, hp: 320, atk: 39, maxEssence: 112, turnRegen: 20, style: "血骨合围" },
-        { name: "血坛魔首（试炼首领）", rank: 3, path: "blood", isCultivator: true, hp: 520, atk: 46, maxEssence: 136, turnRegen: 22, mech: "blood_frenzy_cleave", mechName: "连战狂怒斩", mechHint: "战间不回血回元！控好菌蚀并打断其吸血大招！" }
+        { name: "血渊先锋·残煞", rank: 3, path: "blood", artKey: "wild_salt_ghoul", isCultivator: true, hp: 270, atk: 36, maxEssence: 100, turnRegen: 18, style: "嗜血突袭" },
+        { name: "血渊护法·赤骨", rank: 3, path: "bone", artKey: "wild_rogue_cultivator", isCultivator: true, hp: 320, atk: 39, maxEssence: 112, turnRegen: 20, style: "血骨合围" },
+        { name: "血坛魔首（试炼首领）", rank: 3, path: "blood", artKey: "boss_blood_fiend", isCultivator: true, hp: 520, atk: 46, maxEssence: 136, turnRegen: 22, mech: "blood_frenzy_cleave", mechName: "连战狂怒斩", mechHint: "战间不回血回元！控好菌蚀并打断其吸血大招！" }
       ],
       carryOver: true, turnLimit: 16,
       rewardStones: 420, rewardRelic: "relic_silver", rewardHerb: "plague_lotus_cap", rewardKeystone: "ks_iron_lock"
@@ -1507,8 +1507,8 @@
       id: "trial_volt", tier: 4, reqRank: 4, region: "thunder_ridge", name: "四阶绝境 · 雷焦药宗禁塔",
       inscription: "【碑文考题】面对双真元动态换相强敌！纯单系构筑必被免疫护壳锁死，唯有跨道协同闭环 + 规则改写核方能破塔！",
       waves: [
-        { name: "药宗执法双使", rank: 4, path: "thunder", isCultivator: true, hp: 560, atk: 60, maxEssence: 155, turnRegen: 26, style: "净火雷网" },
-        { name: "雷焦双相塔灵（试炼首领）", rank: 4, path: "thunder", hp: 1120, atk: 72, maxEssence: 190, turnRegen: 30, mech: "dual_polarity", mechName: "双相禁塔壳", mechHint: "动态切换雷幻/毒血绝缘！顺克制或用【震骨崩阵】硬破极性！" }
+        { name: "药宗执法双使", rank: 4, path: "thunder", artKey: "npc_qinglan_warden", isCultivator: true, hp: 560, atk: 60, maxEssence: 155, turnRegen: 26, style: "净火雷网" },
+        { name: "雷焦双相塔灵（试炼首领）", rank: 4, path: "thunder", artKey: "boss_volt_matriarch", hp: 1120, atk: 72, maxEssence: 190, turnRegen: 30, mech: "dual_polarity", mechName: "双相禁塔壳", mechHint: "动态切换雷幻/毒血绝缘！顺克制或用【震骨崩阵】硬破极性！" }
       ],
       carryOver: false, turnLimit: 14,
       rewardStones: 780, rewardRelic: "relic_gold", rewardHerb: "thunder_crown_cap", rewardKeystone: "ks_mad_eye"
@@ -1516,9 +1516,9 @@
   ];
 
   const TRAINING_DUMMIES = [
-    { id: "dummy_heal",   name: "演武木桩 · 腐沼回血壳", rank: 1, path: "rot",   hp: 260, atk: 8,  maxEssence: 80, turnRegen: 12, mech: "mire_regen_shell", isDummy: true, mechHint: "零消耗演武桩：测试你的【溃血烂疮】反转回血、抽真元与跨道连携引擎！" },
-    { id: "dummy_thorns", name: "演武木桩 · 百骨反刺阵", rank: 2, path: "bone",  hp: 360, atk: 12, maxEssence: 90, turnRegen: 14, mech: "bone_thorn_stance", isDummy: true, mechHint: "零消耗演武桩：测试你的【震骨崩阵】掀翻反刺或护甲/间接伤流派！" },
-    { id: "dummy_shield", name: "演武木桩 · 双相绝缘靶", rank: 3, path: "thunder",hp: 520, atk: 15, maxEssence: 120,turnRegen: 18, mech: "dual_polarity",    isDummy: true, mechHint: "零消耗演武桩：测试你的多流派闭环、杀招引信与规则改写核心菌！" }
+    { id: "dummy_heal",   name: "演武木桩 · 腐沼回血壳", rank: 1, path: "rot",   artKey: "wild_training_dummy", hp: 260, atk: 8,  maxEssence: 80, turnRegen: 12, mech: "mire_regen_shell", isDummy: true, mechHint: "零消耗演武桩：测试你的【溃血烂疮】反转回血、抽真元与跨道连携引擎！" },
+    { id: "dummy_thorns", name: "演武木桩 · 百骨反刺阵", rank: 2, path: "bone",  artKey: "wild_training_dummy", hp: 360, atk: 12, maxEssence: 90, turnRegen: 14, mech: "bone_thorn_stance", isDummy: true, mechHint: "零消耗演武桩：测试你的【震骨崩阵】掀翻反刺或护甲/间接伤流派！" },
+    { id: "dummy_shield", name: "演武木桩 · 双相绝缘靶", rank: 3, path: "thunder",artKey: "wild_training_dummy", hp: 520, atk: 15, maxEssence: 120,turnRegen: 18, mech: "dual_polarity",    isDummy: true, mechHint: "零消耗演武桩：测试你的多流派闭环、杀招引信与规则改写核心菌！" }
   ];
 
   // ==================== V3 大世界四大险地地貌屏障（需飞行 / 防毒 / 防火 / 潜水功能病菌闯入！） ====================

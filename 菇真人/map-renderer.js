@@ -400,18 +400,19 @@
       g.rect(x,y,midX,midY); g.clip();
       g.beginPath(); g.rect(x,y,midX,midY); g.moveTo(abyss.center.x+abyss.radius,abyss.center.y); g.arc(abyss.center.x,abyss.center.y,abyss.radius,0,TAU); g.clip('evenodd');
     }
-    g.fillStyle='#080c0a61'; g.fillRect(0,0,D.MAP_W,D.MAP_H);
+    g.fillStyle='#080c0a52'; g.fillRect(0,0,D.MAP_W,D.MAP_H);
     const at=(x,y,angle) => {
       g.save(); g.translate(x,y); g.rotate(angle);
-      wash(g,0,0,118,31,'#958f7737');
-      for(let j=-4;j<=4;j++) oval(g,j*12,Math.cos(j*.36+t*.24)*2,8,j%2?2.2:4,null,'#aa9d788c',1.6,j%2?.2:-.2);
+      wash(g,0,0,175,58,'#13181388');
+      wash(g,0,0,125,36,'#8d876f2a');
+      for(let j=-3;j<=3;j++) oval(g,j*14,Math.cos(j*.36+t*.24)*3,10,j%2?2.4:4.2,null,'#aa9d7866',1.4,j%2?.2:-.2);
       g.restore();
     };
     if(r.radius) {
       for(let j=0;j<8;j++) {const a=j*TAU/8;at(r.center.x+Math.cos(a)*(r.radius-8),r.center.y+Math.sin(a)*(r.radius-8),a+Math.PI/2);}
     } else {
-      at(midX+(r.center.x<midX?-8:8),r.center.y,Math.PI/2);
-      at(r.center.x,midY+(r.center.y<midY?-8:8),0);
+      for(let k=0;k<4;k++) at(midX+(r.center.x<midX?-10:10),r.center.y-450+k*300,Math.PI/2);
+      for(let k=0;k<5;k++) at(r.center.x-680+k*340,midY+(r.center.y<midY?-10:10),0);
     }
     g.restore();
   }

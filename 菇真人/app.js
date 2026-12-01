@@ -26,7 +26,10 @@
     if (!key) return null;
     if (!IMG_CACHE[key]) {
       const img = new Image();
-      img.src = window.GzrAssets?.[key] || `assets/${key}.jpg`;
+      const ext = key.startsWith('hero_cast_stage') || ['duel_cultivator', 'duel_mire_toad', 'duel_spell_ink'].includes(key) ? 'png' : 'jpg';
+      img.src = window.GzrAssets?.[key] || `assets/${key}.${ext}`;
+      if (key === 'duel_spell_ink') window.GzrSpells?.setAtlas?.(img, 'source-over');
+      else if (key === 'combat_spell_atlas_2') window.GzrSpells?.setAtlas2?.(img);
       IMG_CACHE[key] = img;
     }
     return IMG_CACHE[key];
@@ -45,6 +48,8 @@
     if (e.target instanceof HTMLImageElement && e.target.hasAttribute('data-art')) e.target.hidden = true;
   }, true);
   [
+    'duel_cultivator', 'duel_mire_toad', 'duel_mire_court', 'duel_spell_ink',
+    'hero_cast_stage1', 'hero_cast_stage2', 'hero_cast_stage3', 'combat_spell_atlas', 'combat_spell_atlas_2',
     'hero_stage1', 'hero_stage2', 'hero_stage3', 'npc_ji_qingshuang', 'npc_qinglan_warden', 'npc_mother_envoy',
     'boss_mire_hydra', 'boss_bone_treant', 'boss_blood_fiend', 'boss_volt_matriarch', 'boss_ancient_mother',
     'bg_rot_mire', 'bg_bone_pine', 'bg_blood_salt', 'bg_thunder_ridge', 'bg_mother_abyss', 'world_map_scroll',
@@ -1033,6 +1038,7 @@
 
   function battleAction(kind, value) {
     if (!activeBattle || activeBattle.done) return;
+    A.unlock?.();
     let res;
     if (kind === 'gu') res = B.castGu(activeBattle, Number(value));
     else if (kind === 'km') res = B.castKillerMove(activeBattle, Number(value));
@@ -1045,8 +1051,11 @@
     if (!res) return;
     if (!res.ok) toast(res.msg);
     else {
-      if (kind === 'gu') A.cast();
-      else if (kind === 'km') A.killer();
+      if (kind === 'gu') {
+        if (!A.spellPhase || !activeBattle.guSlots[Number(value)]?.tpl.mult) A.cast();
+      } else if (kind === 'km') {
+        if (!A.spellPhase || activeBattle.hero.channelingKm) A.killer();
+      }
       else if (kind === 'overdrive') A.mutate();
       else A.click();
     }
@@ -1074,6 +1083,7 @@
 
   function handleBattleDone() {
     if (!activeBattle || activeBattle._settled) return;
+    if ((window.GzrVfx?.getPendingImpactDelay?.(activeBattle, activeBattle.won ? 'enemy' : 'hero') || 0) > 0) return;
     activeBattle._settled = true;
     const b = activeBattle;
     const enemy = b.enemy.rawDef;
@@ -1706,7 +1716,11 @@
         if (uiSyncTimer >= 0.14 || prevPhase !== activeBattle.phase || prevTurn !== activeBattle.turn) {
           uiSyncTimer = 0; renderBattleControls(); updateBattleHud();
         }
-      } else handleBattleDone();
+      } else {
+        // Let the finishing blow land and its effects settle behind the result.
+        B.step(activeBattle, dt);
+        handleBattleDone();
+      }
       B.render(activeBattle, battleCanvas, IMG_CACHE);
     } else {
       const events = W.stepWorld(state, dt, keys);

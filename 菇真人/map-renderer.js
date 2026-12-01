@@ -14,20 +14,26 @@
   const tracks = new WeakMap();
   const furniture = new WeakMap();
   const ART_CACHE = Object.create(null);
-  const LM_KEYS = { righteous_town: 'lm_righteous_town', black_market: 'lm_black_market', auction_hub: 'lm_auction_hub', stele: 'lm_stele', expedition: 'lm_expedition', boss: 'lm_boss_nest' };
+  const LANDMARK_CELLS = { righteous_town: 0, black_market: 1, auction_hub: 2, stele: 3, expedition: 4, boss: 5 };
   const WILD_BY_PATH = { rot: 'wild_rot_toad', blood: 'wild_blood_bat', bone: 'wild_bone_wolf', thunder: 'wild_volt_mantis', illusion: 'wild_abyss_wraith', meta: 'wild_abyss_wraith' };
   let terrainCanvas;
-  let veins = [];
+  let atlasRoutes;
 
-  function getArt(key) {
+  function getArt(key, ext = 'jpg') {
     if (!key) return null;
     let img = ART_CACHE[key];
     if (!img && typeof Image !== 'undefined') {
       img = new Image();
-      img.src = (window.GzrAssets && window.GzrAssets[key]) || `assets/${key}.jpg`;
+      img.src = (window.GzrAssets && window.GzrAssets[key]) || `assets/${key}.${ext}`;
       ART_CACHE[key] = img;
     }
     return img && img.complete && img.naturalWidth > 0 ? img : null;
+  }
+
+  function mapMiniature(g, image, columns, rows, cell, size, bottom) {
+    const sw=image.naturalWidth/columns, sh=image.naturalHeight/rows;
+    g.drawImage(image, cell%columns*sw, Math.floor(cell/columns)*sh, sw, sh,
+      -size/2, bottom-size, size, size);
   }
 
   function tokenPortrait(g, x, y, r, img, ringCol, isHero, t = 0, moving = false, dirX = 0) {
@@ -207,38 +213,34 @@
     wash(g,x-90,y+68,280,43,'#a38daf33');
   }
 
-  // 地标间的主脉与侧脉共用贝塞尔方程。孢光直接取样于刻在底图上的主脉。
-  function veinPoint(v,t) {
-    const s=1-t;
-    return [s*s*v.a.x+2*s*t*v.cx+t*t*v.b.x, s*s*v.a.y+2*s*t*v.cy+t*t*v.b.y];
-  }
-
-  function engraveVeins(g,rand) {
-    veins=[];
+  // 以可交互的地标为两端，在底图上单独绘制山路，缩放和位移均与地图一致。
+  function makeRouteLayer() {
+    const layer = document.createElement('canvas');
+    layer.width = Math.round(D.MAP_W * TERRAIN_SCALE);
+    layer.height = Math.round(D.MAP_H * TERRAIN_SCALE);
+    const g = layer.getContext('2d'), rand = seeded(21558);
+    g.scale(layer.width / D.MAP_W, layer.height / D.MAP_H);
+    g.lineCap = 'round';
     const connect=(a,b) => {
-      const dx=b.x-a.x, dy=b.y-a.y, bend=(rand()-.5)*.46;
-      const v={a,b,cx:(a.x+b.x)/2-dy*bend,cy:(a.y+b.y)/2+dx*bend, phase:rand(),speed:12/Math.max(1,Math.hypot(dx,dy)),color:regions.get(a.region).accent};
-      veins.push(v);
-      for (const [offset,color,width] of [[0,'#0c130ed9',6],[0,v.color+'64',1.9],[8,v.color+'32',1.3]]) {
-        g.beginPath(); g.moveTo(a.x,a.y); g.quadraticCurveTo(v.cx-offset,v.cy+offset,b.x,b.y);
-        g.strokeStyle=color; g.lineWidth=width; g.stroke();
-      }
-      for(let j=1;j<7;j++) {
-        const [x,y]=veinPoint(v,j/8), side=j%2?1:-1;
-        const ex=x+dx*.055-dy*.045*side, ey=y+dy*.055+dx*.045*side;
-        pen(g,[[x,y],[(x+ex)/2+5,(y+ey)/2-5],[ex,ey],[ex+dx*.025,ey+dy*.025]],null,v.color+'3e',1.3);
-      }
+      const dx=b.x-a.x, dy=b.y-a.y, bend=(rand()-.5)*.45;
+      g.beginPath(); g.moveTo(a.x,a.y);
+      g.bezierCurveTo(a.x+dx*.33-dy*bend, a.y+dy*.33+dx*bend,
+        a.x+dx*.68+dy*bend*.65, a.y+dy*.68-dx*bend*.65, b.x,b.y);
+      g.setLineDash([]); g.strokeStyle='#f8ecd5a6'; g.lineWidth=4; g.stroke();
+      g.setLineDash([7,6]); g.strokeStyle='#794735a3'; g.lineWidth=1.8; g.stroke();
     };
     const central=D.LANDMARKS.filter(l=>l.region==='mother_abyss');
     for(const reg of D.REGIONS) {
       const group=D.LANDMARKS.filter(l=>l.region===reg.id).sort((a,b)=>Math.atan2(a.y-reg.center.y,a.x-reg.center.x)-Math.atan2(b.y-reg.center.y,b.x-reg.center.x));
-      if(group.length>1) group.forEach((a,i)=>connect(a,group[(i+1)%group.length]));
+      if(group.length===2) connect(group[0],group[1]);
+      else if(group.length>2) group.forEach((a,i)=>connect(a,group[(i+1)%group.length]));
       if(reg.id!=='mother_abyss' && central.length && group.length) {
         let best=Infinity, pair;
         for(const a of group) for(const b of central) { const distance=Math.hypot(a.x-b.x,a.y-b.y); if(distance<best){best=distance;pair=[a,b];} }
         connect(pair[0],pair[1]);
       }
     }
+    return layer;
   }
 
   function buildTerrain() {
@@ -269,7 +271,6 @@
       }
     }
     abyssBasin(g,regions.get('mother_abyss'));
-    engraveVeins(g,rand);
     for(let i=0;i<24000;i++) {
       const x=rand()*w,y=rand()*h;
       g.fillStyle=i%3?'#d0c7a810':'#00080022'; g.fillRect(x,y,.7+rand()*2.5,.8+rand()*1.5);
@@ -296,25 +297,11 @@
 
   function landmark(g,l,col,lit,t) {
     const trim=lit?GOLD:'#858376', light=lit?col:'#7d8076';
-    oval(g,0,10,l.radius*.64,7,'#080c0998');
-    const lmImg=getArt(LM_KEYS[l.type]);
+    oval(g,0,10,l.radius*.60,6,'#293c352e');
+    const lmImg=getArt('atlas_landmarks','png');
     if(lmImg) {
-      const sz=l.type==='boss'?86:70;
-      const shimmer=0.35+0.25*Math.sin(t*2.4+l.x*0.02);
-      if(lit) wash(g,0,-4,28+shimmer*12,20+shimmer*8,light+'44');
-      g.save();
-      g.globalCompositeOperation='screen';
-      g.drawImage(lmImg,-sz/2,-sz*0.56,sz,sz);
-      g.restore();
-      if(l.type==='expedition') {
-        g.save(); g.rotate(t*0.7);
-        oval(g,0,-2,24,18,null,light+'66',1.1);
-        g.restore();
-      }
-      if(l.type==='boss') {
-        const pulse=2.2*Math.sin(t*2.4);
-        oval(g,0,0,28+pulse,20+pulse,null,light+'88',1.4);
-      }
+      const size=l.type==='stele'?65:l.type==='boss'?84:92;
+      mapMiniature(g,lmImg,3,2,LANDMARK_CELLS[l.type],size,20);
       return;
     }
     if(l.type==='righteous_town' || l.type==='auction_hub') {
@@ -400,7 +387,7 @@
       g.rect(x,y,midX,midY); g.clip();
       g.beginPath(); g.rect(x,y,midX,midY); g.moveTo(abyss.center.x+abyss.radius,abyss.center.y); g.arc(abyss.center.x,abyss.center.y,abyss.radius,0,TAU); g.clip('evenodd');
     }
-    g.fillStyle='#080c0a52'; g.fillRect(0,0,D.MAP_W,D.MAP_H);
+    g.fillStyle='#676f732e'; g.fillRect(0,0,D.MAP_W,D.MAP_H);
     const at=(x,y,angle) => {
       g.save(); g.translate(x,y); g.rotate(angle);
       wash(g,0,0,175,58,'#13181388');
@@ -445,10 +432,11 @@
   }
 
   function drawPill(g,label,x,y,width,active) {
-    g.fillStyle=active?'#211f18f7':'#151915ed'; g.strokeStyle=active?'#e0ba79':'#95805a'; g.lineWidth=active?1.4:.85;
-    g.beginPath(); g.roundRect(x-width/2,y-10,width,20,7); g.fill(); g.stroke();
-    g.fillStyle=label.color; g.fillRect(x-width/2+6,y-2,2,4);
-    g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=active?'#f2e3c1':'#ded5be'; g.fillText(label.text,x+2,y+.5);
+    const left=x-width/2, top=y-10;
+    g.fillStyle=active?'#244a47':'#f4eedbcf'; g.fillRect(left,top,width,20);
+    g.strokeStyle=active?'#103d39':'#696c5b98'; g.lineWidth=1; g.strokeRect(left+.5,top+.5,width-1,19);
+    g.fillStyle=active?'#efad78':'#9b4536'; g.fillRect(left+5,y-3,2,6);
+    g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=active?'#fff4d9':'#253936'; g.fillText(label.text,x+2,y+.5);
   }
 
   // 探测卷面上的 HUD 占位。角标按 CSS 像素绘制，比例尺端点对应实际世界距离。
@@ -473,18 +461,19 @@
     }
     if(!slot.point) return;
     const [x,y]=slot.point;
-    g.save();g.translate(x,y);g.globalAlpha=.78;
-    pen(g,[[-31,-8],[-35,5],[-31,2],[-27,5]],GOLD); g.fillStyle=PAPER;g.font='10px SimSun, serif';g.textAlign='center';g.fillText('北',-31,-11);
+    g.save();g.translate(x,y);g.globalAlpha=.88;
+    g.fillStyle='#efe8d8e8'; g.fillRect(-45,-22,103,35);
+    pen(g,[[-31,-8],[-35,5],[-31,2],[-27,5]],'#9b4536'); g.fillStyle='#293c39';g.font='10px SimSun, serif';g.textAlign='center';g.fillText('北',-31,-11);
     const units=[1,2,5,10,20,50,100,200,500,1000,2000].filter(n=>n*zoom<=48).pop() || 1;
     const len=units*zoom;
-    pen(g,[[0,2],[0,5],[len,5],[len,1]],null,GOLD,1.4);g.fillText(String(units),len/2,-1);g.restore();
+    pen(g,[[0,2],[0,5],[len,5],[len,1]],null,'#405853',1.4);g.fillText(String(units),len/2,-1);g.restore();
   }
 
   function render(canvas,state,camera,time,hoverTarget) {
     if(!canvas) return;
     const g=canvas.getContext('2d'), W=canvas.width,H=canvas.height,z=camera.zoom;
     if(!g || !W || !H || !(z>0)) return;
-    if(!terrainCanvas) terrainCanvas=buildTerrain();
+    if(!atlasRoutes) atlasRoutes=makeRouteLayer();
     const t=Number.isFinite(time)?time:0, pixel=W/(canvas.clientWidth || W), w=W/pixel,h=H/pixel;
     const ox=W/2-camera.x*z,oy=H/2-camera.y*z;
     const visible=(x,y,pad=64)=>x>=camera.x-W/(2*z)-pad && x<=camera.x+W/(2*z)+pad && y>=camera.y-H/(2*z)-pad && y<=camera.y+H/(2*z)+pad;
@@ -493,33 +482,36 @@
     const label=(x,y,dy,text,color,priority)=>labels.push({x:(x*z+ox)/pixel,y:(y*z+oy)/pixel+dy,text,color,priority});
     const hover=(kind,id)=>hoverTarget && hoverTarget.kind===kind && (hoverTarget.id===id || hoverTarget.uid===id);
     const local=(x,y,draw)=>{g.save();g.translate(x,y);draw();g.restore();};
-    g.save(); g.fillStyle='#10140f'; g.fillRect(0,0,W,H);g.translate(ox,oy);g.scale(z,z);g.lineCap='round';g.lineJoin='round';
-    const scrollImg = getArt('world_map_scroll');
+    g.save(); g.fillStyle='#d9dacb'; g.fillRect(0,0,W,H);g.translate(ox,oy);g.scale(z,z);g.lineCap='round';g.lineJoin='round';
+    const scrollImg = getArt('atlas_five_domains');
     if(scrollImg) {
       g.drawImage(scrollImg,0,0,D.MAP_W,D.MAP_H);
-      g.strokeStyle='#b7a37158'; g.lineWidth=2.5; g.strokeRect(14,14,D.MAP_W-28,D.MAP_H-28);
-      g.textAlign='center'; g.font='bold 38px KaiTi, STKaiti, SimSun, serif';
-      for(const r of D.REGIONS) {
-        g.fillStyle='#0a0e0a88'; g.fillText(r.short,r.center.x+2,r.center.y-(r.radius?110:65)+2);
-        g.fillStyle=r.accent+'6a'; g.fillText(r.short,r.center.x,r.center.y-(r.radius?110:65));
-      }
-    } else {
+    } else if (ART_CACHE.atlas_five_domains?.complete) {
+      if(!terrainCanvas) terrainCanvas=buildTerrain();
       g.drawImage(terrainCanvas,0,0,D.MAP_W,D.MAP_H);
     }
-    for(const v of veins) {
-      for(let k=0;k<3;k++) {
-        const f=(v.phase+t*v.speed+k/3)%1,[x,y]=veinPoint(v,f);
-        if(!visible(x,y,5)) continue;
-        const tail=veinPoint(v,Math.max(0,f-.014));
-        pen(g,[tail,[x,y]],null,v.color+'62',2.3);oval(g,x,y,2.2,1.6,v.color+'c5');
-      }
-    }
+    g.drawImage(atlasRoutes,0,0,D.MAP_W,D.MAP_H);
     for(const r of D.REGIONS) if(state.rank<r.reqRank) {
       boundary(g,r,t);
       if(visible(r.center.x,r.center.y+87)) label(r.center.x,r.center.y+87,0,`${r.short} · 需${S.getRankDef(r.reqRank).short}破障`,'#afaa97',3);
     }
+    if(scrollImg) {
+      g.save(); g.textAlign='center'; g.font='bold 36px KaiTi, STKaiti, SimSun, serif';
+      for(const r of D.REGIONS) {
+        const y=r.center.y-(r.radius?110:65), x=r.center.x;
+        if(!visible(x,y,170)) continue;
+        g.lineWidth=3; g.strokeStyle='#ece5cb9e'; g.strokeText(r.short,x,y);
+        g.fillStyle='#344d47ce'; g.fillText(r.short,x,y);
+        const sealX=x+g.measureText(r.short).width/2+7;
+        g.fillStyle='#9b4c3c'; g.fillRect(sealX,y-24,14,22);
+        g.save(); g.fillStyle='#f0e1c6'; g.font='bold 11px SimSun, serif';
+        g.fillText('域',sealX+7,y-14); g.fillText('一二三四五'[D.REGIONS.indexOf(r)],sealX+7,y-4); g.restore();
+      }
+      g.restore();
+    }
     // V3 四大险地地貌屏障（高山绝崖 / 绝毒浓瘴 / 地火焦缝 / 沉渊暗河）
     const funcCaps=S.getActiveFuncCapabilities(state);
+    const fieldSprites=getArt('atlas_fieldwork','png');
     for(const hz of D.HAZARD_ZONES || []) {
       if(!visible(hz.x,hz.y,hz.radius+30) || !unlocked(hz.region)) continue;
       const canPass=Boolean(funcCaps[hz.reqFunc]);
@@ -532,7 +524,10 @@
         mushroom(g,0,2,1.15,ready?GOLD:hz.color);
       });
       const sel=hover('hazard',hz.id);
-      label(hz.x,hz.y-20,-10,`${hz.name}${canPass?(ready?' · 可探宝':' · 再生中'):` · 需${hz.reqLabel.slice(0,4)}`}`,hz.color,sel?10:5);
+      const name=hz.name.slice(hz.name.indexOf(' ')+1);
+      const info=canPass?(ready?'可探宝':'再生中'):'需'+hz.reqLabel.split('（')[0];
+      const near=Math.hypot(state.player.x-hz.x,state.player.y-hz.y)<hz.radius+40;
+      label(hz.x,hz.y-20,-10,sel||near?`${name} · ${info}`:name,hz.color,sel?10:5);
     }
     // V3 血沃新菇 & 千年老菇孢光信标
     for(const sp of state.bloodSprouts || []) {
@@ -550,7 +545,13 @@
     for(const n of D.HARVEST_NODES) {
       if(!visible(n.x,n.y) || !unlocked(n.region)) continue;
       const cd=state.harvestCd?.[n.id] || 0, col=cd>0?'#777c70':regions.get(n.region).accent;
-      local(n.x,n.y,()=>{ oval(g,0,7,15,5,'#111710a6'); mushroom(g,-5,1,.72,col); mushroom(g,4,-3,1.12,col); });
+      local(n.x,n.y,()=>{
+        if(fieldSprites) {
+          g.globalAlpha=cd>0?.40:1;
+          const cell=n.region==='bone_pine'?1:n.region==='thunder_ridge'||n.region==='mother_abyss'?2:0;
+          mapMiniature(g,fieldSprites,3,2,cell,38,12);
+        } else { mushroom(g,-5,1,.72,col); mushroom(g,4,-3,1.12,col); }
+      });
       if(hover('harvest',n.id)) label(n.x,n.y-12,-13,cd>0?`${n.name} · ${Math.ceil(cd)}s`:`采菌 · ${n.name}`,col,10);
     }
     for(const l of D.LANDMARKS) {
@@ -568,7 +569,8 @@
     }
     for(const c of state.caravans || []) {
       if(c.respawn>0 || !visible(c.x,c.y) || !unlocked(c.region)) continue;
-      local(c.x,c.y,()=>cart(g,t*2));label(c.x,c.y-20,-12,`商队 · ${c.name}`,GOLD,hover('caravan',c.uid)?10:2);
+      local(c.x,c.y,()=>fieldSprites?mapMiniature(g,fieldSprites,3,2,3,55,21):cart(g,t*2));
+      label(c.x,c.y-22,-18,c.name,GOLD,hover('caravan',c.uid)?10:2);
     }
     for(const ct of state.contests || []) {
       if(ct.resolved || !visible(ct.x,ct.y) || !unlocked(ct.region)) continue;
@@ -586,11 +588,22 @@
       if(r.respawn>0 || !visible(r.x,r.y) || !unlocked(r.region)) continue;
       const col=D.PATHS[r.path]?.color || '#de5260';
       const rKey=r.artKey || (r.isCultivator ? 'wild_rogue_cultivator' : (WILD_BY_PATH[r.path] || 'wild_rot_toad'));
-      const rImg=getArt(rKey);
+      const toad=rKey==='wild_rot_toad'?getArt('duel_mire_toad','png'):null;
       const rMoving=Math.hypot((r.tx||r.x)-r.x,(r.ty||r.y)-r.y)>4;
       const rDir=Math.sign((r.vx||0)||((r.tx||r.x)-r.x));
-      if(rImg) tokenPortrait(g,r.x,r.y,16,rImg,col,false,t,rMoving,rDir);
-      else local(r.x,r.y,()=>{oval(g,0,9,16,4,'#0c0e0b8f');if(r.isCultivator)figure(g,col,false);else beast(g,col,t*3+r.x*.01);});
+      if(toad || (fieldSprites && (r.isCultivator||rKey==='wild_blood_bat'))) {
+        local(r.x,r.y,()=>{
+          oval(g,0,7,13,4,'#293c3533');
+          pen(g,[[-4,10],[4,10],[0,15]],'#9a412e','#f2e5c9',1);
+          const lift=rMoving?Math.abs(Math.sin(t*(toad?6:9)+r.x*.015))*2:0;
+          if(toad) { if(rDir>0) g.scale(-1,1); mapMiniature(g,toad,2,2,0,44,10-lift); }
+          else mapMiniature(g,fieldSprites,3,2,r.isCultivator?4:5,46,10-lift);
+        });
+      } else {
+        const rImg=getArt(rKey);
+        if(rImg) tokenPortrait(g,r.x,r.y,16,rImg,col,false,t,rMoving,rDir);
+        else local(r.x,r.y,()=>{oval(g,0,9,16,4,'#0c0e0b8f');if(r.isCultivator)figure(g,col,false);else beast(g,col,t*3+r.x*.01);});
+      }
       const selected=hover('roamer',r.uid);
       if(selected || Math.hypot(state.player.x-r.x,state.player.y-r.y)<190) label(r.x,r.y-19,-12,`${r.rank}转 ${r.name}`,col,selected?10:4);
     }
@@ -606,10 +619,20 @@
     window.GzrVfx?.renderWorldWaypoint?.(g,state,t);
     const p=state.player,stage=S.calcPlayerStats(state).mutStage || 0;
     const aura=stage>=3?'#db6679':stage>=1?'#b190d6':'#88c797';
-    const heroArt=getArt(stage>=3?'hero_stage3':stage>=1?'hero_stage2':'hero_stage1');
+    const traveler=stage===0?getArt('duel_cultivator','png'):null;
+    const heroArt=traveler?null:getArt(stage>=3?'hero_stage3':stage>=1?'hero_stage2':'hero_stage1');
     const pMoving=Math.hypot((p.tx??p.x)-p.x,(p.ty??p.y)-p.y)>4;
     const pDir=Math.sign((p.tx??p.x)-p.x);
-    if(heroArt) {
+    if(traveler) {
+      local(p.x,p.y,()=>{
+        oval(g,0,1,15,5,'#3e514350');
+        oval(g,0,2,19,7,null,'#f2e7c0',2.8);
+        oval(g,0,2,19,7,null,'#9f4939',1.2);
+        const lift=pMoving?Math.abs(Math.sin(t*10))*2.8:0;
+        if(pDir<0) g.scale(-1,1);
+        mapMiniature(g,traveler,3,2,0,58,3-lift);
+      });
+    } else if(heroArt) {
       local(p.x,p.y,()=>{
         const rad=22+Math.min(3,stage)*1.5+Math.sin(t*3)*1.6;
         wash(g,0,1,rad*1.6,rad*1.4,aura+'52');oval(g,0,1,rad,rad*.92,null,aura,1.4);
@@ -649,7 +672,10 @@
     for(const sp of state.bloodSprouts || []) if(!sp.picked && Math.hypot(wx-sp.x,wy-sp.y)<=24) return {kind:'sprout',uid:sp.uid,obj:sp};
     for(const ct of state.contests || []) if(!ct.resolved && Math.hypot(wx-ct.x,wy-ct.y)<=28) return {kind:'contest',uid:ct.uid,obj:ct};
     for(const hz of D.HAZARD_ZONES || []) if(Math.hypot(wx-hz.x,wy-hz.y)<=34) return {kind:'hazard',id:hz.id,obj:hz};
-    for(const lm of D.LANDMARKS) if(Math.hypot(wx-lm.x,wy-lm.y)<=lm.radius+10) return {kind:'landmark',id:lm.id,obj:lm};
+    for(const lm of D.LANDMARKS) {
+      const dx=wx-lm.x,dy=wy-lm.y, radius=lm.radius+10;
+      if(Math.hypot(dx,dy)<=radius || (dx/(radius*.66))**2+((dy+24)/radius)**2<=1) return {kind:'landmark',id:lm.id,obj:lm};
+    }
     for(const c of state.caravans || []) if((c.respawn || 0)<=0 && Math.hypot(wx-c.x,wy-c.y)<=24) return {kind:'caravan',uid:c.uid,obj:c};
     for(const r of state.roamers || []) if((r.respawn || 0)<=0 && Math.hypot(wx-r.x,wy-r.y)<=22) return {kind:'roamer',uid:r.uid,obj:r};
     for(const n of D.HARVEST_NODES) if(Math.hypot(wx-n.x,wy-n.y)<=20) return {kind:'harvest',id:n.id,obj:n};

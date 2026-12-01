@@ -686,24 +686,27 @@
     return url;
   }
 
-  // 仅填充 window.GzrAssets 中尚未由外部位图提供的 artKey，确保真实位图始终最高优先级！
-  function ensureAllFallbackAssets() {
-    window.GzrAssets = window.GzrAssets || {};
-    const keys = [
-      "hero_stage1", "hero_stage2", "hero_stage3",
-      ...Object.values(D.BOSSES).map(b => b.artKey),
-      ...D.NPCS.map(n => n.artKey),
-      ...Object.values(D.PATHOGENS).map(p => p.artKey),
-      ...Object.values(D.MUSHROOMS).map(m => m.artKey)
-    ].filter(Boolean);
+  const portraitAndPlateKeys = new Set([
+    "hero_stage1", "hero_stage2", "hero_stage3",
+    ...Object.values(D.BOSSES).map(b => b.artKey), ...D.NPCS.map(n => n.artKey),
+    ...Object.values(D.PATHOGENS).map(p => p.artKey), ...Object.values(D.MUSHROOMS).map(m => m.artKey)
+  ].filter(Boolean));
 
-    for (const k of keys) {
+  function getFallback(key) {
+    return portraitAndPlateKeys.has(key) ? generateDataUrl(key) : null;
+  }
+
+  // In an offline bundle the manifest identifies every shipped painting.
+  // In a source checkout the loader first tries the actual image on disk.
+  function ensureAllFallbackAssets() {
+    if (!window.GzrAssets) return;
+    for (const k of portraitAndPlateKeys) {
       if (!window.GzrAssets[k]) {
         window.GzrAssets[k] = generateDataUrl(k);
       }
     }
   }
 
-  window.GzrArtRenderer = { generateDataUrl, ensureAllFallbackAssets };
+  window.GzrArtRenderer = { generateDataUrl, getFallback, ensureAllFallbackAssets };
   ensureAllFallbackAssets();
 })();

@@ -26,10 +26,15 @@
     if (!key) return null;
     if (!IMG_CACHE[key]) {
       const img = new Image();
-      const ext = key.startsWith('hero_cast_stage') || ['duel_cultivator', 'duel_mire_toad', 'duel_spell_ink'].includes(key) ? 'png' : 'jpg';
+      const ext = key.startsWith('hero_cast_stage') || key.startsWith('combat_spell_atlas') || ['duel_cultivator', 'duel_mire_toad', 'duel_spell_ink'].includes(key) ? 'png' : 'jpg';
+      img.onerror = () => {
+        img.onerror = null;
+        const fallback = window.GzrArtRenderer.getFallback(key);
+        if (fallback && img.src !== fallback) img.src = fallback;
+      };
       img.src = window.GzrAssets?.[key] || `assets/${key}.${ext}`;
-      if (key === 'duel_spell_ink') window.GzrSpells?.setAtlas?.(img, 'source-over');
-      else if (key === 'combat_spell_atlas_2') window.GzrSpells?.setAtlas2?.(img);
+      if (key === 'duel_spell_ink' || key === 'combat_spell_atlas') window.GzrSpells?.setAtlas?.(img, 'source-over');
+      else if (key === 'combat_spell_atlas_2') window.GzrSpells?.setAtlas2?.(img, 'source-over');
       IMG_CACHE[key] = img;
     }
     return IMG_CACHE[key];
@@ -45,7 +50,11 @@
     });
   }
   document.addEventListener('error', e => {
-    if (e.target instanceof HTMLImageElement && e.target.hasAttribute('data-art')) e.target.hidden = true;
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-art')) return;
+    const fallback = window.GzrArtRenderer.getFallback(img.dataset.art);
+    if (fallback && img.src !== fallback) img.src = fallback;
+    else img.hidden = true;
   }, true);
   [
     'duel_cultivator', 'duel_mire_toad', 'duel_mire_court', 'duel_spell_ink',
@@ -302,12 +311,19 @@
       const gus = o.startGu.map(id => D.MUSHROOMS[id]);
       const herbs = Object.entries(o.startHerbs || {}).filter(([, q]) => q > 0).map(([id, q]) => `${D.RARE_HERBS[id]?.name || id}×${q}`);
       const feeds = [...new Set(gus.map(g => D.ITEMS[g.feedItem].name))];
-      const accent = D.PATHS[gus[0]?.path]?.color || 'var(--gold)';
-      return `<button class='origin-card' style='--accent:${accent}' data-pick-origin='${esc(o.id)}'>
-        <span class='origin-tag'>${esc(o.tag)} · ${esc(S.getAptitudeDef(o.aptitude).short)}</span><strong class='card-title'>${esc(o.name)}</strong>
-        <span class='card-desc'>${esc(o.perk)}</span><span class='origin-facts'><span><b>本命病菌</b>${esc(gus.map(g => g.name).join('、'))}</span><span><b>新鲜稀菇</b>${esc(herbs.join('、'))}</span><span class='burden'><b>口粮</b>${esc(feeds.join('、'))}</span></span></button>`;
+      const [name, grade] = o.name.split(' · ');
+      const [difficulty, approach] = o.tag.split(' · ');
+      return `<article class='fate-entry'>
+        <button class='fate-choice' data-pick-origin='${esc(o.id)}' aria-label='${esc(o.name)}，以此身世入世'>
+          <canvas class='fate-object' width='180' height='180' data-blockprint='${esc(o.id)}' aria-hidden='true'></canvas>
+          <span class='fate-identity'><strong>${esc(name)}</strong><span>${esc(gus.map(g => g.name).join('、'))} · ${esc(approach)}</span></span>
+          <span class='fate-enter'>入世 <i aria-hidden='true'>→</i></span>
+        </button>
+        <details class='fate-dossier'><summary><span>${esc(difficulty)} · ${esc(grade)} · ${o.stones} 元石</span><span class='fate-read'>命笺</span></summary>
+          <p>${esc(o.perk)}</p><dl><dt>新鲜稀菇</dt><dd>${esc(herbs.join('、'))}</dd><dt>口粮</dt><dd>${esc(feeds.join('、'))}</dd></dl>
+        </details></article>`;
     }).join('');
-    hydrateArt(el('originModal'));
+    window.ShadowPlay.inkIcons(el('originGrid'));
     showLayer('originModal', 'originHeading');
     el('originModal').scrollTop = 0;
   }
@@ -749,7 +765,7 @@
   }
 
   // ==================== 实验图鉴（发现式《菌道实验录》+ 稀菇 + 百菌！） ====================
-  function openCodexModal() {
+  function openCodexModal(page = 'herbs') {
     const disc = state.discoveredReactions || [];
     const rxCards = D.CROSS_REACTIONS.map(rx => {
       const known = disc.includes(rx.id);
@@ -760,10 +776,20 @@
     }).join('');
     const owned = new Set(state.guBag.map(g => g.id));
     const allHerbs = Object.values(D.RARE_HERBS);
-    const herbCards = allHerbs.map(h => `<article class='item-card' style='--accent:${D.PATHS[h.path].color}'><div class='specimen-head'>${renderArtBox(h.artKey, h.name.slice(0, 2))}<div><span class='rank-line'>${rankText(h.rank)}稀世奇菇 · 保鲜 ${h.freshDays} 日</span><h4 class='card-title'>${esc(h.name)}</h4>${pathPill(h.path)}</div></div><p class='card-desc'>${esc(h.desc)}</p></article>`).join('');
+    const herbCards = allHerbs.map(h => `<article class='herb-plate'>
+      <div class='herb-study'><img data-art='${esc(h.artKey)}' alt=''/><span class='herb-school'>${esc(D.PATHS[h.path].short)}</span></div>
+      <div class='herb-caption'><small>${esc(rankText(h.rank))} · 保鲜 ${h.freshDays} 日</small><h3>${esc(h.name)}</h3><p>${esc(h.desc)}</p></div>
+      </article>`).join('');
     const allGu = Object.values(D.MUSHROOMS);
     const guCards = allGu.map(m => `<article class='item-card ${m.mutated ? 'mutated' : ''} ${m.rank >= 6 ? 'immortal' : ''} ${owned.has(m.id) ? 'equipped' : ''}' style='--accent:${D.PATHS[m.path].color}'><div class='specimen-head'>${renderArtBox(m.artKey, m.name.slice(0, 2))}<div><span class='rank-line'>${rankText(m.rank)} · ${esc(m.role)} · ${D.PATHS[m.path].short}</span><h4 class='card-title'>${esc(m.name)}</h4><div class='cluster'>${owned.has(m.id) ? pill('持有', 'rot') : ''}${m.isKeystone ? pill('规则改写核', 'blood') : ''}${m.isPurifier ? pill('提纯破壁', 'gold') : ''}</div></div></div><p class='card-desc'>${esc(m.desc)}</p></article>`).join('');
-    openModal('实验图鉴', `《菌道实验录》已自行悟出 ${disc.length}/${D.CROSS_REACTIONS.length} 条跨道反应 · 百菌收录 ${owned.size}/${allGu.length}`, `${heading('《菌道实验录》· 十大跨道病菌变异反应（盲试撞出自动点亮！）', `${disc.length}/${D.CROSS_REACTIONS.length}`)}<div class='grid-2'>${rxCards}</div>${heading('稀世奇菇（带保鲜期引菌植物）', `${allHerbs.length} 种`)}<div class='grid-3'>${herbCards}</div>${heading('百菌名录（攻伐 / 提纯 / 七大功能 / 天选规则核）', `${owned.size}/${allGu.length}`)}<div class='grid-3'>${guCards}</div>`, 'codex');
+    const sections = [
+      ['herbs', '稀世奇菇', allHerbs.length, `<div class='herb-plates'>${herbCards}</div>`],
+      ['strains', '百菌名录', `${owned.size}/${allGu.length}`, `<div class='grid-3'>${guCards}</div>`],
+      ['reactions', '菌变实验录', `${disc.length}/${D.CROSS_REACTIONS.length}`, `<div class='grid-2'>${rxCards}</div>`]
+    ];
+    const nav = sections.map(([id, label, count]) => `<button type='button' data-codex-page='${id}' aria-pressed='${id === page}'>${label}<small>${count}</small></button>`).join('');
+    const section = sections.find(([id]) => id === page);
+    openModal('本草图鉴', `五域采得的奇菇、所养病菌与斗法中参悟的菌变。`, `<div class='codex-nav' role='group' aria-label='图鉴分类'>${nav}</div>${section[3]}`, 'codex');
   }
 
   // ==================== 坊市 / 鬼市（含新鲜稀菇跨域暴利跑商 + 苦力防死档 + 鬼市血债契！） ====================
@@ -1495,6 +1521,11 @@
     if (!t || t.disabled) return;
     const d = t.dataset;
     if (currentModalKind === 'town') { handleTown(d); return; }
+    if (d.codexPage) {
+      openCodexModal(d.codexPage);
+      el('modalBody').querySelector('[data-codex-page][aria-pressed="true"]').focus({ preventScroll: true });
+      return;
+    }
     if (d.apTab) { openApertureModal(d.apTab); return; }
     if (d.goWall) { openApertureModal('wall'); return; }
     if (d.goDummy) { const dm = D.TRAINING_DUMMIES[0]; closeModal(); startBattle(dm, {}); return; }
@@ -1703,10 +1734,25 @@
 
   let lastTs = performance.now();
   let uiSyncTimer = 0;
+  let lastCoverFrame = -1;
+  const stillCover = window.matchMedia('(prefers-reduced-motion: reduce)');
   function frame(ts) {
     const dt = Math.min(0.06, (ts - lastTs) / 1000);
     lastTs = ts;
     worldTime += dt;
+    if (!el('originModal').classList.contains('hidden')) {
+      const cover = el('originPortrait');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const width = Math.round(cover.clientWidth * dpr), height = Math.round(cover.clientHeight * dpr);
+      const resized = cover.width !== width || cover.height !== height;
+      if (resized) { cover.width = width; cover.height = height; }
+      if (resized || lastCoverFrame < 0 || (!stillCover.matches && ts - lastCoverFrame >= 32)) {
+        window.ShadowPlay.cover(cover, stillCover.matches ? 0 : worldTime);
+        lastCoverFrame = ts;
+      }
+      requestAnimationFrame(frame);
+      return;
+    }
     if (activeBattle) {
       if (!activeBattle.done) {
         const prevPhase = activeBattle.phase;

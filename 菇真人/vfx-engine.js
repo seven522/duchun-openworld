@@ -47,9 +47,11 @@
       companion.paired = true;
       return;
     }
+    const puppet = root.ShadowPlay?.uses(session);
+    const impact = impactTimes[path] + (puppet ? .12 : 0);
     const cast = {
       kind, path, source, target, age: 0, elapsed: 0, paired: false,
-      impact: impactTimes[path], life: accented(kind) ? 1.12 : kind === 'wave' ? 1.05 : 0.94,
+      impact, release: impact * (puppet ? .45 : .28), life: accented(kind) ? 1.12 : kind === 'wave' ? 1.05 : 0.94,
       seed: (++s.serial * 0.61803398875) % 1
     };
     if (s.casts.length === 24) s.casts.shift();
@@ -68,7 +70,7 @@
       const afterContact = Math.max(0, cast.elapsed - cast.impact);
       cast.age = cast.elapsed - Math.min(hold, afterContact) * 0.84;
       if (cast.kind !== 'wave' && cast.kind !== 'backlash' && cast.age < cast.life) {
-        const release = cast.impact * 0.28;
+        const release = cast.release;
         if (previous < release && cast.age >= release && cast.age < cast.impact) {
           root.GzrAudio?.spellPhase?.(cast.path, 'launch', accented(cast.kind));
         }
@@ -362,10 +364,33 @@
     });
   }
 
+  function renderDuelFloats(g, floats) {
+    const rows = [0, 0];
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i];
+      if (f.delay > 0 || f.life <= 0) continue;
+      const side = f.x < W / 2 ? 0 : 1;
+      if (rows[side] >= 3) continue;
+      const text = String(f.text || '');
+      const change = text.match(/[+-]\d+/);
+      const label = change ? change[0] + (text.includes('盾') || text.includes('骨甲') ? ' 护甲' : text.includes('真元') ? ' 元' : '')
+        : /闪避|挡杀|护壳崩碎/.exec(text)?.[0];
+      if (!label) continue;
+      const age = Math.max(0, f.maxLife - f.life);
+      const x = side ? 595 : 199;
+      const y = (side ? 107 : 119) - 12 * Math.min(1, age * 3) - rows[side]++ * 17;
+      g.globalAlpha = Math.min(1, f.life * 4);
+      g.font = 'bold 16px "Microsoft YaHei", sans-serif'; g.textAlign = 'center';
+      g.fillStyle = f.color || '#fff6da'; g.strokeStyle = '#20382e'; g.lineWidth = 2.5;
+      g.strokeText(label, x, y); g.fillText(label, x, y);
+    }
+  }
+
   function renderSpringFloats(g, session) {
     if (!Array.isArray(session?.floats)) return;
     paint(g, () => {
       if (!g.fillText) return;
+      if (session.opts?.minimalHud) return renderDuelFloats(g, session.floats);
       for (const f of session.floats) {
         if (!f || f.delay > 0) continue;
         const duration = Math.max(0.001, finite(f.maxLife, finite(f.duration, 1)));
@@ -420,6 +445,6 @@
     });
   }
 
-  root.GzrVfx = { cueCast, stepBattleVfx, getPendingImpactDelay, getActorTransform, renderBattleBackFx,
+  root.GzrVfx = { cueCast, stepBattleVfx, getPendingImpactDelay, getActorTransform, getCasts: session => stateOf(session).casts, renderBattleBackFx,
     renderBattleFrontFx, renderSpringFloats, renderWorldWaypoint, renderWorldAtmosphere };
 })();

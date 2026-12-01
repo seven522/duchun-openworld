@@ -1,4 +1,4 @@
-"""Bundle D:/疯狂病毒/菇真人/ (including unified Phase 2 artwork) into standalone 菇真人试玩.html."""
+"""Build offline editions of the world game and the mountain-gate duel."""
 from pathlib import Path
 import base64
 import json
@@ -13,6 +13,10 @@ JS_ORDER = [
     "systems.js",
     "audio.js",
     "combat-spells.js",
+    "shadow-stage.js",
+    "shadow-hero.js",
+    "shadow-toad.js",
+    "shadow-play.js",
     "vfx-engine.js",
     "battle-engine.js",
     "world-sim.js",
@@ -40,25 +44,34 @@ def collect_assets() -> dict:
     return assets
 
 
-def build():
-    html = read_text(ROOT / "index.html")
-    css = read_text(ROOT / "style.css")
-    assets = collect_assets()
-
-    html = html.replace('<link rel="stylesheet" href="style.css" />', f"<style>\n{css}\n</style>")
-
+def bundle(html, out, scripts, assets):
     scripts_block = []
     if assets:
         scripts_block.append(f"<script>window.GzrAssets = {json.dumps(assets, ensure_ascii=False)};</script>")
-    for name in JS_ORDER:
+    for name in scripts:
         tag = f'<script src="{name}"></script>'
         assert tag in html, f"Missing script tag {tag}"
-        html = html.replace(tag, "")
+        html = html.replace("  " + tag, "").replace(tag, "")
         scripts_block.append(f"<script>\n/* === {name} === */\n{read_text(ROOT / name)}\n</script>")
 
     html = html.replace("</body>", "\n".join(scripts_block) + "\n</body>")
-    OUT.write_text(html, encoding="utf-8")
-    print(f"Built {OUT} ({OUT.stat().st_size:,} bytes, {len(assets)} embedded images)")
+    out.write_text(html, encoding="utf-8")
+    print(f"Built {out} ({out.stat().st_size:,} bytes, {len(assets)} embedded images)")
+
+
+def build():
+    assets = collect_assets()
+    html = read_text(ROOT / "index.html")
+    for name in ("style.css", "world-art.css", "herbarium.css"):
+        tag = f'<link rel="stylesheet" href="{name}" />'
+        assert tag in html, f"Missing stylesheet {name}"
+        html = html.replace(tag, f"<style>\n{read_text(ROOT / name)}\n</style>")
+    bundle(html, OUT, JS_ORDER, assets)
+
+    duel_scripts = [name for name in JS_ORDER if name not in {"art-renderer.js", "map-renderer.js", "combat-spells.js", "app.js"}]
+    duel = read_text(ROOT / "mire-duel.html")
+    duel = duel.replace('<link rel="stylesheet" href="shadow-duel.css" />', f"<style>\n{read_text(ROOT / 'shadow-duel.css')}\n</style>")
+    bundle(duel, ROOT.parent / "菇真人·山门试剑.html", [*duel_scripts, "mire-duel.js"], {})
 
 
 if __name__ == "__main__":

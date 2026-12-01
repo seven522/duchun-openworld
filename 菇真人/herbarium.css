@@ -1,0 +1,151 @@
+/* The opening spread and the specimen plates share the same uncoated paper. */
+#originModal {
+  --leaf: #262a23;
+  --leaf-ink: #f4dbab;
+  --leaf-muted: #cecbb2;
+  --leaf-rule: #626550;
+  --cinnabar: #973f2d;
+  display: block;
+  padding: 0;
+  background: var(--leaf);
+  color: var(--leaf-ink);
+  backdrop-filter: none;
+  scrollbar-color: #9eaa98 var(--leaf);
+}
+.entry-spread {
+  width: 100%;
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.27fr) minmax(405px, .91fr);
+  background: var(--leaf);
+}
+.entry-cover {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  align-self: start;
+  overflow: hidden;
+  isolation: isolate;
+  background: #d9dcca;
+}
+.entry-cover canvas { width: 100%; height: 100%; display: block; }
+.entry-titling {
+  position: absolute;
+  inset: clamp(30px, 6vh, 74px) auto auto clamp(24px, 3.8vw, 76px);
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(7px, 1vw, 17px);
+  color: #ffe6ac;
+  background: #272921;
+  border-top: 4px solid #bb5436;
+  padding: .8em .55em 1.25em;
+  clip-path: polygon(0 0,100% 0,100% 96%,78% 99%,61% 96%,35% 100%,0 97%);
+}
+.entry-titling h1 {
+  writing-mode: vertical-rl;
+  font: 600 clamp(68px, 6.8vw, 122px)/1.02 var(--brush);
+  letter-spacing: .025em;
+}
+.entry-colophon { display: grid; justify-items: center; gap: 16px; padding-top: .55em; }
+.entry-colophon > span { writing-mode: vertical-rl; font: 16px/1 var(--serif); letter-spacing: .28em; }
+.entry-colophon b,.entry-stamp {
+  color: #fbefdb; background: var(--cinnabar); border: 1px solid #853d30;
+  box-shadow: inset 0 0 0 1px #f3e5c9; font: 600 13px/1 var(--serif);
+  padding: 3px; width: max-content;
+}
+.entry-colophon b { transform: rotate(-3deg); }
+.entry-verse {
+  position: absolute; bottom: clamp(16px, 4.2vh, 52px); left: clamp(22px, 3.6vw, 72px);
+  color: #f2eedc; margin: 0; font: 16px/1.5 var(--serif); letter-spacing: .16em;
+  text-shadow: 0 1px 5px #122f2b;
+}
+.fate-leaf {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(36px, 7vh, 90px) clamp(30px, 4.5vw, 94px);
+  box-shadow: inset 1px 0 #959c82;
+  background: linear-gradient(90deg,#c2c4ab36,transparent 4%), var(--leaf);
+}
+.fate-heading { position: relative; padding-bottom: clamp(16px, 2.5vh, 32px); }
+.fate-heading h2 { font: 600 clamp(32px, 3.1vw, 56px)/1.2 var(--serif); letter-spacing: .08em; }
+.fate-heading p { margin-top: 10px; color: var(--leaf-muted); font: 14px/1.65 var(--serif); letter-spacing: .06em; }
+.entry-stamp { float: right; writing-mode: vertical-rl; letter-spacing: .18em; font-size: 14px; padding: 6px 4px 4px; margin-top: 6px; }
+.fate-register { border-top: 2px solid #be955b; }
+.fate-entry { padding: 8px 0 10px; border-bottom: 1px solid var(--leaf-rule); }
+.fate-choice {
+  --spot: clamp(68px, 6vw, 100px);
+  width: 100%; display: grid; grid-template-columns: var(--spot) 1fr auto; align-items: center;
+  gap: clamp(10px, 1.25vw, 23px); border: 0; background: transparent; border-radius: 0;
+  padding: 0 2px; text-align: left; color: var(--leaf-ink);
+}
+.fate-choice:hover:not(:disabled), .fate-choice:focus-visible { color: #fff0c9; background: #404336; }
+.fate-choice:focus-visible,.fate-dossier summary:focus-visible { outline: 2px solid #905039; outline-offset: 2px; }
+.fate-object { display: block; width: var(--spot); height: auto; aspect-ratio: 1; }
+.fate-identity { min-width: 0; display: grid; gap: 6px; }
+.fate-identity strong { font: 600 clamp(22px, 1.85vw, 33px)/1.15 var(--serif); letter-spacing: .055em; }
+.fate-identity > span { color: var(--leaf-muted); font: 12px/1.5 var(--sans); }
+.fate-enter { color: #e2bb81; white-space: nowrap; font: 13px var(--serif); }
+.fate-enter i { margin-left: 2px; font: normal 18px Georgia,serif; }
+.fate-dossier { margin: 1px 2px 0 calc(clamp(68px, 6vw, 100px) + clamp(10px, 1.25vw, 23px) + 2px); }
+.fate-dossier summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font: 11px/1.65 var(--sans); color: #bec3ac; }
+.fate-dossier summary::-webkit-details-marker { display: none; }
+.fate-dossier summary:hover { color: #efbb8b; }
+.fate-read { color: #d6b181; white-space: nowrap; }
+.fate-read::after { content: '＋'; margin-left: 4px; }
+.fate-dossier[open] .fate-read::after { content: '－'; }
+.fate-dossier p,.fate-dossier dl { font: 13px/1.65 var(--sans); margin: 7px 0; }
+.fate-dossier dl { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; }
+.fate-dossier dt { color: var(--leaf-muted); }
+.fate-dossier dd { margin: 0; }
+
+.codex-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; border-bottom: 1px solid #8b9a86; margin-bottom: 16px; }
+#modalBody .codex-nav button {
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none;
+  padding: 5px 2px 9px; color: #dae3d5; font: 600 16px/1.6 var(--serif);
+}
+#modalBody .codex-nav button[aria-pressed=true] { color: #ffdcad; border-color: #e7a87e; }
+#modalBody .codex-nav button:hover { color: #fff0d4; }
+.codex-nav small { margin-left: .45em; color: #b9caba; font: 11px var(--sans); }
+.herb-plates { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: clamp(11px,1.1vw,18px); padding: 2px 1px; }
+.herb-plate { position: relative; min-width: 0; overflow: hidden; border: 1px solid #b9bca9; background: #f5f1e4; color: #213d36; }
+.herb-study { position: relative; background: #f2edde; }
+.herb-study img { display: block; width: 100%; height: clamp(120px, 13vw, 176px); object-fit: contain; mix-blend-mode: multiply; }
+.herb-school { position: absolute; top: 9px; left: 8px; color: #7f4234; font: 11px var(--serif); writing-mode: vertical-rl; letter-spacing: .15em; border: 1px solid #ae8068; padding: 4px 2px; background: #f5f0dfdc; }
+.herb-caption { padding: 11px 13px 15px; border-top: 1px solid #c5c4ae; }
+.herb-caption small { font: 11px var(--sans); color: #586958; }
+.herb-caption h3 { margin: 5px 0 7px; font: 600 clamp(18px, 1.35vw, 22px)/1.35 var(--serif); letter-spacing: .045em; }
+.herb-caption p { color: #47594e; font: 12px/1.65 var(--sans); }
+@media (max-width: 920px) {
+  .fate-leaf { padding-inline: 25px; }
+  .fate-choice { --spot: 64px; gap: 10px; }
+  .fate-dossier { margin-left: 76px; }
+  .herb-plates { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 700px) {
+  .entry-spread { display: block; }
+  .entry-cover { position: relative; height: clamp(270px, 69vw, 405px); }
+  .entry-titling { inset: 15px auto auto 16px; gap: 4px; }
+  .entry-titling h1 { font-size: clamp(48px, 12.2vw, 74px); }
+  .entry-colophon { gap: 7px; }
+  .entry-colophon > span { font-size: 12px; }
+  .entry-colophon b { font-size: 10px; }
+  .entry-verse { bottom: 12px; left: 19px; font-size: 11px; }
+  .fate-leaf { padding: 23px clamp(17px,5vw,38px) 33px; box-shadow: inset 0 1px #a8ad98; }
+  .fate-heading { padding-bottom: 12px; }
+  .fate-heading h2 { font-size: 30px; }
+  .fate-heading p { margin-top: 4px; font-size: 12px; }
+  .fate-entry { padding: 4px 0 7px; }
+  .fate-choice { --spot: 57px; }
+  .fate-dossier { margin-left: 69px; }
+  .fate-dossier summary { min-height: 24px; align-items: center; }
+  .herb-plates { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  .herb-caption { padding: 8px; }
+  #modalBody .codex-nav { gap: 4px 10px; }
+  #modalBody .codex-nav button { font-size: 13px; }
+}
+@media (max-height: 660px) and (min-width:701px) {
+  .fate-leaf { padding-block: 18px; }
+  .fate-entry { padding-block: 3px 6px; }
+  .fate-choice { --spot: 53px; }
+  .fate-dossier { margin-left: calc(55px + clamp(10px,1.25vw,23px)); }
+}

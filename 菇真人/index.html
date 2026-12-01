@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#171b16" />
+  <meta name="theme-color" content="#203b37" />
   <title>菇真人 · 菌道苍生</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="world-art.css" />
+  <link rel="stylesheet" href="herbarium.css" />
 </head>
 <body>
   <div id="app">
@@ -62,9 +64,16 @@
       </div>
     </section>
     <section id="originModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="originHeading">
-      <div class="origin-scroll engraved">
-        <header class="origin-cover"><svg class="cover-etch" aria-hidden="true"><use href="#ink-gu"/></svg><img id="originPortrait" data-art="hero_stage1" alt="手执孢瓶的寒门菌修" /><div class="cover-shade"></div><div class="cover-title"><h1>菇真人</h1><div class="cover-col"><span class="cover-sub">菌道苍生</span><span class="seal">菇引<br/>万菌</span></div></div><p class="cover-verse">稀菇引百菌<br/><span>病菌铸真身</span></p></header>
-        <div class="origin-leaves"><header class="origin-heading"><div class="rule-label"><span></span>开卷<span></span></div><h2 id="originHeading" tabindex="-1">身世抉择</h2><p>择一封命笺，定初入菌道之资。</p></header><div id="originGrid" class="origin-grid"></div></div>
+      <div class="entry-spread">
+        <header class="entry-cover">
+          <canvas id="originPortrait" width="780" height="680" role="img" aria-label="灯幕上的沈晦，腰悬孢瓶，立于山门桥前"></canvas>
+          <div class="entry-titling"><h1>菇真人</h1><div class="entry-colophon"><span>菌道苍生</span><b aria-hidden="true">菇引<br/>万菌</b></div></div>
+          <p class="entry-verse">稀菇引百菌，病菌铸真身。</p>
+        </header>
+        <div class="fate-leaf">
+          <header class="fate-heading"><span class="entry-stamp" aria-hidden="true">开卷</span><h2 id="originHeading" tabindex="-1">择身入世</h2><p>择一封命笺，定初入菌道之资。</p></header>
+          <div id="originGrid" class="fate-register"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -73,6 +82,10 @@
   <script src="systems.js"></script>
   <script src="audio.js"></script>
   <script src="combat-spells.js"></script>
+  <script src="shadow-stage.js"></script>
+  <script src="shadow-hero.js"></script>
+  <script src="shadow-toad.js"></script>
+  <script src="shadow-play.js"></script>
   <script src="vfx-engine.js"></script>
   <script src="battle-engine.js"></script>
   <script src="world-sim.js"></script>

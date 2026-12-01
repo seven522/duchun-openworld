@@ -1,0 +1,238 @@
+/* The map furniture uses the dark cloth of a field journal. Its loose leaves
+   use a light ink palette, including the individual specimen labels. */
+:is(#topHud, #questBar, #miniLogBox, #bottomDock, #mainModal, #battleModal, #toastStack) {
+  --ink: #f6efdc;
+  --ink-dim: #c7cfc2;
+  --gold: #e4c68a;
+  --rot: #a6d5b8;
+  --blood: #ffb4a1;
+  --bone: #e7debc;
+  --border: #71827a80;
+  --border-hi: #b8a078;
+  --cloth: #203b38;
+  --paper: var(--fiber), linear-gradient(115deg, #253c37, #1e322f);
+  --leaf: var(--fiber), linear-gradient(108deg, #f3eedb, #e7e1c9);
+  --lift: 0 3px 10px #142c2730;
+  color: var(--ink);
+}
+
+/* The empty span between the two kits remains part of the clickable map. */
+#topHud {
+  inset: 14px 17px auto;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+#topHud::after { content: none; }
+#topHud .hud-left,
+#topHud .hud-right {
+  width: auto;
+  flex: 0 1 auto;
+  padding: 9px 13px;
+  pointer-events: auto;
+  background: var(--paper);
+  border: 1px solid #8c9179;
+  box-shadow: inset 0 2px #a6a18670, var(--lift);
+}
+#topHud .hud-left { border-left: 3px solid #bd8e73; }
+#topHud .hud-right { padding-block: 8px; align-self: flex-start; }
+#heroThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 2px;
+  border-color: #b0a485;
+  background: conic-gradient(from 180deg, #bc756a var(--ring), #a7aa8e 0, #716950);
+}
+#heroThumb img { border-radius: 1px; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
+#topHud .hero-title-row strong { color: #faf0d7; font-weight: 600; letter-spacing: .08em; }
+#topHud .region-name { border-left: 1px solid #728476; padding-left: 8px; }
+#topHud .stat-chip:first-child { padding-left: 0; border: 0; }
+#topHud .stat-chip strong { color: #f0e5c8; font-size: 13px; }
+#topHud .stat-chip span { color: #c0c9b6; }
+#topHud .hud-controls button,
+#miniLogBox button {
+  background: #304843;
+  border: 1px solid #75877b;
+  color: #f5efdb;
+}
+#topHud .hud-controls button { min-width: 36px; min-height: 32px; padding-inline: 8px; }
+#topHud .mini-bar .track { height: 3px; }
+:is(#topHud, #battleModal) .fill-hp { background: linear-gradient(90deg, #799b8b, #acd4b7); }
+:is(#topHud, #battleModal) .fill-enemy { background: linear-gradient(90deg, #ac6758, #dda18a); }
+:is(#topHud, #battleModal) .fill-exp { background: linear-gradient(90deg, #a28d60, #ddc18a); }
+
+#questBar {
+  --ink: #233c34;
+  --ink-dim: #4e5b50;
+  --gold: #775236;
+  left: 17px;
+  width: min(287px, calc(100vw - 34px));
+  padding: 10px 13px 7px;
+  background: var(--leaf);
+  color: var(--ink);
+  border: 1px solid #abac91;
+  border-left: 3px solid #678d79;
+  box-shadow: var(--lift);
+}
+#questBar.ready { border-color: #ada589; border-left: 3px solid #a7503f; box-shadow: var(--lift); }
+#questBar .quest-title { font-size: 16px; line-height: 1.5; white-space: normal; }
+#questBar .quest-kicker { font-size: 11px; color: #695d47; letter-spacing: .06em; }
+#questBar .quest-fold { margin-top: 3px; width: 100%; }
+#questBar .quest-fold summary { width: max-content; gap: 6px; min-height: 24px; color: #42594d; }
+#questBar button {
+  min-width: 42px; min-height: 34px;
+  flex: none; padding-inline: 8px; white-space: nowrap;
+  font: 600 13px var(--serif);
+  color: #fff2d7; background: #315b4a; border: 1px solid #39594b;
+}
+#questBar.ready button { background: #924b3a; border-color: #85412f; }
+#questBar button:hover { color: white; box-shadow: 0 0 0 2px #5f716c45; }
+#miniLogBox { right: 17px; background: var(--paper); border: 1px solid #8b9682; box-shadow: var(--lift); }
+#miniLogBox summary { min-height: 38px; padding-inline: 14px; color: #f5edcf; }
+#miniLogBox .note-body { border-color: #687b70; }
+#miniLogBox .log-line { border-color: #879581; }
+#bottomDock {
+  bottom: max(13px, env(safe-area-inset-bottom));
+  padding: 3px;
+  gap: 0;
+  background: var(--cloth);
+  border: 1px solid #829886;
+  box-shadow: inset 0 0 0 2px #c0b99e58, var(--lift);
+}
+#bottomDock .dock-btn {
+  min-height: 44px; width: clamp(98px, 10vw, 135px);
+  display: flex; flex-direction: row; gap: 9px;
+  color: #f3ebd5;
+  background: transparent;
+  border: 0; border-radius: 0;
+}
+#bottomDock .dock-btn + .dock-btn { border-left: 1px solid #85958570; }
+#bottomDock .dock-btn svg { width: 24px; height: 24px; color: #bdd0b6; }
+#bottomDock .dock-btn strong { letter-spacing: .14em; }
+#bottomDock .dock-btn:hover,
+#bottomDock .dock-btn:focus-visible { transform: none; background: #3e5950; box-shadow: inset 0 -2px #d0b481; }
+
+:is(#mainModal, #battleModal) { background: #142824ba; backdrop-filter: blur(3px); }
+:is(#mainModal, #battleModal) .modal-card {
+  border: 1px solid #9d9d82;
+  background: var(--paper);
+  box-shadow: 0 18px 60px #152a2570;
+}
+:is(#mainModal, #battleModal) .modal-card::after { content: none; }
+:is(#mainModal, #battleModal) .modal-head {
+  color: #263e34; background: var(--leaf);
+  padding-block: 16px; border-bottom: 2px solid #9b9071;
+}
+:is(#mainModal, #battleModal) .modal-head::after { content: none; }
+:is(#mainModal, #battleModal) .modal-head h2 {
+  padding-left: 12px; border-left: 4px solid #9e513d;
+  line-height: 1.15; letter-spacing: .12em;
+}
+#mainModal .modal-sub { color: #536054; padding-left: 16px; }
+:is(#mainModal, #battleModal) .modal-head button {
+  color: #29463b; background: #f6f0dc;
+  border: 1px solid #9ca38a; min-height: 33px;
+}
+:is(#mainModal, #battleModal) .modal-head button:hover { background: #fff9e8; color: #20372e; }
+:is(#mainModal, #battleModal) .modal-head kbd { color: #665b4d; }
+#battleModal .battle-head .danger { color: #864130; border-color: #ae7663; }
+#battleModal .battle-head .pill { color: #59482a; border-color: #ac996f; background: #e4dabc; }
+#mainModal .book-heading { color: #e8d6a7; font-weight: 600; letter-spacing: .06em; }
+#mainModal .book-heading::after { height: 1px; background: #788b77; clip-path: none; }
+:is(#mainModal, #battleModal) :is(.section-bar, .vol-folio, .array-desk, .atlas-page, .b-side) {
+  background: var(--fiber), #2c4139;
+}
+#mainModal :is(.tabs-row, .diag-bar) { background: #1b302c; border: 1px solid #5e736777; }
+#mainModal .tabs-row { padding: 4px; gap: 4px; }
+#mainModal .tabs-row button { background: transparent; border-color: transparent; color: #e1e5d6; }
+#mainModal .tabs-row button:hover { border-color: #a6b299; color: #fff5dc; }
+#mainModal .tabs-row button.active { background: #dde1cb; border-color: #c1c7b0; color: #213d36; }
+#mainModal .ledger-chip { border: 0; border-left: 2px solid #97a58c; background: #1d322e; }
+#mainModal .chapter-mini.locked { opacity: 1; border-color: #6b796962; background: #253830; }
+#mainModal .chapter-mini.ready { border-color: #b29e74; background: #30473c; box-shadow: inset 2px 0 #ccb37c; }
+
+/* Full-color illustrations are mounted on light stock. Local semantic colors
+   keep the five fungal schools legible on that stock. */
+#mainModal :is(.aperture-front, .item-card:has(.specimen-head), .rx-card) {
+  --ink: #223b33;
+  --ink-dim: #47584c;
+  --gold: #72582a;
+  --rot: #285f47;
+  --blood: #904735;
+  --bone: #655536;
+  --thunder: #3a5977;
+  --illusion: #714b71;
+  background: var(--leaf); color: var(--ink);
+  border: 1px solid #96a38c;
+}
+#mainModal .item-card:has(.specimen-head) {
+  border-top: 3px solid color-mix(in srgb, var(--accent, #648675) 62%, #405044);
+}
+#mainModal .item-card:has(.specimen-head).equipped { box-shadow: inset 2px 0 #688d73; }
+#mainModal .item-card:has(.specimen-head).withered { border-bottom: 2px solid #9f5143; }
+#mainModal .rx-card.undiscovered { opacity: 1; border-style: dashed; background: #d9decb; }
+#mainModal .rx-card.discovered { border-left: 3px solid #a75e45; }
+#mainModal :is(.aperture-front, .item-card:has(.specimen-head), .rx-card) .pill {
+  color: var(--ink-dim); background: #ffffff24; border-color: currentColor;
+}
+#mainModal :is(.aperture-front, .item-card:has(.specimen-head), .rx-card) :is(.pill-gold, .pill-meta) { color: var(--gold); }
+#mainModal :is(.aperture-front, .item-card:has(.specimen-head), .rx-card) .pill-blood { color: var(--blood); }
+#mainModal :is(.aperture-front, .item-card:has(.specimen-head), .rx-card) .pill-rot { color: var(--rot); }
+#mainModal :is(.aperture-front, .item-card:has(.specimen-head)) .pill-illusion { color: var(--illusion); }
+#mainModal .item-card:has(.specimen-head) .pill-thunder { color: var(--thunder); }
+#mainModal :is(.aperture-front, .item-card:has(.specimen-head)) .rank-line {
+  color: color-mix(in srgb, var(--accent, #74805a) 28%, #334734);
+}
+/* The inventory writes its rarity color inline for the dark edition. */
+#mainModal .item-card .specimen-head .rank-line[style] {
+  color: color-mix(in srgb, var(--accent, #74805a) 28%, #334734) !important;
+}
+#mainModal .aperture-front .art-box { width: clamp(86px, 10vw, 120px); }
+#mainModal .aperture-front .rank-line { font: 600 clamp(15px, 1.6vw, 20px)/1.4 var(--serif); letter-spacing: .04em; }
+#mainModal .item-card:has(.specimen-head) .card-lore { color: #596254; }
+#mainModal :is(.aperture-front, .item-card:has(.specimen-head)) button { background: #315345; border-color: #4e6f5d; color: #fff1d6; }
+#mainModal :is(.aperture-front, .item-card:has(.specimen-head)) button.gold { background: #745a34; }
+#mainModal :is(.aperture-front, .item-card:has(.specimen-head)) button.danger { background: #864838; }
+#mainModal :is(.aperture-front, .specimen-head) .art-box {
+  border: 1px solid #86947c;
+  outline: 1px solid #fff8e6; outline-offset: -3px;
+}
+#mainModal .specimen-head .card-title { letter-spacing: .065em; font-size: 18px; }
+#battleModal .battle-stage-wrap canvas { border: 1px solid #8e9b81; }
+#battleModal .skill-btn:not(:disabled, .overdrive, .killer) { background: #304a40; }
+#toastStack { top: auto; bottom: var(--dock-space); }
+#toastStack .toast { border-left: 3px solid #c58d6d; background: #253d36; }
+
+@media (min-width: 801px) {
+  #mainModal .modal-body { padding-top: 20px; }
+}
+@media (max-width: 800px) {
+  #topHud { inset: 7px 8px auto; gap: 5px; }
+  #topHud .hud-left, #topHud .hud-right { padding: 6px 9px; }
+  #topHud .hud-right { gap: 0; }
+  #topHud .stat-chip { padding-inline: 6px; }
+  #questBar { left: 8px; }
+  #miniLogBox { right: 8px; }
+}
+@media (max-width: 630px) {
+  #topHud { display: grid; grid-template-columns: 1fr; gap: 0; }
+  #topHud .hud-left { gap: 9px; border-bottom: 0; padding: 6px 9px 7px; }
+  #heroThumb { width: 40px; height: 40px; }
+  #topHud .hud-right { flex-wrap: nowrap; border-top: 1px solid #7b90734a; padding: 3px 9px; }
+  #topHud .stat-chip { display: flex; align-items: baseline; gap: 4px; }
+  #topHud .stat-chip strong { font-size: 11px; }
+  #topHud .hud-controls { margin-left: auto; }
+  #topHud .hud-controls button { min-height: 29px; min-width: 32px; padding: 2px 6px; }
+  #questBar { width: min(252px, calc(100% - 16px)); padding: 7px 10px 4px; }
+  #questBar .quest-title { font-size: 14px; }
+  #bottomDock { width: min(356px, calc(100% - 16px)); bottom: max(7px, env(safe-area-inset-bottom)); }
+  #bottomDock .dock-btn { width: 100%; min-height: 41px; }
+  #bottomDock .dock-btn strong { font-size: 13px; }
+  :is(#mainModal, #battleModal) .modal-head { padding-block: 11px; gap: 5px; }
+  #mainModal .modal-sub { line-height: 1.45; margin-top: 4px; }
+  #mainModal .aperture-front .art-box { width: 74px; }
+  #mainModal .ledger-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

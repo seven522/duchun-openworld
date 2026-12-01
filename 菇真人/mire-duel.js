@@ -6,30 +6,15 @@
   const byId = id => document.getElementById(id);
   const field = byId('field'), records = byId('records');
   const buttons = [...document.querySelectorAll('button[data-act]')];
+  const moveButtons = buttons.filter(button => button.classList.contains('move'));
+  const target = byId('target'), castButton = byId('cast');
   const slots = ['rot', 'bone', 'volt'];
   const skills = ['toxic_umbrella', 'bone_lichen', 'volt_thread'];
   const effects = ['叠加腐斑', '震敌护身', '雷击破招'];
   const keys = { q: 'rot', w: 'bone', e: 'volt', z: 'fist', x: 'rest', ' ': 'end' };
-  const images = Object.create(null);
-  const files = {
-    duel_mire_court: 'jpg', duel_cultivator: 'png', duel_mire_toad: 'png', duel_spell_ink: 'png',
-    gu_toxic_umbrella: 'jpg', gu_bone_lichen: 'jpg', gu_volt_thread: 'jpg'
-  };
-  let session, lockUntil = 0, resultAt = Infinity, lastFrame = 0, loading = true;
-
-  function artSource(key) {
-    return window.GzrAssets?.[key] || 'assets/' + key + '.' + files[key];
-  }
-
-  function loadArt(key) {
-    return new Promise(resolve => {
-      const img = new Image();
-      images[key] = img;
-      img.onload = () => resolve(true);
-      img.onerror = () => resolve(false);
-      img.src = artSource(key);
-    });
-  }
+  let session, lockUntil = 0, resultAt = Infinity, lastFrame = 0;
+  let healthWaiting = false;
+  let selected = 'rot';
 
   function newFight() {
     // This world lives only for this encounter, including battle rule side effects.
@@ -37,10 +22,11 @@
     world.guBag = skills.map((id, i) => S.createGuInstance(id, { day: 1, hunger: 92, isVital: i === 0 }));
     world.equippedGu = world.guBag.map(gu => gu.uid);
     const toad = D.WILD_ENEMIES.find(enemy => enemy.id === 'w_mire_toad');
-    session = B.createSession(world, { ...toad, atk: 18 }, { hpScale: 2.25, minimalHud: true });
+    session = B.createSession(world, { ...toad, atk: 18 }, { hpScale: 2.25, minimalHud: true, shadowPlay: true });
     lockUntil = 0; resultAt = Infinity;
+    selected = 'rot';
     byId('result').hidden = true;
-    byId('feedback').textContent = '每回合可出招两次，行动用尽后敌方还手。';
+    byId('feedback').textContent = '点菌谱换术，点菌蟾出招。每回合可行动两次。';
     syncHud();
   }
 
@@ -49,20 +35,32 @@
     byId(side + '-meter').style.width = Math.max(0, 100 * actor.hp / actor.maxHp) + '%';
   }
 
+  function syncHealth() {
+    healthWaiting = false;
+    for (const [side, role] of [['hero', 'hero'], ['foe', 'enemy']]) {
+      // Rules settle damage at cast time. Show the loss when the projectile lands.
+      if (window.GzrVfx.getPendingImpactDelay(session, role) > 0) healthWaiting = true;
+      else {
+        const actor = session[role];
+        if (byId(side + '-hp').textContent !== Math.ceil(actor.hp) + ' / ' + actor.maxHp) gauge(side, actor);
+      }
+    }
+  }
+
   function inputReady() {
-    return !loading && !session.done && session.phase === 'player' && session.hero.ap > 0 && session.time >= lockUntil;
+    return !session.done && session.phase === 'player' && session.hero.ap > 0 && session.time >= lockUntil;
   }
 
   function syncHud() {
     const { hero, enemy, phase, done } = session;
-    gauge('hero', hero); gauge('foe', enemy);
+    syncHealth();
     byId('ap').textContent = '◆'.repeat(hero.ap) + '◇'.repeat(Math.max(0, hero.maxAp - hero.ap));
     byId('ap').setAttribute('aria-label', hero.ap + ' 点可用');
     byId('mana').textContent = Math.floor(hero.essence) + ' / ' + hero.maxEssence;
     byId('armor').textContent = Math.ceil(hero.shield);
     byId('corrosion').textContent = Math.round(hero.corrosion) + '%';
     byId('round').textContent = '第 ' + session.turn + ' 合';
-    byId('phase').textContent = loading ? '备战' : done ? '战毕' : phase === 'player' ? '我方出手' : '敌方出手';
+    byId('phase').textContent = done ? '战毕' : phase === 'player' ? '我方出手' : '敌方出手';
     const intent = enemy.intent;
     byId('intent').textContent = done ? '交手已毕' : enemy.stunTurns > 0 ? '失衡，暂时无法行动' :
       enemy.essence < (intent?.essenceCost || 0) ? '真元将尽，扑击减弱' :
@@ -80,10 +78,23 @@
         const note = slot.cdLeft ? '冷却 ' + slot.cdLeft + ' 回合' : hero.essence < cost ? '缺真元' : effects[i];
         button.querySelector('small').textContent = note + ' · ' + cost + ' 元';
         button.title = slot.tpl.desc + ' 每次消耗 1 行动、' + cost + ' 真元。';
-        disabled ||= slot.cdLeft > 0 || hero.essence < cost || !S.canCommandGu(session.state, slot.inst).ok;
+        const unavailable = slot.cdLeft > 0 || hero.essence < cost || !S.canCommandGu(session.state, slot.inst).ok;
+        button.dataset.unavailable = String(unavailable);
+        disabled ||= unavailable;
       }
       button.disabled = disabled;
     }
+    let chosen = moveButtons.find(button => button.dataset.act === selected);
+    if (chosen.dataset.unavailable === 'true') {
+      chosen = moveButtons.find(button => button.dataset.unavailable === 'false') || chosen;
+      selected = chosen.dataset.act;
+    }
+    const spellName = chosen.querySelector('strong').textContent;
+    for (const button of moveButtons) button.setAttribute('aria-pressed', String(button === chosen));
+    target.disabled = castButton.disabled = chosen.disabled;
+    target.setAttribute('aria-label', '对腐背菌蟾施放' + spellName);
+    target.firstElementChild.textContent = '点蟾 · ' + spellName;
+    castButton.setAttribute('aria-label', '施放' + spellName);
     if (records.open) fillRecords();
   }
 
@@ -130,8 +141,9 @@
     if (session.done && !wasDone) resultAt = session.time + 1.05;
     if (session.phase !== oldPhase || session.turn !== oldTurn || wasDone !== session.done || beforeLock !== (session.time < lockUntil))
       syncHud();
+    else if (healthWaiting) syncHealth();
     if (resultAt !== Infinity && session.time >= resultAt) { resultAt = Infinity; showResult(); }
-    B.render(session, field, images);
+    B.render(session, field);
     requestAnimationFrame(frame);
   }
 
@@ -140,10 +152,23 @@
   document.addEventListener('keydown', event => {
     unlockSound();
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || records.open || !byId('result').hidden) return;
+    if (event.key === ' ' && event.target.closest?.('button')) return;
     const key = keys[event.key.toLowerCase()];
-    if (key) { event.preventDefault(); act(key); }
+    if (key) {
+      event.preventDefault();
+      const move = moveButtons.find(button => button.dataset.act === key);
+      if (move?.disabled) return;
+      if (move) selected = key;
+      act(key);
+    }
   });
-  buttons.forEach(button => button.addEventListener('click', () => act(button.dataset.act)));
+  buttons.forEach(button => button.addEventListener('click', () => {
+    if (!button.classList.contains('move')) return act(button.dataset.act);
+    selected = button.dataset.act;
+    byId('feedback').textContent = '已选' + button.querySelector('strong').textContent + '，点菌蟾或按施术。';
+    syncHud();
+  }));
+  target.onclick = castButton.onclick = () => act(selected);
   byId('sound').onclick = event => {
     const enabled = audio.toggle();
     event.currentTarget.textContent = enabled ? '音效开' : '音效关';
@@ -167,11 +192,6 @@
   }
   new ResizeObserver(resize).observe(field);
   newFight(); resize();
-  const pendingArt = Object.keys(files).map(loadArt);
-  window.GzrSpells.setAtlas(images.duel_spell_ink, 'source-over');
-  const artCache = window.GzrAssets;
-  const sheet = artCache?.duel_spell_ink || 'assets/duel_spell_ink.png';
-  document.documentElement.style.setProperty('--spell-sheet', 'url("' + sheet + '")');
-  Promise.all(pendingArt).then(() => { loading = false; syncHud(); });
+  window.ShadowPlay.inkIcons(document);
   requestAnimationFrame(frame);
 })();

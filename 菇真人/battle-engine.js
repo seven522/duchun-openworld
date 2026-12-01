@@ -1678,6 +1678,11 @@
     if (!g || !W || !H) return;
     const e = session.enemy, h = session.hero, t = session.time, cache = imgCache || {};
     const vfx = window.GzrVfx;
+    if (window.ShadowPlay?.uses(session)) {
+      const bannerCue = (performances.get(session) || []).findLast(c => c.kind === 'banner' && t - c.at < 1.25);
+      window.ShadowPlay.battle(canvas, session, vfx.getCasts(session), bannerCue);
+      return;
+    }
     const hTr = vfx?.getActorTransform ? vfx.getActorTransform(session, 'hero') : { dx: 0, dy: 0, scale: 1, rimAlpha: 0, rimColor: '#e5bc63' };
     const eTr = vfx?.getActorTransform ? vfx.getActorTransform(session, 'enemy') : { dx: 0, dy: 0, scale: 1, rimAlpha: 0, rimColor: '#e5bc63' };
     const scale = Math.min(W / 780, H / 340), col = pathColor(e.path);
@@ -1774,7 +1779,14 @@
     g.restore();
 
     if (session.opts?.minimalHud) {
-      if (latestBanner) banner(g, latestBanner, t - latestBanner.at);
+      if (latestBanner) {
+        const age = t - latestBanner.at;
+        g.globalAlpha = bound(age * 12) * bound((1.38 - age) * 4);
+        g.font = 'bold 17px KaiTi, SimSun, serif';
+        const width = Math.min(262, g.measureText(latestBanner.title).width + 34);
+        g.fillStyle = '#1d3d38e8'; g.fillRect(390 - width / 2, 15, width, 29);
+        g.textAlign = 'center'; g.fillStyle = '#fff1c8'; g.fillText(latestBanner.title, 390, 35, width - 20);
+      }
       g.restore();
       return;
     }

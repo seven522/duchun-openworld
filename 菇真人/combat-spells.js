@@ -25,16 +25,18 @@
     meta: { sheet: 2, column: 2, projectile: 112, burst: 162 }
   };
   let atlas = null;
-  let atlasBlend = 'screen';
+  let atlasBlend = 'source-over';
   let atlas2 = null;
+  let atlas2Blend = 'source-over';
 
-  function setAtlas(image, blend = 'screen') {
+  function setAtlas(image, blend = 'source-over') {
     atlas = image || null;
     atlasBlend = blend;
   }
 
-  function setAtlas2(image) {
+  function setAtlas2(image, blend = 'source-over') {
     atlas2 = image || null;
+    atlas2Blend = blend;
   }
 
   function drawAtlasCell(g, path, row, size) {
@@ -47,9 +49,9 @@
     const scale = size / Math.max(tileWidth, tileHeight);
     const w = tileWidth * scale, h = tileHeight * scale;
     g.save();
-    g.globalCompositeOperation = cell.sheet === 1 ? atlasBlend : 'screen';
-    g.drawImage(sheetImg, cell.column * tileWidth + 1, row * tileHeight + 1,
-      tileWidth - 2, tileHeight - 2, -w / 2, -h / 2, w, h);
+    g.globalCompositeOperation = cell.sheet === 1 ? atlasBlend : atlas2Blend;
+    g.drawImage(sheetImg, cell.column * tileWidth + 4, row * tileHeight + 4,
+      tileWidth - 8, tileHeight - 8, -w / 2, -h / 2, w, h);
     g.restore();
     return true;
   }
@@ -73,7 +75,7 @@
   function glow(g, x, y, radius, color) {
     const gradient = g.createRadialGradient?.(x, y, 0, x, y, radius);
     if (!gradient || typeof gradient.addColorStop !== 'function') return;
-    gradient.addColorStop(0, color + '9e'); gradient.addColorStop(0.3, color + '5a');
+    gradient.addColorStop(0, color + '3d'); gradient.addColorStop(0.42, color + '1c');
     gradient.addColorStop(1, color + '00');
     g.fillStyle = gradient; g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   }

@@ -497,6 +497,7 @@
       oval(g,rp.x+1,rp.y,3+age*37,2+age*24,null,'#83ae90',1.2);g.restore();
     }
     footsteps(g,state,t);
+    window.GzrVfx?.renderWorldWaypoint?.(g,state,t);
     const p=state.player,stage=S.calcPlayerStats(state).mutStage || 0;
     const aura=stage>=3?'#db6679':stage>=1?'#b190d6':'#88c797';
     local(p.x,p.y,()=>{
@@ -506,6 +507,7 @@
       figure(g,aura,true);
     });
     g.restore();
+    window.GzrVfx?.renderWorldAtmosphere?.(g,state,camera,t,canvas);
     g.save();g.scale(pixel,pixel);g.font='12px SimSun, Songti SC, serif';
     const occupied=[];
     for(const l of labels.sort((a,b)=>b.priority-a.priority)) {

@@ -387,11 +387,11 @@
           const rar = D.GU_RARITIES[c.rarity] || D.GU_RARITIES.common;
           const afx = c.affixId ? D.GU_AFFIXES[c.affixId] : null;
           if (!c.revealed) {
-            return `<div class='draw-card unrevealed' data-flip-card='${c.idx}'><div class='wax-seal'>菌</div><strong>未知菌影 #${c.idx + 1}</strong><span class='card-lore'>点击撕开封蜡</span></div>`;
+            return `<div class='draw-card unrevealed' style='--draw-delay:${c.idx * 85}ms' data-flip-card='${c.idx}'><div class='wax-seal'>菌</div><strong>未知菌影 #${c.idx + 1}</strong><span class='card-lore'>点击撕开封蜡</span></div>`;
           }
           const canGrabFree = ds.freeRemaining > 0 && !c.claimed && ds.ambushCleared;
           const canGrabCage = ds.freeRemaining <= 0 && !c.claimed && ds.ambushCleared && (state.items.wild_cage || 0) > 0;
-          return `<article class='draw-card rarity-${c.rarity}'>
+          return `<article class='draw-card rarity-${c.rarity}' style='--draw-delay:0ms'>
             <div class='specimen-head'>${renderArtBox(t.artKey, t.name.slice(0, 2))}<div><span class='rank-line' style='color:${rar.color}'>✦ ${rar.name} · ${rankText(t.rank)}</span><h4 class='card-title'>${esc(t.name)}</h4><div class='cluster'>${pathPill(t.path)}${afx ? pill(`基因·${afx.name}`, 'gold') : ''}</div></div></div>
             <p class='card-desc'>${esc(t.desc)}${afx ? `<br/><strong style='color:var(--gold)'>${esc(afx.name)}：</strong>${esc(afx.desc)}` : ''}</p>
             <div class='card-actions'>${c.claimed ? '<button disabled>✓ 已入窍</button>' : canGrabFree ? action('收入菌窍', 'claim-draw', `${c.idx}:0`, 'primary') : canGrabCage ? action(`竹筒强抢 (余${state.items.wild_cage})`, 'claim-draw', `${c.idx}:1`, 'gold') : '<button disabled>已选定</button>'}</div>
@@ -591,9 +591,9 @@
     }).map(fn => `<div class='flag-note'>${esc(fn.text)}</div>`).join('');
 
     const stageHtml = `<section class='theater-stage'>
-      <div class='theater-actor'>${renderArtBox(heroKey(stats), '沈晦', 'lg')}<strong>沈晦</strong><small>${esc(rankDef.short)} · ${esc(aptDef.short)}</small></div>
+      <div class='theater-actor actor-left'>${renderArtBox(heroKey(stats), '沈晦', 'lg')}<strong>沈晦</strong><small>${esc(rankDef.short)} · ${esc(aptDef.short)}</small></div>
       <div class='theater-script'><p>${esc(ch.scene)}</p>${dynamicNotes}</div>
-      <div class='theater-actor'>${renderArtBox(ch.artKey, ch.speaker.slice(0, 2), 'lg')}<strong>${esc(ch.speaker)}</strong><small>${esc(ch.speakerTitle)}</small></div>
+      <div class='theater-actor actor-right'>${renderArtBox(ch.artKey, ch.speaker.slice(0, 2), 'lg')}<strong>${esc(ch.speaker)}</strong><small>${esc(ch.speakerTitle)}</small></div>
     </section>`;
 
     let footerHtml = '';

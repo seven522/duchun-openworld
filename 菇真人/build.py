@@ -12,6 +12,7 @@ JS_ORDER = [
     "art-renderer.js",
     "systems.js",
     "audio.js",
+    "vfx-engine.js",
     "battle-engine.js",
     "world-sim.js",
     "map-renderer.js",

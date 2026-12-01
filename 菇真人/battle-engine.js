@@ -10,6 +10,12 @@
     if (!list) { list = []; performances.set(session, list); }
     while (list.length && (session.time - list[0].at > 1.8 || list.length >= 24)) list.shift();
     list.push({ kind, path, side, title, at: session.time });
+    if (window.GzrVfx && typeof window.GzrVfx.cueCast === 'function') {
+      const vfxSide = (side === 'hero' && (kind === 'slash' || kind === 'backlash')) || (side === 'enemy' && kind === 'backlash')
+        ? 'enemy'
+        : (side === 'enemy' ? 'hero' : 'hero');
+      window.GzrVfx.cueCast(session, { kind, path, side: vfxSide, title });
+    }
   }
 
   function pushFloat(session, side, text, color, big) {
@@ -182,7 +188,7 @@
       h.corrosion = 52;
       session.shake = 12;
       session.diagnostics.corrBooms++;
-      cue(session, 'wave', 'blood', 'hero');
+      cue(session, 'backlash', 'blood', 'hero');
       pushFloat(session, 'hero', `菌爆失控! -${dmg}`, '#ff4466', true);
       spawnParticles(session, 'hero', '#ff3355', 22);
       addLog(session, `【菌爆失控！】体内病菌狂噬反爆，气血 -${dmg}、碎甲并晕眩 1 回合！`);
@@ -311,7 +317,7 @@
     e.hp = Math.max(1, e.hp - backlash);
     e.essence = Math.max(0, e.essence - manaLoss);
     session.interruptCount++;
-    cue(session, 'wave', 'thunder', 'enemy');
+    cue(session, 'interrupt', 'thunder', 'enemy', '⚡ 破招反噬');
     pushFloat(session, 'enemy', `⚡破招反噬 -${backlash}!`, '#ffe47a', true);
     addLog(session, `【破招反噬！】强行击溃敌方「${e.intent.name}」：敌方自炸 -${backlash} 血、真元 -${manaLoss} 并陷 1 回合易伤！`);
     if (session.state.organs?.brain) {
@@ -348,8 +354,10 @@
     const isNew = S.recordDiscovery(session.state, rx.id);
     if (isNew) {
       cue(session, 'banner', attackPath, 'enemy', `悟律 · ${rx.name}`);
+      cue(session, 'reaction', attackPath, 'enemy', rx.name);
       addLog(session, `✦【《菌道实验录》新载！】你自行盲试参悟未知跨道反应【${rx.name}】：${rx.desc}`);
     } else {
+      cue(session, 'reaction', attackPath, 'enemy', rx.name);
       pushFloat(session, 'enemy', `✦ ${rx.short}!`, '#ffe082', true);
       addLog(session, `触发跨道反应【${rx.name}】！`);
     }
@@ -672,7 +680,7 @@
       if (Math.random() < 0.24) {
         const dmg = Math.round(h.maxHp * 0.09);
         applyHeroSelfDamage(session, dmg, '菌蚀反噬');
-        cue(session, 'wave', 'blood', 'hero');
+        cue(session, 'backlash', 'blood', 'hero');
         addLog(session, `【菌蚀反噬！】菌蚀(${h.corrosion}%)临界导致催动断招，自损 -${dmg}！`);
         if (window.GzrAudio) window.GzrAudio.backlash?.();
         return true;
@@ -741,7 +749,7 @@
     session.killerUsedCount++;
     session.state.flags.usedKillerInBattle = true;
     cue(session, 'banner', km.path, 'enemy', km.name);
-    cue(session, 'slash', km.path, 'enemy');
+    cue(session, 'killer', km.path, 'enemy', km.name);
 
     let mult = km.mult;
     let extraTrueDmg = 0;
@@ -1252,6 +1260,14 @@
   function step(session, dt) {
     const stepDt = Math.min(0.1, dt);
     session.time += stepDt;
+    if (window.GzrVfx && typeof window.GzrVfx.stepBattleVfx === 'function') {
+      window.GzrVfx.stepBattleVfx(session, session.hitStop > 0 ? stepDt * 0.35 : stepDt);
+    }
+    if (session.hitStop > 0) {
+      session.hitStop = Math.max(0, session.hitStop - stepDt);
+      session.shake = Math.max(0, session.shake - stepDt * 10);
+      return;
+    }
     const h = session.hero;
     const e = session.enemy;
     h.lunge = Math.max(0, h.lunge - stepDt * 4.5);
@@ -1391,12 +1407,22 @@
     if (flash > 0) { g.save(); g.globalAlpha = .68 * bound(flash / .22); ellipse(g, x, y, r, r, null, 0, '#fffae8'); g.restore(); }
   }
 
-  function slantPortrait(g, x, y, r, img, col, actor, direction, kind) {
+  function slantPortrait(g, x, y, r, img, col, actor, direction, kind, vfxTr) {
+    const tr = vfxTr || { scale: 1, rimAlpha: 0, rimColor: col };
     if (actor.lunge > .08) {
       g.save(); g.globalAlpha = .22 * bound(actor.lunge);
       specimen(g, x - direction * 20, y, r, img, col, kind); g.restore();
     }
-    specimen(g, x, y, r, img, col, kind); jadeFrame(g, x, y, r, col, actor.flash);
+    g.save();
+    g.translate(x, y);
+    if (Math.abs((tr.scale || 1) - 1) > 0.002) g.scale(tr.scale, tr.scale);
+    if (tr.rimAlpha > 0.02) {
+      g.save(); g.globalAlpha = Math.min(0.75, tr.rimAlpha * 0.65);
+      ellipse(g, 0, 0, r + 12, r + 12, tr.rimColor || col, 4);
+      g.restore();
+    }
+    specimen(g, 0, 0, r, img, col, kind); jadeFrame(g, 0, 0, r, col, actor.flash);
+    g.restore();
   }
 
   function folioOrb(g, x, y, r, col, img, dim) {
@@ -1508,8 +1534,11 @@
     const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
     if (!g || !W || !H) return;
     const e = session.enemy, h = session.hero, t = session.time, cache = imgCache || {};
+    const vfx = window.GzrVfx;
+    const hTr = vfx?.getActorTransform ? vfx.getActorTransform(session, 'hero') : { dx: 0, dy: 0, scale: 1, rimAlpha: 0, rimColor: '#e5bc63' };
+    const eTr = vfx?.getActorTransform ? vfx.getActorTransform(session, 'enemy') : { dx: 0, dy: 0, scale: 1, rimAlpha: 0, rimColor: '#e5bc63' };
     const scale = Math.min(W / 780, H / 340), col = pathColor(e.path);
-    const hx = 195 + h.lunge * 46, ex = 585 - e.lunge * 46, hy = 211, ey = 210;
+    const hx = 195 + h.lunge * 46 + (hTr.dx || 0), ex = 585 - e.lunge * 46 + (eTr.dx || 0), hy = 211 + (hTr.dy || 0), ey = 210 + (eTr.dy || 0);
     const aura = h.overdriveTurns > 0 ? '#db6477' : h.corrosion >= 40 ? '#b693cd' : '#98bd9c';
     const heroImg = cache[session.stats.mutStage >= 3 ? 'hero_stage3' : session.stats.mutStage >= 1 ? 'hero_stage2' : 'hero_stage1'];
     const portrait = e.artKey ? cache[e.artKey] : null;
@@ -1526,6 +1555,7 @@
       ellipse(g, x, y, 1 + i % 3 * .55, .8 + i % 3 * .5, null, 0, i % 4 ? landColor : BONE);
     }
     g.globalAlpha = 1; sigil(g, 195, aura, t); sigil(g, 585, col, -t);
+    vfx?.renderBattleBackFx?.(g, session, hx, hy, ex, ey, t);
 
     if (h.decoys > 0) {
       g.save(); g.globalAlpha = .32; specimen(g, hx - 52, hy + 8, 42, heroImg, '#aa83bb', 'human'); g.restore();
@@ -1539,8 +1569,8 @@
       orbs.push({ x: hx + Math.cos(a) * 95, y: hy + Math.sin(a) * 50, front: Math.sin(a) > 0, r: 9, col: pathColor(slot.tpl.path), img: cache[slot.tpl.artKey], dim: slot.cdLeft > 0 || !S.canCommandGu(session.state, slot.inst).ok });
     });
     orbs.filter(o => !o.front).forEach(o => folioOrb(g, o.x, o.y, o.r, o.col, o.img, o.dim));
-    slantPortrait(g, hx, hy, 60, heroImg, aura, h, 1, 'human');
-    slantPortrait(g, ex, ey, e.isBoss ? 65 : 57, portrait, col, e, -1, e.isCultivator ? 'human' : 'fungus');
+    slantPortrait(g, hx, hy, 60, heroImg, aura, h, 1, 'human', hTr);
+    slantPortrait(g, ex, ey, e.isBoss ? 65 : 57, portrait, col, e, -1, e.isCultivator ? 'human' : 'fungus', eTr);
     if (h.shield > 0) boneShield(g, hx, hy, t, h.thornTurns > 0);
     bossStage(g, e, ex, ey, t);
     orbs.filter(o => o.front).forEach(o => folioOrb(g, o.x, o.y, o.r, o.col, o.img, o.dim));
@@ -1551,17 +1581,22 @@
       const age = t - fx.at;
       if (age < 0) continue;
       if (fx.kind === 'banner') { if (age < 1.55) latestBanner = fx; }
-      else if (age < .52) strike(g, fx, age, hx, ex);
+      else if (!vfx && age < .52) strike(g, fx, age, hx, ex);
     }
     for (const p of session.particles) {
       g.globalAlpha = bound(p.life / p.maxLife) * .9;
       ellipse(g, p.x, p.y, Math.max(.7, p.r * .65), Math.max(.6, p.r * .35), null, 0, p.color, Math.atan2(p.vy, p.vx));
     }
-    g.globalAlpha = 1; g.textAlign = 'center';
-    for (const f of session.floats) {
-      g.globalAlpha = bound(f.life / f.maxLife);
-      g.font = f.big ? 'bold 17px KaiTi, SimSun, serif' : 'bold 14px SimSun, serif';
-      g.lineWidth = 3; g.strokeStyle = '#111611'; g.strokeText(f.text, f.x, f.y); g.fillStyle = f.color; g.fillText(f.text, f.x, f.y);
+    vfx?.renderBattleFrontFx?.(g, session, hx, hy, ex, ey, t);
+    if (vfx?.renderSpringFloats) {
+      vfx.renderSpringFloats(g, session);
+    } else {
+      g.globalAlpha = 1; g.textAlign = 'center';
+      for (const f of session.floats) {
+        g.globalAlpha = bound(f.life / f.maxLife);
+        g.font = f.big ? 'bold 17px KaiTi, SimSun, serif' : 'bold 14px SimSun, serif';
+        g.lineWidth = 3; g.strokeStyle = '#111611'; g.strokeText(f.text, f.x, f.y); g.fillStyle = f.color; g.fillText(f.text, f.x, f.y);
+      }
     }
     g.restore();
 

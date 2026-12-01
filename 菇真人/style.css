@@ -461,3 +461,112 @@ summary::-webkit-details-marker { display: none; }
   .theater-stage { grid-template-columns: 1fr; gap: 10px; }
   .theater-script { border-inline: 0; border-block: 1px solid var(--border); padding: 10px 0; }
 }
+
+/* V3.7 Codex Ink-Wash Motion & Juice */
+#mainModal:not(.hidden) .modal-card,
+#battleModal:not(.hidden) .modal-card {
+  transform-origin: 50% 8%;
+  animation: gzrScrollUnfurl 420ms cubic-bezier(.18,.75,.22,1) both;
+}
+@keyframes gzrScrollUnfurl {
+  from { opacity: 0; clip-path: inset(0 1% 88% round 4px); transform: translateY(-10px) scaleY(.92); }
+  to { opacity: 1; clip-path: inset(0); transform: translateY(0) scaleY(1); }
+}
+
+.draw-card {
+  position: relative;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  animation: gzrCardEmerge 640ms cubic-bezier(.18,.74,.2,1) backwards;
+  animation-delay: var(--draw-delay, 0ms);
+}
+@keyframes gzrCardEmerge {
+  from { opacity: 0; transform: perspective(760px) translateY(18px) rotateY(-84deg) rotateZ(-3deg) scale(.94); }
+  73% { opacity: 1; transform: perspective(760px) translateY(-2px) rotateY(5deg) scale(1.015); }
+  to { transform: perspective(760px) translateY(0) rotateY(0) scale(1); }
+}
+.draw-card::before {
+  content: "";
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  right: .55rem;
+  bottom: .55rem;
+  border-radius: 46% 52% 43% 48%;
+  background: radial-gradient(at 36% 30%, #b85648, #863a33 58%, #612824);
+  box-shadow: inset 0 0 0 2px #d9986944;
+  pointer-events: none;
+}
+.draw-card:is(:hover,:focus-visible)::before,
+.draw-card:is(:hover,:focus-within) .wax-seal {
+  animation: gzrWaxPulse 1.4s ease-in-out infinite;
+}
+.draw-card:has(.wax-seal)::before { content: none; }
+@keyframes gzrWaxPulse {
+  50% { transform: scale(1.1); filter: drop-shadow(0 0 4px #c75f49aa); }
+}
+:is(.rarity-prime,.rarity-variant,.rarity-keystone) { position: relative; }
+.rarity-prime { --gzr-glint: #e5bc6340; }
+.rarity-variant { --gzr-glint: #ba85ff42; }
+.rarity-keystone { --gzr-glint: #f5d89859; }
+:is(.rarity-prime,.rarity-variant,.rarity-keystone)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(112deg, transparent 39%, var(--gzr-glint) 49%, transparent 59%) 140% 0 / 260% 100% no-repeat;
+  animation: gzrRarityShimmer 4.6s ease-in-out infinite;
+}
+@keyframes gzrRarityShimmer {
+  0%, 55% { background-position: 140% 0; opacity: 0; }
+  62%, 84% { opacity: 1; }
+  93%, 100% { background-position: -40% 0; opacity: 0; }
+}
+
+.actor-left, .actorLeft, .story-actor.left, .story-actor-left, #actorLeft {
+  animation: actorLeftIn 460ms cubic-bezier(.2,.76,.22,1) backwards;
+}
+.actor-right, .actorRight, .story-actor.right, .story-actor-right, #actorRight {
+  animation: actorRightIn 460ms cubic-bezier(.2,.76,.22,1) backwards;
+}
+.parable-folio, .parableFolio, #parableFolio {
+  transform-origin: 12% 75%;
+  animation: parableFolioIn 520ms ease-out backwards;
+}
+@keyframes actorLeftIn { from { opacity: 0; translate: -26px 5px; } to { opacity: 1; translate: 0 0; } }
+@keyframes actorRightIn { from { opacity: 0; translate: 26px 5px; } to { opacity: 1; translate: 0 0; } }
+@keyframes parableFolioIn {
+  from { opacity: 0; transform: perspective(800px) rotateX(10deg) translateY(14px); }
+  to { opacity: 1; transform: perspective(800px) rotateX(0) translateY(0); }
+}
+.story-choice-btn { transition: translate 160ms ease-out, box-shadow 160ms ease-out; }
+.story-choice-btn:is(:hover,:focus-visible) { translate: 4px 0; box-shadow: inset 3px 0 #cda45e; }
+.story-choice-btn:active { translate: 2px 1px; }
+
+.skill-btn { transition: scale 110ms ease-out; }
+.skill-btn.rx-glow { animation: gzrReactionGold 1.55s ease-in-out infinite; }
+@keyframes gzrReactionGold {
+  0%, 100% { box-shadow: inset 0 0 0 1px #e5bc6373, 0 0 3px #e5bc6326; }
+  50% { box-shadow: inset 0 0 0 1px #f5d28f, 0 0 13px 2px #e5bc6366; }
+}
+.skill-btn:active { scale: .955; }
+.toast { animation: gzrToastIn 240ms cubic-bezier(.2,.72,.24,1) backwards; }
+@keyframes gzrToastIn { from { opacity: 0; translate: 0 9px; } to { opacity: 1; translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #mainModal:not(.hidden) .modal-card, #battleModal:not(.hidden) .modal-card,
+  .draw-card, .draw-card::before, .draw-card .wax-seal,
+  :is(.rarity-prime,.rarity-variant,.rarity-keystone)::after,
+  .actor-left, .actorLeft, .story-actor.left, .story-actor-left, #actorLeft,
+  .actor-right, .actorRight, .story-actor.right, .story-actor-right, #actorRight,
+  .parable-folio, .parableFolio, #parableFolio, .skill-btn.rx-glow, .toast {
+    animation: none !important;
+  }
+  :is(.rarity-prime,.rarity-variant,.rarity-keystone)::after { opacity: 0; }
+  .skill-btn.rx-glow { box-shadow: inset 0 0 0 1px #e5bc63; }
+  .skill-btn, .story-choice-btn { transition: none; }
+  .skill-btn:active { scale: 1; }
+  .story-choice-btn:is(:hover,:focus-visible,:active) { translate: none; }
+}

@@ -30,6 +30,14 @@
   <aside id="atlasTravel" class="atlas-travel" aria-label="行旅手记">
     <section class="atlas-entry atlas-quest">
       <h3>手头之事</h3>
+      <div id="onboardingCard" class="onboarding-card hidden">
+        <div class="ob-head">
+          <strong id="obStepTitle">启灵 1/5 · 步一 · 白榆初遇</strong>
+          <button type="button" id="btnOnboardSkip" class="ob-skip">跳过</button>
+        </div>
+        <div id="obStepGoal" class="ob-goal">启幕第一章《白榆潮信》，抉择盗丹案获首本秘籍</div>
+        <button type="button" id="btnOnboardGo" class="ob-go" data-ob-act="story">开启第一章</button>
+      </div>
       <button type="button" id="btnStoryQuest" class="atlas-story-link" title="查看或推进《渡春志》主线剧情">主线 · 白榆潮信</button>
       <button type="button" id="btnMilestone" title="前往当前目标"></button>
       <div class="atlas-shortcuts atlas-v2-bar">

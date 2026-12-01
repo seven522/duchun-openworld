@@ -27,7 +27,7 @@
   // Navigation and drawer buttons run their original handlers before bubbling here.
   shell.addEventListener("click", event => {
     if (!shell.classList.contains("atlas-open")) return;
-    const action = event.target.closest(".atlas-dock button, .atlas-place-actions button, #btnMilestone, .atlas-shortcuts button, #hudRealmBtn, #btnOrigin, .squad-card, #minimapCanvas");
+    const action = event.target.closest(".atlas-dock button, .atlas-place-actions button, #btnMilestone, #btnOnboardGo, #btnStoryQuest, .atlas-shortcuts button, #hudRealmBtn, #btnOrigin, .squad-card, #minimapCanvas");
     if (action) setOpen(false);
   });
   panel.addEventListener("change", event => {

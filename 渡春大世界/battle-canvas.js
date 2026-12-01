@@ -33,7 +33,12 @@
     const V2 = window.WorldV2;
     V2?.ensureV2State?.(state);
     const manualSet = new Set(state.equippedManuals || []);
-    const expBuffAtk = encounter.expBuffAtk || 1;
+    const expRelics = new Set(encounter.expRelics || []);
+    const expModId = encounter.expMod?.id || null;
+    const diffCfg = V2?.DIFFICULTIES?.[state.difficulty || "normal"] || { enemyHpMult: 1, enemyAtkMult: 1, mechCdMult: 1, rewardMult: 1 };
+    const expBuffAtk = (encounter.expBuffAtk || 1) * (expRelics.has("rel_sword_tassel") ? 1.12 : 1);
+    const modHpAllyMult = expModId === "mod_shatter_chill" ? 0.90 : 1;
+    const maxShieldCap = manualSet.has("art_iron_bulwark") ? 480 : 360;
     const allies = [];
 
     // Cultivator unit (modified by active Stance & Equipped Dao Manuals!)
@@ -43,12 +48,13 @@
       name: "你 · " + realm.name,
       mark: "御兽修士",
       elem: stance === "thunder_sword" ? "thunder" : stance === "water_screen" ? "water" : "spirit",
-      hp: Math.max(20, Math.round(state.player.hp)),
-      maxHp: realm.hp,
+      hp: Math.max(20, Math.round(state.player.hp * modHpAllyMult)),
+      maxHp: Math.round(realm.hp * modHpAllyMult),
       atk: Math.round(realm.atk * (stance === "thunder_sword" ? 1.35 : 1) * (manualSet.has("art_sword_immortal") ? 1.45 : 1) * expBuffAtk),
       speed: 1.02,
       atb: 35,
-      shield: (stance === "water_screen" ? 38 : 0) + (manualSet.has("art_shatter_mountain") ? 70 : 0),
+      tauntTimer: 0,
+      shield: (stance === "water_screen" ? 38 : 0) + (manualSet.has("art_shatter_mountain") ? 70 : 0) + (expRelics.has("rel_turtle_shell") ? 95 : 0),
       lunge: 0,
       flash: 0,
       books: [],
@@ -86,12 +92,13 @@
         undyingUsed: false,
         level: b.level,
         elem: b.elem,
-        hp: Math.max(Math.round(st.maxHp * 0.2), Math.round(b.hp)),
-        maxHp: st.maxHp,
+        hp: Math.max(Math.round(st.maxHp * 0.2), Math.round(b.hp * modHpAllyMult)),
+        maxHp: Math.round(st.maxHp * modHpAllyMult),
         atk: Math.round(st.atk * expBuffAtk),
         speed: st.speed,
         atb: 18 + Math.random() * 24,
-        shield: manualSet.has("art_shatter_mountain") ? 70 : 0,
+        tauntTimer: 0,
+        shield: (manualSet.has("art_shatter_mountain") ? 70 : 0) + (expRelics.has("rel_turtle_shell") ? 95 : 0),
         lunge: 0,
         flash: 0,
         skillTurn: 0,
@@ -217,6 +224,7 @@
       };
       const twArt = twArtMap[fl.floor] || null;
       if (twArt) getPortraitImg(twArt);
+      const twMechMap = { 3: "bubble", 5: "inferno", 7: "mist", 9: "reflect", 10: "element_shift" };
       enemies.push({
         id: "tw0",
         art: twArt,
@@ -224,6 +232,7 @@
         level: fl.level,
         elem: fl.elem,
         isBoss: true,
+        bossMech: twMechMap[fl.floor] || null,
         capturable: false,
         armor: fl.armor || 3, maxArmor: fl.armor || 3, brokenTimer: 0,
         hp: fl.hp,
@@ -441,8 +450,9 @@
     } else if (encounter.kind === "expedition") {
       const lv = encounter.level || 4;
       const isBoss = !!encounter.isBoss;
-      const eHp = Math.round((isBoss ? 220 : 120) + lv * (isBoss ? 72 : 44) + lv * lv * (isBoss ? 7.0 : 4.2));
-      const eAtk = Math.round((isBoss ? 18 : 13) + lv * (isBoss ? 6.0 : 4.6) + lv * lv * (isBoss ? 0.34 : 0.22));
+      const isElite = !!encounter.isElite;
+      const eHp = Math.round((isBoss ? 420 : isElite ? 210 : 130) + lv * (isBoss ? 128 : isElite ? 66 : 46) + lv * lv * (isBoss ? 13.5 : isElite ? 6.2 : 4.2));
+      const eAtk = Math.round((isBoss ? 20 : isElite ? 16 : 13) + lv * (isBoss ? 6.4 : isElite ? 5.2 : 4.6) + lv * lv * (isBoss ? 0.36 : 0.25));
       const eArt = encounter.art || (encounter.speciesId ? D.SPECIES[encounter.speciesId]?.art : null);
       if (eArt) getPortraitImg(eArt);
       enemies.push({
@@ -452,9 +462,11 @@
         name: encounter.name || "秘境守灵",
         level: lv,
         elem: encounter.elem || "water",
-        isBoss,
+        isBoss: isBoss || isElite,
+        isElite,
+        bossMech: isBoss ? (encounter.bossMech || null) : null,
         capturable: false,
-        armor: isBoss ? 4 : 2, maxArmor: isBoss ? 4 : 2, brokenTimer: 0,
+        armor: isBoss ? 4 : isElite ? 3 : 2, maxArmor: isBoss ? 4 : isElite ? 3 : 2, brokenTimer: 0,
         hp: eHp,
         maxHp: eHp,
         atk: eAtk,
@@ -465,9 +477,9 @@
         casting: null,
         lunge: 0,
         flash: 0,
-        heavyName: isBoss ? "秘境镇殿绝阵" : "古迹伏击斩"
+        heavyName: isBoss ? "秘境镇殿绝阵" : isElite ? "凶煞碎灵击" : "古迹伏击斩"
       });
-      if (!isBoss && lv >= 5) {
+      if (!isBoss && (lv >= 5 || isElite)) {
         const sArt = encounter.elem === "thunder" ? "fire_hound" : encounter.elem === "wood" ? "jade_mantis" : "frost_carp";
         getPortraitImg(sArt);
         enemies.push({
@@ -477,8 +489,8 @@
           level: Math.max(1, lv - 1),
           elem: encounter.elem || "earth",
           capturable: false,
-          hp: Math.round(eHp * 0.56),
-          maxHp: Math.round(eHp * 0.56),
+          hp: Math.round(eHp * 0.54),
+          maxHp: Math.round(eHp * 0.54),
           atk: Math.round(eAtk * 0.72),
           speed: 1.05,
           atb: 14,
@@ -545,10 +557,11 @@
         level: encounter.level || 19,
         elem: "earth",
         isBoss: true,
+        bossMech: "element_shift",
         capturable: false,
         armor: 5, maxArmor: 5, brokenTimer: 0,
-        hp: 21500,
-        maxHp: 21500,
+        hp: 36000,
+        maxHp: 36000,
         atk: 580,
         speed: 1.18,
         atb: 32,
@@ -608,8 +621,21 @@
       });
     }
 
-    // Initialize Status Ailment containers on every enemy (and art_tide_mirror battle-start wet!)
+    // Apply Difficulty, Expedition Modifiers, Relics, Status Ailments & Boss Mechanic States!
+    const modEnemyAtkMult = (expModId === "mod_mana_surge" ? 1.12 : 1) * (expModId === "mod_greedy_gold" ? 1.18 : 1);
+    const modEnemySpdMult = expModId === "mod_thunder_sky" ? 1.10 : 1;
     for (const e of enemies) {
+      e.maxHp = Math.max(25, Math.round(e.maxHp * diffCfg.enemyHpMult));
+      e.hp = e.maxHp;
+      e.atk = Math.max(6, Math.round(e.atk * diffCfg.enemyAtkMult * modEnemyAtkMult));
+      e.speed = +(e.speed * modEnemySpdMult).toFixed(2);
+      if (expModId === "mod_fierce_armor" && e.maxArmor) {
+        e.maxArmor += 1;
+        e.armor = e.maxArmor;
+      }
+      if (expRelics.has("rel_armor_awl") && e.armor > 1) {
+        e.armor = Math.max(1, e.armor - 1);
+      }
       e.statuses = {
         wet: manualSet.has("art_tide_mirror") ? 9 : 0,
         shock: 0,
@@ -618,11 +644,21 @@
         poisonStacks: 0,
         freeze: 0
       };
+      if (e.bossMech === "bubble") e.mechState = { active: false, phaseTriggered: false, cd: Math.round(13 * diffCfg.mechCdMult), healTick: 0 };
+      else if (e.bossMech === "inferno") e.mechState = { stacks: 1, enraged: false };
+      else if (e.bossMech === "mist") e.mechState = { active: false, timer: 0, phaseTriggered: false, cd: Math.round(14 * diffCfg.mechCdMult) };
+      else if (e.bossMech === "reflect") e.mechState = { active: false, timer: 0, p1: false, p2: false };
+      else if (e.bossMech === "element_shift") e.mechState = { elem: "water", timer: Math.round(8.5 * diffCfg.mechCdMult), p1: false, p2: false };
+      else e.mechState = null;
+      e.intent = null;
     }
 
     // Calculate bonus starting rage from "full_rage" gear affixes!
     const affixStartRage = allies.filter((a) => a.gearAffix === "full_rage").length * 45;
-    const maxMana = manualSet.has("art_tide_mirror") ? 12 : 10;
+    const maxMana = (manualSet.has("art_tide_mirror") ? 12 : 10) + (expRelics.has("rel_spirit_dew") ? 2 : 0);
+    const bossWithMech = enemies.find((e) => e.bossMech && V2?.BOSS_MECHS?.[e.bossMech]);
+    const bossMechDef = bossWithMech ? V2.BOSS_MECHS[bossWithMech.bossMech] : null;
+    const isFirstGuidedFight = !!(state.onboarding && !state.onboarding.skipped && !state.onboarding.done?.ob_battle);
 
     const battle = {
       encounter,
@@ -634,7 +670,14 @@
       fSet,
       rSet,
       manualSet,
-      mana: 2,
+      expRelics,
+      expModId,
+      diffCfg,
+      maxShieldCap,
+      bossMechDef,
+      isFirstGuidedFight,
+      fiveElemDiscount: 0,
+      mana: expRelics.has("rel_spirit_dew") ? 3 : 2,
       maxMana,
       autoCmdCd: 1.4,
       skillCds: {}, // key: `${allyId}:${skillId}` -> remaining seconds
@@ -642,7 +685,7 @@
       dotTimer: 0,
       herbHealTimer: 0,
       focusEnemyId: enemies[0]?.id || null,
-      momentum: 0, // 0..5 stacks from interrupts & shock combos (+10% ally dmg each!)
+      momentum: 0, // 0..5 stacks from interrupts & shock combos (+5% ally dmg each!)
       woodHealTimer: 0,
       riftHealTimer: 0,
       field: encounter.kind === "tribulation" ? "thunder" : "normal", // "normal" | "wet" | "thunder"
@@ -661,8 +704,12 @@
       shake: encounter.kind === "tribulation" ? 10 : 0,
       banner: encounter.kind === "tribulation"
         ? "⚡【一重风火圣劫】为「" + encounter.beastName + "」护法登圣！盯紧红条破招打断！"
-        : (formations.length ? "✦ 阵法激活：" + formations.map((f) => f.name).join(" · ") : ""),
-      bannerTimer: encounter.kind === "tribulation" ? 2.8 : (formations.length ? 2.2 : 0),
+        : bossMechDef
+          ? `${bossMechDef.icon} 领主机制【${bossMechDef.name}】 · ${bossMechDef.counter}`
+          : isFirstGuidedFight
+            ? "💡 首战指引：留意敌方锁定虚线 → 攒灵力按 [Q] 放绝技 → 红条亮起按 [1] 护主破招！"
+            : (formations.length ? "✦ 阵法激活：" + formations.map((f) => f.name).join(" · ") : ""),
+      bannerTimer: encounter.kind === "tribulation" ? 3.0 : bossMechDef ? 3.8 : isFirstGuidedFight ? 4.2 : (formations.length ? 2.2 : 0),
       animTime: 0,
       hitStop: 0,
       projectiles: [], // { x0, y0, x1, y1, p, elem, heavy }
@@ -673,9 +720,60 @@
       logs: [
         encounter.kind === "tribulation"
           ? "⚡ 九霄劫云聚顶！「" + encounter.beastName + "」正式引动登圣天劫（三阶劫雷）！破招碎甲护它登圣！"
-          : ("⚔ 遭遇「" + encounter.name + "」！" + (formations.length ? " 激活阵法：" + formations.map((f) => f.name).join("、") + "。" : " 点击敌方单位可切换【集火】，红条蓄力时点[1 破招]反打！"))
+          : bossMechDef
+            ? `${bossMechDef.icon} 遭遇机制领主「${encounter.name}」！【${bossMechDef.name}】${bossMechDef.counter}`
+            : ("⚔ 遭遇「" + encounter.name + "」！" + (formations.length ? " 激活阵法：" + formations.map((f) => f.name).join("、") + "。" : " 点击敌方可切换【集火】，按 [1] 可令前排护主嘲讽并打断蓄力！"))
       ]
     };
+
+    const FIVE_ELEM_ORDER = ["water", "thunder", "earth", "wood"];
+    const FIVE_ELEM_COUNTER = { water: "thunder", thunder: "earth", earth: "wood", wood: "water" };
+    const FIVE_ELEM_NAME = { water: "水", thunder: "雷", earth: "土", wood: "木" };
+
+    function pickWeightedAllyTarget() {
+      const alive = battle.allies.filter((a) => a.hp > 0);
+      if (!alive.length) return null;
+      const taunter = alive.find((a) => (a.tauntTimer || 0) > 0);
+      if (taunter) return taunter;
+      let totalW = 0;
+      const weights = alive.map((a) => {
+        const isTank = !a.isPlayer && !a.isNpcAlly && (a.elem === "earth" || (a.books || []).includes("book_aegis_vow") || (a.books || []).includes("book_iron_counter"));
+        const w = (a.isPlayer || a.isNpcAlly) ? 0.7 : isTank ? 3.2 : 2.0;
+        totalW += w;
+        return w;
+      });
+      let r = Math.random() * totalW;
+      for (let i = 0; i < alive.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return alive[i];
+      }
+      return alive[0];
+    }
+
+    function rollEnemyIntent(e) {
+      if (!e || e.hp <= 0) return;
+      const nextTurn = (e.turnCount || 0) + 1;
+      const heavyInterval = e.isBoss ? 2 : 3;
+      const tgt = pickWeightedAllyTarget();
+      if (e.bossMech === "inferno" && (e.mechState?.stacks || 0) >= 2) {
+        e.intent = { kind: "aoe_inferno", label: "🔥 满印焦土全体!", targetId: null };
+      } else if (nextTurn % heavyInterval === 0) {
+        e.intent = { kind: "heavy", label: "⚠ 下招蓄力重击", targetId: tgt?.id || null };
+      } else {
+        e.intent = { kind: "attack", label: "⚔ 锁定·" + (tgt?.name || "").replace("你 · ", "修士"), targetId: tgt?.id || null };
+      }
+    }
+
+    function syncEnemyIntentsToTaunt(taunter) {
+      if (!taunter || taunter.hp <= 0) return;
+      for (const e of battle.enemies) {
+        if (e.hp <= 0 || !e.intent || e.intent.kind === "aoe_inferno") continue;
+        e.intent.targetId = taunter.id;
+        if (e.intent.kind === "attack") e.intent.label = "🛡 受嘲讽·" + taunter.name;
+      }
+    }
+
+    for (const e of enemies) rollEnemyIntent(e);
 
     function pushLog(msg) {
       battle.logs.unshift(msg);
@@ -836,44 +934,56 @@
       enemy.armor = Math.max(0, (enemy.armor || 0) - amount);
       const eIdx = battle.enemies.indexOf(enemy);
       if (enemy.armor === 0) {
-        enemy.brokenTimer = 5.0;
+        enemy.brokenTimer = battle.expModId === "mod_shatter_chill" ? 7.0 : 5.0;
         enemy.stun = Math.max(enemy.stun, enemy.isBoss ? 1.3 : 1.9);
         enemy.atb = Math.round(enemy.atb * 0.25);
         if (enemy.casting) enemy.casting = null;
         battle.momentum = Math.min(5, battle.momentum + 2);
-        addMana(battle.manualSet.has("art_thunder_script") ? 4 : 2);
+        const manaGain = (battle.manualSet.has("art_thunder_script") ? 4 : 2) + (battle.expModId === "mod_fierce_armor" ? 3 : 0);
+        addMana(manaGain);
+        if (battle.manualSet.has("art_tempo_blade")) {
+          for (const a of living(battle.allies)) a.atb = Math.min(100, a.atb + 35);
+        }
         const qileiBonus = Sim.hasFactionPerk?.(state, "qilei", 1) ? 1.25 : 1;
         const shatterManualBonus = battle.manualSet.has("art_shatter_mountain") ? 1.35 : 1;
         const shatterDmg = Math.round((32 + realm.atk * 1.15) * qileiBonus * shatterManualBonus);
-        enemy.hp = Math.max(0, enemy.hp - shatterDmg);
+        enemy.hp = Math.max(1, enemy.hp - shatterDmg);
         battle.shake = 16;
         battle.hitStop = Math.max(battle.hitStop, 0.055);
         spawnBurst("enemy", eIdx, "thunder", 30);
         spawnRing("enemy", eIdx, "#f5e39e", 82);
         spawnSlash("enemy", eIdx, "thunder", true);
         spawnFloater("enemy", eIdx, "✦破甲虚弱 -" + shatterDmg, "#f5e39e", 1.35);
-        setBanner("✦ 玄甲碎裂！！「" + enemy.name + "」陷入【破甲虚弱 · 1.35×易伤】5秒！", 2.2);
-        // Roguelike Blessing: b_break_heal -> Heal 35% + Shield 60 on armor break!
+        setBanner("✦ 玄甲碎裂！！「" + enemy.name + "」陷入【破甲虚弱 · 1.35×易伤】" + enemy.brokenTimer + "秒！", 2.2);
         if (battle.rSet.has("b_break_heal")) {
           for (let i = 0; i < battle.allies.length; i++) {
             const a = battle.allies[i];
             if (a.hp <= 0) continue;
             a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.35));
-            a.shield = Math.min(360, a.shield + 60);
+            a.shield = Math.min(battle.maxShieldCap, a.shield + 60);
             spawnFloater("ally", i, "+破甲回春", "#a8d8b2", 0.9);
           }
         }
         window.WorldAudio?.play("shatter");
-        pushLog("✦ 打碎「" + enemy.name + "」玄甲！造成 " + shatterDmg + " 破甲伤并触发 1.35× 易伤！");
+        pushLog("✦ 打碎「" + enemy.name + "」玄甲！造成 " + shatterDmg + " 破甲伤并触发易伤！");
       } else {
         spawnFloater("enemy", eIdx, "🛡甲-" + amount, "#d2be96", 0.92);
       }
     }
 
-    function applyDamage(targetSide, target, rawDmg, elem, label = "", attacker = null, skillMeta = null) {
+    function applyDamage(targetSide, target, rawDmg, elem, label = "", attacker = null, skillMeta = null, isManualCmd = false) {
       if (!target || target.hp <= 0) return 0;
       const list = targetSide === "ally" ? battle.allies : battle.enemies;
       const idx = list.indexOf(target);
+
+      // Boss Mechanic #3: 玄雾幻影 (Mist Evasion against normal basic attacks!)
+      if (targetSide === "enemy" && target.bossMech === "mist" && target.mechState?.active) {
+        if (!isManualCmd && !skillMeta?.isCounter && Math.random() < 0.55) {
+          spawnFloater("enemy", idx, "🌫 玄雾闪避!", "#9bc8d6", 1.05);
+          pushLog("🌫 普攻被「" + target.name + "」玄雾闪避！释放手动灵力绝技[Q~Y]或破招可吹散迷雾！");
+          return 0;
+        }
+      }
 
       const brokenBonus = battle.manualSet.has("art_shatter_mountain") ? 1.50 : 1.35;
       const brokenMult = (targetSide === "enemy" && target.brokenTimer > 0) ? brokenBonus : 1;
@@ -883,56 +993,71 @@
       const chaosFury = attacker?.gearAffix === "chaos_fury";
       const atkBooks = attacker?.books || [];
       let triggeredShock = false;
+      let triggeredReaction = false;
 
-      // Dao Manual element bonuses
+      // Dao Manual, Expedition Relic & Low-HP Berserk/Blood Covenant bonuses
       if (targetSide === "enemy") {
         if (elem === "water" && battle.manualSet.has("art_tide_mirror")) dmg = Math.round(dmg * 1.20);
         if (elem === "thunder" && battle.manualSet.has("art_thunder_script")) dmg = Math.round(dmg * 1.28);
         if (atkBooks.includes("book_venom_fang") && target.statuses?.poison > 0) dmg = Math.round(dmg * 1.18);
+        if (atkBooks.includes("book_berserk_claw") && attacker) {
+          const missPct = Math.max(0, 1 - attacker.hp / Math.max(1, attacker.maxHp));
+          dmg = Math.round(dmg * (1 + Math.min(0.48, missPct * 0.6)));
+        }
+        if (battle.manualSet.has("art_blood_covenant") && attacker && attacker.hp < attacker.maxHp * 0.6) {
+          dmg = Math.round(dmg * 1.35);
+        }
+        if (battle.expRelics.has("rel_qingming_seal") && (target.isBoss || target.isElite)) {
+          dmg = Math.round(dmg * 1.22);
+        }
       }
 
       // Multi-Elemental Reactions & Weather Combos!
       const tSt = target.statuses || {};
       const isWetTarget = battle.field === "wet" || (tSt.wet || 0) > 0;
       if (targetSide === "enemy" && (elem === "earth" || skillMeta?.effect === "shatter") && (tSt.freeze || 0) > 0) {
-        // 💎 碎冰重创! Shatter Frozen target for huge bonus damage + 2 Armor Crack!
         const shMult = battle.manualSet.has("art_shatter_mountain") ? 1.90 : 1.55;
         dmg = Math.round(dmg * shMult);
         crit = true;
+        triggeredReaction = true;
         tSt.freeze = 0;
         comboTag = "💎碎冰 ";
         battle.shake = Math.max(battle.shake, 14);
         spawnRing("enemy", idx, "#9bc8d6", 86);
         crackArmor(target, 2);
+        if (battle.expRelics.has("rel_thunder_jade")) addMana(1);
         pushLog("💎 触发【碎冰重创】！击碎「" + target.name + "」寒冰造成巨额破冰真伤并裂甲 2 层！");
       } else if (targetSide === "enemy" && elem === "wood" && (tSt.burn || 0) > 0) {
-        // 🔥 焚风爆燃! Wood fans Burn flames into an explosion!
         const burnMult = battle.manualSet.has("art_hundred_herbs") ? 1.65 : 1.45;
         dmg = Math.round(dmg * burnMult);
         crit = true;
+        triggeredReaction = true;
         tSt.burn = 6;
         comboTag = "🔥焚风爆燃 ";
         battle.shake = Math.max(battle.shake, 12);
         spawnRing("enemy", idx, "#e2786c", 78);
         pushLog("🔥 触发【焚风爆燃】！木风助长赤焰猛烈炸裂！");
       } else if (targetSide === "enemy" && elem === "water" && (tSt.burn || 0) > 0) {
-        // ☁ 蒸汽致盲! Water quenches Burn to push back enemy ATB!
         tSt.burn = 0;
         tSt.wet = 8;
         target.atb = Math.max(0, target.atb - 22);
+        triggeredReaction = true;
         comboTag = "☁蒸汽 ";
         spawnRing("enemy", idx, "#f3efe6", 62);
       } else if (elem === "thunder" && isWetTarget) {
-        const shockMult = (battle.fSet.has("water_thunder") ? 1.65 : 1.45) * (battle.manualSet.has("art_thunder_script") ? 1.12 : 1);
+        const modShock = battle.expModId === "mod_thunder_sky" ? 1.25 : 1;
+        const shockMult = (battle.fSet.has("water_thunder") ? 1.65 : 1.45) * (battle.manualSet.has("art_thunder_script") ? 1.12 : 1) * modShock;
         dmg = Math.round(dmg * shockMult);
         crit = true;
         triggeredShock = true;
+        triggeredReaction = true;
         comboTag = "⚡感电 ";
         battle.shake = Math.max(battle.shake, 11);
         if (targetSide === "enemy") {
           applyStatus(target, "shock", 6);
           battle.momentum = Math.min(5, battle.momentum + 1);
           crackArmor(target, 1);
+          if (battle.expRelics.has("rel_thunder_jade")) addMana(1);
         }
       } else if (elem === "thunder" && battle.field === "thunder") {
         dmg = Math.round(dmg * 1.18);
@@ -941,6 +1066,101 @@
       } else if (Math.random() < ((chaosFury ? 0.40 : 0.14) + (atkBooks.includes("book_ember_burn") && (tSt.burn || 0) > 0 ? 0.30 : 0))) {
         dmg = Math.round(dmg * (chaosFury ? 1.55 : 1.28));
         crit = true;
+      }
+
+      if (triggeredReaction && battle.manualSet.has("art_five_elements")) {
+        battle.fiveElemDiscount = 5.0;
+      }
+
+      // Boss Mechanics Counterplay & Modifiers!
+      if (targetSide === "enemy" && target.bossMech && target.mechState) {
+        if (target.bossMech === "bubble" && target.mechState.active) {
+          if (triggeredShock || elem === "thunder" || skillMeta?.isCounter) {
+            target.mechState.active = false;
+            target.mechState.cd = Math.round(14 * battle.diffCfg.mechCdMult);
+            const popDmg = Math.round(target.maxHp * 0.16);
+            dmg += popDmg;
+            target.stun = Math.max(target.stun, 2.2);
+            crit = true;
+            comboTag = "⚡电爆破罩 ";
+            crackArmor(target, 2);
+            spawnRing("enemy", idx, "#ebe6b8", 94);
+            setBanner("⚡【电爆破罩！】击碎「" + target.name + "」沧浪护盾泡，直扣 " + popDmg + " 气血并眩晕！", 2.4);
+            pushLog("⚡ 雷电击破【沧浪护盾泡】！引发电爆破罩重创 " + popDmg + " 并眩晕 2.2 秒！");
+          } else {
+            dmg = Math.max(4, Math.round(dmg * 0.40));
+            comboTag = "🫧水泡减伤 " + comboTag;
+          }
+        } else if (target.bossMech === "inferno" && target.mechState.stacks > 0 && (elem === "water" || skillMeta?.status === "freeze")) {
+          const stks = target.mechState.stacks;
+          target.mechState.stacks = 0;
+          target.atb = Math.max(0, target.atb - 35);
+          const qDmg = Math.round(target.maxHp * 0.06 * stks);
+          dmg += qDmg;
+          crit = true;
+          comboTag = "💧浇灭炽沙 ";
+          spawnRing("enemy", idx, "#9bc8d6", 88);
+          setBanner("💧【浇灭炽沙印×" + stks + "！】打退敌方读条并引爆水蒸气 +" + qDmg + "！", 2.2);
+          pushLog("💧 水寒浇灭「" + target.name + "」" + stks + " 层炽沙狂怒印！打退行动条并爆破！");
+        } else if (target.bossMech === "mist" && target.mechState.active && (isManualCmd || comboTag.includes("焚风") || skillMeta?.isCounter)) {
+          target.mechState.active = false;
+          target.mechState.timer = 0;
+          target.mechState.cd = Math.round(15 * battle.diffCfg.mechCdMult);
+          dmg = Math.round(dmg * 1.32);
+          crit = true;
+          comboTag = "✦破散玄雾 ";
+          crackArmor(target, 2);
+          spawnRing("enemy", idx, "#a8d4b4", 88);
+          setBanner("✦【灵诀破雾！】吹散「" + target.name + "」玄雾幻影并裂甲 2 层！", 2.2);
+          pushLog("✦ 精准灵诀吹散【玄雾幻影】，「" + target.name + "」破绽毕露！");
+        } else if (target.bossMech === "reflect" && target.mechState.active) {
+          if (skillMeta?.status === "freeze" || skillMeta?.effect === "stun" || skillMeta?.isCounter) {
+            target.mechState.active = false;
+            target.mechState.timer = 0;
+            dmg = Math.round(dmg * 1.30);
+            crit = true;
+            comboTag = "✦破剑阵 ";
+            crackArmor(target, 2);
+            spawnRing("enemy", idx, "#f5e39e", 90);
+            setBanner("✦【破阵成功！】击碎紫霄反伤剑阵并重创领主！", 2.2);
+            pushLog("✦ 控场/破招击碎【紫霄反伤剑阵】！");
+          } else if (attacker && attacker.hp > 0) {
+            const refDmg = Math.max(10, Math.round(dmg * 0.28));
+            const aIdx = battle.allies.indexOf(attacker);
+            let left = refDmg;
+            if (attacker.shield > 0) {
+              const abs = Math.min(attacker.shield, left);
+              attacker.shield -= abs;
+              left -= abs;
+            }
+            attacker.hp = Math.max(1, attacker.hp - left);
+            attacker.flash = 0.22;
+            spawnFloater("ally", aIdx, "⚔剑阵反伤 -" + refDmg, "#e8786d", 1.05);
+            pushLog("⚠ 触碰【紫霄反伤剑阵】！" + attacker.name + " 遭反伤 " + refDmg + "（可先按[1]护盾或冰封破阵）！");
+          }
+        } else if (target.bossMech === "element_shift" && target.mechState.elem) {
+          const curCore = target.mechState.elem;
+          const weakElem = FIVE_ELEM_COUNTER[curCore];
+          if (elem === curCore) {
+            dmg = Math.max(4, Math.round(dmg * 0.45));
+            comboTag = "🌀灵枢吸收 " + comboTag;
+          } else if (elem === weakElem) {
+            const fiveBonus = battle.manualSet.has("art_five_elements") ? 1.85 : 1.55;
+            dmg = Math.round(dmg * fiveBonus);
+            crit = true;
+            comboTag = "✦克制灵枢 ";
+            crackArmor(target, 1);
+          }
+        }
+      }
+
+      // Soft Multiplier Compression (防后期数值崩坏: preserves synergy excitement up to 4.2x while preventing instant 8x deletes!)
+      if (targetSide === "enemy" && rawDmg > 0) {
+        const effRatio = dmg / rawDmg;
+        if (effRatio > 2.6) {
+          const compressed = Math.min(4.2, 2.6 + (effRatio - 2.6) * 0.45);
+          dmg = Math.round(rawDmg * compressed);
+        }
       }
 
       // Apply base status ailments from element / Skill Books / Skill Metadata!
@@ -971,14 +1191,22 @@
         }
       }
 
-      // Iron Counter Book: Taking a hit reflects shield & restores +1 Mana!
-      if (targetSide === "ally" && (target.books || []).includes("book_iron_counter")) {
-        addMana(1);
-        const foe = living(battle.enemies)[0];
-        if (foe && target.shield > 0) {
-          const refDmg = Math.max(8, Math.round(target.shield * 0.35));
-          foe.hp = Math.max(0, foe.hp - refDmg);
-          spawnFloater("enemy", battle.enemies.indexOf(foe), "🛡反震 -" + refDmg, "#d2be96", 0.9);
+      // Ally Damage Reduction (Tank Taunt / Aegis Vow / Iron Bulwark) & Iron Counter Reflect!
+      if (targetSide === "ally") {
+        if ((target.books || []).includes("book_aegis_vow")) dmg = Math.max(4, Math.round(dmg * 0.82));
+        if ((target.tauntTimer || 0) > 0) dmg = Math.max(4, Math.round(dmg * 0.78));
+        if (battle.manualSet.has("art_iron_bulwark") && battle.allies.some((a) => a.hp > 0 && (a.tauntTimer || 0) > 0)) {
+          dmg = Math.max(4, Math.round(dmg * 0.75));
+        }
+        if ((target.books || []).includes("book_iron_counter")) {
+          addMana(1);
+          const foe = living(battle.enemies)[0];
+          if (foe && target.shield > 0) {
+            const bulMult = battle.manualSet.has("art_iron_bulwark") ? 2.0 : 1.0;
+            const refDmg = Math.max(8, Math.round(target.shield * 0.35 * bulMult));
+            foe.hp = Math.max(1, foe.hp - refDmg);
+            spawnFloater("enemy", battle.enemies.indexOf(foe), "🛡反震 -" + refDmg, "#d2be96", 0.95);
+          }
         }
       }
 
@@ -988,9 +1216,8 @@
         dmg -= absorbed;
       }
 
-      // Phase-gate clamp so Nine-Heavens Tribulation ALWAYS plays all 3 epic lightning waves!
+      // Phase-gate clamps so Tribulation AND Boss Mechanics ALWAYS trigger cleanly (防一键秒杀跳过机制!)
       let nextHp = Math.max(0, target.hp - dmg);
-      // Gear Affix: undying (不灭护心) saves ally once from lethal blow!
       if (targetSide === "ally" && nextHp === 0 && target.gearAffix === "undying" && !target.undyingUsed) {
         target.undyingUsed = true;
         nextHp = Math.max(15, Math.round(target.maxHp * 0.35));
@@ -999,14 +1226,81 @@
         window.WorldAudio?.play("break");
       }
       if (targetSide === "enemy" && target.isTribulation) {
-        if (target.tribPhase === 1 && nextHp <= target.maxHp * 0.66) {
-          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.65));
-        } else if (target.tribPhase === 2 && nextHp <= target.maxHp * 0.33) {
-          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.32));
+        if (target.tribPhase === 1 && nextHp <= target.maxHp * 0.66) nextHp = Math.max(1, Math.ceil(target.maxHp * 0.65));
+        else if (target.tribPhase === 2 && nextHp <= target.maxHp * 0.33) nextHp = Math.max(1, Math.ceil(target.maxHp * 0.32));
+      }
+      if (targetSide === "enemy" && target.bossMech && target.mechState) {
+        if (target.bossMech === "bubble" && !target.mechState.phaseTriggered && nextHp <= target.maxHp * 0.70) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.69));
+        } else if (target.bossMech === "mist" && !target.mechState.phaseTriggered && nextHp <= target.maxHp * 0.72) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.71));
+        } else if (target.bossMech === "reflect" && !target.mechState.p1 && nextHp <= target.maxHp * 0.65) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.64));
+        } else if (target.bossMech === "reflect" && target.mechState.p1 && !target.mechState.p2 && nextHp <= target.maxHp * 0.32) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.31));
+        } else if (target.bossMech === "inferno" && !target.mechState.enraged && nextHp <= target.maxHp * 0.68) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.67));
+        } else if (target.bossMech === "element_shift" && !target.mechState.p1 && nextHp <= target.maxHp * 0.68) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.67));
+        } else if (target.bossMech === "element_shift" && target.mechState.p1 && !target.mechState.p2 && nextHp <= target.maxHp * 0.34) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.33));
         }
       }
       target.hp = nextHp;
       target.flash = 0.24;
+
+      // Trigger Boss Mechanic Phase Shifts immediately after HP updates!
+      if (targetSide === "enemy" && target.bossMech && target.mechState && target.hp > 0) {
+        const ratio = target.hp / target.maxHp;
+        if (target.bossMech === "bubble" && !target.mechState.phaseTriggered && ratio <= 0.70) {
+          target.mechState.phaseTriggered = true;
+          target.mechState.active = true;
+          target.mechState.healTick = 0;
+          battle.shake = 12;
+          spawnRing("enemy", idx, "#9bc8d6", 86);
+          setBanner("🫧【沧浪护盾泡展开！】减伤60%并持续回血！快用 ⚡雷招/感电/引雷符 击破水泡！", 3.0);
+          pushLog("🫧 「" + target.name + "」唤出【沧浪护盾泡】！以雷系攻击或破招可引发电爆破罩！");
+          window.WorldAudio?.play("water");
+        } else if (target.bossMech === "inferno" && !target.mechState.enraged && ratio <= 0.68) {
+          target.mechState.enraged = true;
+          target.mechState.stacks = Math.min(3, (target.mechState.stacks || 0) + 2);
+          battle.shake = 13;
+          spawnRing("enemy", idx, "#e88b72", 88);
+          setBanner("🔥【炽沙狂怒涌起！】印记叠至 " + target.mechState.stacks + " 层！速用 [2]水润/❄冰封 浇灭防焦土！", 3.0);
+          pushLog("🔥 「" + target.name + "」半血狂怒，炽沙印瞬间暴涨至 " + target.mechState.stacks + " 层！");
+          window.WorldAudio?.play("alert");
+        } else if (target.bossMech === "mist" && !target.mechState.phaseTriggered && ratio <= 0.72) {
+          target.mechState.phaseTriggered = true;
+          target.mechState.active = true;
+          target.mechState.timer = 6.5;
+          battle.shake = 10;
+          spawnRing("enemy", idx, "#a8d4b4", 84);
+          setBanner("🌫【玄雾幻影！】普攻极易失手！快放 手动灵力绝技[Q~Y] 或 破招 吹散迷雾！", 3.0);
+          pushLog("🌫 「" + target.name + "」潜入【玄雾幻影】！释放手动指令牌可立刻破雾裂甲！");
+          window.WorldAudio?.play("alert");
+        } else if (target.bossMech === "reflect" && ((!target.mechState.p1 && ratio <= 0.65) || (target.mechState.p1 && !target.mechState.p2 && ratio <= 0.32))) {
+          if (!target.mechState.p1) target.mechState.p1 = true; else target.mechState.p2 = true;
+          target.mechState.active = true;
+          target.mechState.timer = 4.5;
+          battle.shake = 14;
+          spawnRing("enemy", idx, "#e86458", 92);
+          setBanner("⚠【紫霄反伤剑阵开启 4.5秒！】盲攻遭反伤！先按 [1 护主破盾] 或 ❄冰封破阵！", 3.2);
+          pushLog("⚔ 「" + target.name + "」祭出【紫霄反伤剑阵】！4.5 秒内直攻将遭剑气反伤！");
+          window.WorldAudio?.play("alert");
+        } else if (target.bossMech === "element_shift" && ((!target.mechState.p1 && ratio <= 0.68) || (target.mechState.p1 && !target.mechState.p2 && ratio <= 0.34))) {
+          if (!target.mechState.p1) target.mechState.p1 = true; else target.mechState.p2 = true;
+          const nextIdx = (FIVE_ELEM_ORDER.indexOf(target.mechState.elem) + 1) % FIVE_ELEM_ORDER.length;
+          target.mechState.elem = FIVE_ELEM_ORDER[nextIdx];
+          target.mechState.timer = Math.round(8.5 * battle.diffCfg.mechCdMult);
+          if (target.armor === 0) { target.armor = 3; target.brokenTimer = 0; }
+          const wk = FIVE_ELEM_COUNTER[target.mechState.elem];
+          battle.shake = 14;
+          spawnRing("enemy", idx, ELEM_COLOR[target.mechState.elem] || "#f5e39e", 92);
+          setBanner("🌀【五行灵枢跃迁！】切为「" + FIVE_ELEM_NAME[target.mechState.elem] + "枢」→ 弱【" + FIVE_ELEM_NAME[wk] + "系】！", 2.8);
+          pushLog("🌀 「" + target.name + "」激发五行灵枢跃迁至【" + FIVE_ELEM_NAME[target.mechState.elem] + "】，当前弱点【" + FIVE_ELEM_NAME[wk] + "系】！");
+          window.WorldAudio?.play("domain_open");
+        }
+      }
 
       // Roguelike Rift & Gear Affix On-Crit / On-Shock Procs!
       if (targetSide === "enemy" && attacker) {
@@ -1074,27 +1368,43 @@
       battle.focusEnemyId = target.id;
       const tIdx = battle.enemies.indexOf(target);
 
-      // Basic ATB turn performs steady 0.72x strike (+1.2 Mana); Manual Command unleashes full 1.18x burst!
       const sk = forcedSkill || u.skills[(u.skillTurn || 0) % u.skills.length] || u.skills[0];
+      const uBooks = u.books || [];
       if (!isManualCmd) {
         u.skillTurn = (u.skillTurn || 0) + 1;
-        addMana(1.2);
+        addMana(1.2 + (uBooks.includes("book_spirit_well") ? 0.6 : 0) + (battle.manualSet.has("art_tempo_blade") && Math.random() < 0.30 ? 1 : 0));
+        if (uBooks.includes("book_gale_step") && target.hp > 0) {
+          target.atb = Math.max(0, target.atb - 8);
+        }
       }
       u.lunge = 1;
       spawnProjectile("ally", idx, "enemy", tIdx, sk.elem || u.elem, sk.mult >= 1.7 || isManualCmd);
 
+      // Berserk Claw self-sacrifice for massive burst
+      if (sk.effect === "berserk" && u.hp > 10) {
+        const selfCost = Math.max(4, Math.round(u.hp * 0.10));
+        u.hp = Math.max(1, u.hp - selfCost);
+        spawnFloater("ally", idx, "血祭 -" + selfCost, "#efa8a0", 0.9);
+      }
+
       let mult = (sk.mult || 1.2) * (isManualCmd ? 1.18 : 0.72);
       if (sk.effect === "crit_wet" && (battle.field === "wet" || (target.statuses?.wet || 0) > 0)) mult *= 1.4;
-      const dmg = applyDamage("enemy", target, u.atk * mult * (0.94 + Math.random() * 0.14), sk.elem || u.elem, isManualCmd ? "✦" + sk.name : "", u, sk);
+      const dmg = applyDamage("enemy", target, u.atk * mult * (0.94 + Math.random() * 0.14), sk.elem || u.elem, isManualCmd ? "✦" + sk.name : "", u, sk, isManualCmd);
       if (sk.breakArmor && target.hp > 0) crackArmor(target, sk.breakArmor);
 
-      // Manual Command Dao Manual & Siphon Book Procs!
+      // Manual Command Dao Manual, Relic & Book Procs!
       if (isManualCmd) {
-        if ((u.books || []).includes("book_blood_siphon") || sk.effect === "siphon") {
+        if (battle.expRelics.has("rel_sword_tassel")) battle.rage = Math.min(100, battle.rage + 12);
+        if (uBooks.includes("book_blood_siphon") || sk.effect === "siphon") {
           const healS = Math.max(8, Math.round(dmg * 0.22));
           u.hp = Math.min(u.maxHp, u.hp + healS);
           u.atb = Math.min(100, u.atb + 20);
           spawnFloater("ally", idx, "+" + healS + " 噬灵", "#a8d8b2", 0.92);
+        }
+        if (battle.manualSet.has("art_blood_covenant") && dmg > 0) {
+          const hCov = Math.max(6, Math.round(dmg * 0.16));
+          u.hp = Math.min(u.maxHp, u.hp + hCov);
+          spawnFloater("ally", idx, "+" + hCov + " 血契", "#a8d8b2", 0.85);
         }
         if (battle.manualSet.has("art_beast_bond")) {
           battle.bondHasteStacks = Math.min(6, battle.bondHasteStacks + 1);
@@ -1105,7 +1415,7 @@
           if (pUnit) {
             pUnit.lunge = 0.8;
             spawnProjectile("ally", 0, "enemy", tIdx, "spirit", true);
-            applyDamage("enemy", target, pUnit.atk * 0.95, "spirit", "⚔太虚飞剑", pUnit);
+            applyDamage("enemy", target, pUnit.atk * 0.95, "spirit", "⚔太虚飞剑", pUnit, null, true);
           }
         }
       }
@@ -1120,23 +1430,45 @@
         spawnFloater("ally", idx, "+" + vamp + " 吸血", "#a8d8b2", 0.85);
       }
       if (u.gearAffix === "team_aegis") {
-        for (const a of living(battle.allies)) a.shield = Math.min(380, a.shield + 22);
+        for (const a of living(battle.allies)) a.shield = Math.min(battle.maxShieldCap, a.shield + 22);
       }
       if ((u.gearAffix === "double_hit" && Math.random() < 0.28) || (!u.isPlayer && battle.rSet.has("b_echo_cast") && Math.random() < 0.30)) {
         if (target.hp > 0) {
-          applyDamage("enemy", target, u.atk * mult * 0.72, sk.elem || u.elem, "⚡连击", u);
+          applyDamage("enemy", target, u.atk * mult * 0.72, sk.elem || u.elem, "⚡连击", u, null, isManualCmd);
         }
       }
 
-      // Secondary skill effects
+      // Secondary skill effects (including V3 Taunt, Push ATB & Mana Heal!)
+      const shieldBoost = battle.expModId === "mod_ancient_ward" ? 1.35 : 1;
       if (sk.effect === "wet") {
         battle.field = "wet";
         battle.fieldTimer = 11;
       } else if (sk.effect === "thunder_field") {
         battle.field = "thunder";
         battle.fieldTimer = 11;
+      } else if (sk.effect === "taunt") {
+        u.tauntTimer = 6.0;
+        const shAmt = Math.round(Math.max(40, u.maxHp * 0.28) * shieldBoost);
+        u.shield = Math.min(battle.maxShieldCap, u.shield + shAmt);
+        syncEnemyIntentsToTaunt(u);
+        spawnRing("ally", idx, "#f2dc98", 68);
+        spawnFloater("ally", idx, "🛡护主嘲讽 +" + shAmt + "盾", "#f2dc98", 1.1);
+        setBanner("🛡「" + u.name + "」开启【明王护主嘲讽】6秒！吸引全部敌方火力！", 1.8);
+      } else if (sk.effect === "push_atb" && target.hp > 0) {
+        target.atb = Math.max(0, target.atb - 35);
+        for (const a of living(battle.allies)) a.atb = Math.min(100, a.atb + 18);
+        spawnFloater("enemy", tIdx, "💨击退读条 -35%", "#a8d4b4", 1.05);
+      } else if (sk.effect === "mana_heal") {
+        addMana(3);
+        const injured = living(battle.allies).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
+        if (injured) {
+          const hAmt = Math.round(injured.maxHp * 0.24);
+          injured.hp = Math.min(injured.maxHp, injured.hp + hAmt);
+          spawnFloater("ally", battle.allies.indexOf(injured), "+" + hAmt + " · +3灵力", "#9bc8d6", 1.05);
+          window.WorldAudio?.play("heal");
+        }
       } else if (sk.effect === "shield") {
-        for (const a of living(battle.allies)) a.shield = Math.min(140, a.shield + Math.round(u.atk * 0.95));
+        for (const a of living(battle.allies)) a.shield = Math.min(battle.maxShieldCap, a.shield + Math.round(u.atk * 0.95 * shieldBoost));
         spawnFloater("ally", idx, "+全队护盾", "#d2be96", 0.95);
       } else if (sk.effect === "heal") {
         const injured = living(battle.allies).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
@@ -1177,8 +1509,8 @@
         }
       }
       if (tr.earth > 0) {
-        const sh = Math.min(36, Math.round(8 * tr.earth));
-        for (const a of living(battle.allies)) a.shield = Math.min(260, a.shield + sh);
+        const sh = Math.min(36, Math.round(8 * tr.earth * shieldBoost));
+        for (const a of living(battle.allies)) a.shield = Math.min(battle.maxShieldCap, a.shield + sh);
       }
       if (tr.fire > 0) {
         battle.rage = Math.min(100, battle.rage + Math.min(10, 3 * tr.fire));
@@ -1189,7 +1521,7 @@
           target.atb = Math.max(0, target.atb - (target.isBoss ? 8 : 16));
           applyDamage("enemy", target, Math.max(12, Math.round(u.atk * Math.min(0.55, 0.25 * tr.saint))), "spirit", "✦混沌圣威");
         }
-        for (const a of living(battle.allies)) a.shield = Math.min(320, a.shield + 14 * tr.saint);
+        for (const a of living(battle.allies)) a.shield = Math.min(battle.maxShieldCap, a.shield + 14 * tr.saint);
       }
 
       pushLog(u.name + "施展「" + sk.name + "」，造成 " + dmg + " 点伤害" + (battle.field === "wet" && sk.elem === "thunder" ? "（⚡水雷感电！）" : "。"));
@@ -1203,17 +1535,19 @@
       battle.momentum = Math.min(5, battle.momentum + 2);
       battle.rage = Math.min(100, battle.rage + 20);
       addMana(battle.manualSet.has("art_thunder_script") ? 4 : 2);
-      for (const a of living(battle.allies)) a.atb = Math.min(100, a.atb + 25);
+      const atbBoost = battle.manualSet.has("art_tempo_blade") ? 35 : 25;
+      for (const a of living(battle.allies)) a.atb = Math.min(100, a.atb + atbBoost);
       const qileiBonus = Sim.hasFactionPerk?.(state, "qilei", 1) ? 1.25 : 1;
       const iceBreakMult = battle.rSet.has("b_ice_break") ? 2.0 : 1;
-      const bonus = applyDamage("enemy", enemy, (28 + realm.atk * 1.4) * qileiBonus * iceBreakMult, "spirit", "✦破招!");
+      const bonus = applyDamage("enemy", enemy, (28 + realm.atk * 1.4) * qileiBonus * iceBreakMult, "spirit", "✦破招!", null, { isCounter: true }, true);
       if (battle.rSet.has("b_ice_break")) {
         for (const oe of living(battle.enemies)) oe.stun = Math.max(oe.stun, 2.2);
       }
       crackArmor(enemy, 2);
+      rollEnemyIntent(enemy);
       battle.shake = 14;
       battle.hitStop = Math.max(battle.hitStop, 0.055);
-      setBanner("✦ 破招打断！！全队提速 +25% · 怒气 +20% · 破势 +" + (battle.momentum * 5) + "%！", 2.0);
+      setBanner("✦ 破招打断！！全队提速 +" + atbBoost + "% · 怒气 +20% · 破势 +" + (battle.momentum * 5) + "%！", 2.0);
       window.WorldAudio?.play("break");
       pushLog("✦ " + sourceName + " 破招打断「" + enemy.name + "」蓄力，额外重创 " + bonus + "，全队读条飙升！");
       spawnRing("enemy", eIdx, "#f5e39e", 76);
@@ -1238,13 +1572,40 @@
     function executeEnemyAttack(e, idx, heavy = false) {
       const targets = living(battle.allies);
       if (!targets.length) return;
-      // Enemies tend to target front-row beasts first, then player
-      const target = targets[Math.floor(Math.random() * targets.length)];
+
+      // Boss Mechanic #2: 焚沙狂怒印 (3 stacks -> Full-Party Scorching AoE!)
+      if (e.bossMech === "inferno" && e.mechState) {
+        if (e.mechState.stacks >= 3 || (heavy && e.mechState.stacks >= 2)) {
+          e.mechState.stacks = 0;
+          e.lunge = 1;
+          battle.shake = 16;
+          setBanner("🔥【焦土焚沙暴！】炽沙印叠满引爆全场！下次记得用 [2]水润 或 ❄冰封 提前浇灭！", 2.6);
+          for (const a of targets) {
+            const aIdx = battle.allies.indexOf(a);
+            spawnProjectile("enemy", idx, "ally", aIdx, "thunder", true);
+            applyDamage("ally", a, e.atk * 1.48, "thunder", "🔥焦土");
+          }
+          pushLog("🔥 " + e.name + " 引爆满层炽沙印，焦土烈焰席卷全队！");
+          rollEnemyIntent(e);
+          return;
+        }
+      }
+
+      // Honest Intent Targeting + Active Frontline Taunt Override!
+      const taunter = targets.find((a) => (a.tauntTimer || 0) > 0);
+      const intended = e.intent?.targetId ? targets.find((a) => a.id === e.intent.targetId) : null;
+      const target = taunter || intended || pickWeightedAllyTarget() || targets[0];
       const tIdx = battle.allies.indexOf(target);
+      const stackAtkMult = (e.bossMech === "inferno" && e.mechState) ? (1 + (e.mechState.stacks || 0) * 0.18) : 1;
       e.lunge = 1;
       spawnProjectile("enemy", idx, "ally", tIdx, e.elem, heavy);
-      const dmg = applyDamage("ally", target, e.atk * (heavy ? 1.95 : 1.0) * (0.92 + Math.random() * 0.16), e.elem, heavy ? "重击" : "");
-      pushLog(e.name + (heavy ? "轰出绝技「" + e.heavyName + "」" : "发起扑击") + "，对 " + target.name + " 造成 " + dmg + " 点伤害！");
+      const dmg = applyDamage("ally", target, e.atk * stackAtkMult * (heavy ? 1.95 : 1.0) * (0.92 + Math.random() * 0.16), e.elem, heavy ? "重击" : "");
+      if (e.bossMech === "inferno" && e.mechState) {
+        e.mechState.stacks = Math.min(3, (e.mechState.stacks || 0) + 1);
+        spawnFloater("enemy", idx, "🔥炽沙×" + e.mechState.stacks, "#e88b72", 1.0);
+      }
+      pushLog(e.name + (heavy ? "轰出绝技「" + e.heavyName + "」" : "发起扑击") + "，对 " + target.name + (taunter === target ? "（🛡护主承伤）" : "") + " 造成 " + dmg + " 点伤害！");
+      rollEnemyIntent(e);
     }
 
     function captureChance() {
@@ -1265,21 +1626,35 @@
       if (actionId === "guard") {
         if (battle.cds.guard > 0) return { ok: false, text: "调息冷却中..." };
         battle.cds.guard = 4.5;
-        const shieldGain = 24 + state.realm * 12;
+        const wardMult = battle.expModId === "mod_ancient_ward" ? 1.35 : 1;
+        const shieldGain = Math.round((24 + state.realm * 12) * wardMult);
+        // Lead frontline beast activates 5.5s Frontline Taunt (护主嘲讽) to protect low-HP backline!
+        const frontBeasts = living(battle.allies).filter((a) => !a.isPlayer && !a.isNpcAlly);
+        frontBeasts.sort((a, b) => {
+          const sa = (a.elem === "earth" || (a.books || []).includes("book_aegis_vow") ? 10000 : 0) + a.hp;
+          const sb = (b.elem === "earth" || (b.books || []).includes("book_aegis_vow") ? 10000 : 0) + b.hp;
+          return sb - sa;
+        });
+        const leadTank = frontBeasts[0] || null;
+        if (leadTank) {
+          leadTank.tauntTimer = 5.5;
+          syncEnemyIntentsToTaunt(leadTank);
+        }
         for (let i = 0; i < battle.allies.length; i++) {
           const a = battle.allies[i];
           if (a.hp <= 0) continue;
-          a.shield = Math.min(180, a.shield + shieldGain);
-          spawnFloater("ally", i, "+" + shieldGain + " 护盾", "#d2be96", 1.0);
+          const extra = a === leadTank ? Math.round(shieldGain * 1.5) : shieldGain;
+          a.shield = Math.min(battle.maxShieldCap, a.shield + extra);
+          spawnFloater("ally", i, a === leadTank ? "🛡护主 +" + extra + "盾" : "+" + extra + " 护盾", a === leadTank ? "#f2dc98" : "#d2be96", a === leadTank ? 1.08 : 1.0);
         }
         // Check if ANY enemy is in red cast warning -> INTERRUPT!
         const castingEnemy = living(battle.enemies).find((e) => e.casting);
         if (castingEnemy) {
-          interruptEnemy(castingEnemy, "稳息破招");
+          interruptEnemy(castingEnemy, "护主破招");
         } else {
           window.WorldAudio?.play("bell");
-          pushLog("你稳息结印，全队获得 +" + shieldGain + " 护盾！");
-          setBanner("✦ 稳息护盾 +" + shieldGain, 1.1);
+          pushLog("你稳息结印，全队获得 +" + shieldGain + " 护盾" + (leadTank ? "，「" + leadTank.name + "」踏前开启【🛡护主嘲讽】5.5秒！" : "！"));
+          setBanner(leadTank ? "🛡 稳息护盾 +" + shieldGain + " · 「" + leadTank.name + "」护主嘲讽承伤！" : "✦ 稳息护盾 +" + shieldGain, 1.5);
         }
         checkEnd();
         return { ok: true };
@@ -1296,7 +1671,7 @@
           const e = battle.enemies[i];
           if (e.hp <= 0) continue;
           applyStatus(e, "wet", 10);
-          applyDamage("enemy", e, usedSkin ? 24 + realm.atk * 0.7 : 12 + realm.atk * 0.35, "water");
+          applyDamage("enemy", e, usedSkin ? 24 + realm.atk * 0.7 : 12 + realm.atk * 0.35, "water", "", null, { isCounter: true }, true);
           if (usedSkin) e.atb = Math.max(0, e.atb - 25);
         }
         setBanner("💧 全场水润！此时出雷招必触发【⚡感电暴击】！", 1.7);
@@ -1313,7 +1688,7 @@
         for (let i = 0; i < battle.enemies.length; i++) {
           const e = battle.enemies[i];
           if (e.hp <= 0) continue;
-          applyDamage("enemy", e, 54 + realm.atk * 1.45, "thunder", "⚡引雷符");
+          applyDamage("enemy", e, 54 + realm.atk * 1.45, "thunder", "⚡引雷符", null, { isCounter: true }, true);
           crackArmor(e, 1);
         }
         battle.field = "thunder";
@@ -1337,7 +1712,7 @@
           if (e.casting) interruptEnemy(e, "玄冰水网");
           else {
             e.stun = Math.max(e.stun, 2.5);
-            applyDamage("enemy", e, 34 + realm.atk, "water", "❄冰封");
+            applyDamage("enemy", e, 34 + realm.atk, "water", "❄冰封", null, { status: "freeze", isCounter: true }, true);
           }
         }
         setBanner("❄ 玄冰水网落阵！全场冰封湿润！", 1.6);
@@ -1415,8 +1790,8 @@
     }
 
     function skillManaCost(sk) {
-      if (typeof sk.manaCost === "number") return sk.manaCost;
-      return sk.mult >= 2.1 ? 3 : sk.mult >= 1.55 ? 2 : 1;
+      const base = typeof sk.manaCost === "number" ? sk.manaCost : (sk.mult >= 2.1 ? 3 : sk.mult >= 1.55 ? 2 : 1);
+      return battle.fiveElemDiscount > 0 ? Math.max(1, base - 1) : base;
     }
 
     function getCommandDeck() {
@@ -1434,12 +1809,19 @@
           const cost = skillManaCost(sk);
           let comboHint = "";
           if (target) {
-            if (target.casting && (sk.effect === "stun" || sk.status === "freeze")) comboHint = "⚠可破招";
+            if (target.bossMech === "bubble" && target.mechState?.active && sk.elem === "thunder") comboHint = "⚡破泡!";
+            else if (target.bossMech === "inferno" && (target.mechState?.stacks || 0) >= 1 && (sk.elem === "water" || sk.status === "freeze")) comboHint = "💧灭焰!";
+            else if (target.bossMech === "mist" && target.mechState?.active) comboHint = "✦破雾!";
+            else if (target.bossMech === "reflect" && target.mechState?.active && (sk.status === "freeze" || sk.effect === "stun")) comboHint = "✦破阵!";
+            else if (target.bossMech === "reflect" && target.mechState?.active && sk.effect !== "taunt" && sk.effect !== "heal" && sk.effect !== "shield" && sk.effect !== "mana_heal") comboHint = "⚠反伤";
+            else if (target.bossMech === "element_shift" && target.mechState?.elem && sk.elem === FIVE_ELEM_COUNTER[target.mechState.elem]) comboHint = "🌀克枢!";
+            else if (target.casting && (sk.effect === "stun" || sk.status === "freeze")) comboHint = "⚠可破招";
             else if ((sk.elem === "earth" || sk.effect === "shatter") && (st.freeze || 0) > 0) comboHint = "💎碎冰!";
             else if (sk.elem === "thunder" && isWet) comboHint = "⚡感电!";
             else if (sk.elem === "wood" && (st.burn || 0) > 0) comboHint = "🔥爆燃!";
             else if (sk.elem === "water" && ((a.books || []).includes("book_frost_heart") || sk.status === "freeze") && isWet) comboHint = "❄冰封!";
             else if (sk.elem === "water" && (st.burn || 0) > 0) comboHint = "☁蒸汽";
+            else if (sk.effect === "taunt") comboHint = "🛡护主";
           }
           cards.push({
             allyId: a.id,
@@ -1472,6 +1854,7 @@
       if (battle.mana < cost) return { ok: false, text: "灵力不足（需 " + cost + " 点，当前 " + Math.floor(battle.mana) + " 点）。" };
 
       battle.mana = Math.max(0, +(battle.mana - cost).toFixed(2));
+      if (battle.fiveElemDiscount > 0) battle.fiveElemDiscount = 0;
       battle.skillCds[key] = cost >= 3 ? 5.5 : cost >= 2 ? 4.0 : 2.8;
       executeAllyAttack(a, idx, sk, true);
       checkEnd();
@@ -1628,9 +2011,16 @@
           const def = V2?.EXPEDITION_DEFS?.[exp?.townId] || null;
           const node = exp?.nodes?.find((n) => n.id === encounter.nodeId);
           if (node) node.cleared = true;
-          stonesGain = encounter.isBoss ? (def?.stones || 220) : 55 + lv * 14;
-          qiGain = encounter.isBoss ? (def?.qi || 120) : 35 + lv * 8;
-          expGain = encounter.isBoss ? 260 + lv * 45 : 95 + lv * 26;
+          stonesGain = encounter.isBoss ? (def?.stones || 220) : encounter.isElite ? 95 + lv * 18 : 55 + lv * 14;
+          qiGain = encounter.isBoss ? (def?.qi || 120) : encounter.isElite ? 60 + lv * 12 : 35 + lv * 8;
+          expGain = encounter.isBoss ? 260 + lv * 45 : encounter.isElite ? 145 + lv * 34 : 95 + lv * 26;
+          if (battle.expModId === "mod_greedy_gold") stonesGain = Math.round(stonesGain * 1.5);
+          if (battle.expModId === "mod_ancient_ward") {
+            state.player.hp = Math.min(realm.hp, Math.round(state.player.hp + realm.hp * 0.12));
+            for (const a of battle.allies) {
+              if (a.beastRef) a.beastRef.hp = Math.min(a.maxHp, Math.round(a.beastRef.hp + a.maxHp * 0.12));
+            }
+          }
           if (encounter.isBoss && exp) {
             exp.finished = true;
             state.expeditionsCleared ||= {};
@@ -1645,6 +2035,11 @@
               dropText += " · ✦ 领悟本命功法" + (V2.DAO_MANUALS[def.rewardManual]?.name || "") + "！";
             }
             battle.newRumor = Sim.recordWorldRumor?.(state, def?.name || "古秘境", "你深入「" + exp.name + "」连破重关斩灭灵主，带出上古御兽真诀！");
+          } else if ((encounter.isElite || encounter.isMimic) && exp) {
+            const rel = V2?.grantExpeditionRelic?.(exp);
+            Sim.addItem(state, "spirit_pill", encounter.isMimic ? 2 : 1);
+            dropText = " · ✦ 破敌爆出【秘境遗物·" + (rel?.name || "古灵佩") + "】＆「聚灵兽丸」" + (encounter.isMimic ? "×2" : "×1") + "！";
+            if (rel) exp.log.unshift("✦ 击败强敌获得本趟秘境遗物【" + rel.name + "】：" + rel.desc);
           } else {
             Sim.addItem(state, "spirit_pill", 1);
             dropText = " · 破关战利「聚灵兽丸」×1，可继续深入秘境下一岔路！";
@@ -1712,6 +2107,11 @@
         if (stance === "hunter_net") {
           stonesGain = Math.round(stonesGain * 1.2);
           expGain = Math.round(expGain * 1.2);
+        }
+        if (battle.diffCfg.rewardMult > 1) {
+          stonesGain = Math.round(stonesGain * battle.diffCfg.rewardMult);
+          qiGain = Math.round(qiGain * battle.diffCfg.rewardMult);
+          dropText += " · 【险途高爆+35%】";
         }
         state.stones += stonesGain;
         state.qi += qiGain;
@@ -1801,11 +2201,16 @@
       if (battle.paused || battle.finished) return;
       const dt = Math.min(0.06, dtReal) * battle.speed;
 
-      // Cooldowns, Spirit Mana regen & field timer
+      // Cooldowns, Spirit Mana regen, Taunt, Five-Element discount & field timer
       battle.cds.guard = Math.max(0, battle.cds.guard - dt);
       battle.cds.splash = Math.max(0, battle.cds.splash - dt);
       battle.cds.talisman = Math.max(0, battle.cds.talisman - dt);
-      addMana(0.75 * dt);
+      if (battle.fiveElemDiscount > 0) battle.fiveElemDiscount = Math.max(0, battle.fiveElemDiscount - dt);
+      const manaRegenMult = (battle.expModId === "mod_mana_surge" ? 1.35 : 1) * (battle.expRelics.has("rel_spirit_dew") ? 1.25 : 1);
+      addMana(0.75 * manaRegenMult * dt);
+      for (const a of battle.allies) {
+        if (a.tauntTimer > 0) a.tauntTimer = Math.max(0, a.tauntTimer - dt);
+      }
       for (const k of Object.keys(battle.skillCds)) {
         battle.skillCds[k] = Math.max(0, battle.skillCds[k] - dt);
       }
@@ -1814,17 +2219,23 @@
         if (battle.fieldTimer === 0) battle.field = "normal";
       }
 
-      // Optional Auto-Battle tactical helper (includes paced Mana Command casting!)
+      // Optional Auto-Battle tactical helper (respects Boss Mechanics & paced Mana Command casting!)
       battle.autoCmdCd = Math.max(0, (battle.autoCmdCd || 0) - dt);
       if (battle.auto) {
-        const casting = living(battle.enemies).find((e) => e.casting);
-        if (casting && battle.cds.guard <= 0) useAction("guard");
-        else if (battle.rage >= 100) useAction("fusion");
+        const liveE = living(battle.enemies);
+        const casting = liveE.find((e) => e.casting);
+        const reflecting = liveE.some((e) => e.bossMech === "reflect" && e.mechState?.active);
+        const infernoHot = liveE.some((e) => e.bossMech === "inferno" && (e.mechState?.stacks || 0) >= 2);
+        const mistOn = liveE.some((e) => e.bossMech === "mist" && e.mechState?.active);
+        if ((casting || reflecting) && battle.cds.guard <= 0) useAction("guard");
+        else if (infernoHot && battle.cds.splash <= 0) useAction("splash");
+        else if (battle.rage >= 100 && !reflecting) useAction("fusion");
         else if (battle.field === "normal" && battle.cds.splash <= 0 && battle.allies.some((a) => a.hp > 0 && a.elem === "thunder")) {
           useAction("splash");
-        } else if (battle.autoCmdCd <= 0 && battle.mana >= 3) {
+        } else if (battle.autoCmdCd <= 0 && (battle.mana >= 3 || (mistOn && battle.mana >= 1))) {
           const deck = getCommandDeck();
-          const best = deck.find((c) => c.ready && c.comboHint) || deck.find((c) => c.ready);
+          const safeDeck = reflecting ? deck.filter((c) => c.comboHint !== "⚠反伤") : deck;
+          const best = safeDeck.find((c) => c.ready && c.comboHint && c.comboHint !== "⚠反伤") || safeDeck.find((c) => c.ready);
           if (best) {
             castBeastSkill(best.allyId, best.skillId);
             battle.autoCmdCd = 1.6;
@@ -1909,11 +2320,67 @@
         }
       }
 
-      // Enemies ATB & Red-Bar Cast Telegraphs (Saint Aura slows enemy ATB by 18%!)
+      // Enemies ATB, Boss Mechanic Timers & Red-Bar Cast Telegraphs (Saint Aura slows enemy ATB by 18%!)
       const enemySpeedMod = battle.fSet.has("saint_aura") ? 0.82 : 1;
       for (let i = 0; i < battle.enemies.length; i++) {
         const e = battle.enemies[i];
         if (e.hp <= 0) continue;
+        // Boss Mechanic Timers!
+        if (e.bossMech && e.mechState) {
+          if (e.bossMech === "bubble") {
+            if (e.mechState.active) {
+              e.mechState.healTick += dt;
+              if (e.mechState.healTick >= 2.2) {
+                e.mechState.healTick = 0;
+                const hB = Math.max(12, Math.round(e.maxHp * 0.03));
+                e.hp = Math.min(e.maxHp, e.hp + hB);
+                spawnFloater("enemy", i, "🫧水泡回血 +" + hB, "#9bc8d6", 0.9);
+              }
+            } else if (e.mechState.phaseTriggered) {
+              e.mechState.cd -= dt;
+              if (e.mechState.cd <= 0) {
+                e.mechState.active = true;
+                e.mechState.healTick = 0;
+                e.mechState.cd = Math.round(14 * battle.diffCfg.mechCdMult);
+                spawnRing("enemy", i, "#9bc8d6", 82);
+                setBanner("🫧「" + e.name + "」再次展开【沧浪护盾泡】！快用⚡雷招击破！", 2.2);
+              }
+            }
+          } else if (e.bossMech === "mist") {
+            if (e.mechState.active) {
+              e.mechState.timer -= dt;
+              if (e.mechState.timer <= 0) {
+                e.mechState.active = false;
+                e.mechState.cd = Math.round(14 * battle.diffCfg.mechCdMult);
+              }
+            } else if (e.mechState.phaseTriggered) {
+              e.mechState.cd -= dt;
+              if (e.mechState.cd <= 0) {
+                e.mechState.active = true;
+                e.mechState.timer = 6.0;
+                spawnRing("enemy", i, "#a8d4b4", 82);
+                setBanner("🌫「" + e.name + "」再起【玄雾幻影】！用手动绝技[Q~Y]驱散！", 2.2);
+              }
+            }
+          } else if (e.bossMech === "reflect" && e.mechState.active) {
+            e.mechState.timer -= dt;
+            if (e.mechState.timer <= 0) {
+              e.mechState.active = false;
+              setBanner("✦「" + e.name + "」紫霄反伤剑阵散去！立刻全军反攻！", 1.8);
+            }
+          } else if (e.bossMech === "element_shift") {
+            e.mechState.timer -= dt;
+            if (e.mechState.timer <= 0) {
+              const nextIdx = (FIVE_ELEM_ORDER.indexOf(e.mechState.elem) + 1) % FIVE_ELEM_ORDER.length;
+              e.mechState.elem = FIVE_ELEM_ORDER[nextIdx];
+              e.mechState.timer = Math.round(11 * battle.diffCfg.mechCdMult);
+              const wk = FIVE_ELEM_COUNTER[e.mechState.elem];
+              spawnRing("enemy", i, ELEM_COLOR[e.mechState.elem] || "#f5e39e", 88);
+              setBanner("🌀【太古五行轮转】切换至「" + FIVE_ELEM_NAME[e.mechState.elem] + "枢」→ 弱【" + FIVE_ELEM_NAME[wk] + "系】！", 2.5);
+              pushLog("🌀 「" + e.name + "」切换五行灵枢至【" + FIVE_ELEM_NAME[e.mechState.elem] + "】，当前弱点为【" + FIVE_ELEM_NAME[wk] + "系】！");
+            }
+          }
+        }
         if (e.statuses) {
           for (const sk of ["wet", "shock", "burn", "poison", "freeze"]) {
             if (e.statuses[sk] > 0) e.statuses[sk] = Math.max(0, e.statuses[sk] - dt);
@@ -2064,10 +2531,37 @@
       const subParts = [];
       if (battle.formations.length) subParts.push("阵法：" + battle.formations.map((f) => f.name).join(" "));
       if (battle.momentum > 0) subParts.push("🔥 破势增伤 +" + (battle.momentum * 5) + "%");
+      if (battle.fiveElemDiscount > 0) subParts.push("🌀 五行减费 -1灵力");
+      if (battle.expModId && V2?.EXPEDITION_MODS) {
+        const md = V2.EXPEDITION_MODS.find((m) => m.id === battle.expModId);
+        if (md) subParts.push("灵象：" + md.name);
+      }
       if (subParts.length) {
         ctx.font = "600 11px 'Noto Serif SC', serif";
         ctx.fillStyle = "#e9d9a4";
         ctx.fillText(subParts.join("  |  "), w * 0.5, 42);
+      }
+
+      // Draw Subtle Dashed Enemy Intent Targeting Arcs BEFORE combatants so players read aggro instantly!
+      const activeTaunter = living(battle.allies).find((a) => (a.tauntTimer || 0) > 0);
+      for (let i = 0; i < battle.enemies.length; i++) {
+        const e = battle.enemies[i];
+        if (e.hp <= 0 || !e.intent || e.intent.kind === "aoe_inferno") continue;
+        const tgt = activeTaunter || battle.allies.find((a) => a.id === e.intent.targetId && a.hp > 0);
+        if (!tgt) continue;
+        const tIdx = battle.allies.indexOf(tgt);
+        const p0 = unitPos("enemy", i, battle.enemies.length, w, h);
+        const p1 = unitPos("ally", tIdx, battle.allies.length, w, h);
+        ctx.save();
+        ctx.strokeStyle = activeTaunter ? "rgba(242, 220, 152, 0.42)" : e.casting ? "rgba(235, 104, 92, 0.55)" : "rgba(224, 158, 146, 0.28)";
+        ctx.lineWidth = e.casting ? 2.1 : 1.4;
+        ctx.setLineDash([6, 6]);
+        ctx.lineDashOffset = -battle.animTime * 28;
+        ctx.beginPath();
+        ctx.moveTo(p0.x - 28, p0.y);
+        ctx.quadraticCurveTo((p0.x + p1.x) * 0.5, Math.min(p0.y, p1.y) - 26, p1.x + 26, p1.y);
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Draw Allies (Left)
@@ -2252,11 +2746,53 @@
         g.beginPath(); g.arc(0, 0, pulse, 0, Math.PI * 2); g.stroke();
       }
 
-      // Shield Ring
+      // Shield Ring & Frontline Taunt Ring (护主嘲讽!)
       if (u.shield > 0 && !dead) {
         g.strokeStyle = "rgba(210, 190, 150, 0.85)";
         g.lineWidth = 2.4;
         g.beginPath(); g.arc(0, 0, r + 5, 0, Math.PI * 2); g.stroke();
+      }
+      if (side === "ally" && (u.tauntTimer || 0) > 0 && !dead) {
+        g.save();
+        g.strokeStyle = "#f2dc98";
+        g.lineWidth = 2.8;
+        g.setLineDash([5, 4]);
+        g.rotate(-battle.animTime * 1.4);
+        g.beginPath(); g.arc(0, 0, r + 10, 0, Math.PI * 2); g.stroke();
+        g.restore();
+      }
+
+      // Boss Signature Mechanic Visual Auras!
+      if (side === "enemy" && !dead && u.bossMech && u.mechState) {
+        if (u.bossMech === "bubble" && u.mechState.active) {
+          g.fillStyle = "rgba(155, 200, 214, 0.22)";
+          g.strokeStyle = "#9bc8d6";
+          g.lineWidth = 2.6;
+          g.beginPath(); g.arc(0, 0, r + 11 + Math.sin(battle.animTime * 5) * 2, 0, Math.PI * 2); g.fill(); g.stroke();
+        } else if (u.bossMech === "mist" && u.mechState.active) {
+          g.fillStyle = "rgba(168, 212, 180, 0.22)";
+          g.strokeStyle = "rgba(168, 212, 180, 0.85)";
+          g.lineWidth = 2.2;
+          g.setLineDash([7, 5]);
+          g.beginPath(); g.arc(0, 0, r + 12, 0, Math.PI * 2); g.fill(); g.stroke();
+          g.setLineDash([]);
+        } else if (u.bossMech === "reflect" && u.mechState.active) {
+          g.save();
+          g.rotate(battle.animTime * 3.2);
+          g.strokeStyle = "#eb584c";
+          g.lineWidth = 3;
+          g.setLineDash([10, 5]);
+          g.beginPath(); g.arc(0, 0, r + 13, 0, Math.PI * 2); g.stroke();
+          g.restore();
+        } else if (u.bossMech === "element_shift" && u.mechState.elem) {
+          g.save();
+          g.rotate(battle.animTime * 1.2);
+          g.strokeStyle = ELEM_COLOR[u.mechState.elem] || "#f5e39e";
+          g.lineWidth = 2.6;
+          g.setLineDash([12, 6]);
+          g.beginPath(); g.arc(0, 0, r + 10, 0, Math.PI * 2); g.stroke();
+          g.restore();
+        }
       }
 
       // Focus Target Crosshair Brackets on multi-enemy fights!
@@ -2344,13 +2880,41 @@
 
       g.restore(); // end bob + lunge transform so nameplates & HP bars stay crisp and steady!
 
-      // Name, Tier Badge & Level
+      // Name, Tier Badge & Level (plus Frontline Taunt Badge!)
       g.font = "600 12px 'Noto Serif SC', serif";
       g.textAlign = "center";
       g.fillStyle = u.tier >= 10 ? "#f2dc98" : "#f3efe6";
       const tierTag = u.tierShort ? "[" + (u.tier >= 10 ? "✦" : "") + u.tierShort + "] " : "";
-      const tag = tierTag + u.name + (u.level ? " Lv." + u.level : "") + (u.shield > 0 ? " [盾" + u.shield + "]" : "");
+      const tauntTag = (side === "ally" && (u.tauntTimer || 0) > 0 && !dead) ? "🛡护主 " : "";
+      const tag = tauntTag + tierTag + u.name + (u.level ? " Lv." + u.level : "") + (u.shield > 0 ? " [盾" + u.shield + "]" : "");
       g.fillText(tag, 0, -r - 10);
+
+      // Enemy Intent Preview & Active Boss Mechanic Pill right above Enemy Nameplate!
+      if (side === "enemy" && !dead) {
+        let topPill = null;
+        if (u.bossMech === "bubble" && u.mechState?.active) topPill = { t: "🫧护盾泡 · 弱⚡雷", c: "#9bc8d6" };
+        else if (u.bossMech === "reflect" && u.mechState?.active) topPill = { t: "⚔剑阵反伤 " + u.mechState.timer.toFixed(1) + "s · 停攻/破阵", c: "#ff8c82" };
+        else if (u.bossMech === "mist" && u.mechState?.active) topPill = { t: "🌫玄雾闪避 · 用指令牌破", c: "#a8d4b4" };
+        else if (u.bossMech === "inferno" && (u.mechState?.stacks || 0) > 0) topPill = { t: "🔥炽沙×" + u.mechState.stacks + "/3 · 弱💧水", c: "#f2a47e" };
+        else if (u.bossMech === "element_shift" && u.mechState?.elem) {
+          const wk = FIVE_ELEM_COUNTER[u.mechState.elem];
+          topPill = { t: "🌀" + FIVE_ELEM_NAME[u.mechState.elem] + "枢 · 弱" + FIVE_ELEM_NAME[wk] + " (" + Math.ceil(u.mechState.timer) + "s)", c: ELEM_COLOR[wk] || "#f5e39e" };
+        } else if (u.intent && !u.casting) {
+          topPill = { t: u.intent.label, c: u.intent.kind === "heavy" || u.intent.kind === "aoe_inferno" ? "#f2b880" : "#d9d4c7" };
+        }
+        if (topPill) {
+          g.font = "600 10px 'Noto Serif SC', sans-serif";
+          const tw = g.measureText(topPill.t).width + 12;
+          g.fillStyle = "rgba(12, 15, 14, 0.85)";
+          g.strokeStyle = topPill.c;
+          g.lineWidth = 1;
+          g.beginPath();
+          g.roundRect(-tw * 0.5, -r - 40, tw, 17, 4);
+          g.fill(); g.stroke();
+          g.fillStyle = topPill.c;
+          g.fillText(topPill.t, 0, -r - 28);
+        }
+      }
 
       // HP Bar
       const bw = 100;

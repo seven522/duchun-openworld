@@ -1571,6 +1571,41 @@ html, body {
   border-color: rgba(233, 217, 164, 0.65);
   background: rgba(233, 217, 164, 0.14);
 }
+.onboarding-card {
+  padding: 8px 9px;
+  border: 1px solid rgba(233, 217, 164, 0.65);
+  border-left: 3px solid var(--gold-ink);
+  border-radius: 6px;
+  background: rgba(233, 217, 164, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+.ob-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.ob-skip {
+  border: 0;
+  background: transparent;
+  color: var(--paper-dim);
+  font-size: 10px;
+  cursor: pointer;
+  padding: 0 2px;
+  text-decoration: underline;
+}
+.ob-goal {
+  font-size: 11px;
+  color: var(--paper-muted);
+  line-height: 1.45;
+}
+.exp-graph {
+  overflow-x: auto;
+}
 
 @media (max-width: 900px) {
   .beasts-layout, .beast-hero, .grid-2, .grid-3, .origin-grid {
@@ -1671,6 +1706,18 @@ html, body {
   position: relative;
 }
 .atlas-explore-pct::before { content: ""; position: absolute; left: 0; top: 20%; bottom: 20%; border-left: 1px solid var(--atlas-line); }
+.atlas-shell .onboarding-card {
+  margin: 0 0 7px; padding: 7px 9px; border: 1px solid #c3b797; border-left: 3px solid var(--atlas-red);
+  border-radius: 2px; background: #f6eedf; gap: 4px;
+}
+.atlas-shell .onboarding-card .ob-head strong { color: var(--atlas-red); font: 600 12px/1.35 var(--atlas-serif); }
+.atlas-shell .onboarding-card .ob-skip { color: var(--atlas-muted); min-height: 20px; font-size: 11px; }
+.atlas-shell .onboarding-card .ob-goal { color: var(--atlas-ink); font: 11px/1.45 var(--atlas-sans); }
+.atlas-shell .onboarding-card .ob-go {
+  margin-top: 2px; padding: 4px 8px; min-height: 28px; width: 100%; border: 1px solid var(--atlas-red);
+  background: var(--atlas-red); color: #fbf8ef; font: 600 12px/1.3 var(--atlas-serif); cursor: pointer; text-align: center;
+}
+.atlas-shell .onboarding-card .ob-go:hover { filter: brightness(1.06); }
 .atlas-routes select {
   display: block; width: 100%; min-height: 34px; padding: 4px 8px;
   border: 1px solid #a5a999; border-radius: 0; background: #f5f1e7; color: var(--atlas-ink); font: 13px var(--atlas-sans); cursor: pointer;
@@ -2291,6 +2338,14 @@ html, body {
   <aside id="atlasTravel" class="atlas-travel" aria-label="行旅手记">
     <section class="atlas-entry atlas-quest">
       <h3>手头之事</h3>
+      <div id="onboardingCard" class="onboarding-card hidden">
+        <div class="ob-head">
+          <strong id="obStepTitle">启灵 1/5 · 步一 · 白榆初遇</strong>
+          <button type="button" id="btnOnboardSkip" class="ob-skip">跳过</button>
+        </div>
+        <div id="obStepGoal" class="ob-goal">启幕第一章《白榆潮信》，抉择盗丹案获首本秘籍</div>
+        <button type="button" id="btnOnboardGo" class="ob-go" data-ob-act="story">开启第一章</button>
+      </div>
       <button type="button" id="btnStoryQuest" class="atlas-story-link" title="查看或推进《渡春志》主线剧情">主线 · 白榆潮信</button>
       <button type="button" id="btnMilestone" title="前往当前目标"></button>
       <div class="atlas-shortcuts atlas-v2-bar">
@@ -2423,8 +2478,8 @@ html, body {
         <div id="battleSkillBar" class="battle-skills">
           <button class="skill-btn" data-act="guard">
             <span class="sk-key">[1]</span>
-            <span class="sk-name">破招</span>
-            <span id="skGuardSub" class="sk-sub">盾/打断</span>
+            <span class="sk-name">护主破招</span>
+            <span id="skGuardSub" class="sk-sub">护主/打断</span>
           </button>
           <button class="skill-btn" data-act="splash">
             <span class="sk-key">[2]</span>
@@ -5871,7 +5926,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
   const D = window.WorldData;
   const Sim = window.WorldSim;
 
-  // ==================== 1. 功法秘籍 & 灵兽打书系统 (12 Build-Defining Manuals) ====================
+  // ==================== 1. 功法秘籍 & 灵兽打书系统 (20 Build-Defining Manuals!) ====================
   const BEAST_BOOKS = {
     book_venom_fang: {
       id: "book_venom_fang", name: "《万毒蚀骨诀》", icon: "herb_dew", elem: "wood", price: 110,
@@ -5885,7 +5940,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     },
     book_chain_bolt: {
       id: "book_chain_bolt", name: "《九霄连锁诀》", icon: "thunder_sand", elem: "thunder", price: 125,
-      short: "感电回蓝", desc: "触发【⚡感电】时回复 +2 灵力，并对所有其他敌方弹射 50% 连锁雷伤！",
+      short: "感电回蓝", desc: "触发【⚡感电】时回复 +2 灵力，并对所有其他敌方弹射 48% 连锁雷伤！",
       activeSkill: { id: "bk_chain_arc", name: "连锁雷弧", elem: "thunder", mult: 1.75, manaCost: 3, status: "shock", breakArmor: 1, desc: "跃动雷弧裂甲+1，对潮湿目标引发全屏感电链爆！" }
     },
     book_ember_burn: {
@@ -5895,13 +5950,34 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     },
     book_iron_counter: {
       id: "book_iron_counter", name: "《玄岳反震诀》", icon: "rock_core", elem: "earth", price: 115,
-      short: "碎冰反震", desc: "土系招式可击碎【❄冰封】触发 +55% 碎冰真伤；受击时反震并回 +1 灵力！",
+      short: "碎冰反震", desc: "土系招式击碎【❄冰封】触发巨额碎冰真伤；受击时反震并回 +1 灵力！",
       activeSkill: { id: "bk_mountain_slam", name: "崩岳碎冰击", elem: "earth", mult: 1.75, manaCost: 2, effect: "shatter", breakArmor: 2, desc: "重击碎甲+2，命中冰封目标触发巨额碎冰爆破！" }
     },
     book_blood_siphon: {
       id: "book_blood_siphon", name: "《青冥噬灵诀》", icon: "heaven_pill", elem: "wood", price: 145,
       short: "绝技吸血", desc: "释放灵力绝技吸取 22% 伤害回复自身气血，并立即推进自身 20% 行动条！",
       activeSkill: { id: "bk_soul_reap", name: "青冥噬魂斩", elem: "spirit", mult: 1.9, manaCost: 3, effect: "siphon", desc: "凌厉灵斩吸取大量气血并加速下次行动！" }
+    },
+    // V3 New Build-Defining Beast Skill Books (+4 -> 10 total!)
+    book_aegis_vow: {
+      id: "book_aegis_vow", name: "《不动明王誓》", icon: "stone_plate", elem: "earth", price: 115,
+      short: "护主嘲讽", desc: "坦护流核心！被动仇恨大幅提高且受击减伤 18%；主动开【护主嘲讽】硬扛敌方杀招！",
+      activeSkill: { id: "bk_aegis_taunt", name: "明王护主", elem: "earth", mult: 1.25, manaCost: 1, effect: "taunt", desc: "自获厚盾并强制【🛡护主嘲讽】6秒，替残血后排承伤！" }
+    },
+    book_gale_step: {
+      id: "book_gale_step", name: "《踏云追风诀》", icon: "pine_pouch", elem: "wood", price: 120,
+      short: "压条提速", desc: "速攻控场流核心！普攻顺手压制目标 8% 读条；主动技大幅打退敌方并推进全队！",
+      activeSkill: { id: "bk_gale_push", name: "追风断势", elem: "wood", mult: 1.5, manaCost: 2, effect: "push_atb", desc: "疾风压制打退目标 35% 行动条并推进全队 18% 读条！" }
+    },
+    book_berserk_claw: {
+      id: "book_berserk_claw", name: "《血煞狂兽诀》", icon: "fire_hound", elem: "thunder", price: 130,
+      short: "残血狂战", desc: "卖血核爆流核心！自身每损失 10% 气血伤害 +6%(最高+48%)；主动技自损 10% 血重创碎甲！",
+      activeSkill: { id: "bk_blood_rend", name: "血煞狂裂", elem: "thunder", mult: 2.15, manaCost: 2, effect: "berserk", breakArmor: 1, desc: "自损 10% 当前气血，爆出 2.15× 破甲撕裂重创！" }
+    },
+    book_spirit_well: {
+      id: "book_spirit_well", name: "《聚灵纳元诀》", icon: "water_bead", elem: "water", price: 125,
+      short: "回蓝续航", desc: "灵力引擎核心！每当本兽普攻额外 +0.6 灵力；主动技立刻回 +3 灵力并治疗重伤队友！",
+      activeSkill: { id: "bk_spirit_spring", name: "纳元灵泉", elem: "water", mult: 1.15, manaCost: 1, effect: "mana_heal", desc: "引灵入泉：立刻回复 +3 灵力并为最危急队友疗伤！" }
     }
   };
 
@@ -5929,10 +6005,79 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     art_sword_immortal: {
       id: "art_sword_immortal", name: "《太虚剑心诀》", icon: "moon_bell", price: 165,
       tag: "人兽协战剑流", desc: "修士自身攻击 +45%，且每当你手动释放灵兽绝技，修士立刻补射一道【太虚飞剑】！"
+    },
+    // V3 New Build-Defining Dao Manuals (+4 -> 10 total!)
+    art_iron_bulwark: {
+      id: "art_iron_bulwark", name: "《玄武护道经》", icon: "stone_plate", price: 135,
+      tag: "坦护反伤流", desc: "任意队友处于【🛡护主嘲讽】时全队减伤 25%、反震伤害翻倍，护盾上限 +120！"
+    },
+    art_tempo_blade: {
+      id: "art_tempo_blade", name: "《流光逐影录》", icon: "thunder_ring", price: 145,
+      tag: "极速破招流", desc: "每次破招打断或碎甲，全队行动条立刻推进 +35%；普攻有 30% 概率额外 +1 灵力！"
+    },
+    art_blood_covenant: {
+      id: "art_blood_covenant", name: "《赤血灵契法》", icon: "heaven_pill", price: 150,
+      tag: "残血狂战流", desc: "气血低于 60% 的友方伤害 +35%，每次释放手动指令牌额外吸取 16% 伤害回复气血！"
+    },
+    art_five_elements: {
+      id: "art_five_elements", name: "《五行归元大典》", icon: "dragon_seal", price: 160,
+      tag: "五行连携流", desc: "触发任意元素反应后，5秒内下次手动指令牌灵力消耗 -1（最低1点），专克【太古五行灵枢】！"
     }
   };
 
-  // ==================== 2. 五章主线剧情《渡春志》(Branching Dialogue & Karma) ====================
+  // Town Pavilion Stock Mapping (all 20 manuals distributed cleanly across the 5 realms!)
+  const TOWN_PAVILION_STOCK = {
+    baiyu: { books: ["book_frost_heart", "book_aegis_vow"], manuals: ["art_tide_mirror", "art_iron_bulwark"] },
+    xiyan: { books: ["book_ember_burn", "book_iron_counter"], manuals: ["art_shatter_mountain", "art_blood_covenant"] },
+    beize: { books: ["book_venom_fang", "book_gale_step"], manuals: ["art_hundred_herbs", "art_tempo_blade"] },
+    qilei: { books: ["book_chain_bolt", "book_berserk_claw"], manuals: ["art_thunder_script", "art_beast_bond"] },
+    qingming: { books: ["book_blood_siphon", "book_spirit_well"], manuals: ["art_sword_immortal", "art_five_elements"] }
+  };
+
+  // ==================== 2. 五大差异化 Boss 机制档案 (True Mechanical Counterplay!) ====================
+  const BOSS_MECHS = {
+    bubble: {
+      id: "bubble", name: "沧浪护盾泡", icon: "💧",
+      short: "半血展开水泡护罩（减伤60%并持续回血）",
+      counter: "以 ⚡雷系感电 / 引雷符[3] / 破招[1] 击破水泡，触发【电爆破罩】直扣16%血并眩晕！"
+    },
+    inferno: {
+      id: "inferno", name: "焚沙狂怒印", icon: "🔥",
+      short: "每次出手叠加炽沙怒印，满3层轰出全队焦土烈焰",
+      counter: "用 💧水润[2] / ❄冰封 / 玄冰水网[4] 浇灭炽沙印，击退35%读条并造成爆破伤害！"
+    },
+    mist: {
+      id: "mist", name: "玄雾幻影", icon: "🌫",
+      short: "潜入迷雾令普通攻击 55% 闪避失手",
+      counter: "施放 手动灵力绝技[Q~Y] / 🔥焚风爆燃 / 破招[1] 吹散玄雾并裂甲2层！"
+    },
+    reflect: {
+      id: "reflect", name: "紫霄反伤剑阵", icon: "⚔",
+      short: "开启 4.5 秒剑阵，贪刀直攻会受 28% 剑气反伤",
+      counter: "剑阵亮红时忌盲打！先按 [1 护主破盾] 稳住血线，或用 ❄冰封/破招 击碎剑阵！"
+    },
+    element_shift: {
+      id: "element_shift", name: "太古五行灵枢", icon: "🌀",
+      short: "每 11 秒切换五行灵枢，吸收同属性伤害",
+      counter: "看清头顶灵枢弱点（水弱⚡雷/雷弱🪨土/土弱🌿木/木弱💧水）出对应指令牌轰碎灵枢！"
+    }
+  };
+
+  // ==================== 3. 难度档位 (Normal vs Hard Decision Tension) ====================
+  const DIFFICULTIES = {
+    normal: {
+      id: "normal", name: "寻常修途", badge: "标准",
+      enemyHpMult: 1.0, enemyAtkMult: 1.0, mechCdMult: 1.0, rewardMult: 1.0,
+      desc: "标准均衡曲线：体验完整水墨御兽成长、破招连携与五域Boss机制。"
+    },
+    hard: {
+      id: "hard", name: "险途渡劫", badge: "高难·掉宝+35%",
+      enemyHpMult: 1.28, enemyAtkMult: 1.22, mechCdMult: 0.82, rewardMult: 1.35,
+      desc: "极致博弈模式：敌血+28%、敌攻+22%、Boss机制更凶猛；战斗灵石与真元收益 +35%！"
+    }
+  };
+
+  // ==================== 4. 五章主线剧情《渡春志》 ====================
   const STORY_CHAPTERS = [
     {
       id: "ch1", num: 1, title: "第一章 · 白榆潮信", domain: "baiyu_domain", reqRealm: 1,
@@ -6054,109 +6199,371 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         },
         {
           id: "ending_sovereign", label: "【霸道】立「太古圣兽盟」——执掌祖坛，号令天下异兽", karma: "bold",
-          outcome: "万兽俯首朝宗！你的御兽威名震彻九州，获赠《九霄连锁诀》、《青冥噬灵诀》与海量灵石真元！",
+          outcome: "万兽俯首朝宗！你的御兽威名震彻九州，获赠《青冥噬灵诀》与海量灵石真元！",
           rewards: { stones: 760, qi: 580, book: "book_blood_siphon", items: { heaven_pill: 2 }, npcAff: { npc_feng: 25 } }
         },
         {
           id: "ending_wanderer", label: "【逍遥】不拘宗盟，携挚爱灵兽与知己共游五域山河", karma: "free",
           outcome: "风无尘抚掌大笑：「好一个渡春逍遥客！」赠你全套秘宝与仙丹，五域山河任你纵横！",
-          rewards: { stones: 700, qi: 540, manual: "art_beast_bond", items: { heaven_pill: 2, mystery_egg: 2 }, npcAff: { npc_feng: 35, npc_bai: 15, npc_shen: 15 } }
+          rewards: { stones: 700, qi: 540, manual: "art_five_elements", items: { heaven_pill: 2, mystery_egg: 2 }, npcAff: { npc_feng: 35, npc_bai: 15, npc_shen: 15 } }
         }
       ]
     }
   ];
 
-  // ==================== 3. 五域多房间分支古迹秘境探险 (Slay-the-Spire Style Node Graph!) ====================
+  // ==================== 5. V3 真随机多分支古迹秘境 + 秘境灵象 + 临时遗物 ====================
+  const EXPEDITION_MODS = [
+    { id: "mod_mana_surge", name: "灵潮涌动", desc: "全员灵力恢复 +35%，敌方攻击 +12%" },
+    { id: "mod_thunder_sky", name: "雷云低垂", desc: "⚡感电反应伤害 +25%，敌方读条 +10%" },
+    { id: "mod_shatter_chill", name: "玄冰蚀骨", desc: "破甲虚弱延长至 7 秒，全队入场气血上限 -10%" },
+    { id: "mod_fierce_armor", name: "煞气凝甲", desc: "秘境敌方玄甲 +1，但每次碎甲立刻回复 +3 灵力！" },
+    { id: "mod_ancient_ward", name: "古阵庇佑", desc: "护盾效果 +35%，每场战后全队额外回血 12%" },
+    { id: "mod_greedy_gold", name: "险中求富", desc: "秘境灵石收益 +50%，所有敌怪攻击 +18%" }
+  ];
+
+  const EXPEDITION_RELICS = {
+    rel_thunder_jade: { id: "rel_thunder_jade", name: "雷纹古佩", desc: "本趟秘境：触发⚡感电或💎碎冰额外回复 +1 灵力！" },
+    rel_turtle_shell: { id: "rel_turtle_shell", name: "玄龟残甲", desc: "本趟秘境：每场开战全队直接获得 +95 坚壁护盾！" },
+    rel_sword_tassel: { id: "rel_sword_tassel", name: "噬魂剑穗", desc: "本趟秘境：每次施放手动指令牌额外 +12% 怒气且攻 +12%！" },
+    rel_armor_awl: { id: "rel_armor_awl", name: "破阵古锥", desc: "本趟秘境：开战瞬间震碎全体敌方 1 层玄甲！" },
+    rel_spirit_dew: { id: "rel_spirit_dew", name: "聚灵玉露", desc: "本趟秘境：灵力上限 +2 且恢复速度 +25%！" },
+    rel_qingming_seal: { id: "rel_qingming_seal", name: "青冥猎主印", desc: "本趟秘境：对精锐与守关灵主造成 +22% 额外伤害！" }
+  };
+
   const EXPEDITION_DEFS = {
     baiyu: {
       id: "exp_baiyu", town: "baiyu", name: "沉舟古水府", domain: "baiyu_domain", lv: 3, elem: "water",
-      desc: "白榆江底沉没百年的御兽水府，含分支暗道、水闸机关与水府守灵。",
-      bossName: "水府沧浪妖将", bossSpecies: "frost_carp", bossArt: "frost_carp",
+      desc: "白榆江底沉没百年的御兽水府，每次踏入暗道与灵象皆会变幻。",
+      bossName: "水府沧浪妖将", bossSpecies: "frost_carp", bossArt: "frost_carp", bossMech: "bubble",
       rewardBook: "book_frost_heart", rewardManual: "art_tide_mirror", stones: 120, qi: 80
     },
     xiyan: {
       id: "exp_xiyan", town: "xiyan", name: "枯井古盐陵", domain: "xiyan_domain", lv: 7, elem: "earth",
-      desc: "西盐荒原底下的古商陵寝，布满流沙机关、鬼市商亭与石陵镇兽。",
-      bossName: "盐陵赤焰石狮", bossSpecies: "fire_hound", bossArt: "fire_hound",
+      desc: "西盐荒原底下的古商陵寝，布满流沙机关、祭坛与炎沙领主。",
+      bossName: "盐陵赤焰石狮", bossSpecies: "fire_hound", bossArt: "fire_hound", bossMech: "inferno",
       rewardBook: "book_ember_burn", rewardManual: "art_shatter_mountain", stones: 220, qi: 145
     },
     beize: {
       id: "exp_beize", town: "beize", name: "寒雾灵松窟", domain: "beize_domain", lv: 11, elem: "wood",
-      desc: "北泽千年古松盘根而成的迷雾石窟，藏有百草毒泉与古鹤灵碑。",
-      bossName: "松窟玄雾鹤尊", bossSpecies: "ink_crane", bossArt: "ink_crane",
+      desc: "北泽千年古松盘根而成的迷雾石窟，藏有百草毒泉与玄雾鹤尊。",
+      bossName: "松窟玄雾鹤尊", bossSpecies: "ink_crane", bossArt: "ink_crane", bossMech: "mist",
       rewardBook: "book_venom_fang", rewardManual: "art_hundred_herbs", stones: 340, qi: 220
     },
     qilei: {
       id: "exp_qilei", town: "qilei", name: "落雷古剑冢", domain: "qilei_domain", lv: 15, elem: "thunder",
-      desc: "栖雷仙宗初代弃剑之地，雷锁重重，唯有通雷御兽者方能直达剑心。",
-      bossName: "剑冢紫霄猿魔", bossSpecies: "thunder_ape", bossArt: "thunder_ape",
+      desc: "栖雷仙宗初代弃剑之地，剑阵反伤步步惊心，唯有沉着破招方能登顶。",
+      bossName: "剑冢紫霄猿魔", bossSpecies: "thunder_ape", bossArt: "thunder_ape", bossMech: "reflect",
       rewardBook: "book_chain_bolt", rewardManual: "art_thunder_script", stones: 480, qi: 320
     },
     qingming: {
       id: "exp_qingming", town: "qingming", name: "青冥太古祖殿", domain: "qingming_domain", lv: 20, elem: "earth",
-      desc: "中央圣域尘封万载的太古御兽祖殿，机关凶险而秘宝遍地！",
-      bossName: "祖殿青冥龙傀", bossSpecies: "abyss_dragon", bossArt: "golem_boss",
+      desc: "中央圣域尘封万载的太古御兽祖殿，五行灵枢轮转不息！",
+      bossName: "祖殿青冥龙傀", bossSpecies: "abyss_dragon", bossArt: "golem_boss", bossMech: "element_shift",
       rewardBook: "book_blood_siphon", rewardManual: "art_sword_immortal", stones: 720, qi: 480
     }
   };
 
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function makeRoomNode(id, layer, row, kind, def) {
+    const lv = def.lv;
+    if (kind === "battle") {
+      const names = ["前殿伏兵", "幽廊巡妖", "残壁兽巢", "古阵守灵"];
+      return {
+        id, layer, row, kind, name: pickRandom(names),
+        desc: "一队躁动的古迹守兽挡在石阶前，击败它们夺取灵石与秘符！",
+        enemyName: def.name + "·巡殿妖兽", level: Math.max(1, lv - 1 + (layer >= 2 ? 1 : 0)), elem: def.elem,
+        cleared: false, next: []
+      };
+    }
+    if (kind === "elite") {
+      return {
+        id, layer, row, kind, name: "凶煞精锐守将",
+        desc: "煞气缠身的秘境精锐！战力凶险，但击败必爆【秘境古遗物】与高额灵石！",
+        enemyName: def.name + "·凶煞精锐", level: lv + 1, elem: def.elem, isElite: true,
+        cleared: false, next: []
+      };
+    }
+    if (kind === "puzzle") {
+      return {
+        id, layer, row, kind, name: "五行锁灵机关",
+        desc: "刻着古老五行纹路的巨石闸门。队中带对应属性兽可无伤巧解夺兽诀，亦可强行破闸！",
+        reqElem: def.elem, cleared: false, next: []
+      };
+    }
+    if (kind === "cursed_altar") {
+      return {
+        id, layer, row, kind, name: "太古血祭坛",
+        desc: "渗出金墨灵雾的残破古坛。是否以全队 25% 气血为祭，换取一件强力【秘境遗物】？",
+        cleared: false, next: []
+      };
+    }
+    if (kind === "trap_vault") {
+      return {
+        id, layer, row, kind, name: "机关藏宝暗库",
+        desc: "石壁布满机簧毒箭，但最深处闪着灵石与古诀微光。贪入深处搏大奖，还是稳取外层？",
+        cleared: false, next: []
+      };
+    }
+    if (kind === "mimic_chest") {
+      return {
+        id, layer, row, kind, name: "朱漆无主古匣",
+        desc: "一尊布满符印的朱漆秘匣。可能是前辈遗宝，也可能潜伏着凶戾【拟态匣妖】！",
+        level: lv, elem: def.elem, cleared: false, next: []
+      };
+    }
+    if (kind === "shrine") {
+      return {
+        id, layer, row, kind, name: "前辈残魂道碑",
+        desc: "一缕古修残魂盘坐石台。虔诚拜谒可得护身遗物；迎战残魂试炼则可赢取秘宝与真元！",
+        level: lv, elem: def.elem, cleared: false, next: []
+      };
+    }
+    if (kind === "stele") {
+      return {
+        id, layer, row, kind, name: "残破古功法碑",
+        desc: "半截泛着微光的青石古碑，深读可悟兽诀但伤神耗血，浅拓则稳赚真元与灵石。",
+        cleared: false, next: []
+      };
+    }
+    if (kind === "spring") {
+      return {
+        id, layer, row, kind, name: "清心灵泉",
+        desc: "一泓温润灵泉——抉择：饮泉回满全队气血，或以泉淬炼锋芒（本趟攻+20%但只微回血）！",
+        cleared: false, next: []
+      };
+    }
+    return {
+      id, layer, row, kind: "merchant", name: "秘境行脚鬼商",
+      desc: "背着大铜炉的神秘游商，低价售卖秘籍残卷、秘境遗物与保命灵丹！",
+      cleared: false, next: []
+    };
+  }
+
   function generateExpedition(state, townId) {
+    ensureV2State(state);
     const def = EXPEDITION_DEFS[townId] || EXPEDITION_DEFS.baiyu;
     const lv = def.lv;
-    // 4-Layer Branching Graph:
-    // L0: n0 (Entry) -> L1: n1, n2 -> L2: n3, n4, n5 -> L3: n6 (Boss)
-    const nodes = [
-      { id: "n0", layer: 0, row: 1, kind: "entry", name: "秘境入口", desc: "水墨石门缓缓开启，灵气扑面而来。择一条岔路深入探索！", cleared: true, next: ["n1", "n2"] },
-      {
-        id: "n1", layer: 1, row: 0, kind: "battle", name: "前殿伏兵",
-        desc: "一队躁动的古迹守兽挡在石阶前，击败它们夺取灵石与秘符！",
-        enemyName: def.name + "·巡殿妖兽", level: Math.max(1, lv - 1), elem: def.elem,
-        cleared: false, next: ["n3", "n4"]
-      },
-      {
-        id: "n2", layer: 1, row: 2, kind: "puzzle", name: "五行锁灵机关",
-        desc: "刻着古老五行纹路的巨石闸门。若队中携带对应属性灵兽可直接巧解机关夺重宝，亦可强行破门！",
-        reqElem: def.elem, cleared: false, next: ["n4", "n5"]
-      },
-      {
-        id: "n3", layer: 2, row: 0, kind: "stele", name: "残破古功法碑",
-        desc: "半截泛着微光的青石古碑，记录着残缺的御兽心法与打书秘诀。",
-        cleared: false, next: ["n6"]
-      },
-      {
-        id: "n4", layer: 2, row: 1, kind: "spring", name: "清心灵泉",
-        desc: "一泓温润灵泉，饮之可回满全队气血并获本次探险【攻血+15%】祝福！",
-        cleared: false, next: ["n6"]
-      },
-      {
-        id: "n5", layer: 2, row: 2, kind: "merchant", name: "秘境行脚鬼商",
-        desc: "背着大铜炉的神秘游商，低价售卖秘籍残卷与保命灵丹！",
-        cleared: false, next: ["n6"]
-      },
-      {
-        id: "n6", layer: 3, row: 1, kind: "boss", name: def.bossName,
-        desc: "秘境最深处的守关灵主！击破即可开启秘境主宝箱，必得珍稀功法/兽诀与海量真元！",
-        enemyName: def.bossName, speciesId: def.bossSpecies, art: def.bossArt, level: lv + 1, elem: def.elem,
-        cleared: false, next: []
-      }
-    ];
+    state.expRunCount = (state.expRunCount || 0) + 1;
+    const mod = pickRandom(EXPEDITION_MODS);
 
+    // True Procedural 5-Layer Branching Graph (8~9 nodes, randomized topology & rooms every run!)
+    const l1Pool = ["battle", "puzzle", "trap_vault", "mimic_chest"].sort(() => Math.random() - 0.5);
+    const l2Pool = ["stele", "cursed_altar", "merchant", "elite", "shrine", "battle"].sort(() => Math.random() - 0.5);
+    const l3Pool = ["spring", "elite", "merchant", "cursed_altar"].sort(() => Math.random() - 0.5);
+    // Ensure Layer 3 always offers at least 1 recovery/utility node ("spring" or "merchant") vs 1 high-risk node!
+    const l3Kinds = [Math.random() < 0.72 ? "spring" : "merchant", l3Pool.find((k) => k !== "spring" && k !== "merchant") || "elite"];
+    if (Math.random() < 0.5) l3Kinds.reverse();
+
+    const n0 = {
+      id: "n0", layer: 0, row: 1, kind: "entry", name: "秘境入口",
+      desc: "水墨石门开启，感应到本趟灵象【" + mod.name + "】：" + mod.desc,
+      cleared: true, next: ["n1", "n2"]
+    };
+    const n1 = makeRoomNode("n1", 1, 0, l1Pool[0], def);
+    const n2 = makeRoomNode("n2", 1, 2, l1Pool[1], def);
+    const n3 = makeRoomNode("n3", 2, 0, l2Pool[0], def);
+    const n4 = makeRoomNode("n4", 2, 1, l2Pool[1], def);
+    const n5 = makeRoomNode("n5", 2, 2, l2Pool[2], def);
+    const n6 = makeRoomNode("n6", 3, 0, l3Kinds[0], def);
+    const n7 = makeRoomNode("n7", 3, 2, l3Kinds[1], def);
+    const mech = BOSS_MECHS[def.bossMech] || null;
+    const n8 = {
+      id: "n8", layer: 4, row: 1, kind: "boss", name: def.bossName,
+      desc: "守关灵主【" + def.bossName + "】！" + (mech ? " 机制「" + mech.name + "」：" + mech.counter : ""),
+      enemyName: def.bossName, speciesId: def.bossSpecies, art: def.bossArt, bossMech: def.bossMech,
+      level: lv + 1, elem: def.elem, cleared: false, next: []
+    };
+
+    // Randomize valid forward edges while guaranteeing full reachability!
+    n1.next = Math.random() < 0.5 ? ["n3", "n4"] : ["n3", "n4", "n5"].slice(0, 2);
+    n2.next = Math.random() < 0.5 ? ["n4", "n5"] : ["n3", "n5"];
+    n3.next = Math.random() < 0.6 ? ["n6"] : ["n6", "n7"];
+    n4.next = ["n6", "n7"];
+    n5.next = Math.random() < 0.6 ? ["n7"] : ["n6", "n7"];
+    n6.next = ["n8"];
+    n7.next = ["n8"];
+
+    const nodes = [n0, n1, n2, n3, n4, n5, n6, n7, n8];
     state.activeExpedition = {
+      runNo: state.expRunCount,
       defId: def.id,
       townId: def.town,
       name: def.name,
       lv,
       elem: def.elem,
+      mod,
+      relics: [],
       currentNodeId: "n0",
       buffAtk: 1,
-      log: ["踏入「" + def.name + "」，请从前方岔路选择前进方向！"],
+      log: ["第 " + state.expRunCount + " 次踏入「" + def.name + "」 · 灵象【" + mod.name + "】(" + mod.desc + ")"],
       nodes,
       finished: false
     };
     return state.activeExpedition;
   }
 
-  // ==================== 4. 定期盛事：五域御兽大比 (3-Round Elimination Bracket) ====================
+  function grantExpeditionRelic(exp) {
+    if (!exp) return null;
+    exp.relics ||= [];
+    const avail = Object.keys(EXPEDITION_RELICS).filter((id) => !exp.relics.includes(id));
+    if (!avail.length) return null;
+    const pick = pickRandom(avail);
+    exp.relics.push(pick);
+    return EXPEDITION_RELICS[pick];
+  }
+
+  // ==================== 6. 开局前 15 分钟渐进式心流「启灵五步」 ====================
+  const ONBOARDING_STEPS = [
+    {
+      id: "ob_story", num: 1, title: "步一 · 白榆初遇",
+      goal: "启幕第一章《白榆潮信》，抉择盗丹案获首本秘籍",
+      action: "story", btnLabel: "开启第一章",
+      check: (s) => !!s.story?.completed?.ch1,
+      rewardText: "灵石+20 · 引雷符×1",
+      grant: (s) => { s.stones += 20; Sim.addItem(s, "thunder_talisman", 1); }
+    },
+    {
+      id: "ob_battle", num: 2, title: "步二 · 破招试锋",
+      goal: "野外赢下首场斗法，体验灵力绝技[Q]与红条破招[1]",
+      action: "wild", btnLabel: "寻敌实战",
+      check: (s) => (s.stats?.kills || 0) >= 1 || (s.stats?.captures || 0) >= 1,
+      rewardText: "灵石+25 · 收兽符×1",
+      grant: (s) => { s.stones += 25; Sim.addItem(s, "capture_seal", 1); }
+    },
+    {
+      id: "ob_capture", num: 3, title: "步三 · 结契第二兽",
+      goal: "压低野兽气血按[6]收服第2只灵兽，解锁双兽阵法",
+      action: "wild", btnLabel: "寻兽收服",
+      check: (s) => (s.beasts?.length || 0) >= 2,
+      rewardText: "鲜鱼肉×3 · 聚灵兽丸×1",
+      grant: (s) => { Sim.addItem(s, "fish", 3); Sim.addItem(s, "spirit_pill", 1); }
+    },
+    {
+      id: "ob_evolve", num: 4, title: "步四 · 启灵进化与打书",
+      goal: "在「灵兽」面板进化二阶，并铭刻兽诀或装备功法",
+      action: "beasts", btnLabel: "灵兽养成",
+      check: (s) => s.beasts.some((b) => (b.tier || 1) >= 2) && ((s.equippedManuals?.length || 0) >= 1 || s.beasts.some((b) => (b.books?.length || 0) >= 1)),
+      rewardText: "寒玉藻×2 · 雷砂×2",
+      grant: (s) => { Sim.addItem(s, "cold_algae", 2); Sim.addItem(s, "thunder_sand", 2); }
+    },
+    {
+      id: "ob_expedition", num: 5, title: "步五 · 初破沉舟古水府",
+      goal: "入白榆渡探险随机秘境，用雷/破招击破水府领主",
+      action: "expedition_baiyu", btnLabel: "进古水府",
+      check: (s) => (s.expeditionsCleared?.baiyu || 0) >= 1 || (s.realm || 1) >= 2,
+      rewardText: "灵石+80 · 引雷符×2 · 冰水网×2",
+      grant: (s) => { s.stones += 80; Sim.addItem(s, "thunder_talisman", 2); Sim.addItem(s, "frost_net", 2); }
+    }
+  ];
+
+  function checkOnboardingProgress(state) {
+    ensureV2State(state);
+    const ob = state.onboarding;
+    if (ob.skipped || ob.finished) return [];
+    const newlyDone = [];
+    for (const st of ONBOARDING_STEPS) {
+      if (ob.done[st.id]) continue;
+      if (st.check(state)) {
+        ob.done[st.id] = true;
+        st.grant(state);
+        newlyDone.push(st);
+        Sim.addLog(state, "✦【启灵五步完成】" + st.title + "！获心流赏赐：" + st.rewardText);
+      }
+    }
+    if (ONBOARDING_STEPS.every((st) => ob.done[st.id])) {
+      ob.finished = true;
+      Sim.addLog(state, "✦【初窥御兽大道】启灵五步圆满！五域大世界已全面为你敞开！");
+    }
+    return newlyDone;
+  }
+
+  function getOnboardingCurrent(state) {
+    ensureV2State(state);
+    const ob = state.onboarding;
+    if (ob.skipped || ob.finished) return null;
+    const doneCount = ONBOARDING_STEPS.filter((st) => ob.done[st.id]).length;
+    const cur = ONBOARDING_STEPS.find((st) => !ob.done[st.id]) || null;
+    return cur ? { step: cur, doneCount, total: ONBOARDING_STEPS.length } : null;
+  }
+
+  // ==================== 7. 3 槽多存档系统 (Safe, Backward-Compatible!) ====================
+  const SLOT_PREFIX = "duchun.v3.slot.";
+
+  function listSaveSlots() {
+    const out = [];
+    for (let i = 1; i <= 3; i++) {
+      try {
+        const raw = localStorage.getItem(SLOT_PREFIX + i);
+        if (!raw) {
+          out.push({ slot: i, empty: true });
+        } else {
+          const parsed = JSON.parse(raw);
+          const s = parsed.state || parsed;
+          const realmName = D.REALMS?.[s.realm || 1]?.name || "炼气初期";
+          out.push({
+            slot: i,
+            empty: false,
+            savedAt: parsed.savedAt || "",
+            originName: s.originName || "白榆渡短工",
+            realmName,
+            difficulty: s.difficulty || "normal",
+            stones: s.stones || 0,
+            beastCount: (s.beasts || []).length,
+            explorePct: typeof s.fogGrid === "string" ? getExplorationPct(s) : 0
+          });
+        }
+      } catch {
+        out.push({ slot: i, empty: true });
+      }
+    }
+    return out;
+  }
+
+  function saveToSlot(state, slotNum) {
+    if (slotNum < 1 || slotNum > 3) return { ok: false, text: "无效档位。" };
+    try {
+      state.saveSlot = slotNum;
+      const now = new Date();
+      const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      localStorage.setItem(SLOT_PREFIX + slotNum, JSON.stringify({ savedAt: stamp, state }));
+      Sim.save(state);
+      return { ok: true, text: `✦ 已保存至【存档槽 ${slotNum}】(${stamp})！` };
+    } catch {
+      return { ok: false, text: "浏览器存储空间不足，存档失败。" };
+    }
+  }
+
+  function loadFromSlot(slotNum) {
+    if (slotNum < 1 || slotNum > 3) return null;
+    try {
+      const raw = localStorage.getItem(SLOT_PREFIX + slotNum);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const s = parsed.state || parsed;
+      if (!s || !s.player) return null;
+      if (Array.isArray(s.beasts)) s.beasts.forEach(Sim.ensureBeastSchema);
+      ensureV2State(s);
+      s.saveSlot = slotNum;
+      Sim.save(s);
+      return s;
+    } catch {
+      return null;
+    }
+  }
+
+  function deleteSaveSlot(slotNum) {
+    try {
+      localStorage.removeItem(SLOT_PREFIX + slotNum);
+      return { ok: true, text: `已清空存档槽 ${slotNum}。` };
+    } catch {
+      return { ok: false, text: "清空失败。" };
+    }
+  }
+
+  // ==================== 8. 定期盛事：五域御兽大比 ====================
   const TOURNAMENT_CONTENDERS = [
     { name: "白小满", title: "白榆驭水女修", elem: "water", speciesId: "frost_carp", npcId: "npc_bai" },
     { name: "金算盘", title: "四城奇货商", elem: "earth", speciesId: "gold_snake", npcId: "npc_jin" },
@@ -6188,7 +6595,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     return state.activeTournament;
   }
 
-  // ==================== 5. 探索战争迷雾网格 (72 × 48 = 3456 cells, 50px each!) ====================
+  // ==================== 9. 探索战争迷雾网格 (72 × 48) ====================
   const FOG_COLS = 72;
   const FOG_ROWS = 48;
   const FOG_CELL = 50;
@@ -6235,7 +6642,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
   }
 
   function getExplorationPct(state) {
-    ensureV2State(state);
+    if (!state || typeof state.fogGrid !== "string") return 0;
     let totalUnlocked = 0;
     let explored = 0;
     for (let r = 0; r < FOG_ROWS; r++) {
@@ -6250,7 +6657,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     return totalUnlocked > 0 ? Math.min(100, Math.round((explored / totalUnlocked) * 100)) : 100;
   }
 
-  // ==================== 6. NPC 自主江湖演化 & 飞剑传书 ====================
+  // ==================== 10. NPC 自主江湖演化 & 飞剑传书 ====================
   const LETTER_POOL = [
     {
       npcId: "npc_bai", title: "白榆春潮手札",
@@ -6290,7 +6697,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     }
   ];
 
-  // ==================== 7. 状态初始化 & 兼容迁移 ====================
+  // ==================== 11. 状态初始化 & 兼容迁移 ====================
   function ensureV2State(state) {
     if (!state) return;
     if (!Array.isArray(state.ownedManuals)) state.ownedManuals = [];
@@ -6304,7 +6711,6 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     }
     if (typeof state.fogGrid !== "string" || state.fogGrid.length !== FOG_COLS * FOG_ROWS) {
       state.fogGrid = makeFreshFog();
-      // Reveal starting town Baiyu + current player location!
       revealFogAt(state, 740, 1800, 310);
       if (state.player) revealFogAt(state, state.player.x, state.player.y, 280);
     }
@@ -6313,7 +6719,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         uid: "lt_welcome",
         npcId: "npc_bai",
         title: "白榆渡启程手札",
-        body: "道友初入渡春大世界！灵兽坊陶娘正有沉舟古渡要事相商（点左侧「主线」可随时启幕）。另外每场斗法中皆可积攒【灵力】亲自指挥灵兽施放绝技、触发元素连携！",
+        body: "道友初入渡春大世界！灵兽坊陶娘正有沉舟古渡要事相商（可循「启灵五步」开启第一章）。斗法时留意敌方头顶【锁定意图】，前排可开护主嘲讽，攒灵力按 [Q~Y] 打出元素连携！",
         giftItem: "fish", giftQty: 2, stones: 25,
         replyLabel: "收下嘱托，启程渡春 (+10好感)",
         read: false, claimed: false
@@ -6323,6 +6729,12 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     if (typeof state.tournamentsWon !== "number") state.tournamentsWon = 0;
     if (typeof state.lastTournamentYear !== "number") state.lastTournamentYear = 0;
     if (!state.expeditionsCleared || typeof state.expeditionsCleared !== "object") state.expeditionsCleared = {};
+    if (typeof state.expRunCount !== "number") state.expRunCount = 0;
+    if (!state.difficulty || !DIFFICULTIES[state.difficulty]) state.difficulty = "normal";
+    if (typeof state.saveSlot !== "number") state.saveSlot = 1;
+    if (!state.onboarding || typeof state.onboarding !== "object") {
+      state.onboarding = { done: {}, skipped: false, finished: (state.realm || 1) >= 2 };
+    }
     for (const b of (state.beasts || [])) {
       if (!Array.isArray(b.books)) b.books = [];
     }
@@ -6435,7 +6847,6 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
   function isTournamentOpen(state) {
     ensureV2State(state);
     const ck = Sim.getClock(state);
-    // Open every even year (Year 2, 4, 6...) OR anytime once player reaches Realm 2+ and hasn't won current year's edition!
     return ((ck.year >= 2 && ck.year % 2 === 0) || (state.realm || 1) >= 2) && state.lastTournamentYear < ck.year;
   }
 
@@ -6443,7 +6854,6 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     ensureV2State(state);
     if (state.speed <= 0) return;
 
-    // 1. Real Exploration Fog Reveal & Landmark Discovery Rewards!
     const p = state.player;
     revealFogAt(state, p.x, p.y, 265);
     for (const lm of D.LANDMARKS) {
@@ -6459,7 +6869,6 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       }
     }
 
-    // 2. Autonomous NPC Living World Events & Flying-Sword Letters!
     state.npcSimTimer -= dt * state.speed;
     if (state.npcSimTimer <= 0) {
       state.npcSimTimer = 34 + Math.random() * 24;
@@ -6471,7 +6880,6 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         const pickNpc = unlockedNpcs[Math.floor(Math.random() * unlockedNpcs.length)];
         const roll = Math.random();
         if (roll < 0.52 && state.letters.filter((l) => !l.claimed).length < 4) {
-          // Send a Flying-Sword Letter from an unlocked peer NPC!
           const tmpl = LETTER_POOL.find((x) => x.npcId === pickNpc.id) || LETTER_POOL[0];
           const newLt = { ...tmpl, uid: "lt_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 999), read: false, claimed: false };
           state.letters.unshift(newLt);
@@ -6480,7 +6888,6 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           Sim.addLog(state, lMsg);
           callbacks?.onLetter?.(newLt, lMsg);
         } else {
-          // Autonomous NPC world evolution event!
           const sp = D.SPECIES[pickNpc.speciesId];
           const deeds = [
             pickNpc.name + "在游历途中与妖王激战三百回合，携「" + (sp?.name || "本命灵兽") + "」险胜夺宝！",
@@ -6498,8 +6905,14 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
   window.WorldV2 = {
     BEAST_BOOKS,
     DAO_MANUALS,
+    TOWN_PAVILION_STOCK,
+    BOSS_MECHS,
+    DIFFICULTIES,
     STORY_CHAPTERS,
+    EXPEDITION_MODS,
+    EXPEDITION_RELICS,
     EXPEDITION_DEFS,
+    ONBOARDING_STEPS,
     FOG_COLS,
     FOG_ROWS,
     FOG_CELL,
@@ -6513,6 +6926,13 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     imprintBook,
     claimLetter,
     generateExpedition,
+    grantExpeditionRelic,
+    checkOnboardingProgress,
+    getOnboardingCurrent,
+    listSaveSlots,
+    saveToSlot,
+    loadFromSlot,
+    deleteSaveSlot,
     startTournament,
     isTournamentOpen,
     tickLivingWorld
@@ -8081,7 +8501,12 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     const V2 = window.WorldV2;
     V2?.ensureV2State?.(state);
     const manualSet = new Set(state.equippedManuals || []);
-    const expBuffAtk = encounter.expBuffAtk || 1;
+    const expRelics = new Set(encounter.expRelics || []);
+    const expModId = encounter.expMod?.id || null;
+    const diffCfg = V2?.DIFFICULTIES?.[state.difficulty || "normal"] || { enemyHpMult: 1, enemyAtkMult: 1, mechCdMult: 1, rewardMult: 1 };
+    const expBuffAtk = (encounter.expBuffAtk || 1) * (expRelics.has("rel_sword_tassel") ? 1.12 : 1);
+    const modHpAllyMult = expModId === "mod_shatter_chill" ? 0.90 : 1;
+    const maxShieldCap = manualSet.has("art_iron_bulwark") ? 480 : 360;
     const allies = [];
 
     // Cultivator unit (modified by active Stance & Equipped Dao Manuals!)
@@ -8091,12 +8516,13 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       name: "你 · " + realm.name,
       mark: "御兽修士",
       elem: stance === "thunder_sword" ? "thunder" : stance === "water_screen" ? "water" : "spirit",
-      hp: Math.max(20, Math.round(state.player.hp)),
-      maxHp: realm.hp,
+      hp: Math.max(20, Math.round(state.player.hp * modHpAllyMult)),
+      maxHp: Math.round(realm.hp * modHpAllyMult),
       atk: Math.round(realm.atk * (stance === "thunder_sword" ? 1.35 : 1) * (manualSet.has("art_sword_immortal") ? 1.45 : 1) * expBuffAtk),
       speed: 1.02,
       atb: 35,
-      shield: (stance === "water_screen" ? 38 : 0) + (manualSet.has("art_shatter_mountain") ? 70 : 0),
+      tauntTimer: 0,
+      shield: (stance === "water_screen" ? 38 : 0) + (manualSet.has("art_shatter_mountain") ? 70 : 0) + (expRelics.has("rel_turtle_shell") ? 95 : 0),
       lunge: 0,
       flash: 0,
       books: [],
@@ -8134,12 +8560,13 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         undyingUsed: false,
         level: b.level,
         elem: b.elem,
-        hp: Math.max(Math.round(st.maxHp * 0.2), Math.round(b.hp)),
-        maxHp: st.maxHp,
+        hp: Math.max(Math.round(st.maxHp * 0.2), Math.round(b.hp * modHpAllyMult)),
+        maxHp: Math.round(st.maxHp * modHpAllyMult),
         atk: Math.round(st.atk * expBuffAtk),
         speed: st.speed,
         atb: 18 + Math.random() * 24,
-        shield: manualSet.has("art_shatter_mountain") ? 70 : 0,
+        tauntTimer: 0,
+        shield: (manualSet.has("art_shatter_mountain") ? 70 : 0) + (expRelics.has("rel_turtle_shell") ? 95 : 0),
         lunge: 0,
         flash: 0,
         skillTurn: 0,
@@ -8265,6 +8692,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       };
       const twArt = twArtMap[fl.floor] || null;
       if (twArt) getPortraitImg(twArt);
+      const twMechMap = { 3: "bubble", 5: "inferno", 7: "mist", 9: "reflect", 10: "element_shift" };
       enemies.push({
         id: "tw0",
         art: twArt,
@@ -8272,6 +8700,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         level: fl.level,
         elem: fl.elem,
         isBoss: true,
+        bossMech: twMechMap[fl.floor] || null,
         capturable: false,
         armor: fl.armor || 3, maxArmor: fl.armor || 3, brokenTimer: 0,
         hp: fl.hp,
@@ -8489,8 +8918,9 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     } else if (encounter.kind === "expedition") {
       const lv = encounter.level || 4;
       const isBoss = !!encounter.isBoss;
-      const eHp = Math.round((isBoss ? 220 : 120) + lv * (isBoss ? 72 : 44) + lv * lv * (isBoss ? 7.0 : 4.2));
-      const eAtk = Math.round((isBoss ? 18 : 13) + lv * (isBoss ? 6.0 : 4.6) + lv * lv * (isBoss ? 0.34 : 0.22));
+      const isElite = !!encounter.isElite;
+      const eHp = Math.round((isBoss ? 420 : isElite ? 210 : 130) + lv * (isBoss ? 128 : isElite ? 66 : 46) + lv * lv * (isBoss ? 13.5 : isElite ? 6.2 : 4.2));
+      const eAtk = Math.round((isBoss ? 20 : isElite ? 16 : 13) + lv * (isBoss ? 6.4 : isElite ? 5.2 : 4.6) + lv * lv * (isBoss ? 0.36 : 0.25));
       const eArt = encounter.art || (encounter.speciesId ? D.SPECIES[encounter.speciesId]?.art : null);
       if (eArt) getPortraitImg(eArt);
       enemies.push({
@@ -8500,9 +8930,11 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         name: encounter.name || "秘境守灵",
         level: lv,
         elem: encounter.elem || "water",
-        isBoss,
+        isBoss: isBoss || isElite,
+        isElite,
+        bossMech: isBoss ? (encounter.bossMech || null) : null,
         capturable: false,
-        armor: isBoss ? 4 : 2, maxArmor: isBoss ? 4 : 2, brokenTimer: 0,
+        armor: isBoss ? 4 : isElite ? 3 : 2, maxArmor: isBoss ? 4 : isElite ? 3 : 2, brokenTimer: 0,
         hp: eHp,
         maxHp: eHp,
         atk: eAtk,
@@ -8513,9 +8945,9 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         casting: null,
         lunge: 0,
         flash: 0,
-        heavyName: isBoss ? "秘境镇殿绝阵" : "古迹伏击斩"
+        heavyName: isBoss ? "秘境镇殿绝阵" : isElite ? "凶煞碎灵击" : "古迹伏击斩"
       });
-      if (!isBoss && lv >= 5) {
+      if (!isBoss && (lv >= 5 || isElite)) {
         const sArt = encounter.elem === "thunder" ? "fire_hound" : encounter.elem === "wood" ? "jade_mantis" : "frost_carp";
         getPortraitImg(sArt);
         enemies.push({
@@ -8525,8 +8957,8 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           level: Math.max(1, lv - 1),
           elem: encounter.elem || "earth",
           capturable: false,
-          hp: Math.round(eHp * 0.56),
-          maxHp: Math.round(eHp * 0.56),
+          hp: Math.round(eHp * 0.54),
+          maxHp: Math.round(eHp * 0.54),
           atk: Math.round(eAtk * 0.72),
           speed: 1.05,
           atb: 14,
@@ -8593,10 +9025,11 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         level: encounter.level || 19,
         elem: "earth",
         isBoss: true,
+        bossMech: "element_shift",
         capturable: false,
         armor: 5, maxArmor: 5, brokenTimer: 0,
-        hp: 21500,
-        maxHp: 21500,
+        hp: 36000,
+        maxHp: 36000,
         atk: 580,
         speed: 1.18,
         atb: 32,
@@ -8656,8 +9089,21 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       });
     }
 
-    // Initialize Status Ailment containers on every enemy (and art_tide_mirror battle-start wet!)
+    // Apply Difficulty, Expedition Modifiers, Relics, Status Ailments & Boss Mechanic States!
+    const modEnemyAtkMult = (expModId === "mod_mana_surge" ? 1.12 : 1) * (expModId === "mod_greedy_gold" ? 1.18 : 1);
+    const modEnemySpdMult = expModId === "mod_thunder_sky" ? 1.10 : 1;
     for (const e of enemies) {
+      e.maxHp = Math.max(25, Math.round(e.maxHp * diffCfg.enemyHpMult));
+      e.hp = e.maxHp;
+      e.atk = Math.max(6, Math.round(e.atk * diffCfg.enemyAtkMult * modEnemyAtkMult));
+      e.speed = +(e.speed * modEnemySpdMult).toFixed(2);
+      if (expModId === "mod_fierce_armor" && e.maxArmor) {
+        e.maxArmor += 1;
+        e.armor = e.maxArmor;
+      }
+      if (expRelics.has("rel_armor_awl") && e.armor > 1) {
+        e.armor = Math.max(1, e.armor - 1);
+      }
       e.statuses = {
         wet: manualSet.has("art_tide_mirror") ? 9 : 0,
         shock: 0,
@@ -8666,11 +9112,21 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         poisonStacks: 0,
         freeze: 0
       };
+      if (e.bossMech === "bubble") e.mechState = { active: false, phaseTriggered: false, cd: Math.round(13 * diffCfg.mechCdMult), healTick: 0 };
+      else if (e.bossMech === "inferno") e.mechState = { stacks: 1, enraged: false };
+      else if (e.bossMech === "mist") e.mechState = { active: false, timer: 0, phaseTriggered: false, cd: Math.round(14 * diffCfg.mechCdMult) };
+      else if (e.bossMech === "reflect") e.mechState = { active: false, timer: 0, p1: false, p2: false };
+      else if (e.bossMech === "element_shift") e.mechState = { elem: "water", timer: Math.round(8.5 * diffCfg.mechCdMult), p1: false, p2: false };
+      else e.mechState = null;
+      e.intent = null;
     }
 
     // Calculate bonus starting rage from "full_rage" gear affixes!
     const affixStartRage = allies.filter((a) => a.gearAffix === "full_rage").length * 45;
-    const maxMana = manualSet.has("art_tide_mirror") ? 12 : 10;
+    const maxMana = (manualSet.has("art_tide_mirror") ? 12 : 10) + (expRelics.has("rel_spirit_dew") ? 2 : 0);
+    const bossWithMech = enemies.find((e) => e.bossMech && V2?.BOSS_MECHS?.[e.bossMech]);
+    const bossMechDef = bossWithMech ? V2.BOSS_MECHS[bossWithMech.bossMech] : null;
+    const isFirstGuidedFight = !!(state.onboarding && !state.onboarding.skipped && !state.onboarding.done?.ob_battle);
 
     const battle = {
       encounter,
@@ -8682,7 +9138,14 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       fSet,
       rSet,
       manualSet,
-      mana: 2,
+      expRelics,
+      expModId,
+      diffCfg,
+      maxShieldCap,
+      bossMechDef,
+      isFirstGuidedFight,
+      fiveElemDiscount: 0,
+      mana: expRelics.has("rel_spirit_dew") ? 3 : 2,
       maxMana,
       autoCmdCd: 1.4,
       skillCds: {}, // key: `${allyId}:${skillId}` -> remaining seconds
@@ -8690,7 +9153,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       dotTimer: 0,
       herbHealTimer: 0,
       focusEnemyId: enemies[0]?.id || null,
-      momentum: 0, // 0..5 stacks from interrupts & shock combos (+10% ally dmg each!)
+      momentum: 0, // 0..5 stacks from interrupts & shock combos (+5% ally dmg each!)
       woodHealTimer: 0,
       riftHealTimer: 0,
       field: encounter.kind === "tribulation" ? "thunder" : "normal", // "normal" | "wet" | "thunder"
@@ -8709,8 +9172,12 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       shake: encounter.kind === "tribulation" ? 10 : 0,
       banner: encounter.kind === "tribulation"
         ? "⚡【一重风火圣劫】为「" + encounter.beastName + "」护法登圣！盯紧红条破招打断！"
-        : (formations.length ? "✦ 阵法激活：" + formations.map((f) => f.name).join(" · ") : ""),
-      bannerTimer: encounter.kind === "tribulation" ? 2.8 : (formations.length ? 2.2 : 0),
+        : bossMechDef
+          ? `${bossMechDef.icon} 领主机制【${bossMechDef.name}】 · ${bossMechDef.counter}`
+          : isFirstGuidedFight
+            ? "💡 首战指引：留意敌方锁定虚线 → 攒灵力按 [Q] 放绝技 → 红条亮起按 [1] 护主破招！"
+            : (formations.length ? "✦ 阵法激活：" + formations.map((f) => f.name).join(" · ") : ""),
+      bannerTimer: encounter.kind === "tribulation" ? 3.0 : bossMechDef ? 3.8 : isFirstGuidedFight ? 4.2 : (formations.length ? 2.2 : 0),
       animTime: 0,
       hitStop: 0,
       projectiles: [], // { x0, y0, x1, y1, p, elem, heavy }
@@ -8721,9 +9188,60 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       logs: [
         encounter.kind === "tribulation"
           ? "⚡ 九霄劫云聚顶！「" + encounter.beastName + "」正式引动登圣天劫（三阶劫雷）！破招碎甲护它登圣！"
-          : ("⚔ 遭遇「" + encounter.name + "」！" + (formations.length ? " 激活阵法：" + formations.map((f) => f.name).join("、") + "。" : " 点击敌方单位可切换【集火】，红条蓄力时点[1 破招]反打！"))
+          : bossMechDef
+            ? `${bossMechDef.icon} 遭遇机制领主「${encounter.name}」！【${bossMechDef.name}】${bossMechDef.counter}`
+            : ("⚔ 遭遇「" + encounter.name + "」！" + (formations.length ? " 激活阵法：" + formations.map((f) => f.name).join("、") + "。" : " 点击敌方可切换【集火】，按 [1] 可令前排护主嘲讽并打断蓄力！"))
       ]
     };
+
+    const FIVE_ELEM_ORDER = ["water", "thunder", "earth", "wood"];
+    const FIVE_ELEM_COUNTER = { water: "thunder", thunder: "earth", earth: "wood", wood: "water" };
+    const FIVE_ELEM_NAME = { water: "水", thunder: "雷", earth: "土", wood: "木" };
+
+    function pickWeightedAllyTarget() {
+      const alive = battle.allies.filter((a) => a.hp > 0);
+      if (!alive.length) return null;
+      const taunter = alive.find((a) => (a.tauntTimer || 0) > 0);
+      if (taunter) return taunter;
+      let totalW = 0;
+      const weights = alive.map((a) => {
+        const isTank = !a.isPlayer && !a.isNpcAlly && (a.elem === "earth" || (a.books || []).includes("book_aegis_vow") || (a.books || []).includes("book_iron_counter"));
+        const w = (a.isPlayer || a.isNpcAlly) ? 0.7 : isTank ? 3.2 : 2.0;
+        totalW += w;
+        return w;
+      });
+      let r = Math.random() * totalW;
+      for (let i = 0; i < alive.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return alive[i];
+      }
+      return alive[0];
+    }
+
+    function rollEnemyIntent(e) {
+      if (!e || e.hp <= 0) return;
+      const nextTurn = (e.turnCount || 0) + 1;
+      const heavyInterval = e.isBoss ? 2 : 3;
+      const tgt = pickWeightedAllyTarget();
+      if (e.bossMech === "inferno" && (e.mechState?.stacks || 0) >= 2) {
+        e.intent = { kind: "aoe_inferno", label: "🔥 满印焦土全体!", targetId: null };
+      } else if (nextTurn % heavyInterval === 0) {
+        e.intent = { kind: "heavy", label: "⚠ 下招蓄力重击", targetId: tgt?.id || null };
+      } else {
+        e.intent = { kind: "attack", label: "⚔ 锁定·" + (tgt?.name || "").replace("你 · ", "修士"), targetId: tgt?.id || null };
+      }
+    }
+
+    function syncEnemyIntentsToTaunt(taunter) {
+      if (!taunter || taunter.hp <= 0) return;
+      for (const e of battle.enemies) {
+        if (e.hp <= 0 || !e.intent || e.intent.kind === "aoe_inferno") continue;
+        e.intent.targetId = taunter.id;
+        if (e.intent.kind === "attack") e.intent.label = "🛡 受嘲讽·" + taunter.name;
+      }
+    }
+
+    for (const e of enemies) rollEnemyIntent(e);
 
     function pushLog(msg) {
       battle.logs.unshift(msg);
@@ -8884,44 +9402,56 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       enemy.armor = Math.max(0, (enemy.armor || 0) - amount);
       const eIdx = battle.enemies.indexOf(enemy);
       if (enemy.armor === 0) {
-        enemy.brokenTimer = 5.0;
+        enemy.brokenTimer = battle.expModId === "mod_shatter_chill" ? 7.0 : 5.0;
         enemy.stun = Math.max(enemy.stun, enemy.isBoss ? 1.3 : 1.9);
         enemy.atb = Math.round(enemy.atb * 0.25);
         if (enemy.casting) enemy.casting = null;
         battle.momentum = Math.min(5, battle.momentum + 2);
-        addMana(battle.manualSet.has("art_thunder_script") ? 4 : 2);
+        const manaGain = (battle.manualSet.has("art_thunder_script") ? 4 : 2) + (battle.expModId === "mod_fierce_armor" ? 3 : 0);
+        addMana(manaGain);
+        if (battle.manualSet.has("art_tempo_blade")) {
+          for (const a of living(battle.allies)) a.atb = Math.min(100, a.atb + 35);
+        }
         const qileiBonus = Sim.hasFactionPerk?.(state, "qilei", 1) ? 1.25 : 1;
         const shatterManualBonus = battle.manualSet.has("art_shatter_mountain") ? 1.35 : 1;
         const shatterDmg = Math.round((32 + realm.atk * 1.15) * qileiBonus * shatterManualBonus);
-        enemy.hp = Math.max(0, enemy.hp - shatterDmg);
+        enemy.hp = Math.max(1, enemy.hp - shatterDmg);
         battle.shake = 16;
         battle.hitStop = Math.max(battle.hitStop, 0.055);
         spawnBurst("enemy", eIdx, "thunder", 30);
         spawnRing("enemy", eIdx, "#f5e39e", 82);
         spawnSlash("enemy", eIdx, "thunder", true);
         spawnFloater("enemy", eIdx, "✦破甲虚弱 -" + shatterDmg, "#f5e39e", 1.35);
-        setBanner("✦ 玄甲碎裂！！「" + enemy.name + "」陷入【破甲虚弱 · 1.35×易伤】5秒！", 2.2);
-        // Roguelike Blessing: b_break_heal -> Heal 35% + Shield 60 on armor break!
+        setBanner("✦ 玄甲碎裂！！「" + enemy.name + "」陷入【破甲虚弱 · 1.35×易伤】" + enemy.brokenTimer + "秒！", 2.2);
         if (battle.rSet.has("b_break_heal")) {
           for (let i = 0; i < battle.allies.length; i++) {
             const a = battle.allies[i];
             if (a.hp <= 0) continue;
             a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.35));
-            a.shield = Math.min(360, a.shield + 60);
+            a.shield = Math.min(battle.maxShieldCap, a.shield + 60);
             spawnFloater("ally", i, "+破甲回春", "#a8d8b2", 0.9);
           }
         }
         window.WorldAudio?.play("shatter");
-        pushLog("✦ 打碎「" + enemy.name + "」玄甲！造成 " + shatterDmg + " 破甲伤并触发 1.35× 易伤！");
+        pushLog("✦ 打碎「" + enemy.name + "」玄甲！造成 " + shatterDmg + " 破甲伤并触发易伤！");
       } else {
         spawnFloater("enemy", eIdx, "🛡甲-" + amount, "#d2be96", 0.92);
       }
     }
 
-    function applyDamage(targetSide, target, rawDmg, elem, label = "", attacker = null, skillMeta = null) {
+    function applyDamage(targetSide, target, rawDmg, elem, label = "", attacker = null, skillMeta = null, isManualCmd = false) {
       if (!target || target.hp <= 0) return 0;
       const list = targetSide === "ally" ? battle.allies : battle.enemies;
       const idx = list.indexOf(target);
+
+      // Boss Mechanic #3: 玄雾幻影 (Mist Evasion against normal basic attacks!)
+      if (targetSide === "enemy" && target.bossMech === "mist" && target.mechState?.active) {
+        if (!isManualCmd && !skillMeta?.isCounter && Math.random() < 0.55) {
+          spawnFloater("enemy", idx, "🌫 玄雾闪避!", "#9bc8d6", 1.05);
+          pushLog("🌫 普攻被「" + target.name + "」玄雾闪避！释放手动灵力绝技[Q~Y]或破招可吹散迷雾！");
+          return 0;
+        }
+      }
 
       const brokenBonus = battle.manualSet.has("art_shatter_mountain") ? 1.50 : 1.35;
       const brokenMult = (targetSide === "enemy" && target.brokenTimer > 0) ? brokenBonus : 1;
@@ -8931,56 +9461,71 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       const chaosFury = attacker?.gearAffix === "chaos_fury";
       const atkBooks = attacker?.books || [];
       let triggeredShock = false;
+      let triggeredReaction = false;
 
-      // Dao Manual element bonuses
+      // Dao Manual, Expedition Relic & Low-HP Berserk/Blood Covenant bonuses
       if (targetSide === "enemy") {
         if (elem === "water" && battle.manualSet.has("art_tide_mirror")) dmg = Math.round(dmg * 1.20);
         if (elem === "thunder" && battle.manualSet.has("art_thunder_script")) dmg = Math.round(dmg * 1.28);
         if (atkBooks.includes("book_venom_fang") && target.statuses?.poison > 0) dmg = Math.round(dmg * 1.18);
+        if (atkBooks.includes("book_berserk_claw") && attacker) {
+          const missPct = Math.max(0, 1 - attacker.hp / Math.max(1, attacker.maxHp));
+          dmg = Math.round(dmg * (1 + Math.min(0.48, missPct * 0.6)));
+        }
+        if (battle.manualSet.has("art_blood_covenant") && attacker && attacker.hp < attacker.maxHp * 0.6) {
+          dmg = Math.round(dmg * 1.35);
+        }
+        if (battle.expRelics.has("rel_qingming_seal") && (target.isBoss || target.isElite)) {
+          dmg = Math.round(dmg * 1.22);
+        }
       }
 
       // Multi-Elemental Reactions & Weather Combos!
       const tSt = target.statuses || {};
       const isWetTarget = battle.field === "wet" || (tSt.wet || 0) > 0;
       if (targetSide === "enemy" && (elem === "earth" || skillMeta?.effect === "shatter") && (tSt.freeze || 0) > 0) {
-        // 💎 碎冰重创! Shatter Frozen target for huge bonus damage + 2 Armor Crack!
         const shMult = battle.manualSet.has("art_shatter_mountain") ? 1.90 : 1.55;
         dmg = Math.round(dmg * shMult);
         crit = true;
+        triggeredReaction = true;
         tSt.freeze = 0;
         comboTag = "💎碎冰 ";
         battle.shake = Math.max(battle.shake, 14);
         spawnRing("enemy", idx, "#9bc8d6", 86);
         crackArmor(target, 2);
+        if (battle.expRelics.has("rel_thunder_jade")) addMana(1);
         pushLog("💎 触发【碎冰重创】！击碎「" + target.name + "」寒冰造成巨额破冰真伤并裂甲 2 层！");
       } else if (targetSide === "enemy" && elem === "wood" && (tSt.burn || 0) > 0) {
-        // 🔥 焚风爆燃! Wood fans Burn flames into an explosion!
         const burnMult = battle.manualSet.has("art_hundred_herbs") ? 1.65 : 1.45;
         dmg = Math.round(dmg * burnMult);
         crit = true;
+        triggeredReaction = true;
         tSt.burn = 6;
         comboTag = "🔥焚风爆燃 ";
         battle.shake = Math.max(battle.shake, 12);
         spawnRing("enemy", idx, "#e2786c", 78);
         pushLog("🔥 触发【焚风爆燃】！木风助长赤焰猛烈炸裂！");
       } else if (targetSide === "enemy" && elem === "water" && (tSt.burn || 0) > 0) {
-        // ☁ 蒸汽致盲! Water quenches Burn to push back enemy ATB!
         tSt.burn = 0;
         tSt.wet = 8;
         target.atb = Math.max(0, target.atb - 22);
+        triggeredReaction = true;
         comboTag = "☁蒸汽 ";
         spawnRing("enemy", idx, "#f3efe6", 62);
       } else if (elem === "thunder" && isWetTarget) {
-        const shockMult = (battle.fSet.has("water_thunder") ? 1.65 : 1.45) * (battle.manualSet.has("art_thunder_script") ? 1.12 : 1);
+        const modShock = battle.expModId === "mod_thunder_sky" ? 1.25 : 1;
+        const shockMult = (battle.fSet.has("water_thunder") ? 1.65 : 1.45) * (battle.manualSet.has("art_thunder_script") ? 1.12 : 1) * modShock;
         dmg = Math.round(dmg * shockMult);
         crit = true;
         triggeredShock = true;
+        triggeredReaction = true;
         comboTag = "⚡感电 ";
         battle.shake = Math.max(battle.shake, 11);
         if (targetSide === "enemy") {
           applyStatus(target, "shock", 6);
           battle.momentum = Math.min(5, battle.momentum + 1);
           crackArmor(target, 1);
+          if (battle.expRelics.has("rel_thunder_jade")) addMana(1);
         }
       } else if (elem === "thunder" && battle.field === "thunder") {
         dmg = Math.round(dmg * 1.18);
@@ -8989,6 +9534,101 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       } else if (Math.random() < ((chaosFury ? 0.40 : 0.14) + (atkBooks.includes("book_ember_burn") && (tSt.burn || 0) > 0 ? 0.30 : 0))) {
         dmg = Math.round(dmg * (chaosFury ? 1.55 : 1.28));
         crit = true;
+      }
+
+      if (triggeredReaction && battle.manualSet.has("art_five_elements")) {
+        battle.fiveElemDiscount = 5.0;
+      }
+
+      // Boss Mechanics Counterplay & Modifiers!
+      if (targetSide === "enemy" && target.bossMech && target.mechState) {
+        if (target.bossMech === "bubble" && target.mechState.active) {
+          if (triggeredShock || elem === "thunder" || skillMeta?.isCounter) {
+            target.mechState.active = false;
+            target.mechState.cd = Math.round(14 * battle.diffCfg.mechCdMult);
+            const popDmg = Math.round(target.maxHp * 0.16);
+            dmg += popDmg;
+            target.stun = Math.max(target.stun, 2.2);
+            crit = true;
+            comboTag = "⚡电爆破罩 ";
+            crackArmor(target, 2);
+            spawnRing("enemy", idx, "#ebe6b8", 94);
+            setBanner("⚡【电爆破罩！】击碎「" + target.name + "」沧浪护盾泡，直扣 " + popDmg + " 气血并眩晕！", 2.4);
+            pushLog("⚡ 雷电击破【沧浪护盾泡】！引发电爆破罩重创 " + popDmg + " 并眩晕 2.2 秒！");
+          } else {
+            dmg = Math.max(4, Math.round(dmg * 0.40));
+            comboTag = "🫧水泡减伤 " + comboTag;
+          }
+        } else if (target.bossMech === "inferno" && target.mechState.stacks > 0 && (elem === "water" || skillMeta?.status === "freeze")) {
+          const stks = target.mechState.stacks;
+          target.mechState.stacks = 0;
+          target.atb = Math.max(0, target.atb - 35);
+          const qDmg = Math.round(target.maxHp * 0.06 * stks);
+          dmg += qDmg;
+          crit = true;
+          comboTag = "💧浇灭炽沙 ";
+          spawnRing("enemy", idx, "#9bc8d6", 88);
+          setBanner("💧【浇灭炽沙印×" + stks + "！】打退敌方读条并引爆水蒸气 +" + qDmg + "！", 2.2);
+          pushLog("💧 水寒浇灭「" + target.name + "」" + stks + " 层炽沙狂怒印！打退行动条并爆破！");
+        } else if (target.bossMech === "mist" && target.mechState.active && (isManualCmd || comboTag.includes("焚风") || skillMeta?.isCounter)) {
+          target.mechState.active = false;
+          target.mechState.timer = 0;
+          target.mechState.cd = Math.round(15 * battle.diffCfg.mechCdMult);
+          dmg = Math.round(dmg * 1.32);
+          crit = true;
+          comboTag = "✦破散玄雾 ";
+          crackArmor(target, 2);
+          spawnRing("enemy", idx, "#a8d4b4", 88);
+          setBanner("✦【灵诀破雾！】吹散「" + target.name + "」玄雾幻影并裂甲 2 层！", 2.2);
+          pushLog("✦ 精准灵诀吹散【玄雾幻影】，「" + target.name + "」破绽毕露！");
+        } else if (target.bossMech === "reflect" && target.mechState.active) {
+          if (skillMeta?.status === "freeze" || skillMeta?.effect === "stun" || skillMeta?.isCounter) {
+            target.mechState.active = false;
+            target.mechState.timer = 0;
+            dmg = Math.round(dmg * 1.30);
+            crit = true;
+            comboTag = "✦破剑阵 ";
+            crackArmor(target, 2);
+            spawnRing("enemy", idx, "#f5e39e", 90);
+            setBanner("✦【破阵成功！】击碎紫霄反伤剑阵并重创领主！", 2.2);
+            pushLog("✦ 控场/破招击碎【紫霄反伤剑阵】！");
+          } else if (attacker && attacker.hp > 0) {
+            const refDmg = Math.max(10, Math.round(dmg * 0.28));
+            const aIdx = battle.allies.indexOf(attacker);
+            let left = refDmg;
+            if (attacker.shield > 0) {
+              const abs = Math.min(attacker.shield, left);
+              attacker.shield -= abs;
+              left -= abs;
+            }
+            attacker.hp = Math.max(1, attacker.hp - left);
+            attacker.flash = 0.22;
+            spawnFloater("ally", aIdx, "⚔剑阵反伤 -" + refDmg, "#e8786d", 1.05);
+            pushLog("⚠ 触碰【紫霄反伤剑阵】！" + attacker.name + " 遭反伤 " + refDmg + "（可先按[1]护盾或冰封破阵）！");
+          }
+        } else if (target.bossMech === "element_shift" && target.mechState.elem) {
+          const curCore = target.mechState.elem;
+          const weakElem = FIVE_ELEM_COUNTER[curCore];
+          if (elem === curCore) {
+            dmg = Math.max(4, Math.round(dmg * 0.45));
+            comboTag = "🌀灵枢吸收 " + comboTag;
+          } else if (elem === weakElem) {
+            const fiveBonus = battle.manualSet.has("art_five_elements") ? 1.85 : 1.55;
+            dmg = Math.round(dmg * fiveBonus);
+            crit = true;
+            comboTag = "✦克制灵枢 ";
+            crackArmor(target, 1);
+          }
+        }
+      }
+
+      // Soft Multiplier Compression (防后期数值崩坏: preserves synergy excitement up to 4.2x while preventing instant 8x deletes!)
+      if (targetSide === "enemy" && rawDmg > 0) {
+        const effRatio = dmg / rawDmg;
+        if (effRatio > 2.6) {
+          const compressed = Math.min(4.2, 2.6 + (effRatio - 2.6) * 0.45);
+          dmg = Math.round(rawDmg * compressed);
+        }
       }
 
       // Apply base status ailments from element / Skill Books / Skill Metadata!
@@ -9019,14 +9659,22 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         }
       }
 
-      // Iron Counter Book: Taking a hit reflects shield & restores +1 Mana!
-      if (targetSide === "ally" && (target.books || []).includes("book_iron_counter")) {
-        addMana(1);
-        const foe = living(battle.enemies)[0];
-        if (foe && target.shield > 0) {
-          const refDmg = Math.max(8, Math.round(target.shield * 0.35));
-          foe.hp = Math.max(0, foe.hp - refDmg);
-          spawnFloater("enemy", battle.enemies.indexOf(foe), "🛡反震 -" + refDmg, "#d2be96", 0.9);
+      // Ally Damage Reduction (Tank Taunt / Aegis Vow / Iron Bulwark) & Iron Counter Reflect!
+      if (targetSide === "ally") {
+        if ((target.books || []).includes("book_aegis_vow")) dmg = Math.max(4, Math.round(dmg * 0.82));
+        if ((target.tauntTimer || 0) > 0) dmg = Math.max(4, Math.round(dmg * 0.78));
+        if (battle.manualSet.has("art_iron_bulwark") && battle.allies.some((a) => a.hp > 0 && (a.tauntTimer || 0) > 0)) {
+          dmg = Math.max(4, Math.round(dmg * 0.75));
+        }
+        if ((target.books || []).includes("book_iron_counter")) {
+          addMana(1);
+          const foe = living(battle.enemies)[0];
+          if (foe && target.shield > 0) {
+            const bulMult = battle.manualSet.has("art_iron_bulwark") ? 2.0 : 1.0;
+            const refDmg = Math.max(8, Math.round(target.shield * 0.35 * bulMult));
+            foe.hp = Math.max(1, foe.hp - refDmg);
+            spawnFloater("enemy", battle.enemies.indexOf(foe), "🛡反震 -" + refDmg, "#d2be96", 0.95);
+          }
         }
       }
 
@@ -9036,9 +9684,8 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         dmg -= absorbed;
       }
 
-      // Phase-gate clamp so Nine-Heavens Tribulation ALWAYS plays all 3 epic lightning waves!
+      // Phase-gate clamps so Tribulation AND Boss Mechanics ALWAYS trigger cleanly (防一键秒杀跳过机制!)
       let nextHp = Math.max(0, target.hp - dmg);
-      // Gear Affix: undying (不灭护心) saves ally once from lethal blow!
       if (targetSide === "ally" && nextHp === 0 && target.gearAffix === "undying" && !target.undyingUsed) {
         target.undyingUsed = true;
         nextHp = Math.max(15, Math.round(target.maxHp * 0.35));
@@ -9047,14 +9694,81 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         window.WorldAudio?.play("break");
       }
       if (targetSide === "enemy" && target.isTribulation) {
-        if (target.tribPhase === 1 && nextHp <= target.maxHp * 0.66) {
-          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.65));
-        } else if (target.tribPhase === 2 && nextHp <= target.maxHp * 0.33) {
-          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.32));
+        if (target.tribPhase === 1 && nextHp <= target.maxHp * 0.66) nextHp = Math.max(1, Math.ceil(target.maxHp * 0.65));
+        else if (target.tribPhase === 2 && nextHp <= target.maxHp * 0.33) nextHp = Math.max(1, Math.ceil(target.maxHp * 0.32));
+      }
+      if (targetSide === "enemy" && target.bossMech && target.mechState) {
+        if (target.bossMech === "bubble" && !target.mechState.phaseTriggered && nextHp <= target.maxHp * 0.70) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.69));
+        } else if (target.bossMech === "mist" && !target.mechState.phaseTriggered && nextHp <= target.maxHp * 0.72) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.71));
+        } else if (target.bossMech === "reflect" && !target.mechState.p1 && nextHp <= target.maxHp * 0.65) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.64));
+        } else if (target.bossMech === "reflect" && target.mechState.p1 && !target.mechState.p2 && nextHp <= target.maxHp * 0.32) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.31));
+        } else if (target.bossMech === "inferno" && !target.mechState.enraged && nextHp <= target.maxHp * 0.68) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.67));
+        } else if (target.bossMech === "element_shift" && !target.mechState.p1 && nextHp <= target.maxHp * 0.68) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.67));
+        } else if (target.bossMech === "element_shift" && target.mechState.p1 && !target.mechState.p2 && nextHp <= target.maxHp * 0.34) {
+          nextHp = Math.max(1, Math.ceil(target.maxHp * 0.33));
         }
       }
       target.hp = nextHp;
       target.flash = 0.24;
+
+      // Trigger Boss Mechanic Phase Shifts immediately after HP updates!
+      if (targetSide === "enemy" && target.bossMech && target.mechState && target.hp > 0) {
+        const ratio = target.hp / target.maxHp;
+        if (target.bossMech === "bubble" && !target.mechState.phaseTriggered && ratio <= 0.70) {
+          target.mechState.phaseTriggered = true;
+          target.mechState.active = true;
+          target.mechState.healTick = 0;
+          battle.shake = 12;
+          spawnRing("enemy", idx, "#9bc8d6", 86);
+          setBanner("🫧【沧浪护盾泡展开！】减伤60%并持续回血！快用 ⚡雷招/感电/引雷符 击破水泡！", 3.0);
+          pushLog("🫧 「" + target.name + "」唤出【沧浪护盾泡】！以雷系攻击或破招可引发电爆破罩！");
+          window.WorldAudio?.play("water");
+        } else if (target.bossMech === "inferno" && !target.mechState.enraged && ratio <= 0.68) {
+          target.mechState.enraged = true;
+          target.mechState.stacks = Math.min(3, (target.mechState.stacks || 0) + 2);
+          battle.shake = 13;
+          spawnRing("enemy", idx, "#e88b72", 88);
+          setBanner("🔥【炽沙狂怒涌起！】印记叠至 " + target.mechState.stacks + " 层！速用 [2]水润/❄冰封 浇灭防焦土！", 3.0);
+          pushLog("🔥 「" + target.name + "」半血狂怒，炽沙印瞬间暴涨至 " + target.mechState.stacks + " 层！");
+          window.WorldAudio?.play("alert");
+        } else if (target.bossMech === "mist" && !target.mechState.phaseTriggered && ratio <= 0.72) {
+          target.mechState.phaseTriggered = true;
+          target.mechState.active = true;
+          target.mechState.timer = 6.5;
+          battle.shake = 10;
+          spawnRing("enemy", idx, "#a8d4b4", 84);
+          setBanner("🌫【玄雾幻影！】普攻极易失手！快放 手动灵力绝技[Q~Y] 或 破招 吹散迷雾！", 3.0);
+          pushLog("🌫 「" + target.name + "」潜入【玄雾幻影】！释放手动指令牌可立刻破雾裂甲！");
+          window.WorldAudio?.play("alert");
+        } else if (target.bossMech === "reflect" && ((!target.mechState.p1 && ratio <= 0.65) || (target.mechState.p1 && !target.mechState.p2 && ratio <= 0.32))) {
+          if (!target.mechState.p1) target.mechState.p1 = true; else target.mechState.p2 = true;
+          target.mechState.active = true;
+          target.mechState.timer = 4.5;
+          battle.shake = 14;
+          spawnRing("enemy", idx, "#e86458", 92);
+          setBanner("⚠【紫霄反伤剑阵开启 4.5秒！】盲攻遭反伤！先按 [1 护主破盾] 或 ❄冰封破阵！", 3.2);
+          pushLog("⚔ 「" + target.name + "」祭出【紫霄反伤剑阵】！4.5 秒内直攻将遭剑气反伤！");
+          window.WorldAudio?.play("alert");
+        } else if (target.bossMech === "element_shift" && ((!target.mechState.p1 && ratio <= 0.68) || (target.mechState.p1 && !target.mechState.p2 && ratio <= 0.34))) {
+          if (!target.mechState.p1) target.mechState.p1 = true; else target.mechState.p2 = true;
+          const nextIdx = (FIVE_ELEM_ORDER.indexOf(target.mechState.elem) + 1) % FIVE_ELEM_ORDER.length;
+          target.mechState.elem = FIVE_ELEM_ORDER[nextIdx];
+          target.mechState.timer = Math.round(8.5 * battle.diffCfg.mechCdMult);
+          if (target.armor === 0) { target.armor = 3; target.brokenTimer = 0; }
+          const wk = FIVE_ELEM_COUNTER[target.mechState.elem];
+          battle.shake = 14;
+          spawnRing("enemy", idx, ELEM_COLOR[target.mechState.elem] || "#f5e39e", 92);
+          setBanner("🌀【五行灵枢跃迁！】切为「" + FIVE_ELEM_NAME[target.mechState.elem] + "枢」→ 弱【" + FIVE_ELEM_NAME[wk] + "系】！", 2.8);
+          pushLog("🌀 「" + target.name + "」激发五行灵枢跃迁至【" + FIVE_ELEM_NAME[target.mechState.elem] + "】，当前弱点【" + FIVE_ELEM_NAME[wk] + "系】！");
+          window.WorldAudio?.play("domain_open");
+        }
+      }
 
       // Roguelike Rift & Gear Affix On-Crit / On-Shock Procs!
       if (targetSide === "enemy" && attacker) {
@@ -9122,27 +9836,43 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       battle.focusEnemyId = target.id;
       const tIdx = battle.enemies.indexOf(target);
 
-      // Basic ATB turn performs steady 0.72x strike (+1.2 Mana); Manual Command unleashes full 1.18x burst!
       const sk = forcedSkill || u.skills[(u.skillTurn || 0) % u.skills.length] || u.skills[0];
+      const uBooks = u.books || [];
       if (!isManualCmd) {
         u.skillTurn = (u.skillTurn || 0) + 1;
-        addMana(1.2);
+        addMana(1.2 + (uBooks.includes("book_spirit_well") ? 0.6 : 0) + (battle.manualSet.has("art_tempo_blade") && Math.random() < 0.30 ? 1 : 0));
+        if (uBooks.includes("book_gale_step") && target.hp > 0) {
+          target.atb = Math.max(0, target.atb - 8);
+        }
       }
       u.lunge = 1;
       spawnProjectile("ally", idx, "enemy", tIdx, sk.elem || u.elem, sk.mult >= 1.7 || isManualCmd);
 
+      // Berserk Claw self-sacrifice for massive burst
+      if (sk.effect === "berserk" && u.hp > 10) {
+        const selfCost = Math.max(4, Math.round(u.hp * 0.10));
+        u.hp = Math.max(1, u.hp - selfCost);
+        spawnFloater("ally", idx, "血祭 -" + selfCost, "#efa8a0", 0.9);
+      }
+
       let mult = (sk.mult || 1.2) * (isManualCmd ? 1.18 : 0.72);
       if (sk.effect === "crit_wet" && (battle.field === "wet" || (target.statuses?.wet || 0) > 0)) mult *= 1.4;
-      const dmg = applyDamage("enemy", target, u.atk * mult * (0.94 + Math.random() * 0.14), sk.elem || u.elem, isManualCmd ? "✦" + sk.name : "", u, sk);
+      const dmg = applyDamage("enemy", target, u.atk * mult * (0.94 + Math.random() * 0.14), sk.elem || u.elem, isManualCmd ? "✦" + sk.name : "", u, sk, isManualCmd);
       if (sk.breakArmor && target.hp > 0) crackArmor(target, sk.breakArmor);
 
-      // Manual Command Dao Manual & Siphon Book Procs!
+      // Manual Command Dao Manual, Relic & Book Procs!
       if (isManualCmd) {
-        if ((u.books || []).includes("book_blood_siphon") || sk.effect === "siphon") {
+        if (battle.expRelics.has("rel_sword_tassel")) battle.rage = Math.min(100, battle.rage + 12);
+        if (uBooks.includes("book_blood_siphon") || sk.effect === "siphon") {
           const healS = Math.max(8, Math.round(dmg * 0.22));
           u.hp = Math.min(u.maxHp, u.hp + healS);
           u.atb = Math.min(100, u.atb + 20);
           spawnFloater("ally", idx, "+" + healS + " 噬灵", "#a8d8b2", 0.92);
+        }
+        if (battle.manualSet.has("art_blood_covenant") && dmg > 0) {
+          const hCov = Math.max(6, Math.round(dmg * 0.16));
+          u.hp = Math.min(u.maxHp, u.hp + hCov);
+          spawnFloater("ally", idx, "+" + hCov + " 血契", "#a8d8b2", 0.85);
         }
         if (battle.manualSet.has("art_beast_bond")) {
           battle.bondHasteStacks = Math.min(6, battle.bondHasteStacks + 1);
@@ -9153,7 +9883,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           if (pUnit) {
             pUnit.lunge = 0.8;
             spawnProjectile("ally", 0, "enemy", tIdx, "spirit", true);
-            applyDamage("enemy", target, pUnit.atk * 0.95, "spirit", "⚔太虚飞剑", pUnit);
+            applyDamage("enemy", target, pUnit.atk * 0.95, "spirit", "⚔太虚飞剑", pUnit, null, true);
           }
         }
       }
@@ -9168,23 +9898,45 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         spawnFloater("ally", idx, "+" + vamp + " 吸血", "#a8d8b2", 0.85);
       }
       if (u.gearAffix === "team_aegis") {
-        for (const a of living(battle.allies)) a.shield = Math.min(380, a.shield + 22);
+        for (const a of living(battle.allies)) a.shield = Math.min(battle.maxShieldCap, a.shield + 22);
       }
       if ((u.gearAffix === "double_hit" && Math.random() < 0.28) || (!u.isPlayer && battle.rSet.has("b_echo_cast") && Math.random() < 0.30)) {
         if (target.hp > 0) {
-          applyDamage("enemy", target, u.atk * mult * 0.72, sk.elem || u.elem, "⚡连击", u);
+          applyDamage("enemy", target, u.atk * mult * 0.72, sk.elem || u.elem, "⚡连击", u, null, isManualCmd);
         }
       }
 
-      // Secondary skill effects
+      // Secondary skill effects (including V3 Taunt, Push ATB & Mana Heal!)
+      const shieldBoost = battle.expModId === "mod_ancient_ward" ? 1.35 : 1;
       if (sk.effect === "wet") {
         battle.field = "wet";
         battle.fieldTimer = 11;
       } else if (sk.effect === "thunder_field") {
         battle.field = "thunder";
         battle.fieldTimer = 11;
+      } else if (sk.effect === "taunt") {
+        u.tauntTimer = 6.0;
+        const shAmt = Math.round(Math.max(40, u.maxHp * 0.28) * shieldBoost);
+        u.shield = Math.min(battle.maxShieldCap, u.shield + shAmt);
+        syncEnemyIntentsToTaunt(u);
+        spawnRing("ally", idx, "#f2dc98", 68);
+        spawnFloater("ally", idx, "🛡护主嘲讽 +" + shAmt + "盾", "#f2dc98", 1.1);
+        setBanner("🛡「" + u.name + "」开启【明王护主嘲讽】6秒！吸引全部敌方火力！", 1.8);
+      } else if (sk.effect === "push_atb" && target.hp > 0) {
+        target.atb = Math.max(0, target.atb - 35);
+        for (const a of living(battle.allies)) a.atb = Math.min(100, a.atb + 18);
+        spawnFloater("enemy", tIdx, "💨击退读条 -35%", "#a8d4b4", 1.05);
+      } else if (sk.effect === "mana_heal") {
+        addMana(3);
+        const injured = living(battle.allies).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
+        if (injured) {
+          const hAmt = Math.round(injured.maxHp * 0.24);
+          injured.hp = Math.min(injured.maxHp, injured.hp + hAmt);
+          spawnFloater("ally", battle.allies.indexOf(injured), "+" + hAmt + " · +3灵力", "#9bc8d6", 1.05);
+          window.WorldAudio?.play("heal");
+        }
       } else if (sk.effect === "shield") {
-        for (const a of living(battle.allies)) a.shield = Math.min(140, a.shield + Math.round(u.atk * 0.95));
+        for (const a of living(battle.allies)) a.shield = Math.min(battle.maxShieldCap, a.shield + Math.round(u.atk * 0.95 * shieldBoost));
         spawnFloater("ally", idx, "+全队护盾", "#d2be96", 0.95);
       } else if (sk.effect === "heal") {
         const injured = living(battle.allies).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
@@ -9225,8 +9977,8 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         }
       }
       if (tr.earth > 0) {
-        const sh = Math.min(36, Math.round(8 * tr.earth));
-        for (const a of living(battle.allies)) a.shield = Math.min(260, a.shield + sh);
+        const sh = Math.min(36, Math.round(8 * tr.earth * shieldBoost));
+        for (const a of living(battle.allies)) a.shield = Math.min(battle.maxShieldCap, a.shield + sh);
       }
       if (tr.fire > 0) {
         battle.rage = Math.min(100, battle.rage + Math.min(10, 3 * tr.fire));
@@ -9237,7 +9989,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           target.atb = Math.max(0, target.atb - (target.isBoss ? 8 : 16));
           applyDamage("enemy", target, Math.max(12, Math.round(u.atk * Math.min(0.55, 0.25 * tr.saint))), "spirit", "✦混沌圣威");
         }
-        for (const a of living(battle.allies)) a.shield = Math.min(320, a.shield + 14 * tr.saint);
+        for (const a of living(battle.allies)) a.shield = Math.min(battle.maxShieldCap, a.shield + 14 * tr.saint);
       }
 
       pushLog(u.name + "施展「" + sk.name + "」，造成 " + dmg + " 点伤害" + (battle.field === "wet" && sk.elem === "thunder" ? "（⚡水雷感电！）" : "。"));
@@ -9251,17 +10003,19 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       battle.momentum = Math.min(5, battle.momentum + 2);
       battle.rage = Math.min(100, battle.rage + 20);
       addMana(battle.manualSet.has("art_thunder_script") ? 4 : 2);
-      for (const a of living(battle.allies)) a.atb = Math.min(100, a.atb + 25);
+      const atbBoost = battle.manualSet.has("art_tempo_blade") ? 35 : 25;
+      for (const a of living(battle.allies)) a.atb = Math.min(100, a.atb + atbBoost);
       const qileiBonus = Sim.hasFactionPerk?.(state, "qilei", 1) ? 1.25 : 1;
       const iceBreakMult = battle.rSet.has("b_ice_break") ? 2.0 : 1;
-      const bonus = applyDamage("enemy", enemy, (28 + realm.atk * 1.4) * qileiBonus * iceBreakMult, "spirit", "✦破招!");
+      const bonus = applyDamage("enemy", enemy, (28 + realm.atk * 1.4) * qileiBonus * iceBreakMult, "spirit", "✦破招!", null, { isCounter: true }, true);
       if (battle.rSet.has("b_ice_break")) {
         for (const oe of living(battle.enemies)) oe.stun = Math.max(oe.stun, 2.2);
       }
       crackArmor(enemy, 2);
+      rollEnemyIntent(enemy);
       battle.shake = 14;
       battle.hitStop = Math.max(battle.hitStop, 0.055);
-      setBanner("✦ 破招打断！！全队提速 +25% · 怒气 +20% · 破势 +" + (battle.momentum * 5) + "%！", 2.0);
+      setBanner("✦ 破招打断！！全队提速 +" + atbBoost + "% · 怒气 +20% · 破势 +" + (battle.momentum * 5) + "%！", 2.0);
       window.WorldAudio?.play("break");
       pushLog("✦ " + sourceName + " 破招打断「" + enemy.name + "」蓄力，额外重创 " + bonus + "，全队读条飙升！");
       spawnRing("enemy", eIdx, "#f5e39e", 76);
@@ -9286,13 +10040,40 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     function executeEnemyAttack(e, idx, heavy = false) {
       const targets = living(battle.allies);
       if (!targets.length) return;
-      // Enemies tend to target front-row beasts first, then player
-      const target = targets[Math.floor(Math.random() * targets.length)];
+
+      // Boss Mechanic #2: 焚沙狂怒印 (3 stacks -> Full-Party Scorching AoE!)
+      if (e.bossMech === "inferno" && e.mechState) {
+        if (e.mechState.stacks >= 3 || (heavy && e.mechState.stacks >= 2)) {
+          e.mechState.stacks = 0;
+          e.lunge = 1;
+          battle.shake = 16;
+          setBanner("🔥【焦土焚沙暴！】炽沙印叠满引爆全场！下次记得用 [2]水润 或 ❄冰封 提前浇灭！", 2.6);
+          for (const a of targets) {
+            const aIdx = battle.allies.indexOf(a);
+            spawnProjectile("enemy", idx, "ally", aIdx, "thunder", true);
+            applyDamage("ally", a, e.atk * 1.48, "thunder", "🔥焦土");
+          }
+          pushLog("🔥 " + e.name + " 引爆满层炽沙印，焦土烈焰席卷全队！");
+          rollEnemyIntent(e);
+          return;
+        }
+      }
+
+      // Honest Intent Targeting + Active Frontline Taunt Override!
+      const taunter = targets.find((a) => (a.tauntTimer || 0) > 0);
+      const intended = e.intent?.targetId ? targets.find((a) => a.id === e.intent.targetId) : null;
+      const target = taunter || intended || pickWeightedAllyTarget() || targets[0];
       const tIdx = battle.allies.indexOf(target);
+      const stackAtkMult = (e.bossMech === "inferno" && e.mechState) ? (1 + (e.mechState.stacks || 0) * 0.18) : 1;
       e.lunge = 1;
       spawnProjectile("enemy", idx, "ally", tIdx, e.elem, heavy);
-      const dmg = applyDamage("ally", target, e.atk * (heavy ? 1.95 : 1.0) * (0.92 + Math.random() * 0.16), e.elem, heavy ? "重击" : "");
-      pushLog(e.name + (heavy ? "轰出绝技「" + e.heavyName + "」" : "发起扑击") + "，对 " + target.name + " 造成 " + dmg + " 点伤害！");
+      const dmg = applyDamage("ally", target, e.atk * stackAtkMult * (heavy ? 1.95 : 1.0) * (0.92 + Math.random() * 0.16), e.elem, heavy ? "重击" : "");
+      if (e.bossMech === "inferno" && e.mechState) {
+        e.mechState.stacks = Math.min(3, (e.mechState.stacks || 0) + 1);
+        spawnFloater("enemy", idx, "🔥炽沙×" + e.mechState.stacks, "#e88b72", 1.0);
+      }
+      pushLog(e.name + (heavy ? "轰出绝技「" + e.heavyName + "」" : "发起扑击") + "，对 " + target.name + (taunter === target ? "（🛡护主承伤）" : "") + " 造成 " + dmg + " 点伤害！");
+      rollEnemyIntent(e);
     }
 
     function captureChance() {
@@ -9313,21 +10094,35 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       if (actionId === "guard") {
         if (battle.cds.guard > 0) return { ok: false, text: "调息冷却中..." };
         battle.cds.guard = 4.5;
-        const shieldGain = 24 + state.realm * 12;
+        const wardMult = battle.expModId === "mod_ancient_ward" ? 1.35 : 1;
+        const shieldGain = Math.round((24 + state.realm * 12) * wardMult);
+        // Lead frontline beast activates 5.5s Frontline Taunt (护主嘲讽) to protect low-HP backline!
+        const frontBeasts = living(battle.allies).filter((a) => !a.isPlayer && !a.isNpcAlly);
+        frontBeasts.sort((a, b) => {
+          const sa = (a.elem === "earth" || (a.books || []).includes("book_aegis_vow") ? 10000 : 0) + a.hp;
+          const sb = (b.elem === "earth" || (b.books || []).includes("book_aegis_vow") ? 10000 : 0) + b.hp;
+          return sb - sa;
+        });
+        const leadTank = frontBeasts[0] || null;
+        if (leadTank) {
+          leadTank.tauntTimer = 5.5;
+          syncEnemyIntentsToTaunt(leadTank);
+        }
         for (let i = 0; i < battle.allies.length; i++) {
           const a = battle.allies[i];
           if (a.hp <= 0) continue;
-          a.shield = Math.min(180, a.shield + shieldGain);
-          spawnFloater("ally", i, "+" + shieldGain + " 护盾", "#d2be96", 1.0);
+          const extra = a === leadTank ? Math.round(shieldGain * 1.5) : shieldGain;
+          a.shield = Math.min(battle.maxShieldCap, a.shield + extra);
+          spawnFloater("ally", i, a === leadTank ? "🛡护主 +" + extra + "盾" : "+" + extra + " 护盾", a === leadTank ? "#f2dc98" : "#d2be96", a === leadTank ? 1.08 : 1.0);
         }
         // Check if ANY enemy is in red cast warning -> INTERRUPT!
         const castingEnemy = living(battle.enemies).find((e) => e.casting);
         if (castingEnemy) {
-          interruptEnemy(castingEnemy, "稳息破招");
+          interruptEnemy(castingEnemy, "护主破招");
         } else {
           window.WorldAudio?.play("bell");
-          pushLog("你稳息结印，全队获得 +" + shieldGain + " 护盾！");
-          setBanner("✦ 稳息护盾 +" + shieldGain, 1.1);
+          pushLog("你稳息结印，全队获得 +" + shieldGain + " 护盾" + (leadTank ? "，「" + leadTank.name + "」踏前开启【🛡护主嘲讽】5.5秒！" : "！"));
+          setBanner(leadTank ? "🛡 稳息护盾 +" + shieldGain + " · 「" + leadTank.name + "」护主嘲讽承伤！" : "✦ 稳息护盾 +" + shieldGain, 1.5);
         }
         checkEnd();
         return { ok: true };
@@ -9344,7 +10139,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           const e = battle.enemies[i];
           if (e.hp <= 0) continue;
           applyStatus(e, "wet", 10);
-          applyDamage("enemy", e, usedSkin ? 24 + realm.atk * 0.7 : 12 + realm.atk * 0.35, "water");
+          applyDamage("enemy", e, usedSkin ? 24 + realm.atk * 0.7 : 12 + realm.atk * 0.35, "water", "", null, { isCounter: true }, true);
           if (usedSkin) e.atb = Math.max(0, e.atb - 25);
         }
         setBanner("💧 全场水润！此时出雷招必触发【⚡感电暴击】！", 1.7);
@@ -9361,7 +10156,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         for (let i = 0; i < battle.enemies.length; i++) {
           const e = battle.enemies[i];
           if (e.hp <= 0) continue;
-          applyDamage("enemy", e, 54 + realm.atk * 1.45, "thunder", "⚡引雷符");
+          applyDamage("enemy", e, 54 + realm.atk * 1.45, "thunder", "⚡引雷符", null, { isCounter: true }, true);
           crackArmor(e, 1);
         }
         battle.field = "thunder";
@@ -9385,7 +10180,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           if (e.casting) interruptEnemy(e, "玄冰水网");
           else {
             e.stun = Math.max(e.stun, 2.5);
-            applyDamage("enemy", e, 34 + realm.atk, "water", "❄冰封");
+            applyDamage("enemy", e, 34 + realm.atk, "water", "❄冰封", null, { status: "freeze", isCounter: true }, true);
           }
         }
         setBanner("❄ 玄冰水网落阵！全场冰封湿润！", 1.6);
@@ -9463,8 +10258,8 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     }
 
     function skillManaCost(sk) {
-      if (typeof sk.manaCost === "number") return sk.manaCost;
-      return sk.mult >= 2.1 ? 3 : sk.mult >= 1.55 ? 2 : 1;
+      const base = typeof sk.manaCost === "number" ? sk.manaCost : (sk.mult >= 2.1 ? 3 : sk.mult >= 1.55 ? 2 : 1);
+      return battle.fiveElemDiscount > 0 ? Math.max(1, base - 1) : base;
     }
 
     function getCommandDeck() {
@@ -9482,12 +10277,19 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           const cost = skillManaCost(sk);
           let comboHint = "";
           if (target) {
-            if (target.casting && (sk.effect === "stun" || sk.status === "freeze")) comboHint = "⚠可破招";
+            if (target.bossMech === "bubble" && target.mechState?.active && sk.elem === "thunder") comboHint = "⚡破泡!";
+            else if (target.bossMech === "inferno" && (target.mechState?.stacks || 0) >= 1 && (sk.elem === "water" || sk.status === "freeze")) comboHint = "💧灭焰!";
+            else if (target.bossMech === "mist" && target.mechState?.active) comboHint = "✦破雾!";
+            else if (target.bossMech === "reflect" && target.mechState?.active && (sk.status === "freeze" || sk.effect === "stun")) comboHint = "✦破阵!";
+            else if (target.bossMech === "reflect" && target.mechState?.active && sk.effect !== "taunt" && sk.effect !== "heal" && sk.effect !== "shield" && sk.effect !== "mana_heal") comboHint = "⚠反伤";
+            else if (target.bossMech === "element_shift" && target.mechState?.elem && sk.elem === FIVE_ELEM_COUNTER[target.mechState.elem]) comboHint = "🌀克枢!";
+            else if (target.casting && (sk.effect === "stun" || sk.status === "freeze")) comboHint = "⚠可破招";
             else if ((sk.elem === "earth" || sk.effect === "shatter") && (st.freeze || 0) > 0) comboHint = "💎碎冰!";
             else if (sk.elem === "thunder" && isWet) comboHint = "⚡感电!";
             else if (sk.elem === "wood" && (st.burn || 0) > 0) comboHint = "🔥爆燃!";
             else if (sk.elem === "water" && ((a.books || []).includes("book_frost_heart") || sk.status === "freeze") && isWet) comboHint = "❄冰封!";
             else if (sk.elem === "water" && (st.burn || 0) > 0) comboHint = "☁蒸汽";
+            else if (sk.effect === "taunt") comboHint = "🛡护主";
           }
           cards.push({
             allyId: a.id,
@@ -9520,6 +10322,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       if (battle.mana < cost) return { ok: false, text: "灵力不足（需 " + cost + " 点，当前 " + Math.floor(battle.mana) + " 点）。" };
 
       battle.mana = Math.max(0, +(battle.mana - cost).toFixed(2));
+      if (battle.fiveElemDiscount > 0) battle.fiveElemDiscount = 0;
       battle.skillCds[key] = cost >= 3 ? 5.5 : cost >= 2 ? 4.0 : 2.8;
       executeAllyAttack(a, idx, sk, true);
       checkEnd();
@@ -9676,9 +10479,16 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           const def = V2?.EXPEDITION_DEFS?.[exp?.townId] || null;
           const node = exp?.nodes?.find((n) => n.id === encounter.nodeId);
           if (node) node.cleared = true;
-          stonesGain = encounter.isBoss ? (def?.stones || 220) : 55 + lv * 14;
-          qiGain = encounter.isBoss ? (def?.qi || 120) : 35 + lv * 8;
-          expGain = encounter.isBoss ? 260 + lv * 45 : 95 + lv * 26;
+          stonesGain = encounter.isBoss ? (def?.stones || 220) : encounter.isElite ? 95 + lv * 18 : 55 + lv * 14;
+          qiGain = encounter.isBoss ? (def?.qi || 120) : encounter.isElite ? 60 + lv * 12 : 35 + lv * 8;
+          expGain = encounter.isBoss ? 260 + lv * 45 : encounter.isElite ? 145 + lv * 34 : 95 + lv * 26;
+          if (battle.expModId === "mod_greedy_gold") stonesGain = Math.round(stonesGain * 1.5);
+          if (battle.expModId === "mod_ancient_ward") {
+            state.player.hp = Math.min(realm.hp, Math.round(state.player.hp + realm.hp * 0.12));
+            for (const a of battle.allies) {
+              if (a.beastRef) a.beastRef.hp = Math.min(a.maxHp, Math.round(a.beastRef.hp + a.maxHp * 0.12));
+            }
+          }
           if (encounter.isBoss && exp) {
             exp.finished = true;
             state.expeditionsCleared ||= {};
@@ -9693,6 +10503,11 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
               dropText += " · ✦ 领悟本命功法" + (V2.DAO_MANUALS[def.rewardManual]?.name || "") + "！";
             }
             battle.newRumor = Sim.recordWorldRumor?.(state, def?.name || "古秘境", "你深入「" + exp.name + "」连破重关斩灭灵主，带出上古御兽真诀！");
+          } else if ((encounter.isElite || encounter.isMimic) && exp) {
+            const rel = V2?.grantExpeditionRelic?.(exp);
+            Sim.addItem(state, "spirit_pill", encounter.isMimic ? 2 : 1);
+            dropText = " · ✦ 破敌爆出【秘境遗物·" + (rel?.name || "古灵佩") + "】＆「聚灵兽丸」" + (encounter.isMimic ? "×2" : "×1") + "！";
+            if (rel) exp.log.unshift("✦ 击败强敌获得本趟秘境遗物【" + rel.name + "】：" + rel.desc);
           } else {
             Sim.addItem(state, "spirit_pill", 1);
             dropText = " · 破关战利「聚灵兽丸」×1，可继续深入秘境下一岔路！";
@@ -9760,6 +10575,11 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         if (stance === "hunter_net") {
           stonesGain = Math.round(stonesGain * 1.2);
           expGain = Math.round(expGain * 1.2);
+        }
+        if (battle.diffCfg.rewardMult > 1) {
+          stonesGain = Math.round(stonesGain * battle.diffCfg.rewardMult);
+          qiGain = Math.round(qiGain * battle.diffCfg.rewardMult);
+          dropText += " · 【险途高爆+35%】";
         }
         state.stones += stonesGain;
         state.qi += qiGain;
@@ -9849,11 +10669,16 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       if (battle.paused || battle.finished) return;
       const dt = Math.min(0.06, dtReal) * battle.speed;
 
-      // Cooldowns, Spirit Mana regen & field timer
+      // Cooldowns, Spirit Mana regen, Taunt, Five-Element discount & field timer
       battle.cds.guard = Math.max(0, battle.cds.guard - dt);
       battle.cds.splash = Math.max(0, battle.cds.splash - dt);
       battle.cds.talisman = Math.max(0, battle.cds.talisman - dt);
-      addMana(0.75 * dt);
+      if (battle.fiveElemDiscount > 0) battle.fiveElemDiscount = Math.max(0, battle.fiveElemDiscount - dt);
+      const manaRegenMult = (battle.expModId === "mod_mana_surge" ? 1.35 : 1) * (battle.expRelics.has("rel_spirit_dew") ? 1.25 : 1);
+      addMana(0.75 * manaRegenMult * dt);
+      for (const a of battle.allies) {
+        if (a.tauntTimer > 0) a.tauntTimer = Math.max(0, a.tauntTimer - dt);
+      }
       for (const k of Object.keys(battle.skillCds)) {
         battle.skillCds[k] = Math.max(0, battle.skillCds[k] - dt);
       }
@@ -9862,17 +10687,23 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         if (battle.fieldTimer === 0) battle.field = "normal";
       }
 
-      // Optional Auto-Battle tactical helper (includes paced Mana Command casting!)
+      // Optional Auto-Battle tactical helper (respects Boss Mechanics & paced Mana Command casting!)
       battle.autoCmdCd = Math.max(0, (battle.autoCmdCd || 0) - dt);
       if (battle.auto) {
-        const casting = living(battle.enemies).find((e) => e.casting);
-        if (casting && battle.cds.guard <= 0) useAction("guard");
-        else if (battle.rage >= 100) useAction("fusion");
+        const liveE = living(battle.enemies);
+        const casting = liveE.find((e) => e.casting);
+        const reflecting = liveE.some((e) => e.bossMech === "reflect" && e.mechState?.active);
+        const infernoHot = liveE.some((e) => e.bossMech === "inferno" && (e.mechState?.stacks || 0) >= 2);
+        const mistOn = liveE.some((e) => e.bossMech === "mist" && e.mechState?.active);
+        if ((casting || reflecting) && battle.cds.guard <= 0) useAction("guard");
+        else if (infernoHot && battle.cds.splash <= 0) useAction("splash");
+        else if (battle.rage >= 100 && !reflecting) useAction("fusion");
         else if (battle.field === "normal" && battle.cds.splash <= 0 && battle.allies.some((a) => a.hp > 0 && a.elem === "thunder")) {
           useAction("splash");
-        } else if (battle.autoCmdCd <= 0 && battle.mana >= 3) {
+        } else if (battle.autoCmdCd <= 0 && (battle.mana >= 3 || (mistOn && battle.mana >= 1))) {
           const deck = getCommandDeck();
-          const best = deck.find((c) => c.ready && c.comboHint) || deck.find((c) => c.ready);
+          const safeDeck = reflecting ? deck.filter((c) => c.comboHint !== "⚠反伤") : deck;
+          const best = safeDeck.find((c) => c.ready && c.comboHint && c.comboHint !== "⚠反伤") || safeDeck.find((c) => c.ready);
           if (best) {
             castBeastSkill(best.allyId, best.skillId);
             battle.autoCmdCd = 1.6;
@@ -9957,11 +10788,67 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         }
       }
 
-      // Enemies ATB & Red-Bar Cast Telegraphs (Saint Aura slows enemy ATB by 18%!)
+      // Enemies ATB, Boss Mechanic Timers & Red-Bar Cast Telegraphs (Saint Aura slows enemy ATB by 18%!)
       const enemySpeedMod = battle.fSet.has("saint_aura") ? 0.82 : 1;
       for (let i = 0; i < battle.enemies.length; i++) {
         const e = battle.enemies[i];
         if (e.hp <= 0) continue;
+        // Boss Mechanic Timers!
+        if (e.bossMech && e.mechState) {
+          if (e.bossMech === "bubble") {
+            if (e.mechState.active) {
+              e.mechState.healTick += dt;
+              if (e.mechState.healTick >= 2.2) {
+                e.mechState.healTick = 0;
+                const hB = Math.max(12, Math.round(e.maxHp * 0.03));
+                e.hp = Math.min(e.maxHp, e.hp + hB);
+                spawnFloater("enemy", i, "🫧水泡回血 +" + hB, "#9bc8d6", 0.9);
+              }
+            } else if (e.mechState.phaseTriggered) {
+              e.mechState.cd -= dt;
+              if (e.mechState.cd <= 0) {
+                e.mechState.active = true;
+                e.mechState.healTick = 0;
+                e.mechState.cd = Math.round(14 * battle.diffCfg.mechCdMult);
+                spawnRing("enemy", i, "#9bc8d6", 82);
+                setBanner("🫧「" + e.name + "」再次展开【沧浪护盾泡】！快用⚡雷招击破！", 2.2);
+              }
+            }
+          } else if (e.bossMech === "mist") {
+            if (e.mechState.active) {
+              e.mechState.timer -= dt;
+              if (e.mechState.timer <= 0) {
+                e.mechState.active = false;
+                e.mechState.cd = Math.round(14 * battle.diffCfg.mechCdMult);
+              }
+            } else if (e.mechState.phaseTriggered) {
+              e.mechState.cd -= dt;
+              if (e.mechState.cd <= 0) {
+                e.mechState.active = true;
+                e.mechState.timer = 6.0;
+                spawnRing("enemy", i, "#a8d4b4", 82);
+                setBanner("🌫「" + e.name + "」再起【玄雾幻影】！用手动绝技[Q~Y]驱散！", 2.2);
+              }
+            }
+          } else if (e.bossMech === "reflect" && e.mechState.active) {
+            e.mechState.timer -= dt;
+            if (e.mechState.timer <= 0) {
+              e.mechState.active = false;
+              setBanner("✦「" + e.name + "」紫霄反伤剑阵散去！立刻全军反攻！", 1.8);
+            }
+          } else if (e.bossMech === "element_shift") {
+            e.mechState.timer -= dt;
+            if (e.mechState.timer <= 0) {
+              const nextIdx = (FIVE_ELEM_ORDER.indexOf(e.mechState.elem) + 1) % FIVE_ELEM_ORDER.length;
+              e.mechState.elem = FIVE_ELEM_ORDER[nextIdx];
+              e.mechState.timer = Math.round(11 * battle.diffCfg.mechCdMult);
+              const wk = FIVE_ELEM_COUNTER[e.mechState.elem];
+              spawnRing("enemy", i, ELEM_COLOR[e.mechState.elem] || "#f5e39e", 88);
+              setBanner("🌀【太古五行轮转】切换至「" + FIVE_ELEM_NAME[e.mechState.elem] + "枢」→ 弱【" + FIVE_ELEM_NAME[wk] + "系】！", 2.5);
+              pushLog("🌀 「" + e.name + "」切换五行灵枢至【" + FIVE_ELEM_NAME[e.mechState.elem] + "】，当前弱点为【" + FIVE_ELEM_NAME[wk] + "系】！");
+            }
+          }
+        }
         if (e.statuses) {
           for (const sk of ["wet", "shock", "burn", "poison", "freeze"]) {
             if (e.statuses[sk] > 0) e.statuses[sk] = Math.max(0, e.statuses[sk] - dt);
@@ -10112,10 +10999,37 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       const subParts = [];
       if (battle.formations.length) subParts.push("阵法：" + battle.formations.map((f) => f.name).join(" "));
       if (battle.momentum > 0) subParts.push("🔥 破势增伤 +" + (battle.momentum * 5) + "%");
+      if (battle.fiveElemDiscount > 0) subParts.push("🌀 五行减费 -1灵力");
+      if (battle.expModId && V2?.EXPEDITION_MODS) {
+        const md = V2.EXPEDITION_MODS.find((m) => m.id === battle.expModId);
+        if (md) subParts.push("灵象：" + md.name);
+      }
       if (subParts.length) {
         ctx.font = "600 11px 'Noto Serif SC', serif";
         ctx.fillStyle = "#e9d9a4";
         ctx.fillText(subParts.join("  |  "), w * 0.5, 42);
+      }
+
+      // Draw Subtle Dashed Enemy Intent Targeting Arcs BEFORE combatants so players read aggro instantly!
+      const activeTaunter = living(battle.allies).find((a) => (a.tauntTimer || 0) > 0);
+      for (let i = 0; i < battle.enemies.length; i++) {
+        const e = battle.enemies[i];
+        if (e.hp <= 0 || !e.intent || e.intent.kind === "aoe_inferno") continue;
+        const tgt = activeTaunter || battle.allies.find((a) => a.id === e.intent.targetId && a.hp > 0);
+        if (!tgt) continue;
+        const tIdx = battle.allies.indexOf(tgt);
+        const p0 = unitPos("enemy", i, battle.enemies.length, w, h);
+        const p1 = unitPos("ally", tIdx, battle.allies.length, w, h);
+        ctx.save();
+        ctx.strokeStyle = activeTaunter ? "rgba(242, 220, 152, 0.42)" : e.casting ? "rgba(235, 104, 92, 0.55)" : "rgba(224, 158, 146, 0.28)";
+        ctx.lineWidth = e.casting ? 2.1 : 1.4;
+        ctx.setLineDash([6, 6]);
+        ctx.lineDashOffset = -battle.animTime * 28;
+        ctx.beginPath();
+        ctx.moveTo(p0.x - 28, p0.y);
+        ctx.quadraticCurveTo((p0.x + p1.x) * 0.5, Math.min(p0.y, p1.y) - 26, p1.x + 26, p1.y);
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Draw Allies (Left)
@@ -10300,11 +11214,53 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         g.beginPath(); g.arc(0, 0, pulse, 0, Math.PI * 2); g.stroke();
       }
 
-      // Shield Ring
+      // Shield Ring & Frontline Taunt Ring (护主嘲讽!)
       if (u.shield > 0 && !dead) {
         g.strokeStyle = "rgba(210, 190, 150, 0.85)";
         g.lineWidth = 2.4;
         g.beginPath(); g.arc(0, 0, r + 5, 0, Math.PI * 2); g.stroke();
+      }
+      if (side === "ally" && (u.tauntTimer || 0) > 0 && !dead) {
+        g.save();
+        g.strokeStyle = "#f2dc98";
+        g.lineWidth = 2.8;
+        g.setLineDash([5, 4]);
+        g.rotate(-battle.animTime * 1.4);
+        g.beginPath(); g.arc(0, 0, r + 10, 0, Math.PI * 2); g.stroke();
+        g.restore();
+      }
+
+      // Boss Signature Mechanic Visual Auras!
+      if (side === "enemy" && !dead && u.bossMech && u.mechState) {
+        if (u.bossMech === "bubble" && u.mechState.active) {
+          g.fillStyle = "rgba(155, 200, 214, 0.22)";
+          g.strokeStyle = "#9bc8d6";
+          g.lineWidth = 2.6;
+          g.beginPath(); g.arc(0, 0, r + 11 + Math.sin(battle.animTime * 5) * 2, 0, Math.PI * 2); g.fill(); g.stroke();
+        } else if (u.bossMech === "mist" && u.mechState.active) {
+          g.fillStyle = "rgba(168, 212, 180, 0.22)";
+          g.strokeStyle = "rgba(168, 212, 180, 0.85)";
+          g.lineWidth = 2.2;
+          g.setLineDash([7, 5]);
+          g.beginPath(); g.arc(0, 0, r + 12, 0, Math.PI * 2); g.fill(); g.stroke();
+          g.setLineDash([]);
+        } else if (u.bossMech === "reflect" && u.mechState.active) {
+          g.save();
+          g.rotate(battle.animTime * 3.2);
+          g.strokeStyle = "#eb584c";
+          g.lineWidth = 3;
+          g.setLineDash([10, 5]);
+          g.beginPath(); g.arc(0, 0, r + 13, 0, Math.PI * 2); g.stroke();
+          g.restore();
+        } else if (u.bossMech === "element_shift" && u.mechState.elem) {
+          g.save();
+          g.rotate(battle.animTime * 1.2);
+          g.strokeStyle = ELEM_COLOR[u.mechState.elem] || "#f5e39e";
+          g.lineWidth = 2.6;
+          g.setLineDash([12, 6]);
+          g.beginPath(); g.arc(0, 0, r + 10, 0, Math.PI * 2); g.stroke();
+          g.restore();
+        }
       }
 
       // Focus Target Crosshair Brackets on multi-enemy fights!
@@ -10392,13 +11348,41 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
 
       g.restore(); // end bob + lunge transform so nameplates & HP bars stay crisp and steady!
 
-      // Name, Tier Badge & Level
+      // Name, Tier Badge & Level (plus Frontline Taunt Badge!)
       g.font = "600 12px 'Noto Serif SC', serif";
       g.textAlign = "center";
       g.fillStyle = u.tier >= 10 ? "#f2dc98" : "#f3efe6";
       const tierTag = u.tierShort ? "[" + (u.tier >= 10 ? "✦" : "") + u.tierShort + "] " : "";
-      const tag = tierTag + u.name + (u.level ? " Lv." + u.level : "") + (u.shield > 0 ? " [盾" + u.shield + "]" : "");
+      const tauntTag = (side === "ally" && (u.tauntTimer || 0) > 0 && !dead) ? "🛡护主 " : "";
+      const tag = tauntTag + tierTag + u.name + (u.level ? " Lv." + u.level : "") + (u.shield > 0 ? " [盾" + u.shield + "]" : "");
       g.fillText(tag, 0, -r - 10);
+
+      // Enemy Intent Preview & Active Boss Mechanic Pill right above Enemy Nameplate!
+      if (side === "enemy" && !dead) {
+        let topPill = null;
+        if (u.bossMech === "bubble" && u.mechState?.active) topPill = { t: "🫧护盾泡 · 弱⚡雷", c: "#9bc8d6" };
+        else if (u.bossMech === "reflect" && u.mechState?.active) topPill = { t: "⚔剑阵反伤 " + u.mechState.timer.toFixed(1) + "s · 停攻/破阵", c: "#ff8c82" };
+        else if (u.bossMech === "mist" && u.mechState?.active) topPill = { t: "🌫玄雾闪避 · 用指令牌破", c: "#a8d4b4" };
+        else if (u.bossMech === "inferno" && (u.mechState?.stacks || 0) > 0) topPill = { t: "🔥炽沙×" + u.mechState.stacks + "/3 · 弱💧水", c: "#f2a47e" };
+        else if (u.bossMech === "element_shift" && u.mechState?.elem) {
+          const wk = FIVE_ELEM_COUNTER[u.mechState.elem];
+          topPill = { t: "🌀" + FIVE_ELEM_NAME[u.mechState.elem] + "枢 · 弱" + FIVE_ELEM_NAME[wk] + " (" + Math.ceil(u.mechState.timer) + "s)", c: ELEM_COLOR[wk] || "#f5e39e" };
+        } else if (u.intent && !u.casting) {
+          topPill = { t: u.intent.label, c: u.intent.kind === "heavy" || u.intent.kind === "aoe_inferno" ? "#f2b880" : "#d9d4c7" };
+        }
+        if (topPill) {
+          g.font = "600 10px 'Noto Serif SC', sans-serif";
+          const tw = g.measureText(topPill.t).width + 12;
+          g.fillStyle = "rgba(12, 15, 14, 0.85)";
+          g.strokeStyle = topPill.c;
+          g.lineWidth = 1;
+          g.beginPath();
+          g.roundRect(-tw * 0.5, -r - 40, tw, 17, 4);
+          g.fill(); g.stroke();
+          g.fillStyle = topPill.c;
+          g.fillText(topPill.t, 0, -r - 28);
+        }
+      }
 
       // HP Bar
       const bw = 100;
@@ -11035,17 +12019,52 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     if (!V2) return;
     const exp = state.activeExpedition || V2.generateExpedition(state, "baiyu");
     const def = V2.EXPEDITION_DEFS[exp.townId] || V2.EXPEDITION_DEFS.baiyu;
-    el("expeditionTitle").textContent = `${exp.name} · Lv.${exp.lv}` + (exp.buffAtk > 1 ? " · ✦灵泉+15%攻" : "");
+    const mech = def.bossMech ? V2.BOSS_MECHS?.[def.bossMech] : null;
+    el("expeditionTitle").textContent = `${exp.name} · 第${exp.runNo || 1}趟 Lv.${exp.lv}` + (exp.buffAtk > 1 ? ` · ✦锋芒+${Math.round((exp.buffAtk - 1) * 100)}%攻` : "");
 
     const curNode = exp.nodes.find((n) => n.id === exp.currentNodeId) || exp.nodes[0];
     const reachableIds = new Set(curNode.cleared ? curNode.next : []);
     const activeRoom = activeExpRoomNodeId ? exp.nodes.find((n) => n.id === activeExpRoomNodeId) : null;
-    const kindIcon = { entry: "⛩", battle: "⚔", puzzle: "🗝", stele: "📜", spring: "♨", merchant: "🏪", boss: "👑" };
+    const kindIcon = {
+      entry: "⛩", battle: "⚔", elite: "💀", puzzle: "🗝", cursed_altar: "🩸",
+      trap_vault: "⚠", mimic_chest: "🎁", shrine: "🕯", stele: "📜", spring: "♨", merchant: "🏪", boss: "👑"
+    };
+    const kindSub = (n) => {
+      if (n.kind === "puzzle") return "五行机关(" + (ELEM_LABEL[n.reqElem] || "") + "兽巧解)";
+      if (n.kind === "boss") return "灵主 · " + (mech ? mech.name : "必出秘籍");
+      if (n.kind === "elite") return "凶煞精锐 · 必掉遗物";
+      if (n.kind === "battle") return "伏击妖兽 Lv." + n.level;
+      if (n.kind === "cursed_altar") return "献血换秘境遗物";
+      if (n.kind === "trap_vault") return "毒箭险库 · 贪/稳抉择";
+      if (n.kind === "mimic_chest") return "无主古匣 · 真宝或匣妖";
+      if (n.kind === "shrine") return "残魂道碑 · 拜谒/试炼";
+      if (n.kind === "spring") return "灵泉二选一 · 回血/淬锋";
+      if (n.kind === "stele") return "残破古碑 · 深悟/稳拓";
+      if (n.kind === "merchant") return "鬼商淘秘籍＆遗物";
+      return "起点";
+    };
 
-    const layers = [0, 1, 2, 3].map((ly) => exp.nodes.filter((n) => n.layer === ly));
-    const graphHtml = `<div class="exp-graph">
+    const maxLayer = Math.max(3, ...exp.nodes.map((n) => n.layer || 0));
+    const layers = [];
+    for (let ly = 0; ly <= maxLayer; ly++) layers.push(exp.nodes.filter((n) => n.layer === ly));
+
+    const modBanner = exp.mod
+      ? `<div class="panel-card" style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-color:rgba(233,217,164,0.45);">
+          <span><strong class="gold-text">✦ 本趟灵象【${esc(exp.mod.name)}】：</strong><span class="muted">${esc(exp.mod.desc)}</span></span>
+          ${mech ? `<span class="muted" style="font-size:11px;">守关机制：<strong>${mech.icon} ${esc(mech.name)}</strong></span>` : ""}
+        </div>`
+      : "";
+
+    const relicsBar = (exp.relics && exp.relics.length)
+      ? `<div class="chip-row" style="margin-top:6px;">${exp.relics.map((rid) => {
+          const r = V2.EXPEDITION_RELICS?.[rid];
+          return r ? `<span class="stat-pill gold-text" title="${esc(r.desc)}">✦ ${esc(r.name)}</span>` : "";
+        }).join("")}</div>`
+      : "";
+
+    const graphHtml = `<div class="exp-graph" style="grid-template-columns:repeat(${layers.length},minmax(0,1fr));">
       ${layers.map((col, ly) => `<div class="exp-col">
-        <div class="muted" style="text-align:center;font-size:11px;">第 ${ly + 1} 层</div>
+        <div class="muted" style="text-align:center;font-size:11px;">${ly === maxLayer ? "终关" : "第 " + (ly + 1) + " 层"}</div>
         ${col.map((n) => {
           const reach = reachableIds.has(n.id) && !n.cleared;
           const isCur = n.id === exp.currentNodeId;
@@ -11055,7 +12074,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
               <strong>${kindIcon[n.kind] || "✦"} ${esc(n.name)}</strong>
               <span class="muted" style="font-size:10px;">${n.cleared ? "✓已破" : reach ? "▶可入" : isCur ? "当前" : "待探"}</span>
             </div>
-            <div class="muted" style="font-size:11px;">${n.kind === "puzzle" ? "五行机关(" + (ELEM_LABEL[n.reqElem] || "") + "兽巧解)" : n.kind === "boss" ? "守关灵主 · 必出秘籍" : n.kind === "battle" ? "伏击妖兽 Lv." + n.level : n.kind === "spring" ? "回满气血 +15%攻" : n.kind === "stele" ? "参悟古碑抉择" : n.kind === "merchant" ? "秘境鬼商淘秘籍" : "起点"}</div>
+            <div class="muted" style="font-size:11px;">${esc(kindSub(n))}</div>
           </button>`;
         }).join("")}
       </div>`).join("")}
@@ -11066,9 +12085,9 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       roomHtml = `<div class="panel-card" style="border-color:var(--gold-ink);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
         <div>
           <strong class="gold-text" style="font-size:16px;">✦ 秘境「${esc(exp.name)}」已彻底通关！</strong>
-          <div class="muted" style="margin-top:4px;">秘境宝箱珍稀兽诀与本命功法已收入囊中，可随时重入探索不同岔路！</div>
+          <div class="muted" style="margin-top:4px;">秘境宝箱珍稀兽诀与本命功法已收入囊中。重入将随机生成全新路线图、灵象与奇遇房间！</div>
         </div>
-        <button class="ink-btn gold" data-exp-restart="${exp.townId}">重新开启本秘境</button>
+        <button class="ink-btn gold" data-exp-restart="${exp.townId}">生成新一趟随机秘境</button>
       </div>`;
     } else if (activeRoom && !activeRoom.cleared) {
       const hasElemBeast = state.activeUids.some((uid) => {
@@ -11081,7 +12100,43 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
           <div class="chip-row">
             <button class="ink-btn gold" data-exp-act="puzzle_elem" ${hasElemBeast ? "" : "disabled"}>${hasElemBeast ? "✦ 派【" + ELEM_LABEL[activeRoom.reqElem] + "系灵兽】无伤巧解（重赏+兽诀）" : "队中未带" + ELEM_LABEL[activeRoom.reqElem] + "系灵兽"}</button>
-            <button class="ink-btn primary" data-exp-act="puzzle_force">强行破闸（全队微伤，夺灵石+真元）</button>
+            <button class="ink-btn primary" data-exp-act="puzzle_force">强行破闸（全队伤15%，夺灵石+真元）</button>
+          </div>
+        </div>`;
+      } else if (activeRoom.kind === "cursed_altar") {
+        roomHtml = `<div class="panel-card" style="border-color:var(--danger-ink);">
+          <div class="section-title"><span>🩸 ${esc(activeRoom.name)}</span><span class="gold-text">高风险高回报</span></div>
+          <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
+          <div class="chip-row">
+            <button class="ink-btn gold" data-exp-act="altar_sacrifice">🩸 献全队 25% 气血 → 换 1 件强力【秘境古遗物】！</button>
+            <button class="ink-btn" data-exp-act="altar_leave">保持警惕，转身绕行（无损耗）</button>
+          </div>
+        </div>`;
+      } else if (activeRoom.kind === "trap_vault") {
+        roomHtml = `<div class="panel-card" style="border-color:var(--gold-ink);">
+          <div class="section-title"><span>⚠ ${esc(activeRoom.name)}</span></div>
+          <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
+          <div class="chip-row">
+            <button class="ink-btn gold" data-exp-act="vault_greed">探入深处搏重宝（65% 得遗物+120石 / 35% 触发毒箭伤30%）</button>
+            <button class="ink-btn primary" data-exp-act="vault_safe">稳取外层安全灵石（灵石 +55 · 零风险）</button>
+          </div>
+        </div>`;
+      } else if (activeRoom.kind === "mimic_chest") {
+        roomHtml = `<div class="panel-card" style="border-color:var(--gold-ink);">
+          <div class="section-title"><span>${esc(activeRoom.name)}</span></div>
+          <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
+          <div class="chip-row">
+            <button class="ink-btn gold" data-exp-act="mimic_open">🗝 撬开古匣（可能直出重宝，或惊醒【拟态匣妖】迎战夺遗物！）</button>
+            <button class="ink-btn" data-exp-act="mimic_skip">宁可信其凶，绕开古匣</button>
+          </div>
+        </div>`;
+      } else if (activeRoom.kind === "shrine") {
+        roomHtml = `<div class="panel-card" style="border-color:var(--gold-ink);">
+          <div class="section-title"><span>🕯 ${esc(activeRoom.name)}</span></div>
+          <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
+          <div class="chip-row">
+            <button class="ink-btn gold" data-exp-act="shrine_trial">接受前辈残魂试炼（险战，胜必得遗物+大量真元！）</button>
+            <button class="ink-btn primary" data-exp-act="shrine_pray">🕯 虔诚拜谒（获全队回血30% · 真元+65）</button>
           </div>
         </div>`;
       } else if (activeRoom.kind === "stele") {
@@ -11089,37 +12144,44 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           <div class="section-title"><span>${esc(activeRoom.name)}</span></div>
           <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
           <div class="chip-row">
-            <button class="ink-btn gold" data-exp-act="stele_deep">以神识深读古碑（领悟随机兽诀，微耗气血）</button>
+            <button class="ink-btn gold" data-exp-act="stele_deep">以神识深读古碑（领悟随机兽诀，修士耗18%气血）</button>
             <button class="ink-btn primary" data-exp-act="stele_safe">稳妥抄录真元感悟（真元 +95 · 灵石 +55）</button>
           </div>
         </div>`;
       } else if (activeRoom.kind === "spring") {
         roomHtml = `<div class="panel-card" style="border-color:var(--jade-ink);">
-          <div class="section-title"><span>♨ ${esc(activeRoom.name)}</span></div>
+          <div class="section-title"><span>♨ ${esc(activeRoom.name)}</span><span class="gold-text">经典抉择：续航 vs 锋芒</span></div>
           <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
-          <button class="ink-btn primary" data-exp-act="spring_drink">✦ 饮用清心灵泉（全队回满气血 · 本趟秘境攻+15%）</button>
+          <div class="chip-row">
+            <button class="ink-btn primary" data-exp-act="spring_heal">安心休整（全队气血回满 100%）</button>
+            <button class="ink-btn gold" data-exp-act="spring_forge">以泉淬锋（仅回20%血，本趟秘境全队攻 +20%！）</button>
+          </div>
         </div>`;
       } else if (activeRoom.kind === "merchant") {
-        const bk = V2.BEAST_BOOKS[def.rewardBook] || Object.values(V2.BEAST_BOOKS)[0];
+        const stock = V2.TOWN_PAVILION_STOCK?.[exp.townId]?.books || [def.rewardBook];
+        const bk = V2.BEAST_BOOKS[stock[exp.runNo % stock.length]] || V2.BEAST_BOOKS[def.rewardBook] || Object.values(V2.BEAST_BOOKS)[0];
         const bkPrice = Math.round(bk.price * 0.75);
         roomHtml = `<div class="panel-card" style="border-color:var(--gold-ink);">
           <div class="section-title"><span>🏪 ${esc(activeRoom.name)}</span><span class="gold-text">灵石 ${state.stones}</span></div>
           <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
           <div class="chip-row">
             <button class="ink-btn gold" data-exp-act="merch_book" data-book-id="${bk.id}" ${state.stones < bkPrice ? "disabled" : ""}>${ico(bk.icon, 14)}75折买${esc(bk.name)} (${bkPrice}石)</button>
+            <button class="ink-btn gold" data-exp-act="merch_relic" ${state.stones < 65 ? "disabled" : ""}>✦ 65石购随机【秘境古遗物】</button>
             <button class="ink-btn primary" data-exp-act="merch_pills" ${state.stones < 45 ? "disabled" : ""}>45石买补给包 (兽丸×2 + 引雷符×2)</button>
             <button class="ink-btn" data-exp-act="merch_leave">挥手作别，继续深入</button>
           </div>
         </div>`;
       }
     } else {
-      roomHtml = `<div class="panel-card muted">请点击上方亮起【▶可入】的下一层岔路房间继续深入！（终关灵主必出专属兽诀与本命功法）</div>`;
+      roomHtml = `<div class="panel-card muted">请点击上方亮起【▶可入】的下一层岔路房间继续深入！${mech ? "（终关灵主「" + esc(def.bossName) + "」机制：" + esc(mech.counter) + "）" : ""}</div>`;
     }
 
     el("expeditionBody").innerHTML = `
+      ${modBanner}
       <div class="panel-card">
-        <div class="section-title"><span>分支探索图</span><button class="ink-btn tiny danger" data-exp-restart="${exp.townId}">重开本秘境</button></div>
+        <div class="section-title"><span>随机分支路线图（每趟不同）</span><button class="ink-btn tiny danger" data-exp-restart="${exp.townId}">重随本秘境</button></div>
         ${graphHtml}
+        ${relicsBar}
       </div>
       ${roomHtml}
       <div class="panel-card">
@@ -11759,30 +12821,33 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       html += `</div></div>`;
     }
 
-    // Town Skill Book & Dao Manual Pavilion (秘籍书阁)
+    // Town Skill Book & Dao Manual Pavilion (秘籍书阁 — 全 20 本构筑秘籍分布于五域!)
     if (V2 && !isCaravan && expDef) {
-      const bk = V2.BEAST_BOOKS[expDef.rewardBook];
-      const mn = V2.DAO_MANUALS[expDef.rewardManual];
-      const ownedMn = mn && (state.ownedManuals || []).includes(mn.id);
+      const stock = V2.TOWN_PAVILION_STOCK?.[lm.id] || { books: [expDef.rewardBook], manuals: [expDef.rewardManual] };
+      const booksList = (stock.books || []).map((id) => V2.BEAST_BOOKS[id]).filter(Boolean);
+      const manualsList = (stock.manuals || []).map((id) => V2.DAO_MANUALS[id]).filter(Boolean);
       html += `<div class="panel-card">
-        <div class="section-title"><span>秘籍书阁</span><span class="muted">构筑流派（亦可通过秘境/主线获取）</span></div>
+        <div class="section-title"><span>秘籍书阁（本域特供）</span><span class="muted">全五域共 20 本功法兽诀 · 亦可由秘境/主线获取</span></div>
         <div class="grid-2">
-          ${bk ? `<div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          ${booksList.map((bk) => `<div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
               <strong>${ico(bk.icon, 16)}${esc(bk.name)}</strong> <span class="price-tag hot">兽诀打书</span>
               <div class="muted" style="font-size:11px;">${esc(bk.desc)}</div>
             </div>
             <button class="ink-btn gold tiny" data-buy-book="${bk.id}" ${state.stones < bk.price ? "disabled" : ""}>购 ${bk.price}石</button>
-          </div>` : ""}
-          ${mn ? `<div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div>
-              <strong>${ico(mn.icon, 16)}${esc(mn.name)}</strong> <span class="price-tag cheap">${esc(mn.tag)}</span>
-              <div class="muted" style="font-size:11px;">${esc(mn.desc)}</div>
-            </div>
-            ${ownedMn
-              ? `<span class="jade-text" style="font-size:11px;">✓已习得</span>`
-              : `<button class="ink-btn gold tiny" data-buy-manual="${mn.id}" ${state.stones < mn.price ? "disabled" : ""}>购 ${mn.price}石</button>`}
-          </div>` : ""}
+          </div>`).join("")}
+          ${manualsList.map((mn) => {
+            const ownedMn = (state.ownedManuals || []).includes(mn.id);
+            return `<div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <strong>${ico(mn.icon, 16)}${esc(mn.name)}</strong> <span class="price-tag cheap">${esc(mn.tag)}</span>
+                <div class="muted" style="font-size:11px;">${esc(mn.desc)}</div>
+              </div>
+              ${ownedMn
+                ? `<span class="jade-text" style="font-size:11px;">✓已习得</span>`
+                : `<button class="ink-btn gold tiny" data-buy-manual="${mn.id}" ${state.stones < mn.price ? "disabled" : ""}>购 ${mn.price}石</button>`}
+            </div>`;
+          }).join("")}
         </div>
       </div>`;
     }
@@ -12286,6 +13351,40 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
           }).join("")}</div>` + (idleBeasts.length === 0 ? `<div class="muted" style="margin-top:6px;">暂无休养灵兽可派驻。</div>` : "");
         })()}
       </div>
+
+      ${V2 ? (() => {
+        V2.ensureV2State(state);
+        const curDiff = state.difficulty || "normal";
+        const slots = V2.listSaveSlots();
+        return `<div class="panel-card">
+          <div class="section-title"><span>⚙ 道途难度与三槽存档</span><span class="muted">当前：${esc(V2.DIFFICULTIES[curDiff]?.name || "寻常修途")} · 槽位${state.saveSlot || 1}</span></div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            ${Object.values(V2.DIFFICULTIES).map((df) => {
+              const on = curDiff === df.id;
+              return `<button class="evo-opt ${on ? "is-picked" : ""}" data-set-diff="${df.id}">
+                <div class="evo-opt-head"><strong>${on ? "✦ " : ""}${esc(df.name)}</strong><span class="${on ? "gold-text" : "muted"}">${esc(df.badge)}</span></div>
+                <div class="muted" style="font-size:11px;">${esc(df.desc)}</div>
+              </button>`;
+            }).join("")}
+          </div>
+          <div class="grid-3">
+            ${slots.map((sl) => `<div class="panel-card" style="padding:8px;${(state.saveSlot || 1) === sl.slot ? "border-color:var(--gold-ink);" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>存档槽 ${sl.slot}</strong>
+                <span class="muted" style="font-size:10px;">${sl.empty ? "空槽" : esc(sl.savedAt)}</span>
+              </div>
+              <div class="muted" style="font-size:11px;margin:4px 0 7px;">
+                ${sl.empty ? "尚无存盘记录" : `${esc(sl.originName)} · ${esc(sl.realmName)} · ${sl.beastCount}兽 · 拓图${sl.explorePct}%${sl.difficulty === "hard" ? " [险途]" : ""}`}
+              </div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button class="ink-btn tiny primary" data-save-slot="${sl.slot}">存入</button>
+                ${sl.empty ? "" : `<button class="ink-btn tiny gold" data-load-slot="${sl.slot}">读取</button>`}
+                ${sl.empty ? "" : `<button class="ink-btn tiny danger" data-del-slot="${sl.slot}">清空</button>`}
+              </div>
+            </div>`).join("")}
+          </div>
+        </div>`;
+      })() : ""}
     `;
   }
 
@@ -12503,7 +13602,8 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     el("hudOrigin").textContent = state.originName;
     if (el("hudDomain")) {
       const cnt = Sim.unlockedDomainCount(state);
-      el("hudDomain").textContent = `${curDom.short} · ${cnt >= 5 ? "五域全开" : cnt + "域"}`;
+      const diffMark = state.difficulty === "hard" ? " · 险途" : "";
+      el("hudDomain").textContent = `${curDom.short} · ${cnt >= 5 ? "五域全开" : cnt + "域"}${diffMark}`;
       el("hudDomain").title = `${curDom.name} (Lv.${curDom.lvMin}~${curDom.lvMax}) · ${state.originName}`;
     }
     el("hudClockText").textContent = `${ck.year}年 ${ck.season.name}${ck.dayInSeason}日 ${ck.shichen}` + (ck.isNight ? " ☾" : " ☀");
@@ -12708,9 +13808,30 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     }
     msBtn.title = msBtn.textContent;
 
-    // V2: Story Button, Letters Badge, Tournament Button & Exploration %
+    // V2/V3: Story Button, Letters Badge, Tournament Button, Exploration % & First-15-Min Onboarding Flow!
     if (V2) {
       V2.ensureV2State(state);
+      const newlyOb = V2.checkOnboardingProgress?.(state) || [];
+      for (const st of newlyOb) {
+        toast(`✦【${st.title}达成！】奖：${st.rewardText}`, "major");
+        AudioFX.play("break");
+      }
+      const obCard = el("onboardingCard");
+      if (obCard) {
+        const curOb = V2.getOnboardingCurrent?.(state);
+        if (curOb) {
+          obCard.classList.remove("hidden");
+          const s = curOb.step;
+          if (el("obStepTitle")) el("obStepTitle").textContent = `启灵 ${curOb.doneCount + 1}/${curOb.total} · ${s.title}`;
+          if (el("obStepGoal")) el("obStepGoal").textContent = s.goal;
+          if (el("btnOnboardGo")) {
+            el("btnOnboardGo").textContent = s.btnLabel;
+            el("btnOnboardGo").dataset.obAct = s.action;
+          }
+        } else {
+          obCard.classList.add("hidden");
+        }
+      }
       const stBtn = el("btnStoryQuest");
       if (stBtn) {
         const nextCh = V2.nextAvailableChapter(state);
@@ -12756,7 +13877,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       manaNumEl.textContent = `${snap.mana}/${snap.maxMana}`;
       const deckKeys = ["Q", "W", "E", "R", "T", "Y"];
       const deck = snap.commandDeck || [];
-      const sig = `${snap.mana}/${snap.maxMana}|${snap.finished}|` + deck.map((c) => `${c.allyId}:${c.skillId}:${c.cd}:${c.ready}:${c.comboHint}`).join(",");
+      const sig = `${snap.mana}/${snap.maxMana}|${snap.finished}|` + deck.map((c) => `${c.allyId}:${c.skillId}:${c.cd}:${c.ready}:${c.comboHint}:${c.cost}`).join(",");
       if (sig !== lastCmdDeckSig) {
         lastCmdDeckSig = sig;
         let pipsHtml = "";
@@ -12765,7 +13886,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         }
         manaPipsEl.innerHTML = pipsHtml;
         deckEl.innerHTML = deck.map((c, idx) => `
-          <button class="cmd-card ${c.ready && c.comboHint ? "is-combo" : ""}" data-cmd-ally="${esc(c.allyId)}" data-cmd-skill="${esc(c.skillId)}" title="${esc(c.beastName + " · " + c.desc)}" ${c.ready ? "" : "disabled"}>
+          <button class="cmd-card ${c.ready && c.comboHint && c.comboHint !== "⚠反伤" ? "is-combo" : ""}" data-cmd-ally="${esc(c.allyId)}" data-cmd-skill="${esc(c.skillId)}" title="${esc(c.beastName + " · " + c.desc)}" ${c.ready ? "" : "disabled"}>
             <div class="cmd-top">
               <span class="muted">[${deckKeys[idx] || ""}] ${esc(c.beastName)}</span>
               <span class="cmd-cost">${c.cost}灵力</span>
@@ -12783,7 +13904,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
     const guardBtn = document.querySelector('[data-act="guard"]');
     guardBtn.disabled = snap.cds.guard > 0 || snap.finished;
     guardBtn.classList.toggle("is-urgent", snap.anyCasting && snap.cds.guard <= 0 && !snap.finished);
-    el("skGuardSub").textContent = snap.cds.guard > 0 ? snap.cds.guard.toFixed(1) + "s" : snap.anyCasting ? "⚠ 破招!" : "盾/打断";
+    el("skGuardSub").textContent = snap.cds.guard > 0 ? snap.cds.guard.toFixed(1) + "s" : snap.anyCasting ? "⚠ 破招!" : "护主/打断";
 
     const splashBtn = document.querySelector('[data-act="splash"]');
     splashBtn.disabled = snap.cds.splash > 0 || snap.finished;
@@ -13352,6 +14473,46 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         refreshHud();
         return;
       }
+      if (btn.dataset.setDiff && V2?.DIFFICULTIES?.[btn.dataset.setDiff]) {
+        state.difficulty = btn.dataset.setDiff;
+        const df = V2.DIFFICULTIES[state.difficulty];
+        toast(`道途难度已切为【${df.name}】(${df.badge})！`, "major");
+        floatDelta("⚙ " + df.name, "major");
+        AudioFX.play("bell");
+        saveJourney();
+        renderDrawerBody();
+        refreshHud();
+        return;
+      }
+      if (btn.dataset.saveSlot && V2) {
+        const res = V2.saveToSlot(state, Number(btn.dataset.saveSlot));
+        toast(res.text, res.ok ? "major" : "danger");
+        if (res.ok) AudioFX.play("bell");
+        renderDrawerBody();
+        return;
+      }
+      if (btn.dataset.loadSlot && V2) {
+        const loaded = V2.loadFromSlot(Number(btn.dataset.loadSlot));
+        if (loaded) {
+          state = loaded;
+          selectedBeastUid = state.beasts[0]?.uid || null;
+          lastNavRealm = -1;
+          mapView.centerOn(state.player.x, state.player.y, true);
+          toast(`✦ 已读取【存档槽 ${btn.dataset.loadSlot}】：${state.originName}！`, "major");
+          AudioFX.play("domain_open");
+          closeDrawer();
+          refreshHud();
+        } else {
+          toast("该档位为空。", "danger");
+        }
+        return;
+      }
+      if (btn.dataset.delSlot && V2) {
+        const res = V2.deleteSaveSlot(Number(btn.dataset.delSlot));
+        toast(res.text, "normal");
+        renderDrawerBody();
+        return;
+      }
       if (btn.dataset.jumpSanctuary) {
         openDrawer("sanctuary");
         return;
@@ -13704,7 +14865,22 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       updateBattleHud();
     });
 
-    // V2: Story, Expedition, Tournament & Letters UI Event Wiring
+    // V2/V3: Onboarding Flow, Story, Procedural Expeditions, Tournament & Letters UI Event Wiring
+    el("btnOnboardGo")?.addEventListener("click", () => {
+      const act = el("btnOnboardGo").dataset.obAct;
+      if (act === "story") openStoryModal();
+      else if (act === "wild") el("btnSeekWild")?.click();
+      else if (act === "beasts") openDrawer("beasts");
+      else if (act === "expedition_baiyu") openExpeditionModal("baiyu");
+    });
+    el("btnOnboardSkip")?.addEventListener("click", () => {
+      if (!V2) return;
+      V2.ensureV2State(state);
+      state.onboarding.skipped = true;
+      saveJourney();
+      toast("已跳过启灵指引，可自由闯荡五域大世界！", "normal");
+      refreshHud();
+    });
     el("btnStoryQuest")?.addEventListener("click", openStoryModal);
     el("btnOpenLetters")?.addEventListener("click", openLetterModal);
     el("btnOpenTournament")?.addEventListener("click", openTournamentModal);
@@ -13750,26 +14926,35 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       const exp = state.activeExpedition;
       if (!exp) return;
       const def = V2.EXPEDITION_DEFS[exp.townId] || V2.EXPEDITION_DEFS.baiyu;
+      const launchExpBattle = (node, extra = {}) => {
+        exp.log.unshift("闯入【" + (extra.name || node.name) + "】，迎战秘境强敌！");
+        saveJourney();
+        closeExpeditionModal();
+        startBattle({
+          uid: "exp_" + node.id + "_" + Date.now(),
+          kind: "expedition",
+          nodeId: node.id,
+          isBoss: node.kind === "boss",
+          isElite: node.kind === "elite" || !!extra.isElite,
+          isMimic: !!extra.isMimic,
+          bossMech: node.bossMech || null,
+          name: extra.name || node.enemyName || node.name,
+          speciesId: node.speciesId || null,
+          art: node.art || null,
+          level: extra.level || node.level || exp.lv,
+          elem: node.elem || exp.elem,
+          expBuffAtk: exp.buffAtk || 1,
+          expRelics: [...(exp.relics || [])],
+          expMod: exp.mod || null
+        });
+      };
+
       if (btn.dataset.expNode) {
         const node = exp.nodes.find((n) => n.id === btn.dataset.expNode);
         if (!node || node.cleared) return;
         exp.currentNodeId = node.id;
-        if (node.kind === "battle" || node.kind === "boss") {
-          exp.log.unshift("闯入【" + node.name + "】，迎战秘境守灵！");
-          saveJourney();
-          closeExpeditionModal();
-          startBattle({
-            uid: "exp_" + node.id + "_" + Date.now(),
-            kind: "expedition",
-            nodeId: node.id,
-            isBoss: node.kind === "boss",
-            name: node.enemyName || node.name,
-            speciesId: node.speciesId || null,
-            art: node.art || null,
-            level: node.level || exp.lv,
-            elem: node.elem || exp.elem,
-            expBuffAtk: exp.buffAtk || 1
-          });
+        if (node.kind === "battle" || node.kind === "elite" || node.kind === "boss") {
+          launchExpBattle(node);
           return;
         }
         activeExpRoomNodeId = node.id;
@@ -13796,12 +14981,85 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         exp.log.unshift("强行破开机关石门，获灵石+55、真元+35。");
         toast("破闸前行！灵石+55、真元+35", "gain");
         AudioFX.play("hit");
+      } else if (act === "altar_sacrifice") {
+        room.cleared = true;
+        state.player.hp = Math.max(20, Math.round(state.player.hp * 0.75));
+        for (const b of state.beasts) b.hp = Math.max(15, Math.round(b.hp * 0.75));
+        const rel = V2.grantExpeditionRelic(exp);
+        if (rel) {
+          exp.log.unshift("🩸 以气血献祭古坛，获强力遗物【" + rel.name + "】：" + rel.desc);
+          toast("🩸 献祭成功！获秘境遗物【" + rel.name + "】！", "major");
+        } else {
+          state.stones += 120;
+          exp.log.unshift("🩸 遗物已满，古坛回赐灵石 +120！");
+          toast("🩸 古坛回赐灵石 +120！", "major");
+        }
+        AudioFX.play("break");
+      } else if (act === "altar_leave") {
+        room.cleared = true;
+        exp.log.unshift("稳妥绕过太古血祭坛，保全全队状态。");
+        AudioFX.play("step");
+      } else if (act === "vault_greed") {
+        room.cleared = true;
+        if (Math.random() < 0.65) {
+          state.stones += 120;
+          const rel = V2.grantExpeditionRelic(exp);
+          exp.log.unshift("险中夺宝成功！获灵石+120" + (rel ? " 与遗物【" + rel.name + "】！" : "！"));
+          toast("大获全胜！灵石+120" + (rel ? " · 遗物【" + rel.name + "】" : ""), "major");
+          AudioFX.play("break");
+        } else {
+          state.stones += 40;
+          state.player.hp = Math.max(20, Math.round(state.player.hp * 0.72));
+          for (const b of state.beasts) b.hp = Math.max(15, Math.round(b.hp * 0.72));
+          exp.log.unshift("⚠ 触发暗库毒箭机关！全队损血 28%，仓促带出灵石 +40。");
+          toast("⚠ 触发毒箭机关！全队受损但仍抢出 40 灵石", "danger");
+          AudioFX.play("alert");
+        }
+      } else if (act === "vault_safe") {
+        room.cleared = true;
+        state.stones += 55;
+        exp.log.unshift("稳妥取走暗库外层灵石 +55。");
+        toast("稳健收获：灵石 +55", "gain");
+        AudioFX.play("coin");
+      } else if (act === "mimic_open") {
+        if (Math.random() < 0.5) {
+          room.cleared = true;
+          state.stones += 95;
+          Sim.addItem(state, "spirit_pill", 2);
+          exp.log.unshift("开启朱漆古匣，竟真是前辈遗宝！得灵石+95、聚灵兽丸×2！");
+          toast("开箱大吉！灵石+95 · 聚灵兽丸×2！", "major");
+          AudioFX.play("break");
+        } else {
+          activeExpRoomNodeId = null;
+          launchExpBattle(room, { name: "朱漆拟态匣妖", isElite: true, isMimic: true, level: exp.lv + 1 });
+          return;
+        }
+      } else if (act === "mimic_skip") {
+        room.cleared = true;
+        exp.log.unshift("谨慎避开来历不明的朱漆古匣。");
+        AudioFX.play("step");
+      } else if (act === "shrine_trial") {
+        activeExpRoomNodeId = null;
+        launchExpBattle(room, { name: "古修残魂试炼", isElite: true, level: exp.lv + 1 });
+        return;
+      } else if (act === "shrine_pray") {
+        room.cleared = true;
+        const realm = Sim.getRealm(state);
+        state.player.hp = Math.min(realm.hp, Math.round(state.player.hp + realm.hp * 0.30));
+        for (const b of state.beasts) {
+          const mx = Sim.effectiveStats(b).maxHp;
+          b.hp = Math.min(mx, Math.round(b.hp + mx * 0.30));
+        }
+        state.qi += 65;
+        exp.log.unshift("🕯 虔诚拜谒古修残魂，全队回血 30% · 真元 +65。");
+        toast("🕯 残魂赐福：全队回血 30% · 真元 +65", "gain");
+        AudioFX.play("heal");
       } else if (act === "stele_deep") {
         room.cleared = true;
         const bKeys = Object.keys(V2.BEAST_BOOKS);
         const pickBk = bKeys[Math.floor(Math.random() * bKeys.length)];
         state.ownedBooks[pickBk] = (state.ownedBooks[pickBk] || 0) + 1;
-        state.player.hp = Math.max(20, Math.round(state.player.hp * 0.85));
+        state.player.hp = Math.max(20, Math.round(state.player.hp * 0.82));
         exp.log.unshift("✦ 深读残破古碑，悟得兽诀" + V2.BEAST_BOOKS[pickBk].name + "！");
         toast("✦ 参悟古碑得" + V2.BEAST_BOOKS[pickBk].name + "！", "major");
         AudioFX.play("break");
@@ -13812,15 +15070,26 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         exp.log.unshift("稳妥拓印古碑心法，真元+95、灵石+55。");
         toast("拓碑感悟：真元+95 · 灵石+55", "gain");
         AudioFX.play("gather");
-      } else if (act === "spring_drink") {
+      } else if (act === "spring_heal" || act === "spring_drink") {
         room.cleared = true;
         const realm = Sim.getRealm(state);
         state.player.hp = realm.hp;
         for (const b of state.beasts) b.hp = Sim.effectiveStats(b).maxHp;
-        exp.buffAtk = 1.15;
-        exp.log.unshift("♨ 饮用清心灵泉：全队气血回满，本趟秘境攻+15%！");
-        toast("♨ 清心灵泉回满气血，本趟秘境攻+15%！", "major");
+        exp.log.unshift("饮用清心灵泉安心休整，全队气血回满 100%！");
+        toast("全队气血已尽数回满！", "major");
         AudioFX.play("heal");
+      } else if (act === "spring_forge") {
+        room.cleared = true;
+        const realm = Sim.getRealm(state);
+        state.player.hp = Math.min(realm.hp, Math.round(state.player.hp + realm.hp * 0.2));
+        for (const b of state.beasts) {
+          const mx = Sim.effectiveStats(b).maxHp;
+          b.hp = Math.min(mx, Math.round(b.hp + mx * 0.2));
+        }
+        exp.buffAtk = +(Math.min(1.5, (exp.buffAtk || 1) + 0.20)).toFixed(2);
+        exp.log.unshift("以灵泉淬炼锋芒！本趟秘境全队攻击提升至 " + Math.round(exp.buffAtk * 100) + "%！");
+        toast("淬锋成功！本趟秘境全队攻 +20%！", "major");
+        AudioFX.play("break");
       } else if (act === "merch_book") {
         const bk = V2.BEAST_BOOKS[btn.dataset.bookId];
         const p = Math.round((bk?.price || 110) * 0.75);
@@ -13830,6 +15099,20 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
         room.cleared = true;
         exp.log.unshift("🏪 从秘境鬼商处 75 折购得" + bk.name + "！");
         toast("淘得兽诀" + bk.name + "！", "major");
+        AudioFX.play("coin");
+      } else if (act === "merch_relic") {
+        if (state.stones < 65) { toast("灵石不足 65！", "danger"); return; }
+        state.stones -= 65;
+        const rel = V2.grantExpeditionRelic(exp);
+        room.cleared = true;
+        if (rel) {
+          exp.log.unshift("🏪 65 灵石淘得【秘境遗物·" + rel.name + "】：" + rel.desc);
+          toast("✦ 淘得秘境遗物【" + rel.name + "】！", "major");
+        } else {
+          Sim.addItem(state, "heaven_pill", 1);
+          exp.log.unshift("🏪 遗物已齐，鬼商改赠「天品洗髓丹」×1！");
+          toast("✦ 改赠天品洗髓丹×1！", "major");
+        }
         AudioFX.play("coin");
       } else if (act === "merch_pills") {
         if (state.stones < 45) { toast("灵石不足！", "danger"); return; }
@@ -14178,7 +15461,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
       ["阵法", /阵法/], ["进化", /进化坛/], ["灵饰与招式", /灵饰与招式/]
     ],
     sanctuary: [
-      ["境界", ".panel-card"], ["孵卵", /孵卵/], ["灵田", /灵田/], ["驻守", /驻守/]
+      ["境界", ".panel-card"], ["孵卵", /孵卵/], ["灵田", /灵田/], ["驻守", /驻守/], ["难度存档", /道途难度/]
     ],
     alchemy: [["丹方", /炼丹制符/], ["行囊", /行囊/]],
     bounties: [
@@ -14304,7 +15587,7 @@ window.AtlasAssets = {"ui/cartography.webp":"data:image/webp;base64,UklGRnaCAwBX
   // Navigation and drawer buttons run their original handlers before bubbling here.
   shell.addEventListener("click", event => {
     if (!shell.classList.contains("atlas-open")) return;
-    const action = event.target.closest(".atlas-dock button, .atlas-place-actions button, #btnMilestone, .atlas-shortcuts button, #hudRealmBtn, #btnOrigin, .squad-card, #minimapCanvas");
+    const action = event.target.closest(".atlas-dock button, .atlas-place-actions button, #btnMilestone, #btnOnboardGo, #btnStoryQuest, .atlas-shortcuts button, #hudRealmBtn, #btnOrigin, .squad-card, #minimapCanvas");
     if (action) setOpen(false);
   });
   panel.addEventListener("change", event => {

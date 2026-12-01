@@ -421,17 +421,52 @@
     if (!V2) return;
     const exp = state.activeExpedition || V2.generateExpedition(state, "baiyu");
     const def = V2.EXPEDITION_DEFS[exp.townId] || V2.EXPEDITION_DEFS.baiyu;
-    el("expeditionTitle").textContent = `${exp.name} · Lv.${exp.lv}` + (exp.buffAtk > 1 ? " · ✦灵泉+15%攻" : "");
+    const mech = def.bossMech ? V2.BOSS_MECHS?.[def.bossMech] : null;
+    el("expeditionTitle").textContent = `${exp.name} · 第${exp.runNo || 1}趟 Lv.${exp.lv}` + (exp.buffAtk > 1 ? ` · ✦锋芒+${Math.round((exp.buffAtk - 1) * 100)}%攻` : "");
 
     const curNode = exp.nodes.find((n) => n.id === exp.currentNodeId) || exp.nodes[0];
     const reachableIds = new Set(curNode.cleared ? curNode.next : []);
     const activeRoom = activeExpRoomNodeId ? exp.nodes.find((n) => n.id === activeExpRoomNodeId) : null;
-    const kindIcon = { entry: "⛩", battle: "⚔", puzzle: "🗝", stele: "📜", spring: "♨", merchant: "🏪", boss: "👑" };
+    const kindIcon = {
+      entry: "⛩", battle: "⚔", elite: "💀", puzzle: "🗝", cursed_altar: "🩸",
+      trap_vault: "⚠", mimic_chest: "🎁", shrine: "🕯", stele: "📜", spring: "♨", merchant: "🏪", boss: "👑"
+    };
+    const kindSub = (n) => {
+      if (n.kind === "puzzle") return "五行机关(" + (ELEM_LABEL[n.reqElem] || "") + "兽巧解)";
+      if (n.kind === "boss") return "灵主 · " + (mech ? mech.name : "必出秘籍");
+      if (n.kind === "elite") return "凶煞精锐 · 必掉遗物";
+      if (n.kind === "battle") return "伏击妖兽 Lv." + n.level;
+      if (n.kind === "cursed_altar") return "献血换秘境遗物";
+      if (n.kind === "trap_vault") return "毒箭险库 · 贪/稳抉择";
+      if (n.kind === "mimic_chest") return "无主古匣 · 真宝或匣妖";
+      if (n.kind === "shrine") return "残魂道碑 · 拜谒/试炼";
+      if (n.kind === "spring") return "灵泉二选一 · 回血/淬锋";
+      if (n.kind === "stele") return "残破古碑 · 深悟/稳拓";
+      if (n.kind === "merchant") return "鬼商淘秘籍＆遗物";
+      return "起点";
+    };
 
-    const layers = [0, 1, 2, 3].map((ly) => exp.nodes.filter((n) => n.layer === ly));
-    const graphHtml = `<div class="exp-graph">
+    const maxLayer = Math.max(3, ...exp.nodes.map((n) => n.layer || 0));
+    const layers = [];
+    for (let ly = 0; ly <= maxLayer; ly++) layers.push(exp.nodes.filter((n) => n.layer === ly));
+
+    const modBanner = exp.mod
+      ? `<div class="panel-card" style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-color:rgba(233,217,164,0.45);">
+          <span><strong class="gold-text">✦ 本趟灵象【${esc(exp.mod.name)}】：</strong><span class="muted">${esc(exp.mod.desc)}</span></span>
+          ${mech ? `<span class="muted" style="font-size:11px;">守关机制：<strong>${mech.icon} ${esc(mech.name)}</strong></span>` : ""}
+        </div>`
+      : "";
+
+    const relicsBar = (exp.relics && exp.relics.length)
+      ? `<div class="chip-row" style="margin-top:6px;">${exp.relics.map((rid) => {
+          const r = V2.EXPEDITION_RELICS?.[rid];
+          return r ? `<span class="stat-pill gold-text" title="${esc(r.desc)}">✦ ${esc(r.name)}</span>` : "";
+        }).join("")}</div>`
+      : "";
+
+    const graphHtml = `<div class="exp-graph" style="grid-template-columns:repeat(${layers.length},minmax(0,1fr));">
       ${layers.map((col, ly) => `<div class="exp-col">
-        <div class="muted" style="text-align:center;font-size:11px;">第 ${ly + 1} 层</div>
+        <div class="muted" style="text-align:center;font-size:11px;">${ly === maxLayer ? "终关" : "第 " + (ly + 1) + " 层"}</div>
         ${col.map((n) => {
           const reach = reachableIds.has(n.id) && !n.cleared;
           const isCur = n.id === exp.currentNodeId;
@@ -441,7 +476,7 @@
               <strong>${kindIcon[n.kind] || "✦"} ${esc(n.name)}</strong>
               <span class="muted" style="font-size:10px;">${n.cleared ? "✓已破" : reach ? "▶可入" : isCur ? "当前" : "待探"}</span>
             </div>
-            <div class="muted" style="font-size:11px;">${n.kind === "puzzle" ? "五行机关(" + (ELEM_LABEL[n.reqElem] || "") + "兽巧解)" : n.kind === "boss" ? "守关灵主 · 必出秘籍" : n.kind === "battle" ? "伏击妖兽 Lv." + n.level : n.kind === "spring" ? "回满气血 +15%攻" : n.kind === "stele" ? "参悟古碑抉择" : n.kind === "merchant" ? "秘境鬼商淘秘籍" : "起点"}</div>
+            <div class="muted" style="font-size:11px;">${esc(kindSub(n))}</div>
           </button>`;
         }).join("")}
       </div>`).join("")}
@@ -452,9 +487,9 @@
       roomHtml = `<div class="panel-card" style="border-color:var(--gold-ink);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
         <div>
           <strong class="gold-text" style="font-size:16px;">✦ 秘境「${esc(exp.name)}」已彻底通关！</strong>
-          <div class="muted" style="margin-top:4px;">秘境宝箱珍稀兽诀与本命功法已收入囊中，可随时重入探索不同岔路！</div>
+          <div class="muted" style="margin-top:4px;">秘境宝箱珍稀兽诀与本命功法已收入囊中。重入将随机生成全新路线图、灵象与奇遇房间！</div>
         </div>
-        <button class="ink-btn gold" data-exp-restart="${exp.townId}">重新开启本秘境</button>
+        <button class="ink-btn gold" data-exp-restart="${exp.townId}">🎲 生成新一趟随机秘境</button>
       </div>`;
     } else if (activeRoom && !activeRoom.cleared) {
       const hasElemBeast = state.activeUids.some((uid) => {
@@ -467,7 +502,43 @@
           <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
           <div class="chip-row">
             <button class="ink-btn gold" data-exp-act="puzzle_elem" ${hasElemBeast ? "" : "disabled"}>${hasElemBeast ? "✦ 派【" + ELEM_LABEL[activeRoom.reqElem] + "系灵兽】无伤巧解（重赏+兽诀）" : "🔒 队中未带" + ELEM_LABEL[activeRoom.reqElem] + "系灵兽"}</button>
-            <button class="ink-btn primary" data-exp-act="puzzle_force">强行破闸（全队微伤，夺灵石+真元）</button>
+            <button class="ink-btn primary" data-exp-act="puzzle_force">强行破闸（全队伤15%，夺灵石+真元）</button>
+          </div>
+        </div>`;
+      } else if (activeRoom.kind === "cursed_altar") {
+        roomHtml = `<div class="panel-card" style="border-color:var(--danger-ink);">
+          <div class="section-title"><span>🩸 ${esc(activeRoom.name)}</span><span class="gold-text">高风险高回报</span></div>
+          <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
+          <div class="chip-row">
+            <button class="ink-btn gold" data-exp-act="altar_sacrifice">🩸 献全队 25% 气血 → 换 1 件强力【秘境古遗物】！</button>
+            <button class="ink-btn" data-exp-act="altar_leave">保持警惕，转身绕行（无损耗）</button>
+          </div>
+        </div>`;
+      } else if (activeRoom.kind === "trap_vault") {
+        roomHtml = `<div class="panel-card" style="border-color:var(--gold-ink);">
+          <div class="section-title"><span>⚠ ${esc(activeRoom.name)}</span></div>
+          <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
+          <div class="chip-row">
+            <button class="ink-btn gold" data-exp-act="vault_greed">🎲 探入深处搏重宝（65% 得遗物+120石 / 35% 触发毒箭伤30%）</button>
+            <button class="ink-btn primary" data-exp-act="vault_safe">稳取外层安全灵石（灵石 +55 · 零风险）</button>
+          </div>
+        </div>`;
+      } else if (activeRoom.kind === "mimic_chest") {
+        roomHtml = `<div class="panel-card" style="border-color:var(--gold-ink);">
+          <div class="section-title"><span>🎁 ${esc(activeRoom.name)}</span></div>
+          <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
+          <div class="chip-row">
+            <button class="ink-btn gold" data-exp-act="mimic_open">🗝 撬开古匣（可能直出重宝，或惊醒【拟态匣妖】迎战夺遗物！）</button>
+            <button class="ink-btn" data-exp-act="mimic_skip">宁可信其凶，绕开古匣</button>
+          </div>
+        </div>`;
+      } else if (activeRoom.kind === "shrine") {
+        roomHtml = `<div class="panel-card" style="border-color:var(--gold-ink);">
+          <div class="section-title"><span>🕯 ${esc(activeRoom.name)}</span></div>
+          <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
+          <div class="chip-row">
+            <button class="ink-btn gold" data-exp-act="shrine_trial">⚔ 接受前辈残魂试炼（险战，胜必得遗物+大量真元！）</button>
+            <button class="ink-btn primary" data-exp-act="shrine_pray">🕯 虔诚拜谒（获全队回血30% · 真元+65）</button>
           </div>
         </div>`;
       } else if (activeRoom.kind === "stele") {
@@ -475,37 +546,44 @@
           <div class="section-title"><span>📜 ${esc(activeRoom.name)}</span></div>
           <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
           <div class="chip-row">
-            <button class="ink-btn gold" data-exp-act="stele_deep">以神识深读古碑（领悟随机兽诀，微耗气血）</button>
+            <button class="ink-btn gold" data-exp-act="stele_deep">以神识深读古碑（领悟随机兽诀，修士耗18%气血）</button>
             <button class="ink-btn primary" data-exp-act="stele_safe">稳妥抄录真元感悟（真元 +95 · 灵石 +55）</button>
           </div>
         </div>`;
       } else if (activeRoom.kind === "spring") {
         roomHtml = `<div class="panel-card" style="border-color:var(--jade-ink);">
-          <div class="section-title"><span>♨ ${esc(activeRoom.name)}</span></div>
+          <div class="section-title"><span>♨ ${esc(activeRoom.name)}</span><span class="gold-text">经典抉择：续航 vs 锋芒</span></div>
           <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
-          <button class="ink-btn primary" data-exp-act="spring_drink">✦ 饮用清心灵泉（全队回满气血 · 本趟秘境攻+15%）</button>
+          <div class="chip-row">
+            <button class="ink-btn primary" data-exp-act="spring_heal">🍵 安心休整（全队气血回满 100%）</button>
+            <button class="ink-btn gold" data-exp-act="spring_forge">⚔ 以泉淬锋（仅回20%血，本趟秘境全队攻 +20%！）</button>
+          </div>
         </div>`;
       } else if (activeRoom.kind === "merchant") {
-        const bk = V2.BEAST_BOOKS[def.rewardBook] || Object.values(V2.BEAST_BOOKS)[0];
+        const stock = V2.TOWN_PAVILION_STOCK?.[exp.townId]?.books || [def.rewardBook];
+        const bk = V2.BEAST_BOOKS[stock[exp.runNo % stock.length]] || V2.BEAST_BOOKS[def.rewardBook] || Object.values(V2.BEAST_BOOKS)[0];
         const bkPrice = Math.round(bk.price * 0.75);
         roomHtml = `<div class="panel-card" style="border-color:var(--gold-ink);">
           <div class="section-title"><span>🏪 ${esc(activeRoom.name)}</span><span class="gold-text">灵石 ${state.stones}</span></div>
           <p style="margin:0 0 10px;">${esc(activeRoom.desc)}</p>
           <div class="chip-row">
             <button class="ink-btn gold" data-exp-act="merch_book" data-book-id="${bk.id}" ${state.stones < bkPrice ? "disabled" : ""}>${ico(bk.icon, 14)}75折买${esc(bk.name)} (${bkPrice}石)</button>
+            <button class="ink-btn gold" data-exp-act="merch_relic" ${state.stones < 65 ? "disabled" : ""}>✦ 65石购随机【秘境古遗物】</button>
             <button class="ink-btn primary" data-exp-act="merch_pills" ${state.stones < 45 ? "disabled" : ""}>45石买补给包 (兽丸×2 + 引雷符×2)</button>
             <button class="ink-btn" data-exp-act="merch_leave">挥手作别，继续深入</button>
           </div>
         </div>`;
       }
     } else {
-      roomHtml = `<div class="panel-card muted">请点击上方亮起【▶可入】的下一层岔路房间继续深入！（终关灵主必出专属兽诀与本命功法）</div>`;
+      roomHtml = `<div class="panel-card muted">请点击上方亮起【▶可入】的下一层岔路房间继续深入！${mech ? "（终关灵主「" + esc(def.bossName) + "」机制：" + esc(mech.counter) + "）" : ""}</div>`;
     }
 
     el("expeditionBody").innerHTML = `
+      ${modBanner}
       <div class="panel-card">
-        <div class="section-title"><span>分支探索图</span><button class="ink-btn tiny danger" data-exp-restart="${exp.townId}">重开本秘境</button></div>
+        <div class="section-title"><span>随机分支路线图（每趟不同）</span><button class="ink-btn tiny danger" data-exp-restart="${exp.townId}">重随本秘境</button></div>
         ${graphHtml}
+        ${relicsBar}
       </div>
       ${roomHtml}
       <div class="panel-card">
@@ -1144,30 +1222,33 @@
       html += `</div></div>`;
     }
 
-    // Town Skill Book & Dao Manual Pavilion (秘籍书阁)
+    // Town Skill Book & Dao Manual Pavilion (秘籍书阁 — 全 20 本构筑秘籍分布于五域!)
     if (V2 && !isCaravan && expDef) {
-      const bk = V2.BEAST_BOOKS[expDef.rewardBook];
-      const mn = V2.DAO_MANUALS[expDef.rewardManual];
-      const ownedMn = mn && (state.ownedManuals || []).includes(mn.id);
+      const stock = V2.TOWN_PAVILION_STOCK?.[lm.id] || { books: [expDef.rewardBook], manuals: [expDef.rewardManual] };
+      const booksList = (stock.books || []).map((id) => V2.BEAST_BOOKS[id]).filter(Boolean);
+      const manualsList = (stock.manuals || []).map((id) => V2.DAO_MANUALS[id]).filter(Boolean);
       html += `<div class="panel-card">
-        <div class="section-title"><span>📖 秘籍书阁</span><span class="muted">构筑流派（亦可通过秘境/主线获取）</span></div>
+        <div class="section-title"><span>📖 秘籍书阁（本域特供）</span><span class="muted">全五域共 20 本功法兽诀 · 亦可由秘境/主线获取</span></div>
         <div class="grid-2">
-          ${bk ? `<div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          ${booksList.map((bk) => `<div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
               <strong>${ico(bk.icon, 16)}${esc(bk.name)}</strong> <span class="price-tag hot">兽诀打书</span>
               <div class="muted" style="font-size:11px;">${esc(bk.desc)}</div>
             </div>
             <button class="ink-btn gold tiny" data-buy-book="${bk.id}" ${state.stones < bk.price ? "disabled" : ""}>购 ${bk.price}石</button>
-          </div>` : ""}
-          ${mn ? `<div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div>
-              <strong>${ico(mn.icon, 16)}${esc(mn.name)}</strong> <span class="price-tag cheap">${esc(mn.tag)}</span>
-              <div class="muted" style="font-size:11px;">${esc(mn.desc)}</div>
-            </div>
-            ${ownedMn
-              ? `<span class="jade-text" style="font-size:11px;">✓已习得</span>`
-              : `<button class="ink-btn gold tiny" data-buy-manual="${mn.id}" ${state.stones < mn.price ? "disabled" : ""}>购 ${mn.price}石</button>`}
-          </div>` : ""}
+          </div>`).join("")}
+          ${manualsList.map((mn) => {
+            const ownedMn = (state.ownedManuals || []).includes(mn.id);
+            return `<div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <strong>${ico(mn.icon, 16)}${esc(mn.name)}</strong> <span class="price-tag cheap">${esc(mn.tag)}</span>
+                <div class="muted" style="font-size:11px;">${esc(mn.desc)}</div>
+              </div>
+              ${ownedMn
+                ? `<span class="jade-text" style="font-size:11px;">✓已习得</span>`
+                : `<button class="ink-btn gold tiny" data-buy-manual="${mn.id}" ${state.stones < mn.price ? "disabled" : ""}>购 ${mn.price}石</button>`}
+            </div>`;
+          }).join("")}
         </div>
       </div>`;
     }
@@ -1671,6 +1752,40 @@
           }).join("")}</div>` + (idleBeasts.length === 0 ? `<div class="muted" style="margin-top:6px;">暂无休养灵兽可派驻。</div>` : "");
         })()}
       </div>
+
+      ${V2 ? (() => {
+        V2.ensureV2State(state);
+        const curDiff = state.difficulty || "normal";
+        const slots = V2.listSaveSlots();
+        return `<div class="panel-card">
+          <div class="section-title"><span>⚙ 道途难度与三槽存档</span><span class="muted">当前：${esc(V2.DIFFICULTIES[curDiff]?.name || "寻常修途")} · 槽位${state.saveSlot || 1}</span></div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            ${Object.values(V2.DIFFICULTIES).map((df) => {
+              const on = curDiff === df.id;
+              return `<button class="evo-opt ${on ? "is-picked" : ""}" data-set-diff="${df.id}">
+                <div class="evo-opt-head"><strong>${on ? "✦ " : ""}${esc(df.name)}</strong><span class="${on ? "gold-text" : "muted"}">${esc(df.badge)}</span></div>
+                <div class="muted" style="font-size:11px;">${esc(df.desc)}</div>
+              </button>`;
+            }).join("")}
+          </div>
+          <div class="grid-3">
+            ${slots.map((sl) => `<div class="panel-card" style="padding:8px;${(state.saveSlot || 1) === sl.slot ? "border-color:var(--gold-ink);" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>存档槽 ${sl.slot}</strong>
+                <span class="muted" style="font-size:10px;">${sl.empty ? "空槽" : esc(sl.savedAt)}</span>
+              </div>
+              <div class="muted" style="font-size:11px;margin:4px 0 7px;">
+                ${sl.empty ? "尚无存盘记录" : `${esc(sl.originName)} · ${esc(sl.realmName)} · ${sl.beastCount}兽 · 拓图${sl.explorePct}%${sl.difficulty === "hard" ? " [险途]" : ""}`}
+              </div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button class="ink-btn tiny primary" data-save-slot="${sl.slot}">存入</button>
+                ${sl.empty ? "" : `<button class="ink-btn tiny gold" data-load-slot="${sl.slot}">读取</button>`}
+                ${sl.empty ? "" : `<button class="ink-btn tiny danger" data-del-slot="${sl.slot}">清空</button>`}
+              </div>
+            </div>`).join("")}
+          </div>
+        </div>`;
+      })() : ""}
     `;
   }
 
@@ -1900,7 +2015,8 @@
     el("hudOrigin").textContent = state.originName;
     if (el("hudDomain")) {
       const cnt = Sim.unlockedDomainCount(state);
-      el("hudDomain").textContent = `${curDom.short} · ${cnt >= 5 ? "五域全开" : cnt + "域"}`;
+      const diffMark = state.difficulty === "hard" ? " · 险途" : "";
+      el("hudDomain").textContent = `${curDom.short} · ${cnt >= 5 ? "五域全开" : cnt + "域"}${diffMark}`;
       el("hudDomain").title = `${curDom.name} (Lv.${curDom.lvMin}~${curDom.lvMax}) · ${state.originName}`;
     }
     el("hudClockText").textContent = `${ck.year}年 ${ck.season.name}${ck.dayInSeason}日 ${ck.shichen}` + (ck.isNight ? " ☾" : " ☀");
@@ -2105,9 +2221,30 @@
     }
     msBtn.title = msBtn.textContent;
 
-    // V2: Story Button, Letters Badge, Tournament Button & Exploration %
+    // V2/V3: Story Button, Letters Badge, Tournament Button, Exploration % & First-15-Min Onboarding Flow!
     if (V2) {
       V2.ensureV2State(state);
+      const newlyOb = V2.checkOnboardingProgress?.(state) || [];
+      for (const st of newlyOb) {
+        toast(`✦【${st.title}达成！】奖：${st.rewardText}`, "major");
+        AudioFX.play("break");
+      }
+      const obCard = el("onboardingCard");
+      if (obCard) {
+        const curOb = V2.getOnboardingCurrent?.(state);
+        if (curOb) {
+          obCard.classList.remove("hidden");
+          const s = curOb.step;
+          if (el("obStepTitle")) el("obStepTitle").textContent = `启灵 ${curOb.doneCount + 1}/${curOb.total} · ${s.title}`;
+          if (el("obStepGoal")) el("obStepGoal").textContent = s.goal;
+          if (el("btnOnboardGo")) {
+            el("btnOnboardGo").textContent = s.btnLabel;
+            el("btnOnboardGo").dataset.obAct = s.action;
+          }
+        } else {
+          obCard.classList.add("hidden");
+        }
+      }
       const stBtn = el("btnStoryQuest");
       if (stBtn) {
         const nextCh = V2.nextAvailableChapter(state);
@@ -2153,7 +2290,7 @@
       manaNumEl.textContent = `${snap.mana}/${snap.maxMana}`;
       const deckKeys = ["Q", "W", "E", "R", "T", "Y"];
       const deck = snap.commandDeck || [];
-      const sig = `${snap.mana}/${snap.maxMana}|${snap.finished}|` + deck.map((c) => `${c.allyId}:${c.skillId}:${c.cd}:${c.ready}:${c.comboHint}`).join(",");
+      const sig = `${snap.mana}/${snap.maxMana}|${snap.finished}|` + deck.map((c) => `${c.allyId}:${c.skillId}:${c.cd}:${c.ready}:${c.comboHint}:${c.cost}`).join(",");
       if (sig !== lastCmdDeckSig) {
         lastCmdDeckSig = sig;
         let pipsHtml = "";
@@ -2162,7 +2299,7 @@
         }
         manaPipsEl.innerHTML = pipsHtml;
         deckEl.innerHTML = deck.map((c, idx) => `
-          <button class="cmd-card ${c.ready && c.comboHint ? "is-combo" : ""}" data-cmd-ally="${esc(c.allyId)}" data-cmd-skill="${esc(c.skillId)}" title="${esc(c.beastName + " · " + c.desc)}" ${c.ready ? "" : "disabled"}>
+          <button class="cmd-card ${c.ready && c.comboHint && c.comboHint !== "⚠反伤" ? "is-combo" : ""}" data-cmd-ally="${esc(c.allyId)}" data-cmd-skill="${esc(c.skillId)}" title="${esc(c.beastName + " · " + c.desc)}" ${c.ready ? "" : "disabled"}>
             <div class="cmd-top">
               <span class="muted">[${deckKeys[idx] || ""}] ${esc(c.beastName)}</span>
               <span class="cmd-cost">${c.cost}灵力</span>
@@ -2180,7 +2317,7 @@
     const guardBtn = document.querySelector('[data-act="guard"]');
     guardBtn.disabled = snap.cds.guard > 0 || snap.finished;
     guardBtn.classList.toggle("is-urgent", snap.anyCasting && snap.cds.guard <= 0 && !snap.finished);
-    el("skGuardSub").textContent = snap.cds.guard > 0 ? snap.cds.guard.toFixed(1) + "s" : snap.anyCasting ? "⚠ 破招!" : "盾/打断";
+    el("skGuardSub").textContent = snap.cds.guard > 0 ? snap.cds.guard.toFixed(1) + "s" : snap.anyCasting ? "⚠ 破招!" : "护主/打断";
 
     const splashBtn = document.querySelector('[data-act="splash"]');
     splashBtn.disabled = snap.cds.splash > 0 || snap.finished;
@@ -2746,6 +2883,46 @@
         refreshHud();
         return;
       }
+      if (btn.dataset.setDiff && V2?.DIFFICULTIES?.[btn.dataset.setDiff]) {
+        state.difficulty = btn.dataset.setDiff;
+        const df = V2.DIFFICULTIES[state.difficulty];
+        toast(`道途难度已切为【${df.name}】(${df.badge})！`, "major");
+        floatDelta("⚙ " + df.name, "major");
+        AudioFX.play("bell");
+        Sim.save(state);
+        renderDrawerBody();
+        refreshHud();
+        return;
+      }
+      if (btn.dataset.saveSlot && V2) {
+        const res = V2.saveToSlot(state, Number(btn.dataset.saveSlot));
+        toast(res.text, res.ok ? "major" : "danger");
+        if (res.ok) AudioFX.play("bell");
+        renderDrawerBody();
+        return;
+      }
+      if (btn.dataset.loadSlot && V2) {
+        const loaded = V2.loadFromSlot(Number(btn.dataset.loadSlot));
+        if (loaded) {
+          state = loaded;
+          selectedBeastUid = state.beasts[0]?.uid || null;
+          lastNavRealm = -1;
+          mapView.centerOn(state.player.x, state.player.y, true);
+          toast(`✦ 已读取【存档槽 ${btn.dataset.loadSlot}】：${state.originName}！`, "major");
+          AudioFX.play("domain_open");
+          closeDrawer();
+          refreshHud();
+        } else {
+          toast("该档位为空。", "danger");
+        }
+        return;
+      }
+      if (btn.dataset.delSlot && V2) {
+        const res = V2.deleteSaveSlot(Number(btn.dataset.delSlot));
+        toast(res.text, "normal");
+        renderDrawerBody();
+        return;
+      }
       if (btn.dataset.jumpSanctuary) {
         openDrawer("sanctuary");
         return;
@@ -3098,7 +3275,22 @@
       updateBattleHud();
     });
 
-    // V2: Story, Expedition, Tournament & Letters UI Event Wiring
+    // V2/V3: Onboarding Flow, Story, Procedural Expeditions, Tournament & Letters UI Event Wiring
+    el("btnOnboardGo")?.addEventListener("click", () => {
+      const act = el("btnOnboardGo").dataset.obAct;
+      if (act === "story") openStoryModal();
+      else if (act === "wild") el("btnSeekWild")?.click();
+      else if (act === "beasts") openDrawer("beasts");
+      else if (act === "expedition_baiyu") openExpeditionModal("baiyu");
+    });
+    el("btnOnboardSkip")?.addEventListener("click", () => {
+      if (!V2) return;
+      V2.ensureV2State(state);
+      state.onboarding.skipped = true;
+      Sim.save(state);
+      toast("已跳过启灵指引，可自由闯荡五域大世界！", "normal");
+      refreshHud();
+    });
     el("btnStoryQuest")?.addEventListener("click", openStoryModal);
     el("btnOpenLetters")?.addEventListener("click", openLetterModal);
     el("btnOpenTournament")?.addEventListener("click", openTournamentModal);
@@ -3144,26 +3336,35 @@
       const exp = state.activeExpedition;
       if (!exp) return;
       const def = V2.EXPEDITION_DEFS[exp.townId] || V2.EXPEDITION_DEFS.baiyu;
+      const launchExpBattle = (node, extra = {}) => {
+        exp.log.unshift("闯入【" + (extra.name || node.name) + "】，迎战秘境强敌！");
+        Sim.save(state);
+        closeExpeditionModal();
+        startBattle({
+          uid: "exp_" + node.id + "_" + Date.now(),
+          kind: "expedition",
+          nodeId: node.id,
+          isBoss: node.kind === "boss",
+          isElite: node.kind === "elite" || !!extra.isElite,
+          isMimic: !!extra.isMimic,
+          bossMech: node.bossMech || null,
+          name: extra.name || node.enemyName || node.name,
+          speciesId: node.speciesId || null,
+          art: node.art || null,
+          level: extra.level || node.level || exp.lv,
+          elem: node.elem || exp.elem,
+          expBuffAtk: exp.buffAtk || 1,
+          expRelics: [...(exp.relics || [])],
+          expMod: exp.mod || null
+        });
+      };
+
       if (btn.dataset.expNode) {
         const node = exp.nodes.find((n) => n.id === btn.dataset.expNode);
         if (!node || node.cleared) return;
         exp.currentNodeId = node.id;
-        if (node.kind === "battle" || node.kind === "boss") {
-          exp.log.unshift("闯入【" + node.name + "】，迎战秘境守灵！");
-          Sim.save(state);
-          closeExpeditionModal();
-          startBattle({
-            uid: "exp_" + node.id + "_" + Date.now(),
-            kind: "expedition",
-            nodeId: node.id,
-            isBoss: node.kind === "boss",
-            name: node.enemyName || node.name,
-            speciesId: node.speciesId || null,
-            art: node.art || null,
-            level: node.level || exp.lv,
-            elem: node.elem || exp.elem,
-            expBuffAtk: exp.buffAtk || 1
-          });
+        if (node.kind === "battle" || node.kind === "elite" || node.kind === "boss") {
+          launchExpBattle(node);
           return;
         }
         activeExpRoomNodeId = node.id;
@@ -3190,12 +3391,85 @@
         exp.log.unshift("强行破开机关石门，获灵石+55、真元+35。");
         toast("破闸前行！灵石+55、真元+35", "gain");
         AudioFX.play("hit");
+      } else if (act === "altar_sacrifice") {
+        room.cleared = true;
+        state.player.hp = Math.max(20, Math.round(state.player.hp * 0.75));
+        for (const b of state.beasts) b.hp = Math.max(15, Math.round(b.hp * 0.75));
+        const rel = V2.grantExpeditionRelic(exp);
+        if (rel) {
+          exp.log.unshift("🩸 以气血献祭古坛，获强力遗物【" + rel.name + "】：" + rel.desc);
+          toast("🩸 献祭成功！获秘境遗物【" + rel.name + "】！", "major");
+        } else {
+          state.stones += 120;
+          exp.log.unshift("🩸 遗物已满，古坛回赐灵石 +120！");
+          toast("🩸 古坛回赐灵石 +120！", "major");
+        }
+        AudioFX.play("break");
+      } else if (act === "altar_leave") {
+        room.cleared = true;
+        exp.log.unshift("稳妥绕过太古血祭坛，保全全队状态。");
+        AudioFX.play("step");
+      } else if (act === "vault_greed") {
+        room.cleared = true;
+        if (Math.random() < 0.65) {
+          state.stones += 120;
+          const rel = V2.grantExpeditionRelic(exp);
+          exp.log.unshift("🎲 险中夺宝成功！获灵石+120" + (rel ? " 与遗物【" + rel.name + "】！" : "！"));
+          toast("🎲 大获全胜！灵石+120" + (rel ? " · 遗物【" + rel.name + "】" : ""), "major");
+          AudioFX.play("break");
+        } else {
+          state.stones += 40;
+          state.player.hp = Math.max(20, Math.round(state.player.hp * 0.72));
+          for (const b of state.beasts) b.hp = Math.max(15, Math.round(b.hp * 0.72));
+          exp.log.unshift("⚠ 触发暗库毒箭机关！全队损血 28%，仓促带出灵石 +40。");
+          toast("⚠ 触发毒箭机关！全队受损但仍抢出 40 灵石", "danger");
+          AudioFX.play("alert");
+        }
+      } else if (act === "vault_safe") {
+        room.cleared = true;
+        state.stones += 55;
+        exp.log.unshift("稳妥取走暗库外层灵石 +55。");
+        toast("稳健收获：灵石 +55", "gain");
+        AudioFX.play("coin");
+      } else if (act === "mimic_open") {
+        if (Math.random() < 0.5) {
+          room.cleared = true;
+          state.stones += 95;
+          Sim.addItem(state, "spirit_pill", 2);
+          exp.log.unshift("🎁 开启朱漆古匣，竟真是前辈遗宝！得灵石+95、聚灵兽丸×2！");
+          toast("🎁 开箱大吉！灵石+95 · 聚灵兽丸×2！", "major");
+          AudioFX.play("break");
+        } else {
+          activeExpRoomNodeId = null;
+          launchExpBattle(room, { name: "朱漆拟态匣妖", isElite: true, isMimic: true, level: exp.lv + 1 });
+          return;
+        }
+      } else if (act === "mimic_skip") {
+        room.cleared = true;
+        exp.log.unshift("谨慎避开来历不明的朱漆古匣。");
+        AudioFX.play("step");
+      } else if (act === "shrine_trial") {
+        activeExpRoomNodeId = null;
+        launchExpBattle(room, { name: "古修残魂试炼", isElite: true, level: exp.lv + 1 });
+        return;
+      } else if (act === "shrine_pray") {
+        room.cleared = true;
+        const realm = Sim.getRealm(state);
+        state.player.hp = Math.min(realm.hp, Math.round(state.player.hp + realm.hp * 0.30));
+        for (const b of state.beasts) {
+          const mx = Sim.effectiveStats(b).maxHp;
+          b.hp = Math.min(mx, Math.round(b.hp + mx * 0.30));
+        }
+        state.qi += 65;
+        exp.log.unshift("🕯 虔诚拜谒古修残魂，全队回血 30% · 真元 +65。");
+        toast("🕯 残魂赐福：全队回血 30% · 真元 +65", "gain");
+        AudioFX.play("heal");
       } else if (act === "stele_deep") {
         room.cleared = true;
         const bKeys = Object.keys(V2.BEAST_BOOKS);
         const pickBk = bKeys[Math.floor(Math.random() * bKeys.length)];
         state.ownedBooks[pickBk] = (state.ownedBooks[pickBk] || 0) + 1;
-        state.player.hp = Math.max(20, Math.round(state.player.hp * 0.85));
+        state.player.hp = Math.max(20, Math.round(state.player.hp * 0.82));
         exp.log.unshift("✦ 深读残破古碑，悟得兽诀" + V2.BEAST_BOOKS[pickBk].name + "！");
         toast("✦ 参悟古碑得" + V2.BEAST_BOOKS[pickBk].name + "！", "major");
         AudioFX.play("break");
@@ -3206,15 +3480,26 @@
         exp.log.unshift("稳妥拓印古碑心法，真元+95、灵石+55。");
         toast("拓碑感悟：真元+95 · 灵石+55", "gain");
         AudioFX.play("gather");
-      } else if (act === "spring_drink") {
+      } else if (act === "spring_heal" || act === "spring_drink") {
         room.cleared = true;
         const realm = Sim.getRealm(state);
         state.player.hp = realm.hp;
         for (const b of state.beasts) b.hp = Sim.effectiveStats(b).maxHp;
-        exp.buffAtk = 1.15;
-        exp.log.unshift("♨ 饮用清心灵泉：全队气血回满，本趟秘境攻+15%！");
-        toast("♨ 清心灵泉回满气血，本趟秘境攻+15%！", "major");
+        exp.log.unshift("🍵 饮用清心灵泉安心休整，全队气血回满 100%！");
+        toast("🍵 全队气血已尽数回满！", "major");
         AudioFX.play("heal");
+      } else if (act === "spring_forge") {
+        room.cleared = true;
+        const realm = Sim.getRealm(state);
+        state.player.hp = Math.min(realm.hp, Math.round(state.player.hp + realm.hp * 0.2));
+        for (const b of state.beasts) {
+          const mx = Sim.effectiveStats(b).maxHp;
+          b.hp = Math.min(mx, Math.round(b.hp + mx * 0.2));
+        }
+        exp.buffAtk = +(Math.min(1.5, (exp.buffAtk || 1) + 0.20)).toFixed(2);
+        exp.log.unshift("⚔ 以灵泉淬炼锋芒！本趟秘境全队攻击提升至 " + Math.round(exp.buffAtk * 100) + "%！");
+        toast("⚔ 淬锋成功！本趟秘境全队攻 +20%！", "major");
+        AudioFX.play("break");
       } else if (act === "merch_book") {
         const bk = V2.BEAST_BOOKS[btn.dataset.bookId];
         const p = Math.round((bk?.price || 110) * 0.75);
@@ -3224,6 +3509,20 @@
         room.cleared = true;
         exp.log.unshift("🏪 从秘境鬼商处 75 折购得" + bk.name + "！");
         toast("淘得兽诀" + bk.name + "！", "major");
+        AudioFX.play("coin");
+      } else if (act === "merch_relic") {
+        if (state.stones < 65) { toast("灵石不足 65！", "danger"); return; }
+        state.stones -= 65;
+        const rel = V2.grantExpeditionRelic(exp);
+        room.cleared = true;
+        if (rel) {
+          exp.log.unshift("🏪 65 灵石淘得【秘境遗物·" + rel.name + "】：" + rel.desc);
+          toast("✦ 淘得秘境遗物【" + rel.name + "】！", "major");
+        } else {
+          Sim.addItem(state, "heaven_pill", 1);
+          exp.log.unshift("🏪 遗物已齐，鬼商改赠「天品洗髓丹」×1！");
+          toast("✦ 改赠天品洗髓丹×1！", "major");
+        }
         AudioFX.play("coin");
       } else if (act === "merch_pills") {
         if (state.stones < 45) { toast("灵石不足！", "danger"); return; }

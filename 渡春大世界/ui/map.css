@@ -88,6 +88,18 @@
   position: relative;
 }
 .atlas-explore-pct::before { content: ""; position: absolute; left: 0; top: 20%; bottom: 20%; border-left: 1px solid var(--atlas-line); }
+.atlas-shell .onboarding-card {
+  margin: 0 0 7px; padding: 7px 9px; border: 1px solid #c3b797; border-left: 3px solid var(--atlas-red);
+  border-radius: 2px; background: #f6eedf; gap: 4px;
+}
+.atlas-shell .onboarding-card .ob-head strong { color: var(--atlas-red); font: 600 12px/1.35 var(--atlas-serif); }
+.atlas-shell .onboarding-card .ob-skip { color: var(--atlas-muted); min-height: 20px; font-size: 11px; }
+.atlas-shell .onboarding-card .ob-goal { color: var(--atlas-ink); font: 11px/1.45 var(--atlas-sans); }
+.atlas-shell .onboarding-card .ob-go {
+  margin-top: 2px; padding: 4px 8px; min-height: 28px; width: 100%; border: 1px solid var(--atlas-red);
+  background: var(--atlas-red); color: #fbf8ef; font: 600 12px/1.3 var(--atlas-serif); cursor: pointer; text-align: center;
+}
+.atlas-shell .onboarding-card .ob-go:hover { filter: brightness(1.06); }
 .atlas-routes select {
   display: block; width: 100%; min-height: 34px; padding: 4px 8px;
   border: 1px solid #a5a999; border-radius: 0; background: #f5f1e7; color: var(--atlas-ink); font: 13px var(--atlas-sans); cursor: pointer;

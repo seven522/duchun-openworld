@@ -357,7 +357,21 @@
       state.stones -= cost;
     }
     g.enemyImprint = false;
-    return { ok: true, msg: `洗去前主残留意志！【${tpl.name}】现已完全臣服，可自由装配或融脉！` };
+    let autoNote = "";
+    const rDef = getRankDef(state.rank);
+    const loadNow = calcApertureLoad(state);
+    const addLoad = getGuLoadCost(state, g);
+    if (tpl && tpl.funcSlot) {
+      state.equippedFunc = state.equippedFunc || [];
+      if (state.equippedFunc.length < rDef.funcSlots && loadNow.used + addLoad <= loadNow.cap) {
+        state.equippedFunc.push(g.uid);
+        autoNote = "（已自动装入机能槽）";
+      }
+    } else if (tpl && (state.equippedGu || []).length < rDef.combatSlots && loadNow.used + addLoad <= loadNow.cap && canCommandGu(state, g).ok) {
+      state.equippedGu.push(g.uid);
+      autoNote = "（已自动装入战槽）";
+    }
+    return { ok: true, msg: `洗去前主残留意志！【${tpl.name}】现已完全臣服${autoNote}！` };
   }
 
   // ==================== 主角面板与生态诊断仪 ====================
@@ -978,10 +992,12 @@
         }
       }
 
-      // 每株活菌的供养消耗（高转赤字张力 + 节食/贪血词条 + 菌母减耗 30%）
+      // 每株活菌的供养消耗（高转赤字张力 + 节食/贪血词条 + 菌母减耗 30% + V3.6 后台自动供养！）
       const stewardPaths = getStewardedPaths(state);
       const stewardUids = new Set(Object.values(habs).map(x => x.stewardUid).filter(Boolean));
       const isFrost = (Math.floor((state.day - 1) / 5) % D.TIDES.length) === 3;
+      const autoFeedOn = state.autoFeed !== false;
+      let autoFedCount = 0;
       for (const g of state.guBag) {
         const tpl = D.MUSHROOMS[g.id];
         if (!tpl) continue;
@@ -995,17 +1011,26 @@
         if (isFrost) factor *= 1.20;
         const drain = Math.max(4, Math.round((tpl.hungerRate || 10) * factor));
         g.hunger = Math.max(0, g.hunger - drain);
+        if (autoFeedOn && (g.hunger < 62 || g.withered)) {
+          if (feedGu(state, g.uid).ok) {
+            autoFedCount++;
+            continue;
+          }
+        }
         if (g.hunger === 0) {
           g.withered = true;
           const backlash = Math.min(24, 4 + tpl.rank * 3);
           state.hp = Math.max(1, state.hp - backlash);
           state.corrosion = clamp((state.corrosion || 0) + Math.min(10, tpl.rank * 2), 0, 95);
-          events.push(`【${tpl.name}】饥饿休眠反噬！气血 -${backlash}，请尽快喂养、融脉或变卖！`);
+          events.push(`【缺粮反噬】${tpl.name} 饥饿休眠、气血 -${backlash}（缺少${D.ITEMS[tpl.feedItem]?.name || "口粮"}）！`);
         } else if (g.hunger < 45) {
           const nib = 3 + tpl.rank * 2;
           state.hp = Math.max(1, state.hp - nib);
-          events.push(`【${tpl.name}】饥饿(${g.hunger}%)啃噬气血 -${nib}。`);
+          events.push(`【缺粮预警】${tpl.name} 饱食 ${g.hunger}% 啃噬气血 -${nib}（请补【${D.ITEMS[tpl.feedItem]?.name || "口粮"}】）。`);
         }
+      }
+      if (autoFedCount > 0) {
+        events.push(`【后台供养】已自动扣粮喂饱 ${autoFedCount} 株病菌。`);
       }
     }
     return events;
@@ -1319,6 +1344,19 @@
     return { ok: true, msg: `渡过【${step.title}】！获赏 ${step.rewardText}！` };
   }
 
+  // V3.6 后台自动结算已达成的入道五劫赏赐，绝不烦前台手动领奖！
+  function autoClaimOnboarding(state) {
+    const ob = checkOnboarding(state);
+    const msgs = [];
+    for (const step of D.ONBOARDING_STEPS) {
+      if (ob.status[step.id] && !(state.onboardingClaimed && state.onboardingClaimed[step.id])) {
+        const res = claimOnboarding(state, step.id);
+        if (res.ok) msgs.push(res.msg);
+      }
+    }
+    return msgs;
+  }
+
   // ==================== V3.5 五卷主线引擎、人物后账与四结局判定 ====================
   function ensureStory(state) {
     if (!state.story || typeof state.story !== "object") {
@@ -1564,7 +1602,7 @@
     tickUpkeep, feedGu, feedAllHungry, doHardLabor, takeBloodDebt, repayBloodDebt,
     calcRefineChance, findRefineIngredients, removeGuByUid, refineGu,
     recordDiscovery, recordSignatureDiscovery, previewKillerMove, saveKillerMove, upgradeAptitude,
-    checkOnboarding, claimOnboarding, ensureStory, isChapterUnlocked, isStoryChoiceAvailable, getStoryProgress, resolveStoryChoice,
+    checkOnboarding, claimOnboarding, autoClaimOnboarding, ensureStory, isChapterUnlocked, isStoryChoiceAvailable, getStoryProgress, resolveStoryChoice,
     evaluateEnding, canRebirth, performSpringAutumnRebirth,
     getActiveSlot, setActiveSlot, saveSlot, loadSlot, listSlots
   };

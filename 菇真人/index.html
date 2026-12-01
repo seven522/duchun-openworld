@@ -22,9 +22,9 @@
     <canvas id="worldCanvas" aria-label="五域菌土舆图"></canvas>
     <header id="topHud" class="engraved" aria-label="菌修状态">
       <div class="hud-left">
-        <button id="heroThumb" class="hero-thumb" aria-label="查看菌窍养菌"><span class="thumb-glyph">菌</span></button>
+        <button id="heroThumb" class="hero-thumb" aria-label="打开菌窍修行"><span class="thumb-glyph">菌</span></button>
         <div class="hero-meta">
-          <div class="hero-title-row"><strong id="hudRank"></strong><span id="hudApt" class="pill pill-gold"></span><span id="hudRegion" class="region-name"></span><span id="hudHerbWarn" class="pill pill-blood hidden"></span></div>
+          <div class="hero-title-row"><strong id="hudRank"></strong><span id="hudApt" class="pill pill-gold"></span><span id="hudRegion" class="region-name"></span><span id="hudAlertPill" class="pill pill-blood hidden"></span></div>
           <div class="bars-row">
             <div class="mini-bar"><span>气血</span><div class="track"><div id="hudHpBar" class="fill fill-hp"></div></div><em id="hudHpText"></em></div>
             <div class="mini-bar"><span>菌蚀</span><div class="track redline"><div id="hudCorrBar" class="fill fill-corr"></div></div><em id="hudCorrText"></em></div>
@@ -34,27 +34,19 @@
       </div>
       <div class="hud-right">
         <div class="stat-chip"><span>元石</span><strong id="hudStones"></strong></div>
-        <div class="stat-chip"><span>负荷</span><strong id="hudLoad"></strong></div>
-        <div class="stat-chip"><span>显性菌相</span><strong id="hudMut"></strong></div>
-        <div class="stat-chip"><span>正魔声名</span><strong id="hudAlign"></strong></div>
         <div class="stat-chip"><span id="hudTide"></span><strong id="hudDay"></strong></div>
         <div class="hud-controls" aria-label="世界控制">
-          <button id="btnDiff" title="切换难度">常规</button><button id="btnSpeed0" title="暂停世界">停</button><button id="btnSpeed1" title="常速">1×</button><button id="btnSpeed2" title="二倍速">2×</button><button id="btnSound" title="切换声音">声</button><button id="btnSaves" title="三槽菌录">档</button>
+          <button id="btnSpeedCycle" title="点击轮切倍速 (1× / 2× / 停)">1×</button>
+          <button id="btnSystem" title="系统设置与三槽菌录">⚙ 菌录</button>
         </div>
       </div>
     </header>
-    <div id="leftHudStack">
-      <aside id="storyCard" class="floating-card story-card" aria-label="五卷主线卷轴"></aside>
-      <aside id="onboardingBox" class="floating-card"><details open><summary>入道五劫 <span id="obProgress" class="folio-count"></span></summary><div id="obContent" class="note-body"></div></details></aside>
-    </div>
-    <aside id="miniLogBox" class="floating-card"><details open><summary>江湖札记</summary><div class="note-body"><div id="miniLogList"></div><div class="note-tools"><button id="btnCenter" class="tiny-btn" title="回到主角位置 [C]">回身</button><button id="btnFastTravel" class="tiny-btn">五域遁行</button></div></div></details></aside>
+    <aside id="questBar" class="floating-card quest-bar" aria-label="当前要务"></aside>
+    <aside id="miniLogBox" class="floating-card"><details><summary>札记</summary><div class="note-body"><div id="miniLogList"></div><div class="note-tools"><button id="btnCenter" class="tiny-btn" title="回到主角位置 [C]">回身</button><button id="btnFastTravel" class="tiny-btn">五域遁行</button></div></div></details></aside>
     <nav id="bottomDock" aria-label="本草菌经">
-      <button class="dock-btn" data-tab="aperture"><svg aria-hidden="true"><use href="#ink-gu"/></svg><strong>菌窍养菌</strong></button>
-      <button class="dock-btn" data-tab="pathogens"><svg aria-hidden="true"><use href="#ink-vein"/></svg><strong>五脏融脉</strong></button>
-      <button class="dock-btn" data-tab="refine"><svg aria-hidden="true"><use href="#ink-ding"/></svg><strong>菌鼎炼菌</strong></button>
-      <button class="dock-btn" data-tab="killermove"><svg aria-hidden="true"><use href="#ink-array"/></svg><strong>杀招推演</strong></button>
-      <button class="dock-btn" data-tab="jianghu"><svg aria-hidden="true"><use href="#ink-knot"/></svg><strong>江湖恩怨</strong></button>
-      <button class="dock-btn" data-tab="codex"><svg aria-hidden="true"><use href="#ink-book"/></svg><strong>实验图鉴</strong></button>
+      <button class="dock-btn" data-tab="aperture"><svg aria-hidden="true"><use href="#ink-gu"/></svg><strong>菌窍</strong></button>
+      <button class="dock-btn" data-tab="jianghu"><svg aria-hidden="true"><use href="#ink-knot"/></svg><strong>江湖</strong></button>
+      <button class="dock-btn" data-tab="codex"><svg aria-hidden="true"><use href="#ink-book"/></svg><strong>图鉴</strong></button>
     </nav>
     <div id="toastStack" role="status" aria-live="polite"></div>
     <section id="mainModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">

@@ -89,8 +89,16 @@ button:disabled:not(.skill-btn) { opacity: .65; }
 .hud-controls { display: flex; gap: 3px; margin-left: 5px; }
 .hud-controls button { min-width: 26px; padding: 4px 5px; }
 .floating-card { position: fixed; z-index: 18; background: var(--fiber),linear-gradient(110deg,#20271eea,#1b211be0); box-shadow: 0 5px 20px #0005; border: 1px solid var(--border); border-left: 2px solid #99885e; }
-#leftHudStack { position: fixed; z-index: 18; left: 13px; top: var(--hud-bottom); display: flex; flex-direction: column; gap: 7px; max-width: min(274px,calc(100vw - 26px)); }
-#leftHudStack .floating-card { position: static; max-width: 100%; }
+#questBar { position: fixed; z-index: 18; left: 13px; top: var(--hud-bottom); width: min(296px,calc(100vw - 26px)); padding: 8px 11px; border-left: 3px solid #bfa065; transition: border-color .2s, box-shadow .2s; }
+#questBar.ready { border-color: #d7b777; border-left: 3px solid #e5bc63; box-shadow: 0 5px 20px #0006, inset 0 0 18px rgba(229, 188, 99, 0.14); }
+.quest-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.quest-info { min-width: 0; }
+.quest-kicker { display: block; font-size: 10.5px; color: var(--gold); letter-spacing: .08em; }
+.quest-title { display: block; font: 600 13px/1.35 var(--serif); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quest-fold { margin-top: 3px; }
+.floating-card .quest-fold summary { padding: 1px 0; font-size: 11px; color: var(--ink-dim); letter-spacing: .04em; }
+.floating-card .quest-fold summary::after { font-size: 11px; }
+.quest-fold p { margin-top: 4px; font-size: 11.5px; color: var(--ink-dim); line-height: 1.5; }
 #miniLogBox { right: 13px; bottom: var(--dock-space); max-width: min(294px,calc(100vw - 26px)); }
 .floating-card details[open] { width: 268px; max-width: 100%; }
 .floating-card summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 7px 12px; cursor: pointer; color: #d9c79e; font-size: 14px; letter-spacing: .12em; }
@@ -104,8 +112,8 @@ summary::-webkit-details-marker { display: none; }
 .note-tools { justify-content: flex-end; }
 #miniLogList { max-height: 83px; overflow: auto; }
 .log-line { color: var(--ink-dim); font-size: 12px; padding: 3px 0 3px 9px; border-left: 1px solid #78856a; }
-#bottomDock { position: fixed; z-index: 20; bottom: max(9px,env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(6,1fr); gap: 3px; padding: 4px 7px; max-width: calc(100vw - 14px); border-block: 2px double #867553; background: var(--fiber),linear-gradient(#393a2c,#1d211b); box-shadow: 0 6px 21px #0009; }
-.dock-btn { min-width: 0; width: clamp(54px,8.4vw,115px); padding: 5px 8px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid #80735866; border-radius: 1px; background: repeating-linear-gradient(89deg,transparent 0 3px,#bea46d08 4px 5px),linear-gradient(90deg,#25281e,#373a2d 50%,#292d22); }
+#bottomDock { position: fixed; z-index: 20; bottom: max(9px,env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; padding: 5px 9px; max-width: calc(100vw - 14px); border-block: 2px double #867553; background: var(--fiber),linear-gradient(#393a2c,#1d211b); box-shadow: 0 6px 21px #0009; }
+.dock-btn { min-width: 0; width: clamp(92px,13vw,138px); padding: 6px 12px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #80735866; border-radius: 1px; background: repeating-linear-gradient(89deg,transparent 0 3px,#bea46d08 4px 5px),linear-gradient(90deg,#25281e,#373a2d 50%,#292d22); }
 .dock-btn svg { width: 26px; height: 30px; flex: none; color: #bca77b; }
 .dock-btn strong { font-size: 14px; font-weight: 600; white-space: nowrap; }
 .dock-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: inset 0 -2px #b6a074,0 0 14px #a6b48b20; }
@@ -236,8 +244,8 @@ summary::-webkit-details-marker { display: none; }
 .battle-log-box { height: 48px; overflow: auto; font-size: 11px; line-height: 1.45; color: var(--ink-dim); border-top: 1px solid var(--border); padding-top: 3px; }
 .battle-controls { display: grid; gap: 6px; padding: 8px 16px; }
 .skill-row { display: grid; gap: 5px; }
-.gu-bank { grid-template-columns: repeat(5,minmax(0,1fr)); }
-.move-bank { grid-template-columns: repeat(3,minmax(0,1fr)) minmax(120px,1fr); }
+.gu-bank { grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); }
+.move-bank { grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); }
 .skill-btn { position: relative; min-width: 0; text-align: left; padding: 6px 8px; background: var(--fiber),#2b3327; border-left: 2px solid var(--accent,#958b69); }
 .skill-key { display: inline-grid; place-items: center; min-width: 16px; padding: 0 3px; margin-right: 4px; border: 1px solid #98845d7d; background: #141a14; }
 .skill-name { font: 600 13px var(--serif); }
@@ -299,7 +307,7 @@ summary::-webkit-details-marker { display: none; }
   .mini-bar { grid-template-columns: auto clamp(25px,5vw,48px) auto; }
   .hud-controls { margin-left: auto; }
   .floating-card details[open] { width: 220px; }
-  #leftHudStack { left: 7px; } #miniLogBox { right: 7px; }
+  #questBar { left: 7px; } #miniLogBox { right: 7px; }
   .origin-scroll { grid-template-columns: minmax(190px,.55fr) 1fr; }
   .origin-leaves { padding: 16px; }
   .origin-grid { gap: 8px; }
@@ -390,8 +398,15 @@ summary::-webkit-details-marker { display: none; }
 .preview-strip { margin: 4px 16px 0; padding: 5px 10px; font-size: 12px; color: #dcd2b8; background: rgba(16, 21, 16, 0.88); border: 1px solid rgba(197, 166, 114, 0.32); min-height: 28px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .skill-btn.rx-glow { border-color: #e5bc63 !important; box-shadow: inset 0 0 14px rgba(229, 188, 99, 0.24), 0 0 0 1px rgba(229, 188, 99, 0.55); }
 .skill-btn.locked-rank { opacity: .62; border-style: dashed; background: #1c191a; }
-.turn-bank { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 1.35fr; gap: 5px; margin-top: 4px; }
-.end-turn-btn { background: linear-gradient(135deg, #3c4d35, #253121) !important; border-color: #79b885 !important; color: #edf8ee !important; font: 700 14px var(--serif); letter-spacing: .08em; }
+.turn-bank { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px; margin-top: 4px; }
+.end-turn-btn { background: linear-gradient(135deg, #3c4d35, #253121) !important; border-color: #79b885 !important; color: #edf8ee !important; font: 700 13.5px var(--serif); letter-spacing: .06em; padding: 8px 12px; }
+.end-turn-btn.ready-pulse { border-color: #e5bc63 !important; box-shadow: 0 0 14px rgba(229, 188, 99, 0.35); background: linear-gradient(135deg, #544b2b, #312c1a) !important; color: #f8e8b8 !important; }
+.adv-fold { margin-top: 6px; border-top: 1px dashed var(--border); padding-top: 6px; }
+.adv-fold summary { cursor: pointer; font-size: 11.5px; color: var(--ink-dim); list-style: none; display: inline-flex; align-items: center; gap: 5px; }
+.adv-fold summary::-webkit-details-marker { display: none; }
+.adv-fold[open] summary { color: var(--gold); margin-bottom: 6px; }
+.adv-fold-body { display: flex; flex-wrap: wrap; gap: 6px; }
+.settings-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .end-turn-btn:hover:not(:disabled) { filter: brightness(1.14); }
 .draw-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
 .draw-card { position: relative; border: 1px solid var(--border-hi); padding: 14px; background: var(--paper); display: flex; flex-direction: column; gap: 8px; transition: transform .18s ease, box-shadow .18s ease; }
@@ -472,9 +487,9 @@ summary::-webkit-details-marker { display: none; }
     <canvas id="worldCanvas" aria-label="五域菌土舆图"></canvas>
     <header id="topHud" class="engraved" aria-label="菌修状态">
       <div class="hud-left">
-        <button id="heroThumb" class="hero-thumb" aria-label="查看菌窍养菌"><span class="thumb-glyph">菌</span></button>
+        <button id="heroThumb" class="hero-thumb" aria-label="打开菌窍修行"><span class="thumb-glyph">菌</span></button>
         <div class="hero-meta">
-          <div class="hero-title-row"><strong id="hudRank"></strong><span id="hudApt" class="pill pill-gold"></span><span id="hudRegion" class="region-name"></span><span id="hudHerbWarn" class="pill pill-blood hidden"></span></div>
+          <div class="hero-title-row"><strong id="hudRank"></strong><span id="hudApt" class="pill pill-gold"></span><span id="hudRegion" class="region-name"></span><span id="hudAlertPill" class="pill pill-blood hidden"></span></div>
           <div class="bars-row">
             <div class="mini-bar"><span>气血</span><div class="track"><div id="hudHpBar" class="fill fill-hp"></div></div><em id="hudHpText"></em></div>
             <div class="mini-bar"><span>菌蚀</span><div class="track redline"><div id="hudCorrBar" class="fill fill-corr"></div></div><em id="hudCorrText"></em></div>
@@ -484,27 +499,19 @@ summary::-webkit-details-marker { display: none; }
       </div>
       <div class="hud-right">
         <div class="stat-chip"><span>元石</span><strong id="hudStones"></strong></div>
-        <div class="stat-chip"><span>负荷</span><strong id="hudLoad"></strong></div>
-        <div class="stat-chip"><span>显性菌相</span><strong id="hudMut"></strong></div>
-        <div class="stat-chip"><span>正魔声名</span><strong id="hudAlign"></strong></div>
         <div class="stat-chip"><span id="hudTide"></span><strong id="hudDay"></strong></div>
         <div class="hud-controls" aria-label="世界控制">
-          <button id="btnDiff" title="切换难度">常规</button><button id="btnSpeed0" title="暂停世界">停</button><button id="btnSpeed1" title="常速">1×</button><button id="btnSpeed2" title="二倍速">2×</button><button id="btnSound" title="切换声音">声</button><button id="btnSaves" title="三槽菌录">档</button>
+          <button id="btnSpeedCycle" title="点击轮切倍速 (1× / 2× / 停)">1×</button>
+          <button id="btnSystem" title="系统设置与三槽菌录">⚙ 菌录</button>
         </div>
       </div>
     </header>
-    <div id="leftHudStack">
-      <aside id="storyCard" class="floating-card story-card" aria-label="五卷主线卷轴"></aside>
-      <aside id="onboardingBox" class="floating-card"><details open><summary>入道五劫 <span id="obProgress" class="folio-count"></span></summary><div id="obContent" class="note-body"></div></details></aside>
-    </div>
-    <aside id="miniLogBox" class="floating-card"><details open><summary>江湖札记</summary><div class="note-body"><div id="miniLogList"></div><div class="note-tools"><button id="btnCenter" class="tiny-btn" title="回到主角位置 [C]">回身</button><button id="btnFastTravel" class="tiny-btn">五域遁行</button></div></div></details></aside>
+    <aside id="questBar" class="floating-card quest-bar" aria-label="当前要务"></aside>
+    <aside id="miniLogBox" class="floating-card"><details><summary>札记</summary><div class="note-body"><div id="miniLogList"></div><div class="note-tools"><button id="btnCenter" class="tiny-btn" title="回到主角位置 [C]">回身</button><button id="btnFastTravel" class="tiny-btn">五域遁行</button></div></div></details></aside>
     <nav id="bottomDock" aria-label="本草菌经">
-      <button class="dock-btn" data-tab="aperture"><svg aria-hidden="true"><use href="#ink-gu"/></svg><strong>菌窍养菌</strong></button>
-      <button class="dock-btn" data-tab="pathogens"><svg aria-hidden="true"><use href="#ink-vein"/></svg><strong>五脏融脉</strong></button>
-      <button class="dock-btn" data-tab="refine"><svg aria-hidden="true"><use href="#ink-ding"/></svg><strong>菌鼎炼菌</strong></button>
-      <button class="dock-btn" data-tab="killermove"><svg aria-hidden="true"><use href="#ink-array"/></svg><strong>杀招推演</strong></button>
-      <button class="dock-btn" data-tab="jianghu"><svg aria-hidden="true"><use href="#ink-knot"/></svg><strong>江湖恩怨</strong></button>
-      <button class="dock-btn" data-tab="codex"><svg aria-hidden="true"><use href="#ink-book"/></svg><strong>实验图鉴</strong></button>
+      <button class="dock-btn" data-tab="aperture"><svg aria-hidden="true"><use href="#ink-gu"/></svg><strong>菌窍</strong></button>
+      <button class="dock-btn" data-tab="jianghu"><svg aria-hidden="true"><use href="#ink-knot"/></svg><strong>江湖</strong></button>
+      <button class="dock-btn" data-tab="codex"><svg aria-hidden="true"><use href="#ink-book"/></svg><strong>图鉴</strong></button>
     </nav>
     <div id="toastStack" role="status" aria-live="polite"></div>
     <section id="mainModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -3518,7 +3525,21 @@ summary::-webkit-details-marker { display: none; }
       state.stones -= cost;
     }
     g.enemyImprint = false;
-    return { ok: true, msg: `洗去前主残留意志！【${tpl.name}】现已完全臣服，可自由装配或融脉！` };
+    let autoNote = "";
+    const rDef = getRankDef(state.rank);
+    const loadNow = calcApertureLoad(state);
+    const addLoad = getGuLoadCost(state, g);
+    if (tpl && tpl.funcSlot) {
+      state.equippedFunc = state.equippedFunc || [];
+      if (state.equippedFunc.length < rDef.funcSlots && loadNow.used + addLoad <= loadNow.cap) {
+        state.equippedFunc.push(g.uid);
+        autoNote = "（已自动装入机能槽）";
+      }
+    } else if (tpl && (state.equippedGu || []).length < rDef.combatSlots && loadNow.used + addLoad <= loadNow.cap && canCommandGu(state, g).ok) {
+      state.equippedGu.push(g.uid);
+      autoNote = "（已自动装入战槽）";
+    }
+    return { ok: true, msg: `洗去前主残留意志！【${tpl.name}】现已完全臣服${autoNote}！` };
   }
 
   // ==================== 主角面板与生态诊断仪 ====================
@@ -4139,10 +4160,12 @@ summary::-webkit-details-marker { display: none; }
         }
       }
 
-      // 每株活菌的供养消耗（高转赤字张力 + 节食/贪血词条 + 菌母减耗 30%）
+      // 每株活菌的供养消耗（高转赤字张力 + 节食/贪血词条 + 菌母减耗 30% + V3.6 后台自动供养！）
       const stewardPaths = getStewardedPaths(state);
       const stewardUids = new Set(Object.values(habs).map(x => x.stewardUid).filter(Boolean));
       const isFrost = (Math.floor((state.day - 1) / 5) % D.TIDES.length) === 3;
+      const autoFeedOn = state.autoFeed !== false;
+      let autoFedCount = 0;
       for (const g of state.guBag) {
         const tpl = D.MUSHROOMS[g.id];
         if (!tpl) continue;
@@ -4156,17 +4179,26 @@ summary::-webkit-details-marker { display: none; }
         if (isFrost) factor *= 1.20;
         const drain = Math.max(4, Math.round((tpl.hungerRate || 10) * factor));
         g.hunger = Math.max(0, g.hunger - drain);
+        if (autoFeedOn && (g.hunger < 62 || g.withered)) {
+          if (feedGu(state, g.uid).ok) {
+            autoFedCount++;
+            continue;
+          }
+        }
         if (g.hunger === 0) {
           g.withered = true;
           const backlash = Math.min(24, 4 + tpl.rank * 3);
           state.hp = Math.max(1, state.hp - backlash);
           state.corrosion = clamp((state.corrosion || 0) + Math.min(10, tpl.rank * 2), 0, 95);
-          events.push(`【${tpl.name}】饥饿休眠反噬！气血 -${backlash}，请尽快喂养、融脉或变卖！`);
+          events.push(`【缺粮反噬】${tpl.name} 饥饿休眠、气血 -${backlash}（缺少${D.ITEMS[tpl.feedItem]?.name || "口粮"}）！`);
         } else if (g.hunger < 45) {
           const nib = 3 + tpl.rank * 2;
           state.hp = Math.max(1, state.hp - nib);
-          events.push(`【${tpl.name}】饥饿(${g.hunger}%)啃噬气血 -${nib}。`);
+          events.push(`【缺粮预警】${tpl.name} 饱食 ${g.hunger}% 啃噬气血 -${nib}（请补【${D.ITEMS[tpl.feedItem]?.name || "口粮"}】）。`);
         }
+      }
+      if (autoFedCount > 0) {
+        events.push(`【后台供养】已自动扣粮喂饱 ${autoFedCount} 株病菌。`);
       }
     }
     return events;
@@ -4480,6 +4512,19 @@ summary::-webkit-details-marker { display: none; }
     return { ok: true, msg: `渡过【${step.title}】！获赏 ${step.rewardText}！` };
   }
 
+  // V3.6 后台自动结算已达成的入道五劫赏赐，绝不烦前台手动领奖！
+  function autoClaimOnboarding(state) {
+    const ob = checkOnboarding(state);
+    const msgs = [];
+    for (const step of D.ONBOARDING_STEPS) {
+      if (ob.status[step.id] && !(state.onboardingClaimed && state.onboardingClaimed[step.id])) {
+        const res = claimOnboarding(state, step.id);
+        if (res.ok) msgs.push(res.msg);
+      }
+    }
+    return msgs;
+  }
+
   // ==================== V3.5 五卷主线引擎、人物后账与四结局判定 ====================
   function ensureStory(state) {
     if (!state.story || typeof state.story !== "object") {
@@ -4725,7 +4770,7 @@ summary::-webkit-details-marker { display: none; }
     tickUpkeep, feedGu, feedAllHungry, doHardLabor, takeBloodDebt, repayBloodDebt,
     calcRefineChance, findRefineIngredients, removeGuByUid, refineGu,
     recordDiscovery, recordSignatureDiscovery, previewKillerMove, saveKillerMove, upgradeAptitude,
-    checkOnboarding, claimOnboarding, ensureStory, isChapterUnlocked, isStoryChoiceAvailable, getStoryProgress, resolveStoryChoice,
+    checkOnboarding, claimOnboarding, autoClaimOnboarding, ensureStory, isChapterUnlocked, isStoryChoiceAvailable, getStoryProgress, resolveStoryChoice,
     evaluateEnding, canRebirth, performSpringAutumnRebirth,
     getActiveSlot, setActiveSlot, saveSlot, loadSlot, listSlots
   };
@@ -6471,6 +6516,7 @@ summary::-webkit-details-marker { display: none; }
       difficulty: "normal",
       autoBattle: false,
       fastBattle: false,
+      autoFeed: true,
       day: 1,
       shichenIdx: 3,
       timeAccum: 0,
@@ -7612,6 +7658,7 @@ summary::-webkit-details-marker { display: none; }
     S.ensureHabitats(st);
     S.ensureOrgans(st);
     S.ensureStory(st);
+    if (st.autoFeed === undefined) st.autoFeed = true;
     st.equippedFunc = st.equippedFunc || [];
     st.discoveredReactions = st.discoveredReactions || [];
     st.discoveredSignatures = st.discoveredSignatures || [];
@@ -7679,11 +7726,11 @@ summary::-webkit-details-marker { display: none; }
     setTimeout(() => node.remove(), 3600);
   }
   function syncSpeedButtons() {
-    [0, 1, 2].forEach(v => {
-      const btn = el('btnSpeed' + v);
-      btn.classList.toggle('active', state.speed === v);
-      btn.setAttribute('aria-pressed', String(state.speed === v));
-    });
+    const btn = el('btnSpeedCycle');
+    if (!btn) return;
+    btn.textContent = state.speed === 0 ? '停' : `${state.speed}×`;
+    btn.classList.toggle('active', state.speed === 2);
+    btn.classList.toggle('danger', state.speed === 0);
   }
   function persist(slot = S.getActiveSlot()) {
     if (chosenOrigin) S.saveSlot(speedBeforeModal === null ? state : { ...state, speed: speedBeforeModal }, slot);
@@ -7736,6 +7783,14 @@ summary::-webkit-details-marker { display: none; }
   function riskName(value) { return value >= 75 ? '临界畸变' : value >= 40 ? '菌脉沸腾' : '清醒控菌'; }
 
   function refreshHud() {
+    // 后台自动结算已达成的入道五劫赏赐，不烦前台点领奖！
+    const autoClaims = S.autoClaimOnboarding(state);
+    if (autoClaims.length) {
+      autoClaims.forEach(m => { toast(`✦ ${m}`); W.addChronicle(state, m); });
+      A.win?.();
+      persist();
+    }
+
     const stats = S.calcPlayerStats(state);
     const rank = S.getRankDef(state.rank);
     const corr = state.corrosion || 0;
@@ -7745,11 +7800,18 @@ summary::-webkit-details-marker { display: none; }
     el('hudApt').textContent = S.getAptitudeDef(state.aptitude).short;
     el('hudRegion').textContent = S.getRegionAt(state.player.x, state.player.y).short;
 
+    // 仅在真正有风险时才亮出 1 枚紧凑警示徽章，平时保持顶栏彻底安静！
     const expiring = S.countExpiringHerbs(state);
-    const warnEl = el('hudHerbWarn');
-    if (warnEl) {
-      warnEl.classList.toggle('hidden', expiring <= 0);
-      if (expiring > 0) warnEl.textContent = `⚠ ${expiring}株稀菇明日枯败`;
+    const starving = (state.guBag || []).filter(g => g.withered || g.hunger < 45).length;
+    const alertEl = el('hudAlertPill');
+    if (alertEl) {
+      let alertTxt = '';
+      if (starving > 0) alertTxt = `⚠ ${starving}株病菌缺粮`;
+      else if (expiring > 0) alertTxt = `⚠ ${expiring}株稀菇明日枯败`;
+      else if (stats.load.overload > 0) alertTxt = `⚠ 菌窍超载 +${stats.load.overload}`;
+      else if (stats.visibleMutation >= 55) alertTxt = `⚠ 显性菌相过重`;
+      alertEl.classList.toggle('hidden', !alertTxt);
+      if (alertTxt) alertEl.textContent = alertTxt;
     }
 
     setBar('hudHpBar', state.hp / stats.maxHp * 100);
@@ -7761,19 +7823,9 @@ summary::-webkit-details-marker { display: none; }
     el('topHud').dataset.risk = riskLevel(corr);
     el('hudExpText').textContent = state.rank >= 6 ? '仙境圆满' : `${wall}%/${cap}%`;
     el('hudStones').textContent = state.stones;
-    if (el('hudLoad')) {
-      el('hudLoad').textContent = `${stats.load.used}/${stats.load.cap}`;
-      el('hudLoad').style.color = stats.load.overload > 0 ? 'var(--blood)' : 'var(--rot)';
-    }
-    el('hudMut').textContent = `${stats.visibleMutation}${stats.hasVeil ? ' · 伪肤' : ''}`;
-    el('hudMut').style.color = stats.visibleMutation >= 45 ? 'var(--blood)' : 'var(--rot)';
-    el('hudAlign').textContent = state.infamy >= 45 ? `魔道 ${state.infamy}` : state.rep >= 25 ? `正道 ${state.rep}` : '散修';
-    el('hudAlign').style.color = state.infamy >= 45 ? 'var(--blood)' : state.rep >= 25 ? 'var(--rot)' : 'var(--gold)';
     el('hudTide').textContent = W.getTide(state).name;
     el('hudDay').textContent = `第${state.day}日 ${D.SHICHEN[state.shichenIdx] || '卯时'}`;
-    el('btnDiff').textContent = state.difficulty === 'hard' ? '噩梦' : '常规';
-    el('btnDiff').classList.toggle('danger', state.difficulty === 'hard');
-    el('btnSound').textContent = A.isEnabled() ? '声' : '静';
+    syncSpeedButtons();
 
     const thumb = el('heroThumb');
     const key = heroKey(stats);
@@ -7783,8 +7835,7 @@ summary::-webkit-details-marker { display: none; }
       thumb.innerHTML = `<span class='thumb-glyph'>菌</span><img data-art='${key}' alt=''/>`;
       hydrateArt(thumb);
     }
-    renderStoryCard();
-    renderOnboarding();
+    renderQuestBar();
     replaceNote('miniLogList', (state.chronicle || []).slice(0, 6).map(l => `<div class='log-line'>${esc(l)}</div>`).join(''));
   }
 
@@ -7792,40 +7843,48 @@ summary::-webkit-details-marker { display: none; }
   function replaceNote(id, html) {
     if (noteCache.get(id) !== html) { el(id).innerHTML = html; noteCache.set(id, html); }
   }
-  function renderStoryCard() {
-    const card = el('storyCard');
-    if (!card) return;
+  function renderQuestBar() {
+    const bar = el('questBar');
+    if (!bar) return;
     const prog = S.getStoryProgress(state);
-    card.classList.toggle('ready', Boolean(prog.nextAvailable));
-    let html;
+    const ob = S.checkOnboarding(state);
+    let ready = false;
+    let kicker = '';
+    let title = '';
+    let detail = '';
+    let btnHtml = '';
+
     if (prog.nextAvailable) {
+      ready = true;
       const ch = prog.nextAvailable;
       const vol = D.STORY_VOLUMES.find(v => v.id === ch.volId);
-      html = `<div class='story-card-head'><strong>✦ 五卷主线 · ${esc(vol?.title.split(' · ')[0] || '启卷')}</strong><span class='folio-count'>${prog.completedCount}/${prog.total}</span></div>
-        <div class='story-card-title'>${esc(ch.title)}</div>
-        <div class='ob-foot'><span class='ob-rew'>新幕已启 · 含算计后账</span><div class='cluster'>${action('启卷', 'open-story-ch', ch.id, 'gold tiny-btn')}${action('五卷', 'open-story-list', 1, 'tiny-btn')}</div></div>`;
+      kicker = `✦ 主线新幕 · ${vol?.title.split(' · ')[0] || '启卷'} (${prog.completedCount}/${prog.total})`;
+      title = ch.title;
+      detail = '点击「启卷」观看古籍双立绘演出并落子算计，抉择将影响后卷人物后账。';
+      btnHtml = action('启卷', 'open-story-ch', ch.id, 'gold tiny-btn');
+    } else if (!ob.allDone && ob.nextStep) {
+      const step = ob.nextStep;
+      kicker = `眼前要务 · 达成自动发赏 (${Object.keys(state.onboardingClaimed || {}).length}/5)`;
+      title = step.title;
+      detail = `${step.goal}（赏：${step.rewardText}）`;
+      btnHtml = action('前往', 'guide-ob', step.id, 'primary tiny-btn');
     } else if (prog.nextLocked) {
-      const ch = prog.nextLocked;
-      html = `<div class='story-card-head'><strong>五卷主线</strong><span class='folio-count'>${prog.completedCount}/${prog.total}</span></div>
-        <div class='story-card-title'>待启 · ${esc(ch.title)}</div>
-        <div class='story-card-sub'>${esc(ch.unlockDesc)}</div>
-        <div class='ob-foot'><span class='folio-count'>${prog.heavenCutCount ? `✦ 斩丝 ${prog.heavenCutCount}` : '本草异志 · 病祖五篇'}</span>${action('阅五卷', 'open-story-list', 1, 'tiny-btn')}</div>`;
+      kicker = `五卷主线 (${prog.completedCount}/${prog.total})`;
+      title = `待启 · ${prog.nextLocked.title}`;
+      detail = `解锁条件：${prog.nextLocked.unlockDesc}`;
+      btnHtml = action('五卷', 'open-story-list', 1, 'tiny-btn');
     } else {
-      html = `<div class='story-card-head'><strong>✦ 五卷主线圆满</strong><span class='folio-count'>${prog.total}/${prog.total}</span></div>
-        <div class='ob-foot'><span class='ob-rew'>斩天丝线 ${prog.heavenCutCount} 缕</span>${action('回顾全卷', 'open-story-list', 1, 'gold tiny-btn')}</div>`;
+      ready = true;
+      kicker = `✦ 五卷主线圆满`;
+      title = '自由游历五域 · 谋夺仙菌';
+      detail = '可回顾全卷或借春秋蜕菌逆流二周目斩断天意丝线。';
+      btnHtml = action('阅卷', 'open-story-list', 1, 'gold tiny-btn');
     }
-    replaceNote('storyCard', html);
-  }
-  function renderOnboarding() {
-    const ob = S.checkOnboarding(state);
-    el('obProgress').textContent = `${ob.allDone ? 5 : Object.keys(state.onboardingClaimed || {}).length} / 5`;
-    if (ob.allDone) {
-      replaceNote('obContent', '<strong>五劫圆满</strong><p class="card-desc">继续自研野路子体系、攻克四阶机制死窟、谋夺六转唯一仙菌！</p>');
-      return;
-    }
-    const step = ob.nextStep;
-    const ready = ob.status[step.id];
-    replaceNote('obContent', `<strong>${esc(step.title)}</strong><p class='card-desc'>${esc(step.goal)}</p><div class='ob-foot'><span class='ob-rew'>赏 · ${esc(step.rewardText)}</span>${action(ready ? '领赏' : '前往', ready ? 'claim-ob' : 'guide-ob', step.id, ready ? 'primary' : 'tiny-btn')}</div>`);
+
+    bar.classList.toggle('ready', ready);
+    const html = `<div class='quest-row'><div class='quest-info'><span class='quest-kicker'>${esc(kicker)}</span><strong class='quest-title'>${esc(title)}</strong></div>${btnHtml}</div>
+      <details class='quest-fold'><summary>简述</summary><p>${esc(detail)}</p></details>`;
+    replaceNote('questBar', html);
   }
 
   function openOriginModal() {
@@ -7857,19 +7916,20 @@ summary::-webkit-details-marker { display: none; }
     const classes = [slot >= 0 && 'equipped', t.mutated && 'mutated', hungry && 'hungry', g.withered && 'withered', t.rank >= 6 && 'immortal'].filter(Boolean).join(' ');
     const hunger = g.withered ? '休眠 · 双倍口粮' : `${hungry ? '饥饿' : '饱食'} ${Math.round(g.hunger)}%`;
     const slotLabel = slot < 0 ? '' : isFunc ? pill(`机能槽 #${slot + 1}`, 'gold') : pill(`${shortcuts[slot]} · 战槽`, 'gold');
+    const showManualFeed = state.autoFeed === false || g.withered || hungry;
     return `<article class='item-card ${classes}' style='--accent:${rar.color}'>
       <div class='specimen-head'>${renderArtBox(t.artKey, t.name.slice(0, 2))}<div><div class='rank-line' style='color:${rar.color}'>${rankText(t.rank)} · ${rar.name}${g.isVital ? ' · 本命' : ''}${t.isKeystone ? ' · 规则核' : ''}</div><h4 class='card-title'>${esc(t.name)}</h4><div class='cluster'>${pathPill(t.path)}${pill(`负荷 ${loadCost}`, 'bone')}${afx ? pill(`✦${afx.name}`, 'gold') : ''}</div></div></div>
       <div class='cluster'>${pill(hunger, hungry || g.withered ? 'blood' : 'rot')}${slotLabel}${g.enemyImprint ? pill('未洗印敌菌', 'blood') : ''}${!cmd.ok && !g.enemyImprint && !g.withered ? pill('真元锁死', 'blood') : ''}${g.sealedByTime && t.rank > state.rank ? pill('光阴封印', 'gold') : ''}</div>
       <p class='card-desc'>${esc(t.desc)}${afx ? `<br/><strong style='color:var(--gold)'>基因【${esc(afx.name)}】</strong>：${esc(afx.desc)}` : ''}</p>
-      <p class='card-lore'>${isFunc ? '被动机能/提纯 · 装入机能槽生效' : `耗元 ${t.essenceCost} · 菌蚀 ${t.corrAdd >= 0 ? '+' : ''}${t.corrAdd}`}<br/>口粮 ${food.name} · 余 ${state.items[t.feedItem] || 0}</p>
+      <p class='card-lore'>${isFunc ? '被动机能/提纯 · 装入机能槽生效' : `耗元 ${t.essenceCost} · 菌蚀 ${t.corrAdd >= 0 ? '+' : ''}${t.corrAdd}`}<br/>口粮 ${food.name} · 余 ${state.items[t.feedItem] || 0}${state.autoFeed !== false ? '（后台自动供养）' : ''}</p>
       <div class='card-actions'>
-        ${g.enemyImprint ? action(`元石洗印(${18 * t.rank})`, 'cleanse-gu', `${g.uid}:stone`, 'gold') + action('稳菌散洗印', 'cleanse-gu', `${g.uid}:calm`, 'primary', !(state.items.calm_powder > 0)) : action(slot >= 0 ? (isFunc ? '卸下机能' : '卸下战槽') : (isFunc ? '装入机能槽' : '装配出战'), isFunc ? 'toggle-func' : 'toggle-eq', g.uid, slot >= 0 ? 'primary' : '')}
-        ${action('供养', 'feed-gu', g.uid)}
+        ${g.enemyImprint ? action(`元石洗印(${18 * t.rank})`, 'cleanse-gu', `${g.uid}:stone`, 'gold') + action('稳菌散洗印', 'cleanse-gu', `${g.uid}:calm`, 'primary', !(state.items.calm_powder > 0)) : action(slot >= 0 ? (isFunc ? '卸下' : '卸下') : (isFunc ? '装入机能' : '出战'), isFunc ? 'toggle-func' : 'toggle-eq', g.uid, slot >= 0 ? 'primary' : '')}
+        ${showManualFeed ? action(g.withered ? '双粮救活' : '供养', 'feed-gu', g.uid, g.withered ? 'danger' : '') : ''}
         ${t.id === 'blood_skull_cap' ? action('吞噬洗窍', 'blood-skull', g.uid, 'gold') : ''}
       </div></article>`;
   }
 
-  // ==================== 菌窍养菌 5 大分页（战槽机能 / 稀菇抽菌翻牌台 / 窍壁冲窍 / 福地 / 腐木桩演武） ====================
+  // ==================== 统一菌窍修行中心（渐进式显露：一转精简 4 页，二转起自然开放融脉/杀招/福地！） ====================
   function openApertureModal(tab = 'strains') {
     if (typeof tab !== 'string') tab = 'strains';
     const stats = S.calcPlayerStats(state);
@@ -7880,45 +7940,50 @@ summary::-webkit-details-marker { display: none; }
     const reb = S.canRebirth(state);
     const herbGroups = S.getHerbGroups(state);
     const totalHerbs = herbGroups.reduce((s, g) => s + g.total, 0);
-    const hungryCount = state.guBag.filter(g => g.hunger < 80 || g.withered).length;
+    const starvingCount = state.guBag.filter(g => g.hunger < 50 || g.withered).length;
     const lifePill = (state.rebirthCount || 0) > 0 ? pill(`第${state.rebirthCount + 1}世 · 先知`, 'gold') : '';
+    const alignText = state.infamy >= 45 ? `魔道 ${state.infamy}` : state.rep >= 25 ? `正道 ${state.rep}` : '散修';
 
     const front = `<section class='aperture-front'>${renderArtBox(heroKey(stats), '菌修', 'lg')}<div>
-      <div class='rank-line'>孢海内视 · 稀菇抽菌 · 负荷承载 · 温窍破转</div>
-      <h3>${esc(rankDef.name)} · ${S.getWallStage(wall)} (${wall}%/${wallCap}%)</h3>
-      <div class='cluster'>${pill(S.getAptitudeDef(state.aptitude).name, 'gold')}${lifePill}${pill(`负荷 ${stats.load.used}/${stats.load.cap}${stats.load.overload ? ` (+${stats.load.overload}超载)` : ''}`, stats.load.overload ? 'blood' : 'bone')}${pill(`菌相 ${stats.rawMutation} · 显性 ${stats.visibleMutation}`, 'illusion')}</div>
-      <p class='card-desc'>基础攻 ${stats.atk} · 气血 ${Math.round(state.hp)}/${stats.maxHp} · 真元 ${stats.maxEssence}（每回合 +${stats.turnRegen}） · 菌蚀 ${Math.round(state.corrosion)}%</p>
-      <div class='cluster'>${action(`一键供养 (${hungryCount})`, 'act', 'feed_all', 'primary')}${action('前往稀菇抽菌', 'ap-tab', 'draw', 'gold')}${action('温窍/冲窍', 'ap-tab', 'wall')}${reb.ok ? action('✦ 春秋逆命重生', 'act', 'open_rebirth', 'gold') : ''}</div>
+      <div class='rank-line'>${esc(rankDef.name)} · ${S.getWallStage(wall)} (${wall}%/${wallCap}%)</div>
+      <div class='cluster' style='margin:6px 0;'>${pill(S.getAptitudeDef(state.aptitude).name, 'gold')}${lifePill}${pill(`负荷 ${stats.load.used}/${stats.load.cap}`, stats.load.overload ? 'blood' : 'bone')}${pill(`菌相 ${stats.visibleMutation}${stats.hasVeil ? '(伪肤)' : ''}`, stats.visibleMutation >= 45 ? 'blood' : 'illusion')}${pill(alignText, state.infamy >= 45 ? 'blood' : 'rot')}</div>
+      <p class='card-desc'>基础攻 ${stats.atk} · 气血 ${Math.round(state.hp)}/${stats.maxHp} · 真元 ${stats.maxEssence} (+${stats.turnRegen}/回合) · 菌蚀 ${Math.round(state.corrosion)}%</p>
+      <div class='cluster'>${starvingCount > 0 || state.autoFeed === false ? action(`补粮供养 (${starvingCount})`, 'act', 'feed_all', starvingCount ? 'danger' : 'primary') : pill('✓ 后台自动供养运行中', 'rot')}${reb.ok ? action('✦ 春秋逆命重生', 'act', 'open_rebirth', 'gold') : ''}</div>
     </div></section>`;
 
-    const subTabs = `<div class='tabs-row'>${[
-      ['strains', `战槽与机能 (${state.equippedGu.length}/${rankDef.combatSlots} · ${(state.equippedFunc || []).length}/${rankDef.funcSlots})`],
-      ['draw', `✦ 稀菇抽菌台 (${totalHerbs})`],
-      ['wall', `窍壁破转 (${wall}%/${wallCap}%)`],
-      ['habitat', '菌窍福地 · 保鲜生态'],
-      ['dummy', '腐木桩演武（零耗）']
-    ].map(([id, label]) => action(label, 'ap-tab', id, `tab-pill ${tab === id ? 'active' : ''}`)).join('')}</div>`;
+    const tabDefs = [
+      ['strains', `菌窍 (${state.equippedGu.length}/${rankDef.combatSlots})`],
+      ['draw', `✦ 稀菇抽菌${totalHerbs ? ` (${totalHerbs})` : ''}`],
+      ['wall', `冲窍破转 (${wall}%)`],
+      ['refine', '菌鼎炼菌']
+    ];
+    if (state.rank >= 2) {
+      tabDefs.push(
+        ['organs', `五脏融脉 (${S.getOrganCount(state)}/${rankDef.organSlots})`],
+        ['killermove', '杀招推演'],
+        ['habitat', '福地与演武']
+      );
+    }
+    const subTabs = `<div class='tabs-row'>${tabDefs.map(([id, label]) => action(label, 'ap-tab', id, `tab-pill ${tab === id ? 'active' : ''}`)).join('')}</div>`;
 
     let content = '';
     if (tab === 'strains') {
       const diagHtml = `<div class='diag-bar'>
-        <div><span>菌窍负荷诊断</span><strong>${diag.load.used} / ${diag.load.cap} ${diag.load.overload ? `(⚠超载+${diag.load.overload})` : '(稳固)'}</strong></div>
-        <div><span>预估每回合净真元流</span><strong style='color:${diag.netEssence >= 0 ? 'var(--rot)' : 'var(--blood)'}'>${diag.netEssence >= 0 ? '+' : ''}${diag.netEssence} / 回合</strong></div>
-        <div><span>预估菌蚀涨速</span><strong>+${diag.estCorrPerTurn} / 回合</strong></div>
-        <div><span>构筑流派 / 实验录</span><strong>${diag.distinctPaths} 流派${diag.purePath ? ' (专精+10%)' : ''} · 已悟 ${diag.discoveredCount}/${diag.totalReactions}</strong></div>
-        <div><span>生效规则改写核</span><strong style='color:#ff9494'>${diag.keystones.length ? diag.keystones.length + ' 枚生效' : '暂无'}</strong></div>
+        <div><span>菌窍负荷</span><strong>${diag.load.used} / ${diag.load.cap} ${diag.load.overload ? `(⚠超载+${diag.load.overload})` : '(稳固)'}</strong></div>
+        <div><span>每回合净真元</span><strong style='color:${diag.netEssence >= 0 ? 'var(--rot)' : 'var(--blood)'}'>${diag.netEssence >= 0 ? '+' : ''}${diag.netEssence} / 回合</strong></div>
+        <div><span>流派 / 实验录</span><strong>${diag.distinctPaths} 流派 · 已悟 ${diag.discoveredCount}/${diag.totalReactions}</strong></div>
+        <div style='align-items:flex-end;justify-content:center;'>${action('零耗演武试招', 'start-dummy', 'dummy_heal', 'tiny-btn')}</div>
       </div>`;
-      const medicines = [['clear_herb', '清心草·降蚀18'], ['calm_powder', '稳菌散·降蚀30'], ['jade_box', '阴寒玉匣·全稀菇保鲜+3日'], ['spirit_marrow', '灵髓露·磨窍+16%'], ['mother_ichor', '太古母菌液·洗窍']];
-      const meds = `<div class='section-bar medicines'><strong>丹散与工具</strong><div class='cluster'>${medicines.map(([id, label]) => action(`${label} (${state.items[id] || 0})`, 'use-item', id, id === 'mother_ichor' || id === 'jade_box' ? 'gold' : '', !state.items[id])).join('')}</div></div>`;
+      const medicines = [['clear_herb', '清心草(-18蚀)'], ['calm_powder', '稳菌散(-30蚀)'], ['jade_box', '阴寒玉匣(全菇+3日)'], ['spirit_marrow', '灵髓露(+16%窍)'], ['mother_ichor', '母菌液(洗窍)']].filter(([id]) => (state.items[id] || 0) > 0);
+      const meds = medicines.length ? `<div class='section-bar medicines'><strong>常用丹散</strong><div class='cluster'>${medicines.map(([id, label]) => action(`${label} ×${state.items[id]}`, 'use-item', id, id === 'mother_ichor' || id === 'jade_box' ? 'gold' : '')).join('')}</div></div>` : '';
       const funcBag = state.guBag.filter(g => D.MUSHROOMS[g.id]?.funcSlot);
       const combatBag = state.guBag.filter(g => !D.MUSHROOMS[g.id]?.funcSlot);
       const items = Object.entries(state.items).filter(([, q]) => q > 0).map(([id, q]) => `<span class='pill' title='${esc(D.ITEMS[id]?.desc || '')}'>${esc(D.ITEMS[id]?.name || id)} ×${q}</span>`).join('');
       content = `${diagHtml}${meds}
-        ${heading(`出战病菌（战槽 ${state.equippedGu.length}/${rankDef.combatSlots} · 越≥2转锁死）`, `${combatBag.length} 株`)}
+        ${heading(`出战病菌（战槽 ${state.equippedGu.length}/${rankDef.combatSlots}）`, `${combatBag.length} 株`)}
         <div class='grid-3'>${combatBag.map(specimenCard).join('')}</div>
-        ${heading(`机能与真元提纯奇菌（机能槽 ${(state.equippedFunc || []).length}/${rankDef.funcSlots} · 飞行/防毒/防火/潜水/酒糟提纯）`, `${funcBag.length} 株`)}
-        <div class='grid-3'>${funcBag.length ? funcBag.map(specimenCard).join('') : `<div class='section-bar'>暂无功能/提纯病菌，快去【稀菇抽菌台】或坊市获取！</div>`}</div>
-        ${heading('行囊口粮、舍利与触媒')}<div class='cluster'>${items || '空置'}</div>`;
+        ${funcBag.length ? `${heading(`机能与提纯奇菌（机能槽 ${(state.equippedFunc || []).length}/${rankDef.funcSlots}）`, `${funcBag.length} 株`)}<div class='grid-3'>${funcBag.map(specimenCard).join('')}</div>` : ''}
+        <details class='adv-fold' style='margin-top:14px;'><summary>查看行囊口粮、舍利与触媒 (${Object.values(state.items).filter(v => v > 0).length} 项)</summary><div class='cluster' style='margin-top:8px;'>${items || '空置'}</div></details>`;
     } else if (tab === 'draw') {
       let drawStageHtml = '';
       if (activeDrawSession) {
@@ -7928,168 +7993,164 @@ summary::-webkit-details-marker { display: none; }
           const rar = D.GU_RARITIES[c.rarity] || D.GU_RARITIES.common;
           const afx = c.affixId ? D.GU_AFFIXES[c.affixId] : null;
           if (!c.revealed) {
-            return `<div class='draw-card unrevealed' data-flip-card='${c.idx}'><div class='wax-seal'>菌</div><strong>未知跃动菌影 #${c.idx + 1}</strong><span class='card-lore'>点击撕开封蜡，揭晓品阶与变异词条</span></div>`;
+            return `<div class='draw-card unrevealed' data-flip-card='${c.idx}'><div class='wax-seal'>菌</div><strong>未知菌影 #${c.idx + 1}</strong><span class='card-lore'>点击撕开封蜡</span></div>`;
           }
           const canGrabFree = ds.freeRemaining > 0 && !c.claimed && ds.ambushCleared;
           const canGrabCage = ds.freeRemaining <= 0 && !c.claimed && ds.ambushCleared && (state.items.wild_cage || 0) > 0;
           return `<article class='draw-card rarity-${c.rarity}'>
-            <div class='specimen-head'>${renderArtBox(t.artKey, t.name.slice(0, 2))}<div><span class='rank-line' style='color:${rar.color}'>✦ ${rar.name} · ${rankText(t.rank)}</span><h4 class='card-title'>${esc(t.name)}</h4><div class='cluster'>${pathPill(t.path)}${pill(t.role)}${afx ? pill(`基因·${afx.name}`, 'gold') : ''}</div></div></div>
+            <div class='specimen-head'>${renderArtBox(t.artKey, t.name.slice(0, 2))}<div><span class='rank-line' style='color:${rar.color}'>✦ ${rar.name} · ${rankText(t.rank)}</span><h4 class='card-title'>${esc(t.name)}</h4><div class='cluster'>${pathPill(t.path)}${afx ? pill(`基因·${afx.name}`, 'gold') : ''}</div></div></div>
             <p class='card-desc'>${esc(t.desc)}${afx ? `<br/><strong style='color:var(--gold)'>${esc(afx.name)}：</strong>${esc(afx.desc)}` : ''}</p>
-            <div class='card-actions'>${c.claimed ? '<button disabled>✓ 已收入菌窍</button>' : canGrabFree ? action('收入菌窍（免费）', 'claim-draw', `${c.idx}:0`, 'primary') : canGrabCage ? action(`竹筒强抢（-1竹筒 +15蚀 · 余${state.items.wild_cage}）`, 'claim-draw', `${c.idx}:1`, 'gold') : '<button disabled>已用尽捕菌次数</button>'}</div>
+            <div class='card-actions'>${c.claimed ? '<button disabled>✓ 已入窍</button>' : canGrabFree ? action('收入菌窍', 'claim-draw', `${c.idx}:0`, 'primary') : canGrabCage ? action(`竹筒强抢 (余${state.items.wild_cage})`, 'claim-draw', `${c.idx}:1`, 'gold') : '<button disabled>已选定</button>'}</div>
           </article>`;
         }).join('');
-        const ambushBanner = !ds.ambushCleared ? `<div class='section-bar'><strong style='color:var(--blood)'>⚠ 禁忌腐引惊动【${esc(ds.ambushEnemy.name)}】截胡！击退它才能捕走这 3 团神菌！</strong>${action('迎战截胡者', 'fight-ambush', 1, 'danger')}</div>` : '';
-        drawStageHtml = `<div class='section-bar'><div><strong>正在散香开盒 · 【${esc(ds.herbName)}】${ds.isAncient ? '（千年老菇·保底极品！）' : ''}</strong><p class='card-desc'>点击暗墨封蜡逐张翻牌，免费捕走 1 株（或耗 1 收菌竹筒强抢第 2 株）。</p></div>${action('收起抽菌台', 'close-draw', 1)}</div>${ambushBanner}<div class='draw-stage'>${cardsHtml}</div>`;
+        const ambushBanner = !ds.ambushCleared ? `<div class='section-bar'><strong style='color:var(--blood)'>⚠ 禁忌腐引惊动【${esc(ds.ambushEnemy.name)}】截胡！击退后方可捕菌！</strong>${action('迎战截胡者', 'fight-ambush', 1, 'danger')}</div>` : '';
+        drawStageHtml = `<div class='section-bar'><div><strong>正在散香开盒 · 【${esc(ds.herbName)}】${ds.isAncient ? '（千年老菇）' : ''}</strong><p class='card-desc'>点击封蜡翻牌，免费带走 1 株${(state.items.wild_cage || 0) > 0 ? '（可用竹筒多抢 1 株）' : ''}。</p></div>${action('收起', 'close-draw', 1)}</div>${ambushBanner}<div class='draw-stage'>${cardsHtml}</div>`;
       }
-      const pityNote = `非酋保底积郁：${state.drawPity || 0} / 4（满 4 次后下株新鲜奇菇必出极品或异种！）`;
+      const pityNote = `保底积郁 ${state.drawPity || 0}/4（满 4 下株鲜菇必出极品以上） · 竹筒 ×${state.items.wild_cage || 0}`;
       const groupsHtml = herbGroups.length ? herbGroups.map(g => {
         const h = g.herb;
         return `<article class='item-card ${g.freshCount > 0 ? 'equipped' : ''}' style='--accent:${D.PATHS[h.path].color}'>
-          <div class='specimen-head'>${renderArtBox(h.artKey, h.name.slice(0, 2))}<div><div class='rank-line'>${rankText(h.rank)}稀世奇植 · 最早剩 ${g.minFreshLeft} 日枯败</div><h4 class='card-title'>${esc(h.name)} ×${g.total}</h4><div class='cluster'>${pill(`新鲜 ×${g.freshCount}`, 'rot')}${g.wiltedCount ? pill(`萎蔫 ×${g.wiltedCount}`, 'blood') : ''}${g.ancientCount ? pill(`千年老菇 ×${g.ancientCount}`, 'gold') : ''}</div></div></div>
+          <div class='specimen-head'>${renderArtBox(h.artKey, h.name.slice(0, 2))}<div><div class='rank-line'>${rankText(h.rank)}奇植 · 最早剩 ${g.minFreshLeft} 日</div><h4 class='card-title'>${esc(h.name)} ×${g.total}</h4><div class='cluster'>${pill(`新鲜 ×${g.freshCount}`, 'rot')}${g.wiltedCount ? pill(`萎蔫 ×${g.wiltedCount}`, 'blood') : ''}${g.ancientCount ? pill(`千年 ×${g.ancientCount}`, 'gold') : ''}</div></div></div>
           <p class='card-desc'>${esc(h.desc)}</p>
-          <div class='card-actions'>
-            ${action('常规散香抽菌(3选1)', 'start-draw', `${g.id}:normal`, 'primary')}
-            ${action('血引加注(-15%血·高词条)', 'start-draw', `${g.id}:blood`, 'danger')}
-            ${action('禁忌腐引(22元石·赌规则核)', 'start-draw', `${g.id}:forbidden`, 'gold')}
-            ${action('炼淬窍露(+16%窍壁)', 'herb-dew', g.id)}
-          </div></article>`;
-      }).join('') : `<div class='section-bar'>行囊暂无稀世奇菇！快去野外采集菌点、截胡「螳螂捕蝉」、探险地老菇或到坊市收购！</div>`;
-      content = `${drawStageHtml}<div class='section-bar'><div><strong>稀菇散香抽菌台 · 每一株鲜菇皆可 3 选 1 翻牌开盒！</strong><p class='card-desc'>${pityNote}</p></div>${pill(`收菌竹筒 ×${state.items.wild_cage || 0}`, 'gold')}</div><div class='grid-2'>${groupsHtml}</div>`;
+          <div class='card-actions'>${action('✦ 散香抽菌（3选1）', 'start-draw', `${g.id}:normal`, 'gold')}</div>
+          <details class='adv-fold'><summary>进阶加注 / 炼淬窍露 ▾</summary><div class='adv-fold-body'>
+            ${action('血引加注 (-15%血·高词条)', 'start-draw', `${g.id}:blood`, 'danger tiny-btn')}
+            ${action('禁忌腐引 (22元石·赌规则核)', 'start-draw', `${g.id}:forbidden`, 'gold tiny-btn')}
+            ${action('炼淬窍露 (+16%窍壁)', 'herb-dew', g.id, 'tiny-btn')}
+          </div></details></article>`;
+      }).join('') : `<div class='section-bar'>暂无稀世奇菇！野外采集、螳螂捕蝉奇遇或坊市均可获取。</div>`;
+      content = `${drawStageHtml}<div class='section-bar'><div><strong>稀菇散香抽菌台</strong><p class='card-desc'>${pityNote}</p></div></div><div class='grid-2'>${groupsHtml}</div>`;
     } else if (tab === 'wall') {
       const brk = S.getBreakthroughInfo(state, { useCalm: brkUseCalm, boostStones: brkBoostStones });
       const curRelics = Object.values(D.ITEMS).filter(it => it.isRelic && (state.items[it.id] || 0) > 0);
       const purActive = S.hasPurifierForRank(state, state.rank);
       const capNotice = wallCap < 100
-        ? `<strong style='color:#ff8f8f'>⚠ 天花板卡死在 ${wallCap}%！</strong> 仅靠打坐和烧元石无法到达 100% 巅峰——必须于机能槽装入【${state.rank}转提纯奇菌（如酒糟酵菌）】或吞服【${rankDef.short}菌舍利】撬开上限！`
-        : `<strong style='color:var(--rot)'>✓ 已破除本转天花板（上限 100%）！</strong> 磨至巅峰即可发起【冲窍破转劫】！`;
+        ? `<strong style='color:#ff8f8f'>⚠ 窍壁卡在 ${wallCap}% 天花板！</strong> 需装【${state.rank}转提纯奇菌(如酒糟酵菌)】或吞服【${rankDef.short}菌舍利】破顶！`
+        : `<strong style='color:var(--rot)'>✓ 已破天花板（上限 100%）！</strong> 磨至巅峰即可发起冲窍破转！`;
       content = `<div class='section-bar'><div>
         <h3>${esc(rankDef.name)} · ${S.getWallStage(wall)}（${wall}% / 上限 ${wallCap}%）</h3>
-        <div class='wall-bar-wrap'><div class='wall-fill' style='width:${wall}%'></div><div class='wall-cap-line' style='left:${wallCap}%' title='当前天花板 ${wallCap}%'></div></div>
+        <div class='wall-bar-wrap'><div class='wall-fill' style='width:${wall}%'></div><div class='wall-cap-line' style='left:${wallCap}%'></div></div>
         <p class='card-desc'>${capNotice}</p>
-        <p class='card-lore'>每日自然温窍 +${S.getAptitudeDef(state.aptitude).dailyWallRate}% · 提纯奇菌：${purActive ? '已生效（上限+30%）' : '未装'} · 破壁韧纹：${state.breakTenacity || 0} 道（+${(state.breakTenacity || 0) * 15}% 冲窍成率）</p>
+        <p class='card-lore'>每日自然温窍 +${S.getAptitudeDef(state.aptitude).dailyWallRate}% · 提纯奇菌：${purActive ? '生效中(+30%上限)' : '未装'} · 破壁韧纹：${state.breakTenacity || 0} 道</p>
       </div></div>
       <div class='grid-2'>
-        <article class='item-card'><h4 class='card-title'>炼化元石冲刷窍壁</h4><p class='card-desc'>消耗 ${10 * state.rank} 元石直接磨窍 +7%（受当前 ${wallCap}% 天花板限制）。</p><div class='card-actions'>${action(`炼化 ${10 * state.rank} 元石磨窍`, 'temper-wall', 1, 'primary', state.rank >= 6)}</div></article>
-        <article class='item-card'><h4 class='card-title'>吞服【破壁菌舍利】硬顶天花板</h4><p class='card-desc'>无视资质天花板，当场直砸窍壁 +32% 并永久拉满本转上限至 100%！</p><div class='card-actions'>${curRelics.length ? curRelics.map(r => action(`吞服 ${r.name} (×${state.items[r.id]})`, 'use-relic', r.id, 'gold')).join('') : '<button disabled>暂无菌舍利（产自死窟/险地/鬼市/霸主）</button>'}</div></article>
+        <article class='item-card'><h4 class='card-title'>炼化元石磨窍</h4><p class='card-desc'>耗 ${10 * state.rank} 元石冲刷窍壁 +7%（受 ${wallCap}% 上限约束）。</p><div class='card-actions'>${action(`耗 ${10 * state.rank} 元石磨窍`, 'temper-wall', 1, 'primary', state.rank >= 6)}</div></article>
+        <article class='item-card'><h4 class='card-title'>吞服破壁菌舍利</h4><p class='card-desc'>无视资质天花板，直接 +32% 进度并拉满上限至 100%！</p><div class='card-actions'>${curRelics.length ? curRelics.map(r => action(`吞服 ${r.name} (×${state.items[r.id]})`, 'use-relic', r.id, 'gold')).join('') : '<button disabled>暂无菌舍利（死窟/险地/鬼市/霸主出产）</button>'}</div></article>
       </div>
       <div class='section-bar'><div>
-        <strong>冲窍破转劫 · 晋升【${state.rank < 6 ? esc(S.getRankDef(state.rank + 1).name) : '已证极境'}】</strong>
-        <p class='card-desc'>${brk.ok ? `当前成功率：<strong>${pct(brk.chance)}%</strong>（需 ${brk.needStones} 元石；失败退回 82% 但永久留 +15% 破壁韧纹）` : esc(brk.reason)}</p>
+        <strong>冲窍破转劫 → ${state.rank < 6 ? esc(S.getRankDef(state.rank + 1).name) : '已证极境'}</strong>
+        <p class='card-desc'>${brk.ok ? `成功率 <strong>${pct(brk.chance)}%</strong>（需 ${brk.needStones} 元石；败则留 +15% 韧纹）` : esc(brk.reason)}</p>
         <div class='cluster' style='margin-top:6px;'>
-          <label style='font-size:12px;'><input type='checkbox' id='chkBrkCalm' ${brkUseCalm ? 'checked' : ''} ${disabled(!(state.items.calm_powder > 0))}/> 稳菌散护壁 +18% (余${state.items.calm_powder || 0})</label>
-          <label style='font-size:12px;'><input type='checkbox' id='chkBrkStones' ${brkBoostStones ? 'checked' : ''}/> 加倍砸元石冲壁 +14%</label>
+          <label style='font-size:12px;'><input type='checkbox' id='chkBrkCalm' ${brkUseCalm ? 'checked' : ''} ${disabled(!(state.items.calm_powder > 0))}/> 稳菌散 +18% (余${state.items.calm_powder || 0})</label>
+          <label style='font-size:12px;'><input type='checkbox' id='chkBrkStones' ${brkBoostStones ? 'checked' : ''}/> 加倍元石 +14%</label>
         </div>
-      </div>${action(brk.ok ? `发起冲窍破转 (${pct(brk.chance)}%)` : '条件未足', 'do-breakthrough', 1, 'gold', !brk.ok)}</div>`;
-    } else if (tab === 'habitat') {
+      </div>${action(brk.ok ? `发起冲窍 (${pct(brk.chance)}%)` : '条件未足', 'do-breakthrough', 1, 'gold', !brk.ok)}</div>`;
+    } else if (tab === 'refine') {
+      content = renderRefineBody();
+    } else if (tab === 'organs') {
+      content = renderOrgansBody();
+    } else if (tab === 'killermove') {
+      content = renderKillerMoveBody();
+    } else {
       const habs = S.ensureHabitats(state);
       const idleGu = state.guBag.filter(g => !g.withered && !g.enemyImprint && !state.equippedGu.includes(g.uid) && !(state.equippedFunc || []).includes(g.uid));
-      const tip = `<div class='section-bar'><div><strong>菌窍福地 · 稀菇永久保鲜 & 破高转赤字生态链</strong><p class='card-desc'>栽入稀菇彻底免去腐败且每 2 日 28% 自引野菌；委派闲置病菌任【菌母】增产口粮、降同道耗粮 30% 并涨道痕！</p></div></div>`;
       const habCards = D.HABITATS.map(h => {
         const slot = habs[h.id] || { level: 0, stewardUid: null, plantedHerb: null };
         const curDef = slot.level > 0 ? h.levels[slot.level - 1] : null;
         const nextDef = h.levels[slot.level] || null;
-        const steward = slot.stewardUid ? state.guBag.find(g => g.uid === slot.stewardUid) : null;
-        const planted = slot.plantedHerb ? D.RARE_HERBS[slot.plantedHerb] : null;
         const eligible = idleGu.filter(g => D.MUSHROOMS[g.id].path === h.path || D.MUSHROOMS[g.id].path === 'meta');
-        const stewardOpts = `<option value=''>— 不驻守菌母 —</option>` + eligible.map(g => `<option value='${esc(g.uid)}' ${slot.stewardUid === g.uid ? 'selected' : ''}>${rankText(D.MUSHROOMS[g.id].rank)} ${esc(D.MUSHROOMS[g.id].name)}</option>`).join('');
+        const stewardOpts = `<option value=''>— 不驻守 —</option>` + eligible.map(g => `<option value='${esc(g.uid)}' ${slot.stewardUid === g.uid ? 'selected' : ''}>${rankText(D.MUSHROOMS[g.id].rank)} ${esc(D.MUSHROOMS[g.id].name)}</option>`).join('');
         const herbButtons = slot.level > 0 && herbGroups.length
-          ? herbGroups.slice(0, 3).map(g => action(`栽入·${g.herb.name}`, 'plant-herb', `${h.id}:${g.id}`)).join('') : '';
+          ? herbGroups.slice(0, 2).map(g => action(`栽·${g.herb.name}`, 'plant-herb', `${h.id}:${g.id}`, 'tiny-btn')).join('') : '';
         return `<article class='item-card ${slot.level > 0 ? 'equipped' : ''}' style='--accent:${D.PATHS[h.path].color}'>
-          <div class='card-top'><div><div class='rank-line'>${D.PATHS[h.path].short}生态槽</div><h4 class='card-title'>${esc(h.name)}</h4></div>${pill(slot.level > 0 ? `${numerals[slot.level]}阶运行中` : '未开辟', slot.level > 0 ? 'rot' : '')}</div>
-          <p class='card-desc'>${esc(h.desc)}</p>
-          <div class='habitat-meta'>
-            <div>当前产出：${curDef ? esc(curDef.summary) : '尚未开辟'}</div>
-            <div>驻守菌母：${steward ? esc(D.MUSHROOMS[steward.id].name) + '（增产+减耗30%+涨道痕）' : '空置'}</div>
-            <div>栽种稀菇：${planted ? esc(planted.name) + '（永久保鲜 · 28%自引野菌）' : '未栽奇菇'}</div>
-          </div>
-          ${slot.level > 0 ? `<div class='cluster'><label style='font-size:12px;'>菌母：<select class='steward-select' data-hab-steward='${esc(h.id)}'>${stewardOpts}</select></label></div>` : ''}
-          <div class='card-actions'>${nextDef ? action(`${slot.level ? '升阶' : '开辟'}至${numerals[nextDef.lv]}阶 · ${nextDef.stones}元石`, 'up-hab', h.id, 'gold', state.rank < nextDef.reqRank) : '<button disabled>三阶圆满</button>'}${herbButtons}</div></article>`;
+          <div class='card-top'><h4 class='card-title'>${esc(h.name)}</h4>${pill(slot.level > 0 ? `${numerals[slot.level]}阶` : '未开辟', slot.level > 0 ? 'rot' : '')}</div>
+          <div class='habitat-meta'><div>产出：${curDef ? esc(curDef.summary) : '尚未开辟'}</div><div>栽菇：${slot.plantedHerb ? esc(D.RARE_HERBS[slot.plantedHerb]?.name) + '（永保鲜·自引野菌）' : '未栽'}</div></div>
+          ${slot.level > 0 ? `<label style='font-size:12px;'>菌母：<select class='steward-select' data-hab-steward='${esc(h.id)}'>${stewardOpts}</select></label>` : ''}
+          <div class='card-actions'>${nextDef ? action(`${slot.level ? '升阶' : '开辟'} · ${nextDef.stones}石`, 'up-hab', h.id, 'gold', state.rank < nextDef.reqRank) : '<button disabled>三阶圆满</button>'}${herbButtons}</div></article>`;
       }).join('');
-      content = `${tip}<div class='grid-2'>${habCards}</div>`;
-    } else {
       const dummyCards = D.TRAINING_DUMMIES.map(d => `<article class='item-card' style='--accent:${D.PATHS[d.path].color}'>
-        <div class='card-top'><h4 class='card-title'>${esc(d.name)}</h4>${pill('零损耗演武', 'rot')}</div>
+        <div class='card-top'><h4 class='card-title'>${esc(d.name)}</h4>${pill('零损耗', 'rot')}</div>
         <p class='card-desc'>${esc(d.mechHint)}</p>
-        <p class='card-lore'>气血 ${d.hp} · 真元 ${d.maxEssence} · 退出后气血/菌蚀/道具完全无损，且演武中撞出的新跨道反应照样载入《菌道实验录》！</p>
-        <div class='card-actions'>${action('开始演武测算', 'start-dummy', d.id, 'primary')}</div></article>`).join('');
-      content = `<div class='section-bar'><strong>零耗腐木桩演武台</strong><p class='card-desc'>刚抽到奇葩词条或规则改写核？先拿木桩零成本实测真元循环、跨道反应与杀招威力！</p></div><div class='grid-3'>${dummyCards}</div>`;
+        <div class='card-actions'>${action('演武试招', 'start-dummy', d.id, 'primary')}</div></article>`).join('');
+      content = `<div class='grid-2'>${habCards}</div>${heading('零耗腐木桩演武（实战试招不损血与道具）')}<div class='grid-3'>${dummyCards}</div>`;
     }
 
-    openModal('菌窍养菌', `V3 硬核菌窍：负荷承载、稀菇 3 选 1 抽菌、真元天花板破转与福地保鲜。`, `${front}${subTabs}${content}`, 'aperture', tab);
+    openModal('菌窍修行', state.rank < 2 ? '一转打根基：抽菌、悟反应、破壁冲二转（晋二转后自动解封融脉、杀招与福地）。' : '内视菌窍：出战配装、抽菌、冲窍、炼菌、五脏融脉与杀招推演一站统管。', `${front}${subTabs}${content}`, 'aperture', tab);
   }
 
-  // ==================== 五脏活菌融脉解剖台（免口粮腾负荷 · 支持以高吞低覆脉！） ====================
-  function openPathogensModal() {
+  function renderOrgansBody() {
     const rankDef = S.getRankDef(state.rank);
     const organs = S.ensureOrgans(state);
     const usedSlots = S.getOrganCount(state);
-    const intro = `<div class='section-bar'><div><strong>五脏活菌融脉 · 把活体病菌彻底炼入器官！</strong><p class='card-desc'>收益：永久腾出菌窍负荷、<strong>永远免除该病菌口粮</strong>、获永久器官异变与道痕；代价：大幅永久上涨显性菌相与生理缺陷。已有槽位支持<strong>【以高吞低】</strong>用更高转/更高品阶同道病菌覆盖重铸！</p></div>${pill(`已融 ${usedSlots} / ${rankDef.organSlots} 槽`, rankDef.organSlots ? 'gold' : 'blood')}</div>`;
-    const pages = D.ORGANS.map(org => {
+    const intro = `<div class='section-bar'><div><strong>五脏活菌融脉（永久免口粮、腾出负荷）</strong><p class='card-desc'>将同道非本命活菌炼入脏腑；支持【以高吞低】覆盖重铸。</p></div>${pill(`已融 ${usedSlots} / ${rankDef.organSlots} 槽`, 'gold')}</div>`;
+    return intro + D.ORGANS.map(org => {
       const cur = organs[org.id];
       const candidates = state.guBag.filter(g => !g.isVital && !g.withered && !g.enemyImprint && D.MUSHROOMS[g.id]?.path === org.path);
-      const btns = state.rank < org.reqRank
-        ? `<button disabled>需晋升二转·赤铁菌海解锁</button>`
-        : candidates.length
-          ? candidates.map(g => {
-              const t = D.MUSHROOMS[g.id];
-              const rar = D.GU_RARITIES[g.rarity || 'common']?.name || '';
-              return action(`${cur ? '以高吞低·' : '融脉·'}${rankText(t.rank)}${rar} ${t.name}`, 'fuse-organ', `${org.id}:${g.uid}`, cur ? 'danger' : 'primary');
-            }).join('')
-          : `<button disabled>行囊暂无闲置非本命【${D.PATHS[org.path].short}】活菌</button>`;
+      const btns = candidates.length
+        ? candidates.map(g => {
+            const t = D.MUSHROOMS[g.id];
+            return action(`${cur ? '覆脉·' : '融脉·'}${rankText(t.rank)} ${t.name}`, 'fuse-organ', `${org.id}:${g.uid}`, cur ? 'danger' : 'primary');
+          }).join('')
+        : `<span class='card-lore'>暂无闲置【${D.PATHS[org.path].short}】活菌</span>`;
       return `<article class='atlas-page' style='--accent:${D.PATHS[org.path].color}'>
-        <div class='atlas-specimen'>${renderArtBox(org.artKey, D.PATHS[org.path].short)}<span class='rank-line'>${D.PATHS[org.path].short}器官槽</span><h3>${esc(org.name)}</h3><p class='card-lore'>${cur ? `已融：${rankText(cur.rank)} ${esc(cur.guName)}` : '尚未融脉'}</p></div>
-        <div><div class='section-bar'>${pathPill(org.path)}<span>道痕 ${state.daoMarks[org.path] || 0} · 威力 ${S.getPathMultiplier(state, org.path).toFixed(2)}×</span></div>
-          <p class='pro'><b>利</b>${esc(org.bonusDesc)}</p><p class='con'><b>弊</b>${esc(org.drawbackDesc)}</p>
-          <div class='card-actions'>${btns}</div></div></article>`;
+        <div class='atlas-specimen'>${renderArtBox(org.artKey, D.PATHS[org.path].short)}<h3>${esc(org.name)}</h3><p class='card-lore'>${cur ? `已融：${rankText(cur.rank)} ${esc(cur.guName)}` : '未融脉'}</p></div>
+        <div><p class='pro'><b>利</b>${esc(org.bonusDesc)}</p><p class='con'><b>弊</b>${esc(org.drawbackDesc)}</p><div class='card-actions'>${btns}</div></div></article>`;
     }).join('');
-    openModal('五脏融脉', `当前${rankDef.short}开放 ${rankDef.organSlots} 个脏腑槽（一转零融脉，二转起每转 +1 槽）。`, intro + pages, 'pathogens');
   }
 
-  function openRefineModal() {
+  function renderRefineBody() {
     const reg = S.getRegionAt(state.player.x, state.player.y);
     const calmQty = state.items.calm_powder || 0;
     const useCalm = refineUseCalm && calmQty > 0;
-    const front = `<section class='section-bar furnace ${useCalm ? '' : 'risky'}'>${icon('ding')}<div><span class='rank-line'>炉中地气 · 基因遗传 55% · 本命主菌永不损毁</span><h3>${reg.short} · ${D.PATHS[reg.path].short}</h3><p class='card-desc'>合地气 +12% · ${useCalm ? '稳菌护主菌，成率 +18%' : `<strong class='gamble'>${calmQty ? '' : '稳菌散已尽 · '}赌败炼生异种/规则核 28%</strong>`}</p></div><label class='calm-switch'><input id='chkCalmPowder' type='checkbox' ${useCalm ? 'checked' : ''} ${disabled(!calmQty)}/>投入稳菌散 · 余 ${calmQty}</label></section>`;
+    const front = `<section class='section-bar furnace ${useCalm ? '' : 'risky'}'>${icon('ding')}<div><span class='rank-line'>当前地气：${reg.short} (${D.PATHS[reg.path].short} +12%) · 词条遗传 55%</span><p class='card-desc'>${useCalm ? '稳菌护主菌，成率 +18%' : `<strong class='gamble'>不放稳菌散：败炼 28% 概率诞生禁忌异种/规则核！</strong>`}</p></div><label class='calm-switch'><input id='chkCalmPowder' type='checkbox' ${useCalm ? 'checked' : ''} ${disabled(!calmQty)}/>稳菌散 · 余 ${calmQty}</label></section>`;
     const learned = D.REFINE_RECIPES.filter(r => state.recipes.includes(r.id));
-    const cards = learned.map(rec => {
+    const renderCard = rec => {
       const out = D.MUSHROOMS[rec.outId];
       const ch = S.calcRefineChance(state, rec.id, useCalm);
       const ing = S.findRefineIngredients(state, rec);
-      return `<article class='item-card' style='--accent:${D.PATHS[out.path].color}'><div class='card-top'><div class='specimen-head'>${renderArtBox(out.artKey, '菌方')}<div><div class='rank-line'>${rankText(out.rank)}菌方${out.isUniqueImmortal ? ' · 天地唯一仙菌' : ''}</div><h4 class='card-title'>${esc(out.name)}</h4>${pathPill(out.path)}</div></div><strong class='recipe-total'>${pct(ch.total)}%</strong></div><p class='card-desc'>${esc(rec.desc)}</p>
-        <div class='equation'><span class='reagent'><small>主菌</small>${D.MUSHROOMS[rec.mainId].name}</span><i>+</i><span class='reagent'><small>辅菌</small>${D.MUSHROOMS[rec.auxId].name}</span><i>+</i><span class='reagent'><small>触媒</small>${D.ITEMS[rec.catalyst].name} ×${rec.catQty}</span></div><p class='card-lore'>触媒余 ${state.items[rec.catalyst] || 0} · 开炉 ${rec.stones} 元石</p>
-        <div class='card-actions'>${action(ing.ok ? '开炉炼菌' : ing.msg, 'refine', rec.id, ing.ok ? 'primary' : '', !ing.ok)}${ch.mutChanceOnFail > 0 ? pill('败炼异种 28%', 'illusion') : ''}</div></article>`;
-    }).join('');
-    openModal('菌鼎炼菌', `已掌握 ${learned.length}/${D.REFINE_RECIPES.length} 张菌方。抽歪的带词条活菌进鼎有 55% 概率把基因遗传给高转新菌！`, `${front}<div class='grid-2'>${cards}</div>`, 'refine');
+      return `<article class='item-card' style='--accent:${D.PATHS[out.path].color}'><div class='card-top'><div class='specimen-head'>${renderArtBox(out.artKey, '菌方')}<div><div class='rank-line'>${rankText(out.rank)}${out.isUniqueImmortal ? ' · 唯一仙菌' : ''}</div><h4 class='card-title'>${esc(out.name)}</h4>${pathPill(out.path)}</div></div><strong class='recipe-total'>${pct(ch.total)}%</strong></div>
+        <div class='equation'><span class='reagent'><small>主菌</small>${D.MUSHROOMS[rec.mainId].name}</span><i>+</i><span class='reagent'><small>辅菌</small>${D.MUSHROOMS[rec.auxId].name}</span><i>+</i><span class='reagent'><small>触媒</small>${D.ITEMS[rec.catalyst].name}×${rec.catQty}</span></div>
+        <div class='card-actions'>${action(ing.ok ? `开炉炼菌 (${rec.stones}石)` : ing.msg, 'refine', rec.id, ing.ok ? 'primary' : '', !ing.ok)}</div></article>`;
+    };
+    const readyList = learned.filter(r => S.findRefineIngredients(state, r).ok);
+    const lockedList = learned.filter(r => !S.findRefineIngredients(state, r).ok);
+    const readyHtml = readyList.length
+      ? `${heading('当前材料齐备 · 可立时开炉', `${readyList.length} 张`)}<div class='grid-2'>${readyList.map(renderCard).join('')}</div>`
+      : `<div class='section-bar'>暂无材料齐备的菌方（展开下方查看所需主辅菌与触媒）。</div>`;
+    const lockedHtml = lockedList.length
+      ? `<details class='adv-fold' style='margin-top:12px;' ${readyList.length ? '' : 'open'}><summary>展开查看材料未齐的菌方 (${lockedList.length} 张) ▾</summary><div class='grid-2' style='margin-top:10px;'>${lockedList.map(renderCard).join('')}</div></details>`
+      : '';
+    return `${front}${readyHtml}${lockedHtml}`;
   }
 
-  function openKillerMoveModal() {
+  function renderKillerMoveBody() {
     const rank = S.getRankDef(state.rank);
-    if (rank.killerSlots <= 0) {
-      openModal('杀招推演（二转解锁）', '一转零体系求生期：先靠单菌、稀菇抽菌与盲试跨道反应熬过一转，晋升【二转·赤铁菌海】后方开放杀招推演！', `<div class='section-bar'><div><strong>青铜菌海尚不足以承载多菌杀招</strong><p class='card-desc'>寻【酒糟酵菌】或【青铜菌舍利】打破 72% 窍壁天花板、冲破二转后，即可在此自由拼装独门杀招；三转更将开放【阵眼引信（条件修饰）】！</p></div>${action('前往窍壁破转', 'go-wall', 1, 'gold')}</div>`, 'killermove');
-      return;
-    }
     const live = state.guBag.filter(g => !g.withered && !g.enemyImprint && !D.MUSHROOMS[g.id]?.funcSlot);
     const byUid = u => live.find(g => g.uid === u);
     if (!byUid(kmDraftCore)) kmDraftCore = live[0]?.uid || null;
-    kmDraftSlot = Math.min(kmDraftSlot, rank.killerSlots - 1);
+    kmDraftSlot = Math.min(kmDraftSlot, Math.max(0, rank.killerSlots - 1));
     kmDraftAux = kmDraftAux.filter(u => u !== kmDraftCore && byUid(u));
     if (!kmDraftAux.length && live.length >= 2) kmDraftAux = [live.find(g => g.uid !== kmDraftCore).uid];
     const preview = kmDraftCore ? S.previewKillerMove(state, kmDraftCore, kmDraftAux, kmDraftFuse) : null;
-    const tabs = [0, 1].map(i => action(`${i ? 'G' : 'F'} · ${i >= rank.killerSlots ? '三转解锁' : state.killerMoves?.[i]?.name || '空杀招槽'}`, 'km-slot', i, `tab-pill ${kmDraftSlot === i ? 'active' : ''}`, i >= rank.killerSlots)).join('');
-    const fuseBar = D.KILLER_FUSES.map(f => action(`${kmDraftFuse === f.id ? '✓ ' : ''}${f.name}${state.rank < f.reqRank ? '(三转)' : ''}`, 'km-fuse', f.id, kmDraftFuse === f.id ? 'gold' : '', state.rank < f.reqRank)).join('');
+    const slotsBar = [0, 1].filter(i => i < rank.killerSlots).map(i => action(`${i ? 'G' : 'F'} · ${state.killerMoves?.[i]?.name || '空杀招槽'}`, 'km-slot', i, `tab-pill ${kmDraftSlot === i ? 'active' : ''}`)).join('');
+    const fuseBar = state.rank >= 3 ? `<h4>阵眼引信（条件修饰）</h4><div class='cluster'>${D.KILLER_FUSES.map(f => action(`${kmDraftFuse === f.id ? '✓ ' : ''}${f.name}`, 'km-fuse', f.id, kmDraftFuse === f.id ? 'gold' : '')).join('')}</div>` : '';
     const selection = (g, core) => {
       const t = D.MUSHROOMS[g.id];
       const on = core ? g.uid === kmDraftCore : kmDraftAux.includes(g.uid);
-      return action(`${on ? '✓ ' : ''}${rankText(t.rank)} ${t.name} · ${D.PATHS[t.path].short}`, core ? 'km-core' : 'km-aux', g.uid, on ? core ? 'primary' : 'gold' : '');
+      return action(`${on ? '✓ ' : ''}${rankText(t.rank)} ${t.name}`, core ? 'km-core' : 'km-aux', g.uid, on ? (core ? 'primary' : 'gold') : '');
     };
     const discSigs = state.discoveredSignatures || [];
     const library = D.SIGNATURE_KILLER_MOVES.map(s => {
       const known = discSigs.includes(s.id);
-      return `<article class='item-card ${known ? 'equipped' : 'rx-card undiscovered'}' style='--accent:${D.PATHS[s.path].color}'><div class='card-top'><h4 class='card-title'>${known ? esc(s.name) : '??? · 未知真传杀招'}</h4>${pathPill(s.path)}</div><p class='card-desc'>${known ? esc(s.desc) : `残卷线索：以【${D.PATHS[s.path].short}】为主阵心，配【${s.matchAuxPaths.map(p => D.PATHS[p].short).join('／')}】辅菌试演或有奇效。`}</p></article>`;
+      return `<article class='item-card ${known ? 'equipped' : 'rx-card undiscovered'}' style='--accent:${D.PATHS[s.path].color}'><div class='card-top'><h4 class='card-title'>${known ? esc(s.name) : '??? · 未知真传'}</h4>${pathPill(s.path)}</div><p class='card-desc'>${known ? esc(s.desc) : `线索：【${D.PATHS[s.path].short}】阵心 + 【${s.matchAuxPaths.map(p => D.PATHS[p].short).join('／')}】辅菌`}</p></article>`;
     }).join('');
-    const output = preview ? `<div>${preview.isSignature ? `<span class='true-seal'>真传</span>` : `<span class='rank-line'>自创杀招</span>`}<h3>${esc(preview.name)}</h3><p class='card-desc'>${esc(preview.desc)}</p><p class='card-lore'>威力 ${preview.mult}× · ${preview.needsChannel ? '⚡重型(1AP结阵蓄力下回合轰出)' : '2AP瞬发'} · 真元 ${preview.essenceCost} · 菌蚀 +${preview.corrAdd}</p><div class='card-actions'>${action(`铭刻至 ${kmDraftSlot ? 'G' : 'F'} 槽`, 'km-save', 1, 'gold')}</div></div>` : '请选核心病菌与至少 1 株辅菌。';
-    openModal('杀招推演', '真传谱未自行悟出前只显残卷线索！三转可加装【阵眼引信】打造独门条件引擎。', `<div class='tabs-row'>${tabs}</div><section class='section-bar'>${output}</section><section class='section-bar choices'><h4>阵心 · 择一</h4><div class='cluster'>${live.map(g => selection(g, true)).join('')}</div><h4>辅菌 · 择一至二</h4><div class='cluster'>${live.filter(g => g.uid !== kmDraftCore).map(g => selection(g, false)).join('') || '需至少两株战菌'}</div><h4>阵眼引信（三转开放条件修饰）</h4><div class='cluster'>${fuseBar}</div></section>${heading(`真传杀招实验谱（已悟 ${discSigs.length}/${D.SIGNATURE_KILLER_MOVES.length}）`)}<div class='grid-3'>${library}</div>`, 'killermove');
+    const output = preview ? `<div>${preview.isSignature ? `<span class='true-seal'>真传</span>` : `<span class='rank-line'>自创杀招</span>`}<h3>${esc(preview.name)}</h3><p class='card-desc'>${esc(preview.desc)}</p><p class='card-lore'>威力 ${preview.mult}× · ${preview.needsChannel ? '1AP结阵蓄力' : '2AP瞬发'} · 真元 ${preview.essenceCost} · 菌蚀 +${preview.corrAdd}</p><div class='card-actions'>${action(`铭刻至 ${kmDraftSlot ? 'G' : 'F'} 槽`, 'km-save', 1, 'gold')}</div></div>` : '请选核心病菌与至少 1 株辅菌。';
+    return `<div class='tabs-row'>${slotsBar}</div><section class='section-bar'>${output}</section><section class='section-bar choices'><h4>阵心 · 择一</h4><div class='cluster'>${live.map(g => selection(g, true)).join('')}</div><h4>辅菌 · 择一至二</h4><div class='cluster'>${live.filter(g => g.uid !== kmDraftCore).map(g => selection(g, false)).join('') || '需至少两株战菌'}</div>${fuseBar}</section><details class='adv-fold' style='margin-top:12px;'><summary>查看真传杀招实验谱（已悟 ${discSigs.length}/${D.SIGNATURE_KILLER_MOVES.length}）▾</summary><div class='grid-3' style='margin-top:10px;'>${library}</div></details>`;
   }
+
+  function openPathogensModal() { openApertureModal(state.rank >= 2 ? 'organs' : 'wall'); }
+  function openRefineModal() { openApertureModal('refine'); }
+  function openKillerMoveModal() { openApertureModal(state.rank >= 2 ? 'killermove' : 'wall'); }
 
   function describeStoryChoice(c) {
     const parts = [];
@@ -8394,8 +8455,15 @@ summary::-webkit-details-marker { display: none; }
 
   function openSavesModal() {
     const active = S.getActiveSlot();
-    const slots = S.listSlots().map(s => `<article class='item-card ${s.slot === active ? 'equipped' : ''}'><header class='card-top'><h3>菌录 ${s.slot}</h3>${pill(s.slot === active ? '当前槽' : s.empty ? '空槽' : '已存', s.slot === active ? 'rot' : '')}</header><p class='card-desc'>${s.empty ? '尚未刻录修行档案' : `第${s.day}日 · ${esc(s.rankName)} · ${esc(s.aptName)}<br/>元石 ${s.stones} · 藏菌 ${s.guCount} 株`}</p><div class='card-actions'>${action('存入此槽', 'save-slot', s.slot, 'primary')}${action('读取', 'load-slot', s.slot, '', s.empty)}</div></article>`).join('');
-    openModal('三槽菌录', 'V3 独立三槽存档。', `<div class='save-grid'>${slots}</div>${heading('另启身世')}<div class='section-bar'><span class='card-desc'>重选身世从第 1 日重新开始。</span>${action('重开新世身世', 'act', 'new_game', 'danger')}</div>`, 'saves');
+    const autoOn = state.autoFeed !== false;
+    const settings = `<div class='section-bar'><div><strong>系统与后台联动</strong><p class='card-desc'>开启后台自动供养后，只要行囊有口粮会自动喂菌，仅断粮时提醒。</p></div>
+      <div class='settings-bar'>
+        ${action(`自动供养：${autoOn ? '开启' : '手动'}`, 'set-toggle', 'autofeed', autoOn ? 'primary' : '')}
+        ${action(`难度：${state.difficulty === 'hard' ? '噩梦' : '常规'}`, 'set-toggle', 'diff', state.difficulty === 'hard' ? 'danger' : '')}
+        ${action(`音效：${A.isEnabled() ? '开启' : '静音'}`, 'set-toggle', 'sound', A.isEnabled() ? 'primary' : '')}
+      </div></div>`;
+    const slots = S.listSlots().map(s => `<article class='item-card ${s.slot === active ? 'equipped' : ''}'><header class='card-top'><h3>菌录 ${s.slot}</h3>${pill(s.slot === active ? '当前槽' : s.empty ? '空槽' : '已存', s.slot === active ? 'rot' : '')}</header><p class='card-desc'>${s.empty ? '尚未刻录修行档案' : `第${s.day}日 · ${esc(s.rankName)} · ${esc(s.aptName)}<br/>元石 ${s.stones} · 藏菌 ${s.guCount} 株`}</p><div class='card-actions'>${action('存入', 'save-slot', s.slot, 'primary')}${action('读取', 'load-slot', s.slot, '', s.empty)}</div></article>`).join('');
+    openModal('系统与三槽菌录', '后台自动供养、难度、音效与三槽独立存档。', `${settings}${heading('三槽菌录')}<div class='save-grid'>${slots}</div>${heading('另启身世')}<div class='section-bar'><span class='card-desc'>重选身世从第 1 日重新开始。</span>${action('重开新世身世', 'act', 'new_game', 'danger')}</div>`, 'saves');
   }
 
   // ==================== 战术回合制战斗界面与交互 ====================
@@ -8423,26 +8491,25 @@ summary::-webkit-details-marker { display: none; }
 
   function createBattleControls() {
     const b = activeBattle;
-    const gu = shortcuts.map((key, i) => {
-      const slot = b.guSlots[i];
-      if (!slot) return skillButton(key, i >= S.getRankDef(state.rank).combatSlots ? `${rankText(i === 3 ? 2 : 3)}解锁` : '空战槽', `disabled data-status='空槽'`, '', 'var(--border)');
+    // 仅渲染实际已装配的病菌槽位——彻底移除所有灰锁/空槽占位按钮！
+    const gu = b.guSlots.map((slot, i) => {
+      const key = shortcuts[i] || String(i + 1);
       const afx = slot.inst.affixId ? `·${D.GU_AFFIXES[slot.inst.affixId].name}` : '';
       return skillButton(key, slot.tpl.name + afx, `data-b-gu='${i}'`, '', D.PATHS[slot.tpl.path].color);
     }).join('');
     const km = ['F', 'G'].map((key, i) => {
       const ks = b.killerSlots[i];
-      return ks ? skillButton(key, ks.km.name, `data-b-km='${i}'`, 'killer', 'var(--illusion)') : skillButton(key, i >= S.getRankDef(state.rank).killerSlots ? `${i === 0 ? '二' : '三'}转解锁` : '待铭刻', `disabled data-status='空槽'`, 'killer', 'var(--border)');
+      return ks ? skillButton(key, ks.km.name, `data-b-km='${i}'`, 'killer', 'var(--illusion)') : '';
     }).join('');
     const pinchCost = S.getRankDef(state.rank).pinchCost || 8;
     el('battleControls').innerHTML = `
       <div class='skill-row gu-bank'>${gu}</div>
-      <div class='skill-row move-bank'>${km}${skillButton('B', '病菌暴走', `data-b-overdrive='1'`, 'overdrive', 'var(--blood)')}<div class='battle-drugs'>${battleItems.map(([id, label]) => action(label, 'b-item', id)).join('')}</div></div>
+      <div id='battleExtraRow' class='skill-row move-bank'>${km}${skillButton('B', '病菌暴走', `data-b-overdrive='1'`, 'overdrive', 'var(--blood)')}<div id='battleDrugsWrap' class='battle-drugs'>${battleItems.map(([id, label]) => action(label, 'b-item', id)).join('')}</div></div>
       <div class='turn-bank'>
         ${skillButton('Z', '菌拳袭扰', `data-b-fist='1'`, '', '#c9bda0')}
         ${skillButton('X', '敛息提元', `data-b-meditate='1'`, '', '#7ee0a8')}
         ${skillButton('S', `捏元石(${pinchCost}石)`, `data-b-pinch='1'`, '', '#e5bc63')}
-        <button class='skill-btn' disabled style='--accent:#6e756a'><span class='skill-name' id='bApBadge'>AP 2/2</span><span class='skill-meta'>单菌1AP · 杀招2AP</span></button>
-        <button class='end-turn-btn' data-b-end='1'>结束回合 [Space]</button>
+        <button class='end-turn-btn' data-b-end='1'>结束回合 ●● [Space]</button>
       </div>`;
     controlsSession = b;
   }
@@ -8468,12 +8535,14 @@ summary::-webkit-details-marker { display: none; }
       btn.classList.toggle('rx-glow', Boolean(isMyTurn && !status && knownRx));
       btn.classList.toggle('locked-rank', !cmd.ok);
       btn.dataset.status = status;
-      btn.querySelector('.skill-meta').textContent = !cmd.ok ? '真元品阶不足' : status === '冷却' ? `冷却 ${slot.cdLeft}T · 元${cost}` : knownRx ? `✦${knownRx.short} · 元${cost}` : `1AP · 元${cost} · 蚀${slot.tpl.corrAdd >= 0 ? '+' : ''}${slot.tpl.corrAdd}`;
+      btn.querySelector('.skill-meta').textContent = !cmd.ok ? '真元品阶不足' : status === '冷却' ? `冷却 ${slot.cdLeft}T · 元${cost}` : knownRx ? `✦${knownRx.short} · 元${cost}` : `元${cost} · 蚀${slot.tpl.corrAdd >= 0 ? '+' : ''}${slot.tpl.corrAdd}`;
     });
 
+    let hasKm = false;
     b.killerSlots.forEach((ks, i) => {
       const btn = root.querySelector(`[data-b-km='${i}']`);
       if (!ks || !btn) return;
+      hasKm = true;
       const km = ks.km;
       const apNeed = km.needsChannel ? 1 : 2;
       const cost = (km.fuseId === 'fuse_corr' && h.corrosion >= 55) ? Math.round(km.essenceCost * 0.5) : km.essenceCost;
@@ -8483,34 +8552,45 @@ summary::-webkit-details-marker { display: none; }
     });
 
     const over = root.querySelector('[data-b-overdrive]');
+    const showOver = h.corrosion >= 40 || h.overdriveTurns > 0;
+    over.classList.toggle('hidden', !showOver);
     over.disabled = !isMyTurn || h.corrosion < 40 || h.overdriveTurns > 0;
-    over.querySelector('.skill-meta').textContent = h.overdriveTurns > 0 ? `暴走 ${h.overdriveTurns}T` : '0AP · 蚀≥40 · +32元+22%伤';
+    over.querySelector('.skill-meta').textContent = h.overdriveTurns > 0 ? `暴走 ${h.overdriveTurns}T` : '0AP · +32元 +22%伤';
+
+    let hasAnyDrug = false;
+    battleItems.forEach(([id, label]) => {
+      const btn = root.querySelector(`[data-b-item='${id}']`);
+      const qty = state.items[id] || 0;
+      btn.textContent = `${label}(${qty})`;
+      btn.classList.toggle('hidden', qty <= 0);
+      btn.disabled = !isMyTurn || qty <= 0;
+      if (qty > 0) hasAnyDrug = true;
+    });
+    const drugsWrap = el('battleDrugsWrap');
+    if (drugsWrap) drugsWrap.classList.toggle('hidden', !hasAnyDrug);
+    const extraRow = el('battleExtraRow');
+    if (extraRow) extraRow.classList.toggle('hidden', !hasKm && !showOver && !hasAnyDrug);
 
     const fist = root.querySelector('[data-b-fist]');
     fist.disabled = !isMyTurn || h.ap < 1;
-    fist.querySelector('.skill-meta').textContent = '1AP · 0元 · 普攻+6元';
+    fist.querySelector('.skill-meta').textContent = '0元 · 普攻+6元';
 
     const med = root.querySelector('[data-b-meditate]');
     med.disabled = !isMyTurn || h.ap < 1;
-    med.querySelector('.skill-meta').textContent = '1AP · 0元 · +14元 -8蚀';
+    med.querySelector('.skill-meta').textContent = '0元 · +14元 -8蚀';
 
     const pinch = root.querySelector('[data-b-pinch]');
     const pCost = S.getRankDef(state.rank).pinchCost || 8;
-    pinch.disabled = !isMyTurn || h.pinchLeft <= 0 || state.stones < pCost;
-    pinch.querySelector('.skill-meta').textContent = `0AP · 回45%元 (余${h.pinchLeft}次)`;
+    const canShowPinch = h.pinchLeft > 0 && state.stones >= pCost;
+    pinch.classList.toggle('hidden', !canShowPinch);
+    pinch.disabled = !isMyTurn || !canShowPinch;
+    pinch.querySelector('.skill-meta').textContent = `0AP · 回45%元 (余${h.pinchLeft})`;
 
+    const apDots = `${'●'.repeat(h.ap)}${'○'.repeat(Math.max(0, h.maxAp - h.ap))}`;
     const endBtn = root.querySelector('[data-b-end]');
     endBtn.disabled = !isMyTurn;
-    endBtn.textContent = !isMyTurn ? (b.done ? '战斗结束' : '敌方回合...') : (h.ap === 0 ? '★ 结束回合 [Space]' : `结束回合 (余${h.ap}AP)`);
-
-    const apBadge = el('bApBadge');
-    if (apBadge) apBadge.textContent = `AP ${'●'.repeat(h.ap)}${'○'.repeat(Math.max(0, h.maxAp - h.ap))} (${h.ap}/${h.maxAp})`;
-
-    battleItems.forEach(([id, label]) => {
-      const btn = root.querySelector(`[data-b-item='${id}']`);
-      btn.textContent = `${label}(${state.items[id] || 0})`;
-      btn.disabled = !isMyTurn || !state.items[id];
-    });
+    endBtn.classList.toggle('ready-pulse', Boolean(isMyTurn && h.ap === 0));
+    endBtn.textContent = !isMyTurn ? (b.done ? '战斗结束' : '敌方回合...') : (h.ap === 0 ? '★ 结束回合 [Space]' : `结束回合 ${apDots} [Space]`);
   }
 
   function updateBattleHud() {
@@ -8591,7 +8671,7 @@ summary::-webkit-details-marker { display: none; }
     if (b.isDummy) {
       res.innerHTML = `<strong>演武结束 · 气血与道具零损耗（已悟反应 ${(state.discoveredReactions || []).length}/10）</strong><button id='btnBattleClose' class='primary'>返回菌窍</button>`;
       res.classList.remove('hidden');
-      el('btnBattleClose').onclick = () => finishAndCloseBattle(() => openApertureModal('dummy'));
+      el('btnBattleClose').onclick = () => finishAndCloseBattle(() => openApertureModal(state.rank >= 2 ? 'habitat' : 'strains'));
       renderBattleControls(); updateBattleHud();
       return;
     }
@@ -8817,32 +8897,21 @@ summary::-webkit-details-marker { display: none; }
   el('modalClose').onclick = closeModal;
   el('btnCenter').onclick = centerCamera;
   el('btnFastTravel').onclick = () => openJianghuModal('travel');
-  el('btnDiff').onclick = () => {
-    state.difficulty = state.difficulty === 'hard' ? 'normal' : 'hard';
-    toast(state.difficulty === 'hard' ? '噩梦难度 · 强敌攻血 +24%，战利元石 +30%。' : '已切回常规难度。');
-    persist(); refreshHud();
+  el('btnSpeedCycle').onclick = () => {
+    state.speed = state.speed === 1 ? 2 : state.speed === 2 ? 0 : 1;
+    syncSpeedButtons(); persist();
   };
-  [0, 1, 2].forEach(v => { el('btnSpeed' + v).onclick = () => { state.speed = v; syncSpeedButtons(); persist(); }; });
-  el('btnSound').onclick = () => { A.toggle(); refreshHud(); };
-  el('btnSaves').onclick = openSavesModal;
-  const tabs = { aperture: () => openApertureModal('strains'), pathogens: openPathogensModal, refine: openRefineModal, killermove: openKillerMoveModal, jianghu: () => openJianghuModal('story'), codex: openCodexModal };
-  el('bottomDock').addEventListener('click', e => { const btn = e.target.closest('.dock-btn'); if (btn) { A.click(); tabs[btn.dataset.tab](); } });
+  el('btnSystem').onclick = openSavesModal;
+  const tabs = { aperture: () => openApertureModal('strains'), jianghu: () => openJianghuModal('story'), codex: openCodexModal };
+  el('bottomDock').addEventListener('click', e => { const btn = e.target.closest('.dock-btn'); if (btn) { A.click(); tabs[btn.dataset.tab]?.(); } });
 
-  el('storyCard').addEventListener('click', e => {
+  el('questBar').addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) return;
     if (btn.dataset.openStoryCh) openStoryChapterModal(btn.dataset.openStoryCh);
     else if (btn.dataset.openStoryList) openJianghuModal('story');
-  });
-
-  el('onboardingBox').addEventListener('click', e => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    if (btn.dataset.claimOb) {
-      const res = S.claimOnboarding(state, btn.dataset.claimOb);
-      toast(res.msg); if (res.ok) A.win(); persist(); refreshHud();
-    } else {
-      const guide = { ob_draw: () => openApertureModal('draw'), ob_react: () => openApertureModal('dummy'), ob_cap: () => openApertureModal('wall'), ob_rank2: () => openApertureModal('wall'), ob_trial: () => openExpeditionModal(D.LANDMARKS.find(l => l.id === 'rift_mire')) };
+    else if (btn.dataset.guideOb) {
+      const guide = { ob_draw: () => openApertureModal('draw'), ob_react: () => { const dm = D.TRAINING_DUMMIES[0]; startBattle(dm, {}); }, ob_cap: () => openApertureModal('wall'), ob_rank2: () => openApertureModal('wall'), ob_trial: () => openExpeditionModal(D.LANDMARKS.find(l => l.id === 'rift_mire')) };
       guide[btn.dataset.guideOb]?.();
     }
   });
@@ -9007,7 +9076,20 @@ summary::-webkit-details-marker { display: none; }
     if (currentModalKind === 'town') { handleTown(d); return; }
     if (d.apTab) { openApertureModal(d.apTab); return; }
     if (d.goWall) { openApertureModal('wall'); return; }
-    if (d.goDummy) { openApertureModal('dummy'); return; }
+    if (d.goDummy) { const dm = D.TRAINING_DUMMIES[0]; closeModal(); startBattle(dm, {}); return; }
+    if (d.setToggle) {
+      if (d.setToggle === 'autofeed') {
+        state.autoFeed = state.autoFeed === false;
+        toast(state.autoFeed ? '已开启后台自动供养：行囊有粮自动喂菌，免手动操心！' : '已切换为手动供养模式。');
+      } else if (d.setToggle === 'diff') {
+        state.difficulty = state.difficulty === 'hard' ? 'normal' : 'hard';
+        toast(state.difficulty === 'hard' ? '噩梦难度 · 强敌攻血 +24%，战利元石 +30%。' : '已切回常规难度。');
+      } else if (d.setToggle === 'sound') {
+        A.toggle();
+        toast(A.isEnabled() ? '已开启音效。' : '已静音。');
+      }
+      persist(); openSavesModal(); refreshHud(); return;
+    }
     if (d.startDraw) {
       const [hid, mode] = d.startDraw.split(':');
       const res = S.rollHerbDraw(state, hid, mode);

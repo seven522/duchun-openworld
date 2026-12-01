@@ -21,6 +21,7 @@
       difficulty: "normal",
       autoBattle: false,
       fastBattle: false,
+      autoFeed: true,
       day: 1,
       shichenIdx: 3,
       timeAccum: 0,

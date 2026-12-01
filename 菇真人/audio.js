@@ -15,32 +15,58 @@
     return ctx;
   }
 
-  function tone(freq, dur, type, vol, slide) {
+  function tone(freq, dur, type, vol, slide, delay) {
     const ac = ensure();
     if (!ac) return;
-    const now = ac.currentTime;
+    const now = ac.currentTime + (delay || 0);
     const osc = ac.createOscillator();
     const gain = ac.createGain();
     osc.type = type || "triangle";
     osc.frequency.setValueAtTime(freq, now);
     if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slide), now + dur);
-    gain.gain.setValueAtTime(vol || 0.08, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol || 0.08, now + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(gain);
     gain.connect(ac.destination);
     osc.start(now);
-    osc.stop(now + dur);
+    osc.stop(now + dur + 0.02);
   }
 
   window.GzrAudio = {
     isEnabled: () => enabled,
     toggle: () => { enabled = !enabled; return enabled; },
     click: () => tone(360, 0.05, "sine", 0.05, 280),
-    cast: () => tone(240, 0.14, "triangle", 0.09, 420),
-    killer: () => { tone(160, 0.26, "sawtooth", 0.09, 520); tone(320, 0.30, "triangle", 0.07, 140); },
-    refineOk: () => { tone(440, 0.15, "sine", 0.08, 660); setTimeout(() => tone(660, 0.24, "triangle", 0.09, 880), 90); },
+    queue: () => tone(520, 0.045, "sine", 0.045, 640),
+    cast: () => {
+      tone(220, 0.14, "triangle", 0.09, 390);
+      tone(440, 0.09, "sine", 0.04, 260, 0.03);
+    },
+    killer: () => {
+      tone(140, 0.32, "sawtooth", 0.09, 460);
+      tone(280, 0.34, "triangle", 0.08, 120, 0.04);
+      tone(620, 0.22, "sine", 0.06, 310, 0.09);
+    },
+    interrupt: () => {
+      tone(680, 0.12, "sawtooth", 0.08, 220);
+      tone(980, 0.18, "triangle", 0.07, 480, 0.04);
+    },
+    backlash: () => {
+      tone(110, 0.28, "sawtooth", 0.11, 58);
+      tone(74, 0.34, "triangle", 0.09, 46, 0.05);
+    },
+    scheme: () => {
+      tone(290, 0.12, "triangle", 0.06, 210);
+      tone(430, 0.16, "sine", 0.05, 360, 0.08);
+    },
+    rebirth: () => {
+      tone(220, 0.45, "sine", 0.09, 330);
+      tone(330, 0.55, "triangle", 0.08, 440, 0.14);
+      tone(554, 0.70, "sine", 0.07, 660, 0.30);
+    },
+    refineOk: () => { tone(440, 0.15, "sine", 0.08, 660); tone(660, 0.24, "triangle", 0.09, 880, 0.09); },
     refineFail: () => tone(130, 0.35, "sawtooth", 0.11, 65),
-    mutate: () => { tone(210, 0.18, "sawtooth", 0.09, 620); setTimeout(() => tone(520, 0.25, "sine", 0.09, 310), 110); },
-    win: () => { tone(330, 0.12, "triangle", 0.08); setTimeout(() => tone(440, 0.14, "triangle", 0.08), 100); setTimeout(() => tone(554, 0.24, "triangle", 0.09), 200); }
+    mutate: () => { tone(210, 0.18, "sawtooth", 0.09, 620); tone(520, 0.25, "sine", 0.09, 310, 0.11); },
+    win: () => { tone(330, 0.12, "triangle", 0.08); tone(440, 0.14, "triangle", 0.08, 0, 0.1); tone(554, 0.24, "triangle", 0.09, 0, 0.2); }
   };
 })();

@@ -13,10 +13,10 @@
     return prefix + "_" + Math.random().toString(36).slice(2, 9);
   }
 
-  // 软压缩防数值爆炸（保持终局操作与破招博弈张力）
+  // 严格防战力写崩软压缩（全局最高乘区封死在 2.15x，保证一转到六转皆有操作与破招博弈）
   function softCompressMult(raw) {
-    if (raw <= 2.35) return raw;
-    return Math.min(3.85, 2.35 + (raw - 2.35) * 0.44);
+    if (raw <= 1.55) return raw;
+    return Math.min(2.15, 1.55 + (raw - 1.55) * 0.35);
   }
 
   function createGuInstance(guId, opts) {
@@ -83,11 +83,11 @@
     if ((inf.illusion || 0) >= 1) { pathogenTypes++; dodge += 0.12; hpMult -= 0.06; }
     if ((inf.illusion || 0) >= 2) { startDecoys += 1; }
 
-    // 菌道总道痕也略微滋养体魄
+    // 菌道总道痕温和滋养体魄（上限 +22% 防膨胀）
     const totalDao = Object.values(state.daoMarks || {}).reduce((s, v) => s + (v || 0), 0);
-    const daoHpBonus = Math.min(0.45, totalDao * 0.00035);
-    const maxHp = Math.round(r.baseHp * Math.max(0.75, hpMult + daoHpBonus));
-    const atk = Math.round(r.baseAtk * (state.rank >= 6 ? 1.18 : 1.0));
+    const daoHpBonus = Math.min(0.22, totalDao * 0.00018);
+    const maxHp = Math.round(r.baseHp * Math.max(0.78, hpMult + daoHpBonus));
+    const atk = Math.round(r.baseAtk * (state.rank >= 6 ? 1.10 : 1.0));
     const maxEssence = Math.round(r.maxEssence * apt.essenceMult);
     const essenceRegen = +(r.regen * Math.max(0.65, regenMult)).toFixed(1);
 
@@ -114,15 +114,144 @@
     };
   }
 
-  // 道痕增幅（每 100 道痕 +12%，采用软压缩防数值膨胀）
+  // 道痕增幅（每 100 道痕 +6% + 病菌母脉每阶 +5%，严格经由软上限防战力崩坏）
   function getPathMultiplier(state, pathId) {
     const marks = (state.daoMarks && state.daoMarks[pathId]) || 0;
     const infTier = (state.pathogens && state.pathogens[pathId]) || 0;
-    let raw = 1.0 + (marks / 100) * 0.12 + infTier * 0.08;
+    let raw = 1.0 + (marks / 100) * 0.06 + infTier * 0.05;
     return softCompressMult(raw);
   }
 
-  // ==================== 【养菇】日常消耗与喂养 ====================
+  // ==================== V2 【以菇引菌】：用稀有植物「菇」散发孢香诱捕活性病菌（蛊）！ ====================
+  function ensureRareHerbs(state) {
+    if (!state.rareHerbs) state.rareHerbs = {};
+    return state.rareHerbs;
+  }
+
+  function lurePathogenWithHerb(state, herbId, rngFn) {
+    const rng = rngFn || Math.random;
+    const herbs = ensureRareHerbs(state);
+    const herb = D.RARE_HERBS[herbId];
+    if (!herb) return { ok: false, msg: "未知稀世奇菇。" };
+    if ((herbs[herbId] || 0) < 1) return { ok: false, msg: `菌囊中暂无【${herb.name}】（可于野外采集、坊市收购或夺自奇遇）。` };
+
+    herbs[herbId]--;
+    const maxAllowRank = Math.min(6, state.rank + 1);
+    const pool = herb.lurePool.filter(id => D.MUSHROOMS[id] && D.MUSHROOMS[id].rank <= maxAllowRank);
+    const candidates = pool.length ? pool : [herb.lurePool[0]];
+    // 优先倾向诱出玩家尚未持有或当前转数适配的病菌
+    const unowned = candidates.filter(id => !(state.guBag || []).some(g => g.id === id));
+    const pickPool = unowned.length && rng() < 0.72 ? unowned : candidates;
+    const pickedId = pickPool[Math.floor(rng() * pickPool.length)] || "toxic_umbrella";
+    const tpl = D.MUSHROOMS[pickedId];
+    const dao = (state.daoMarks && state.daoMarks[tpl.path]) || 0;
+    const isPrime = rng() < Math.min(0.32, 0.10 + dao * 0.0005);
+    const inst = createGuInstance(pickedId, { day: state.day, hunger: 86, quality: isPrime ? 1.08 : 1.0 });
+    state.guBag.push(inst);
+    if (state.equippedGu.length < 5) state.equippedGu.push(inst.uid);
+    state.exp += 12 + herb.rank * 6;
+    if (tpl.path !== "meta") {
+      state.daoMarks[tpl.path] = (state.daoMarks[tpl.path] || 0) + 6 + herb.rank * 3;
+    }
+    state.flags.luredOnce = true;
+    state.flags.fedOnce = true;
+    return {
+      ok: true,
+      gu: inst,
+      msg: `以稀植【${herb.name}】散发孢香，成功诱捕${isPrime ? "极品" : ""}${tpl.rank}转活性病菌【${tpl.name}】入窍！`
+    };
+  }
+
+  function plantHerbInHabitat(state, habId, herbId) {
+    ensureHabitats(state);
+    const herbs = ensureRareHerbs(state);
+    const slot = state.habitats[habId];
+    const tpl = D.HABITATS.find(h => h.id === habId);
+    if (!slot || !tpl || slot.level < 1) return { ok: false, msg: "请先开辟此菌窍福地培养基。" };
+    const herb = D.RARE_HERBS[herbId];
+    if (!herb || (herbs[herbId] || 0) < 1) return { ok: false, msg: "菌囊中缺少该稀世奇菇。" };
+    herbs[herbId]--;
+    slot.plantedHerb = herbId;
+    return { ok: true, msg: `已在【${tpl.name}】栽活稀植【${herb.name}】！每 2 日将散发孢香自动吸引野生病菌并滋养菌窍！` };
+  }
+
+  // ==================== 【养菇】日常消耗、福地生态产粮与喂养 ====================
+  function ensureHabitats(state) {
+    if (!state.habitats) {
+      state.habitats = {};
+      for (const h of D.HABITATS) {
+        state.habitats[h.id] = { level: 0, stewardUid: null };
+      }
+    }
+    // 清理已不存在或已上战槽的菌母引用
+    for (const h of D.HABITATS) {
+      const slot = state.habitats[h.id] || (state.habitats[h.id] = { level: 0, stewardUid: null });
+      if (slot.stewardUid) {
+        const g = (state.guBag || []).find(x => x.uid === slot.stewardUid);
+        if (!g || g.withered || (state.equippedGu || []).includes(g.uid)) {
+          slot.stewardUid = null;
+        }
+      }
+    }
+    return state.habitats;
+  }
+
+  function upgradeHabitat(state, habId) {
+    ensureHabitats(state);
+    const tpl = D.HABITATS.find(h => h.id === habId);
+    if (!tpl) return { ok: false, msg: "未知福地培养基。" };
+    const slot = state.habitats[habId];
+    if (slot.level >= tpl.levels.length) return { ok: false, msg: `【${tpl.name}】已达三阶圆满！` };
+    const next = tpl.levels[slot.level];
+    if (state.rank < next.reqRank) {
+      return { ok: false, msg: `开辟/升阶至 ${next.lv}阶需突破【${getRankDef(next.reqRank).name}】！` };
+    }
+    if (state.stones < next.stones) {
+      return { ok: false, msg: `需要灵石 ${next.stones}（当前 ${state.stones}）。` };
+    }
+    state.stones -= next.stones;
+    slot.level = next.lv;
+    state.exp += 18 * next.lv;
+    return { ok: true, msg: `【${tpl.name}】升至 ${next.lv}阶！${next.summary}。` };
+  }
+
+  function assignHabitatSteward(state, habId, guUid) {
+    ensureHabitats(state);
+    const tpl = D.HABITATS.find(h => h.id === habId);
+    if (!tpl) return { ok: false, msg: "未知福地培养基。" };
+    const slot = state.habitats[habId];
+    if (slot.level < 1) return { ok: false, msg: `请先开辟【${tpl.name}】。` };
+    if (!guUid) {
+      slot.stewardUid = null;
+      return { ok: true, msg: `已撤回【${tpl.name}】驻守菌母。` };
+    }
+    const g = state.guBag.find(x => x.uid === guUid);
+    if (!g) return { ok: false, msg: "未找到该菌株。" };
+    if (g.withered) return { ok: false, msg: "枯萎菌株不可担任菌母，请先喂活。" };
+    if ((state.equippedGu || []).includes(g.uid)) {
+      return { ok: false, msg: "出战战槽中的菇不可兼任福地菌母，请先卸下或选用闲置菇。" };
+    }
+    const gTpl = D.MUSHROOMS[g.id];
+    if (gTpl.path !== tpl.path && gTpl.path !== "meta") {
+      return { ok: false, msg: `【${tpl.name}】需委派【${D.PATHS[tpl.path].short}】或秘道菌株驻守！` };
+    }
+    // 若该菇已在其他槽位，先解绑
+    for (const k of Object.keys(state.habitats)) {
+      if (state.habitats[k].stewardUid === guUid) state.habitats[k].stewardUid = null;
+    }
+    slot.stewardUid = guUid;
+    return { ok: true, msg: `委派【${gTpl.name}】驻守【${tpl.name}】！口粮增产、同道耗粮 -30% 且持续滋养道痕！` };
+  }
+
+  function getStewardedPaths(state) {
+    const habs = ensureHabitats(state);
+    const set = new Set();
+    for (const h of D.HABITATS) {
+      if (habs[h.id]?.level > 0 && habs[h.id]?.stewardUid) set.add(h.path);
+    }
+    return set;
+  }
+
   function tickUpkeep(state, daysPassed) {
     const events = [];
     const steps = Math.max(1, Math.floor(daysPassed));
@@ -131,9 +260,48 @@
 
     const cycles = Math.floor(state._upkeepAccum / 2);
     state._upkeepAccum %= 2;
+    const habs = ensureHabitats(state);
 
     for (let c = 0; c < cycles; c++) {
-      // 血霉菌脉日常供血
+      // 1. 菌窍福地生态链自动产粮（先产粮再耗粮，实现真正以菌养菌！）
+      const produced = [];
+      for (const h of D.HABITATS) {
+        const slot = habs[h.id];
+        if (!slot || slot.level < 1) continue;
+        const lvDef = h.levels[slot.level - 1];
+        const hasSteward = Boolean(slot.stewardUid);
+        const entries = Object.entries(lvDef.yields || {});
+        entries.forEach(([itemId, qty], idx) => {
+          const total = qty + (hasSteward && idx === 0 ? 1 : 0);
+          state.items[itemId] = (state.items[itemId] || 0) + total;
+          produced.push(`${D.ITEMS[itemId].name}×${total}`);
+        });
+        if (lvDef.bonusIchorChance && Math.random() < lvDef.bonusIchorChance) {
+          state.items.mother_ichor = (state.items.mother_ichor || 0) + 1;
+          produced.push("太古母菌液×1");
+        }
+        if (hasSteward) {
+          state.daoMarks[h.path] = (state.daoMarks[h.path] || 0) + 4 + slot.level * 2;
+        }
+        // 有稀世奇菇栽种在福地时：孢香自动引来野生病菌或产额外稀菇孢露！
+        if (slot.plantedHerb && D.RARE_HERBS[slot.plantedHerb]) {
+          const herb = D.RARE_HERBS[slot.plantedHerb];
+          if (Math.random() < 0.28 && (state.guBag || []).length < 24) {
+            const maxR = Math.min(6, state.rank + 1);
+            const pool = herb.lurePool.filter(id => D.MUSHROOMS[id] && D.MUSHROOMS[id].rank <= maxR);
+            const pid = pool[Math.floor(Math.random() * pool.length)];
+            if (pid) {
+              state.guBag.push(createGuInstance(pid, { day: state.day, hunger: 82 }));
+              events.push(`【以菇引菌】福地所栽稀植【${herb.name}】香气四溢，竟自行引来一株野生病菌【${D.MUSHROOMS[pid].name}】！`);
+            }
+          }
+        }
+      }
+      if (produced.length) {
+        events.push(`【菌窍福地产出】自动收获：${produced.join("、")}！`);
+      }
+
+      // 2. 血霉菌脉日常供血
       if ((state.pathogens.blood || 0) >= 1) {
         if ((state.items.beast_blood || 0) > 0) {
           state.items.beast_blood--;
@@ -145,11 +313,18 @@
         }
       }
 
-      // 每株菇的供养消耗
+      // 3. 每株菇的供养消耗（有同流派菌母福地驻守则耗粮 -30%，且驻守菌母本身不饿！）
+      const stewardPaths = getStewardedPaths(state);
+      const stewardUids = new Set(Object.values(habs).map(x => x.stewardUid).filter(Boolean));
       for (const g of state.guBag) {
         const tpl = D.MUSHROOMS[g.id];
         if (!tpl) continue;
-        const drain = tpl.hungerRate || 10;
+        if (stewardUids.has(g.uid)) {
+          g.hunger = clamp(g.hunger + 4, 65, 100);
+          continue;
+        }
+        const factor = stewardPaths.has(tpl.path) ? 0.7 : 1.0;
+        const drain = Math.max(4, Math.round((tpl.hungerRate || 10) * factor));
         g.hunger = Math.max(0, g.hunger - drain);
         if (g.hunger === 0) {
           g.withered = true;
@@ -247,16 +422,18 @@
     const daoBonus = Math.min(0.18, (daoMarks / 100) * 0.045);
     const regionBonus = region && region.path === outTpl.path ? 0.12 : 0;
     const calmBonus = useCalmPowder ? 0.18 : 0;
+    const rebirthBonus = Math.min(0.15, (state.rebirthCount || 0) * 0.05);
     const rankPenalty = outTpl.rank > state.rank + 1 ? -0.18 : 0;
-    const total = clamp(rec.baseRate + daoBonus + regionBonus + calmBonus + rankPenalty, 0.12, 0.95);
+    const total = clamp(rec.baseRate + daoBonus + regionBonus + calmBonus + rebirthBonus + rankPenalty, 0.12, 0.96);
     return {
       base: rec.baseRate,
       daoBonus,
       regionBonus,
       calmBonus,
+      rebirthBonus,
       rankPenalty,
       total,
-      mutChanceOnFail: useCalmPowder ? 0 : 0.28
+      mutChanceOnFail: useCalmPowder ? 0 : Math.min(0.45, 0.28 + rebirthBonus)
     };
   }
 
@@ -400,11 +577,12 @@
     const samePathCount = auxTpls.filter(t => t.path === coreTpl.path).length;
     const crossConflict = auxTpls.filter(t => t.path !== coreTpl.path && t.path !== "meta").length;
 
-    const baseMult = Math.max(1.3, coreTpl.mult) + auxTpls.reduce((s, t) => s + Math.max(0.38, t.mult * 0.42), 0);
-    const mult = +(baseMult + (sig ? sig.multBonus : 0.25 + samePathCount * 0.14)).toFixed(2);
-    const essenceCost = Math.round(coreTpl.essenceCost * 1.15 + auxTpls.reduce((s, t) => s + t.essenceCost * 0.55, 0));
-    const corrAdd = Math.max(4, Math.round(coreTpl.corrAdd + auxTpls.reduce((s, t) => s + Math.max(2, t.corrAdd * 0.65), 0) + crossConflict * 4 - (sig ? sig.corrDiscount : 0)));
-    const cd = +(Math.max(4.2, coreTpl.cd + 2.2 + auxTpls.length * 0.7)).toFixed(1);
+    // 严控杀招倍率（1.45x ~ 2.45x），核心强在机制连携而非一发秒 Boss！
+    const baseMult = Math.max(1.15, Math.min(1.65, coreTpl.mult * 0.92)) + auxTpls.reduce((s, t) => s + Math.min(0.28, Math.max(0.16, t.mult * 0.16)), 0);
+    const mult = +Math.min(2.45, baseMult + (sig ? Math.min(0.32, sig.multBonus * 0.38) : 0.12 + samePathCount * 0.08)).toFixed(2);
+    const essenceCost = Math.round(coreTpl.essenceCost * 1.15 + auxTpls.reduce((s, t) => s + t.essenceCost * 0.50, 0));
+    const corrAdd = Math.max(4, Math.round(coreTpl.corrAdd + auxTpls.reduce((s, t) => s + Math.max(2, t.corrAdd * 0.55), 0) + crossConflict * 4 - (sig ? sig.corrDiscount : 0)));
+    const cd = +(Math.max(4.6, coreTpl.cd + 2.4 + auxTpls.length * 0.8)).toFixed(1);
 
     const customNames = {
       rot: "腐毒", blood: "血霉", bone: "白骨", thunder: "惊雷", illusion: "迷孢", meta: "秘菌"
@@ -549,6 +727,7 @@
   function checkOnboarding(state) {
     const claimed = state.onboardingClaimed || {};
     const status = {
+      ob_lure: Boolean(state.flags.luredOnce || (state.guBag && state.guBag.length >= 2)),
       ob_feed: Boolean(state.flags.fedOnce),
       ob_pathogen: Boolean(state.flags.inoculatedOnce),
       ob_killer: Boolean(state.flags.usedKillerInBattle),
@@ -631,13 +810,64 @@
     });
   }
 
+  // ==================== V2 春秋蜕菌 · 二周目先知轮回 ====================
+  function canRebirth(state) {
+    const hasCicada = (state.guBag || []).some(g => g.id === "spring_autumn_cap" && !g.withered);
+    const hasEnding = Boolean(state.flags && state.flags.endingUnlocked);
+    if (!hasCicada && !hasEnding) {
+      return { ok: false, reason: "需炼成六转仙菇【春秋蜕菌】或达成任意终局后方可逆流轮回！" };
+    }
+    return { ok: true, nextLife: (state.rebirthCount || 0) + 1 };
+  }
+
+  function performSpringAutumnRebirth(oldState, carryGuUid) {
+    const chk = canRebirth(oldState);
+    if (!chk.ok) return { ok: false, msg: chk.reason };
+    const W = window.GzrWorld;
+    const nextLife = chk.nextLife;
+    const fresh = W.createWorld(oldState.originId || "reborn_c");
+    fresh.rebirthCount = nextLife;
+    fresh.difficulty = oldState.difficulty || "normal";
+
+    // 1. 100% 继承全部已掌握的炼菇残方！
+    const mergedRecipes = new Set([...(fresh.recipes || []), ...(oldState.recipes || [])]);
+    fresh.recipes = [...mergedRecipes];
+
+    // 2. 仅继承 12%（每道上限 60 点）前世道痕底蕴——绝不让二周目开局数值崩坏！
+    for (const p of Object.keys(fresh.daoMarks)) {
+      const legacy = Math.min(60, Math.round(((oldState.daoMarks && oldState.daoMarks[p]) || 0) * 0.12));
+      fresh.daoMarks[p] = (fresh.daoMarks[p] || 0) + legacy;
+    }
+
+    // 3. 携回 1 株前世本命病菌，但受光阴压制【封印至随宿主转数逐阶解封】，不破坏开局战力！
+    const picked = (oldState.guBag || []).find(g => g.uid === carryGuUid) ||
+      (oldState.guBag || []).slice().sort((a, b) => D.MUSHROOMS[b.id].rank - D.MUSHROOMS[a.id].rank)[0];
+    if (picked && !fresh.guBag.some(g => g.id === picked.id)) {
+      const carried = createGuInstance(picked.id, { day: 1, hunger: 90, quality: 1.05 });
+      carried.sealedByTime = true; // 战斗中威力按当前宿主转数逐转解封
+      fresh.guBag.push(carried);
+      if (fresh.equippedGu.length < 5) fresh.equippedGu.push(carried.uid);
+    }
+    fresh.stones += 25;
+    fresh.items.calm_powder = (fresh.items.calm_powder || 0) + 1;
+
+    const carryName = picked ? D.MUSHROOMS[picked.id].name : "前世道心";
+    fresh.chronicle = [
+      `第1日 · 【春秋逆命 · 第${nextLife + 1}世】你发动六转仙菌春秋蜕菌逆流重活！携全部 ${fresh.recipes.length} 张残方与封印态本命【${carryName}】重临腐沼湿林——今世战力仍须步步为营，但各路人物的暗算全在你先知掌控之中！`
+    ];
+    return { ok: true, state: fresh, msg: `春秋逆流！已携封印态【${carryName}】与 ${fresh.recipes.length} 张残方重活第 ${nextLife + 1} 世！` };
+  }
+
   window.GzrSystems = {
     clamp, uid, softCompressMult, createGuInstance, getRankDef, getAptitudeDef,
     getRegionAt, calcPlayerStats, getPathMultiplier,
+    ensureRareHerbs, lurePathogenWithHerb, plantHerbInHabitat,
+    ensureHabitats, upgradeHabitat, assignHabitatSteward, getStewardedPaths,
     tickUpkeep, feedGu, feedAllHungry, inoculatePathogen,
     calcRefineChance, findRefineIngredients, removeGuByUid, refineGu,
     previewKillerMove, saveKillerMove, canBreakthrough, breakthrough, upgradeAptitude,
     generateExpedition, checkOnboarding, claimOnboarding, evaluateEnding,
+    canRebirth, performSpringAutumnRebirth,
     getActiveSlot, setActiveSlot, saveSlot, loadSlot, listSlots
   };
 })();

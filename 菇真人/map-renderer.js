@@ -440,6 +440,18 @@
       if(c.respawn>0 || !visible(c.x,c.y) || !unlocked(c.region)) continue;
       local(c.x,c.y,()=>cart(g,t*2));label(c.x,c.y-20,-12,`商队 · ${c.name}`,GOLD,hover('caravan',c.uid)?10:2);
     }
+    for(const ct of state.contests || []) {
+      if(ct.resolved || !visible(ct.x,ct.y) || !unlocked(ct.region)) continue;
+      const col=D.PATHS[ct.path]?.color || '#e5bc63', pulse=Math.sin(t*4)*3;
+      local(ct.x,ct.y,()=>{
+        wash(g,0,0,28+pulse,22+pulse,'#d66a5848');
+        oval(g,0,0,18+pulse*.6,14+pulse*.6,null,GOLD,1.6);
+        oval(g,0,0,12,10,'#211717',col,1.8);
+        pen(g,[[-7,-7],[7,7]],null,GOLD,1.8);
+        pen(g,[[7,-7],[-7,7]],null,'#e26b6b',1.8);
+      });
+      label(ct.x,ct.y-22,-13,`奇遇 · ${ct.title}`,'#f0cf7b',hover('contest',ct.uid)?10:6);
+    }
     for(const r of state.roamers || []) {
       if(r.respawn>0 || !visible(r.x,r.y) || !unlocked(r.region)) continue;
       const col=D.PATHS[r.path]?.color || '#de5260';
@@ -484,6 +496,7 @@
   }
 
   function hitTest(state,wx,wy) {
+    for(const ct of state.contests || []) if(!ct.resolved && Math.hypot(wx-ct.x,wy-ct.y)<=28) return {kind:'contest',uid:ct.uid,obj:ct};
     for(const lm of D.LANDMARKS) if(Math.hypot(wx-lm.x,wy-lm.y)<=lm.radius+10) return {kind:'landmark',id:lm.id,obj:lm};
     for(const c of state.caravans || []) if((c.respawn || 0)<=0 && Math.hypot(wx-c.x,wy-c.y)<=24) return {kind:'caravan',uid:c.uid,obj:c};
     for(const r of state.roamers || []) if((r.respawn || 0)<=0 && Math.hypot(wx-r.x,wy-r.y)<=22) return {kind:'roamer',uid:r.uid,obj:r};

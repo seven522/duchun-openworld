@@ -374,6 +374,16 @@ summary::-webkit-details-marker { display: none; }
 @media(max-height:550px) and (min-width:631px) { .origin-cover { min-height: 450px; } .origin-leaves { padding: 16px; } #originModal { place-items: start center; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
+/* V2 技能预输入待发态、先知破局选项、稀菇引菌与菌窍福地生态样式 */
+.skill-btn.queued { border-color: #e7c672 !important; box-shadow: 0 0 0 1px #e7c672, inset 0 0 16px rgba(231, 198, 114, 0.24); animation: queuePulse 0.85s ease-in-out infinite alternate; }
+@keyframes queuePulse { from { filter: brightness(1); } to { filter: brightness(1.18); } }
+.prophet-btn { border-color: #d6b25e !important; background: linear-gradient(135deg, #3c321d, #241f14) !important; color: #f4df9e !important; text-align: left; }
+.contest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.contest-choice { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 13px; }
+.contest-choice small { color: var(--ink-dim); font-size: 11.5px; line-height: 1.45; }
+.habitat-meta { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--ink-dim); padding: 7px 9px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--border); }
+.steward-select { background: #181d18; color: var(--ink); border: 1px solid var(--border); padding: 4px 8px; font: 12px var(--sans); }
+
 </style>
 </head>
 <body>
@@ -391,7 +401,7 @@ summary::-webkit-details-marker { display: none; }
     <canvas id="worldCanvas" aria-label="五域菌土舆图"></canvas>
     <header id="topHud" class="engraved" aria-label="菌修状态">
       <div class="hud-left">
-        <button id="heroThumb" class="hero-thumb" aria-label="查看菌窍养用"><span class="thumb-glyph">菌</span></button>
+        <button id="heroThumb" class="hero-thumb" aria-label="查看菌窍养菌"><span class="thumb-glyph">菌</span></button>
         <div class="hero-meta">
           <div class="hero-title-row"><strong id="hudRank"></strong><span id="hudApt" class="pill pill-gold"></span><span id="hudRegion" class="region-name"></span></div>
           <div class="bars-row">
@@ -414,9 +424,9 @@ summary::-webkit-details-marker { display: none; }
     <aside id="onboardingBox" class="floating-card"><details open><summary>入道五劫 <span id="obProgress" class="folio-count"></span></summary><div id="obContent" class="note-body"></div></details></aside>
     <aside id="miniLogBox" class="floating-card"><details open><summary>江湖札记</summary><div class="note-body"><div id="miniLogList"></div><div class="note-tools"><button id="btnCenter" class="tiny-btn" title="回到主角位置 [C]">回身</button><button id="btnFastTravel" class="tiny-btn">五域遁行</button></div></div></details></aside>
     <nav id="bottomDock" aria-label="本草菌经">
-      <button class="dock-btn" data-tab="aperture"><svg aria-hidden="true"><use href="#ink-gu"/></svg><strong>菌窍养用</strong></button>
+      <button class="dock-btn" data-tab="aperture"><svg aria-hidden="true"><use href="#ink-gu"/></svg><strong>菌窍养菌</strong></button>
       <button class="dock-btn" data-tab="pathogens"><svg aria-hidden="true"><use href="#ink-vein"/></svg><strong>病菌异变</strong></button>
-      <button class="dock-btn" data-tab="refine"><svg aria-hidden="true"><use href="#ink-ding"/></svg><strong>菌鼎炼菇</strong></button>
+      <button class="dock-btn" data-tab="refine"><svg aria-hidden="true"><use href="#ink-ding"/></svg><strong>菌鼎炼菌</strong></button>
       <button class="dock-btn" data-tab="killermove"><svg aria-hidden="true"><use href="#ink-array"/></svg><strong>杀招推演</strong></button>
       <button class="dock-btn" data-tab="jianghu"><svg aria-hidden="true"><use href="#ink-knot"/></svg><strong>江湖恩怨</strong></button>
       <button class="dock-btn" data-tab="codex"><svg aria-hidden="true"><use href="#ink-book"/></svg><strong>百菌图鉴</strong></button>
@@ -436,7 +446,7 @@ summary::-webkit-details-marker { display: none; }
     </section>
     <section id="originModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="originHeading">
       <div class="origin-scroll engraved">
-        <header class="origin-cover"><svg class="cover-etch" aria-hidden="true"><use href="#ink-gu"/></svg><img id="originPortrait" data-art="hero_stage1" alt="手执孢瓶的寒门菌修" /><div class="cover-shade"></div><div class="cover-title"><h1>菇真人</h1><div class="cover-col"><span class="cover-sub">菌道苍生</span><span class="seal">百病<br/>入道</span></div></div><p class="cover-verse">一窍藏万菌<br/><span>百病铸真身</span></p></header>
+        <header class="origin-cover"><svg class="cover-etch" aria-hidden="true"><use href="#ink-gu"/></svg><img id="originPortrait" data-art="hero_stage1" alt="手执孢瓶的寒门菌修" /><div class="cover-shade"></div><div class="cover-title"><h1>菇真人</h1><div class="cover-col"><span class="cover-sub">菌道苍生</span><span class="seal">菇引<br/>万菌</span></div></div><p class="cover-verse">稀菇引百菌<br/><span>病菌铸真身</span></p></header>
         <div class="origin-leaves"><header class="origin-heading"><div class="rule-label"><span></span>开卷<span></span></div><h2 id="originHeading" tabindex="-1">身世抉择</h2><p>择一封命笺，定初入菌道之资。</p></header><div id="originGrid" class="origin-grid"></div></div>
       </div>
     </section>
@@ -546,80 +556,137 @@ summary::-webkit-details-marker { display: none; }
   ];
 
   const RANKS = [
-    { rank: 1, name: "一转·青铜菌海", short: "一转", breakExp: 110, breakStones: 45, baseHp: 185, baseAtk: 24, maxEssence: 100, regen: 10.5, killerSlots: 1, unlockRegion: "rot_mire", perk: "初开青铜菌窍 · 可装配 5 战菇 + 1 杀招，可炼二转菇。" },
-    { rank: 2, name: "二转·赤铁菌海", short: "二转", breakExp: 290, breakStones: 120, baseHp: 335, baseAtk: 44, maxEssence: 135, regen: 13.0, killerSlots: 2, unlockRegion: "bone_pine", perk: "破障入【枯骨松窟】 · 解锁双杀招槽位与黑市拍卖。" },
-    { rank: 3, name: "三转·白银菌海", short: "三转", breakExp: 620, breakStones: 260, baseHp: 590, baseAtk: 78, maxEssence: 175, regen: 16.0, killerSlots: 2, unlockRegion: "blood_salt", perk: "破障入【血锈盐漠】 · 可炼洗窍菇逆改资质，镇压宗门内门。" },
-    { rank: 4, name: "四转·黄金菌海", short: "四转", breakExp: 1180, breakStones: 520, baseHp: 1020, baseAtk: 136, maxEssence: 225, regen: 19.5, killerSlots: 2, unlockRegion: "thunder_ridge", perk: "破障入【雷焦菌岭】 · 黄金真元压制低转，正魔博弈白热化。" },
-    { rank: 5, name: "五转·紫晶菌海", short: "五转", breakExp: 2150, breakStones: 980, baseHp: 1740, baseAtk: 228, maxEssence: 285, regen: 24.0, killerSlots: 2, unlockRegion: "mother_abyss", perk: "破障入【太古母菌渊】 · 凡间五转极境，可触及六转仙菇方！" },
-    { rank: 6, name: "六转·仙窍菌尊", short: "六转仙", breakExp: 99999, breakStones: 0, baseHp: 2950, baseAtk: 380, maxEssence: 365, regen: 30.0, killerSlots: 2, unlockRegion: "mother_abyss", perk: "化窍成仙！仙元滚滚，全菌道杀招威力额外 +18%，迎战终局！" }
+    { rank: 1, name: "一转·青铜菌海", short: "一转", breakExp: 110, breakStones: 45, baseHp: 130, baseAtk: 13, maxEssence: 86, regen: 9.2, killerSlots: 1, unlockRegion: "rot_mire", perk: "初开青铜菌窍 · 可宿养 5 株战用病菌 + 1 杀招，寻稀菇诱捕二转病菌。" },
+    { rank: 2, name: "二转·赤铁菌海", short: "二转", breakExp: 280, breakStones: 115, baseHp: 225, baseAtk: 21, maxEssence: 112, regen: 11.4, killerSlots: 2, unlockRegion: "bone_pine", perk: "破障入【枯骨松窟】 · 解锁双杀招槽位、稀菇福地扩张与鬼市拍卖。" },
+    { rank: 3, name: "三转·白银菌海", short: "三转", breakExp: 580, breakStones: 250, baseHp: 375, baseAtk: 34, maxEssence: 142, regen: 14.0, killerSlots: 2, unlockRegion: "blood_salt", perk: "破障入【血锈盐漠】 · 可借稀菇炼制洗窍病菌逆改资质，纵横血漠。" },
+    { rank: 4, name: "四转·黄金菌海", short: "四转", breakExp: 1120, breakStones: 480, baseHp: 610, baseAtk: 52, maxEssence: 176, regen: 17.0, killerSlots: 2, unlockRegion: "thunder_ridge", perk: "破障入【雷焦菌岭】 · 黄金真元统御高转病菌，正魔博弈白热化。" },
+    { rank: 5, name: "五转·紫晶菌海", short: "五转", breakExp: 2050, breakStones: 920, baseHp: 980, baseAtk: 78, maxEssence: 215, regen: 20.5, killerSlots: 2, unlockRegion: "mother_abyss", perk: "破障入【太古母菌渊】 · 凡间五转极境，可循太古稀菇诱捕六转仙菌！" },
+    { rank: 6, name: "六转·仙窍菌尊", short: "六转仙", breakExp: 99999, breakStones: 0, baseHp: 1520, baseAtk: 114, maxEssence: 265, regen: 25.0, killerSlots: 2, unlockRegion: "mother_abyss", perk: "化窍成仙！仙元厚重，全病菌杀招威力额外 +10%，迎战太古母菌尊！" }
   ];
 
   const APTITUDES = [
-    { id: "D", name: "丁等·42%孢海", short: "丁等", essenceMult: 0.74, regenMult: 0.82, corrResist: 0.14, desc: "窍壁狭隘真元浅，但残躯对畸变反噬多出 14% 抗性。" },
-    { id: "C", name: "丙等·58%孢海", short: "丙等", essenceMult: 0.90, regenMult: 0.94, corrResist: 0.05, desc: "寒门散修常见资质，需靠算计与血颅洗窍菇逆天改命。" },
-    { id: "B", name: "乙等·76%孢海", short: "乙等", essenceMult: 1.06, regenMult: 1.08, corrResist: 0, desc: "正道宗门内门门槛，真元充沛运转流畅。" },
-    { id: "A", name: "甲等·94%孢海", short: "甲等", essenceMult: 1.24, regenMult: 1.22, corrResist: -0.04, desc: "万里挑一的天骄孢海，高转杀招连发无碍。" },
-    { id: "S", name: "十绝菌体·115%", short: "十绝体", essenceMult: 1.44, regenMult: 1.40, corrResist: -0.14, desc: "逆天打破极境的十绝菌体！真元狂涌，但菌蚀滋生加快 14%。" }
+    { id: "D", name: "丁等·42%孢海", short: "丁等", essenceMult: 0.78, regenMult: 0.84, corrResist: 0.14, desc: "窍壁狭隘真元浅，但残躯对病菌畸变反噬多出 14% 抗性。" },
+    { id: "C", name: "丙等·58%孢海", short: "丙等", essenceMult: 0.92, regenMult: 0.94, corrResist: 0.05, desc: "寒门散修常见资质，需靠寻稀菇诱菌与算计一步步逆天改命。" },
+    { id: "B", name: "乙等·76%孢海", short: "乙等", essenceMult: 1.04, regenMult: 1.05, corrResist: 0, desc: "正道宗门内门门槛，真元充沛运转流畅。" },
+    { id: "A", name: "甲等·94%孢海", short: "甲等", essenceMult: 1.18, regenMult: 1.16, corrResist: -0.04, desc: "万里挑一的天骄孢海，高转病菌连发游刃有余。" },
+    { id: "S", name: "十绝菌体·115%", short: "十绝体", essenceMult: 1.34, regenMult: 1.28, corrResist: -0.14, desc: "逆天打破极境的十绝菌体！真元狂涌，但病菌侵蚀加快 14%。" }
   ];
 
+  // 开局克制不写崩：各身世仅携 1 株一转初始病菌 + 1 株稀有伴生奇菇（用于诱菌/育苗），绝不白送现成杀招！
   const ORIGINS = [
     {
       id: "reborn_c",
       name: "寒门重活 · 丙等旧魂",
-      tag: "推荐 · 算计开局",
+      tag: "推荐 · 步步算计",
       aptitude: "C",
-      stones: 75,
+      stones: 38,
       rep: 0,
-      infamy: 6,
-      startGu: ["toxic_umbrella", "mist_spore", "skin_veil"],
+      infamy: 4,
+      startGu: ["toxic_umbrella"],
+      startHerbs: { rot_spore_cap: 1 },
       startPathogen: null,
-      startItems: { rot_ash: 5, yin_dew: 4, clear_herb: 3, calm_powder: 2, wild_cage: 3, spore_bomb: 1 },
-      startRecipes: ["rec_corrode_cap", "rec_decoy_cocoon", "rec_iron_bone_cap", "rec_shock_umbrella", "rec_leech_crimson"],
-      perk: "黑市买价 -10%，自带三株基础菇与五张二转残方，深谙养用炼门道。"
+      startItems: { rot_ash: 3, clear_herb: 2, calm_powder: 1, wild_cage: 2 },
+      startRecipes: ["rec_corrode_cap", "rec_decoy_cocoon", "rec_iron_bone_cap"],
+      perk: "仅携一株一转【毒伞腐菌】与一株稀有【腐沼毒伞奇菇】起步；黑市买入 -10%，需亲手以菇诱菌、筹谋杀招。"
     },
     {
       id: "blood_slave",
       name: "血窟药奴 · 丁等残躯",
-      tag: "硬核 · 魔道血修",
+      tag: "硬核 · 险中求活",
       aptitude: "D",
-      stones: 55,
-      rep: -15,
-      infamy: 22,
-      startGu: ["blood_speck", "bone_lichen", "toxic_umbrella"],
-      startPathogen: "blood",
-      startItems: { beast_blood: 7, bone_dust: 4, rot_ash: 3, calm_powder: 2, wild_cage: 2 },
-      startRecipes: ["rec_leech_crimson", "rec_iron_bone_cap", "rec_blood_skull_cap", "rec_corrode_cap"],
-      perk: "开局已染【一阶·噬血红霉菌】与血颅洗窍菇残方；低资质起步，越伤越疯。"
+      stones: 28,
+      rep: -12,
+      infamy: 16,
+      startGu: ["blood_speck"],
+      startHerbs: { blood_moss_cap: 1 },
+      startPathogen: null,
+      startItems: { beast_blood: 4, rot_ash: 1, calm_powder: 1, wild_cage: 2 },
+      startRecipes: ["rec_leech_crimson", "rec_iron_bone_cap", "rec_blood_skull_cap"],
+      perk: "丁等低资质起步，携一转【血斑噬菌】与【血窟红伞奇菇】及血颅残方，每一步皆须以战养菌。"
     },
     {
       id: "sect_exile",
       name: "药宗弃徒 · 乙等罪籍",
-      tag: "稳健 · 高资正途",
+      tag: "稳健 · 资质略优",
       aptitude: "B",
-      stones: 65,
-      rep: 18,
+      stones: 34,
+      rep: 12,
       infamy: 4,
-      startGu: ["bone_lichen", "volt_thread", "skin_veil"],
+      startGu: ["bone_lichen"],
+      startHerbs: { bone_bark_cap: 1 },
       startPathogen: null,
-      startItems: { bone_dust: 5, thunder_ash: 5, clear_herb: 4, calm_powder: 2, wild_cage: 2 },
-      startRecipes: ["rec_iron_bone_cap", "rec_shock_umbrella", "rec_essence_mother", "rec_corrode_cap"],
-      perk: "乙等高资质开局，自带伪肤菇与聚元母菇残方，但药宗古月寒处处提防。"
+      startItems: { bone_dust: 3, clear_herb: 2, calm_powder: 1, wild_cage: 2 },
+      startRecipes: ["rec_iron_bone_cap", "rec_shock_umbrella", "rec_essence_mother"],
+      perk: "乙等资质真元略丰，携一转【白骨癣菌】与【枯松骨芝奇菇】，前期偏防需尽快寻稀菇诱捕攻伐病菌。"
     },
     {
       id: "black_broker",
       name: "鬼市菌贩 · 丙等重利",
-      tag: "商战 · 以财养菇",
+      tag: "商战 · 以财买菇",
       aptitude: "C",
-      stones: 155,
-      rep: -5,
-      infamy: 12,
-      startGu: ["volt_thread", "toxic_umbrella", "skin_veil"],
+      stones: 82,
+      rep: -4,
+      infamy: 10,
+      startGu: ["volt_thread"],
+      startHerbs: { volt_twig_cap: 1 },
       startPathogen: null,
-      startItems: { rot_ash: 5, thunder_ash: 5, clear_herb: 4, beast_blood: 3, bone_dust: 3, calm_powder: 3, wild_cage: 4 },
-      startRecipes: ["rec_shock_umbrella", "rec_corrode_cap", "rec_essence_mother", "rec_decoy_cocoon"],
-      perk: "开局重金 155 灵石 + 丰厚口粮储备，擅长倒卖菌材、以战养菇。"
+      startItems: { thunder_ash: 3, clear_herb: 2, calm_powder: 1, wild_cage: 3 },
+      startRecipes: ["rec_shock_umbrella", "rec_corrode_cap", "rec_essence_mother"],
+      perk: "手头宽裕（82 灵石）并携【电丝麻痹菌】与【雷焦电伞奇菇】，适合靠倒卖奇菇与菌材白手起家。"
     }
   ];
+
+  // ==================== 稀世奇菇植物名录（菇 = 稀有植物，专门用于散发孢香吸引并滋养各式病菌！） ====================
+  const RARE_HERBS = {
+    rot_spore_cap: {
+      id: "rot_spore_cap", name: "腐沼毒伞奇菇", rank: 1, path: "rot", region: "rot_mire", price: 32,
+      lurePool: ["toxic_umbrella", "mist_spore", "skin_veil", "corrode_cap"],
+      artKey: "gu_toxic_umbrella",
+      desc: "生于毒沼阴根的稀有奇植。自身无战力，但其伞褶孢香最易吸引【毒腐/迷魂/伪肤】系活性病菌群聚！"
+    },
+    blood_moss_cap: {
+      id: "blood_moss_cap", name: "血窟红伞奇菇", rank: 1, path: "blood", region: "rot_mire", price: 36,
+      lurePool: ["blood_speck", "toxic_umbrella", "leech_crimson"],
+      artKey: "gu_blood_speck",
+      desc: "浸血腐木孕育的稀缺血植。栽于菌窍或野外焚香，可引来嗜血类病菌株寄生，亦是炼制血道病菌的药引。"
+    },
+    bone_bark_cap: {
+      id: "bone_bark_cap", name: "枯松骨芝奇菇", rank: 1, path: "bone", region: "bone_pine", price: 36,
+      lurePool: ["bone_lichen", "skin_veil", "iron_bone_cap"],
+      artKey: "gu_bone_lichen",
+      desc: "形如枯骨的硬质灵菇植物。散发寒骨气息，极易诱来【骨癣】护体病菌与隐息伪肤病菌。"
+    },
+    volt_twig_cap: {
+      id: "volt_twig_cap", name: "雷焦电伞奇菇", rank: 2, path: "thunder", region: "bone_pine", price: 54,
+      lurePool: ["volt_thread", "shock_umbrella", "essence_mother"],
+      artKey: "gu_volt_thread",
+      desc: "焦雷木裂隙偶生之稀有灵菇，能聚拢游离【雷丝神经病菌】与续元母菌。"
+    },
+    mist_bell_cap: {
+      id: "mist_bell_cap", name: "幽潭迷铃奇菇", rank: 2, path: "illusion", region: "bone_pine", price: 56,
+      lurePool: ["mist_spore", "decoy_cocoon", "thousand_face_cap"],
+      artKey: "gu_mist_spore",
+      desc: "终年吐雾的稀罕幽植，每逢阴湿潮汐便吸引大批【幻孢/替身】诡道病菌附生。"
+    },
+    plague_lotus_cap: {
+      id: "plague_lotus_cap", name: "百瘴母莲奇菇", rank: 3, path: "rot", region: "blood_salt", price: 118,
+      lurePool: ["corrode_cap", "plague_matriarch", "blood_skull_cap", "bone_king_cap"],
+      artKey: "gu_plague_matriarch",
+      desc: "三域极罕见的层叠奇菇植物，有此菇在手，三转凶戾病菌（万瘟/血颅/骨王）亦会被其奇香引出！"
+    },
+    thunder_crown_cap: {
+      id: "thunder_crown_cap", name: "九霄雷冠奇菇", rank: 4, path: "thunder", region: "thunder_ridge", price: 210,
+      lurePool: ["abyss_volt_web", "sky_volt_brain", "nightmare_cap", "abyss_rot_cap", "asura_blood_cap"],
+      artKey: "gu_shock_umbrella",
+      desc: "绝岭雷崖十年一绽的珍稀古植，能引来四转巅峰病菌株（灭世腐渊/修罗血海/天雷菌脑/梦魇孢尊）！"
+    },
+    primordial_mother_cap: {
+      id: "primordial_mother_cap", name: "太古母芝仙菇", rank: 5, path: "meta", region: "mother_abyss", price: 420,
+      lurePool: ["hundred_plague_cap", "immortal_bone_cap", "spring_autumn_cap", "mother_hive_cap"],
+      artKey: "gu_mother_hive_cap",
+      desc: "传说级的太古奇菇圣植！凡有此仙菇绽放之地，连五转百病与六转仙道病菌都会循香而来！"
+    }
+  };
 
   // ==================== 五大蘑菇病菌寄生体系（核心：病菌直接改造并强化主角！） ====================
   const PATHOGENS = {
@@ -1254,68 +1321,68 @@ summary::-webkit-details-marker { display: none; }
     { id: "h_abyss2", region: "mother_abyss", name: "母菌渗液池", x: 1940, y: 1320, item: "mother_ichor", qty: [1, 1], bonusItem: "five_poison_sap" }
   ];
 
-  // ==================== 5 大域首领（每只自带独特破招机制） ====================
+  // ==================== 5 大域首领（严格匹配收敛后战力曲线：每战 14~36s 真实意图博弈！） ====================
   const BOSSES = {
     mire_hydra: {
       id: "mire_hydra", name: "腐沼毒蛟", title: "第一域霸主 · 二转妖兽", rank: 2, region: "rot_mire",
-      path: "rot", hp: 620, atk: 34, spd: 1.0, rewardStones: 115, rewardExp: 95,
-      dropItem: "mire_mud", dropGu: "corrode_cap", artKey: "boss_mire_hydra",
+      path: "rot", hp: 460, atk: 26, spd: 0.96, rewardStones: 115, rewardExp: 95,
+      dropItem: "mire_mud", dropGu: "corrode_cap", dropHerb: "rot_spore_cap", artKey: "boss_mire_hydra",
       mech: "mire_regen_shell",
       mechName: "毒瘴回血壳",
-      mechHint: "每两轮张开【毒瘴回血壳】并持续回血！用腐斑/碎甲技或杀招轰破护壳，否则它会越打越满血！"
+      mechHint: "每两轮张开【毒瘴回血壳】并持续回血！用腐斑/碎甲病菌或杀招轰破护壳，否则它会越打越满血！"
     },
     bone_treant: {
       id: "bone_treant", name: "枯骨松王", title: "第二域霸主 · 三转菌木", rank: 3, region: "bone_pine",
-      path: "bone", hp: 1850, atk: 58, spd: 0.94, rewardStones: 230, rewardExp: 180,
-      dropItem: "rock_marrow", dropGu: "bone_king_cap", artKey: "boss_bone_treant",
+      path: "bone", hp: 1080, atk: 36, spd: 0.92, rewardStones: 230, rewardExp: 180,
+      dropItem: "rock_marrow", dropGu: "bone_king_cap", dropHerb: "bone_bark_cap", artKey: "boss_bone_treant",
       mech: "bone_thorn_stance",
       mechName: "百骨反刺阵",
-      mechHint: "血量每跌破一截就竖起【百骨反刺】，此时直接猛攻会遭 42% 反刺！趁反刺期叠甲/降蚀/用致幻破刺或用打断打停！"
+      mechHint: "血量跌破阈值或周期竖起【百骨反刺】，此时硬砍遭 42% 反刺！趁反刺期叠骨甲/压菌蚀/致幻或惊雷打断！"
     },
     blood_fiend: {
       id: "blood_fiend", name: "血锈魔修·厉煞", title: "第三域霸主 · 三转巅峰魔修", rank: 3, region: "blood_salt",
-      path: "blood", hp: 3800, atk: 98, spd: 1.08, rewardStones: 420, rewardExp: 320,
-      dropItem: "blood_plasma", dropGu: "blood_skull_cap", artKey: "boss_blood_fiend",
+      path: "blood", hp: 2450, atk: 68, spd: 1.04, rewardStones: 420, rewardExp: 320,
+      dropItem: "blood_plasma", dropGu: "blood_skull_cap", dropHerb: "plague_lotus_cap", artKey: "boss_blood_fiend",
       mech: "blood_frenzy_cleave",
       mechName: "嗜血狂怒斩",
-      mechHint: "蓄力【嗜血狂怒斩】造成 2.15 倍巨伤并吸血回命！看准头顶红条，务必留【惊雷打断】或开【替身菌茧】吃刀！"
+      mechHint: "蓄力【嗜血狂怒斩】造成 2.0 倍巨伤并吸血回命！看准头顶红条，务必留【雷丝打断】或开【替身菌茧】吃刀！"
     },
     volt_matriarch: {
       id: "volt_matriarch", name: "雷焦母伞", title: "第四域霸主 · 四转天菌", rank: 4, region: "thunder_ridge",
-      path: "thunder", hp: 11800, atk: 195, spd: 1.12, rewardStones: 760, rewardExp: 540,
-      dropItem: "violet_ash", dropGu: "sky_volt_brain", artKey: "boss_volt_matriarch",
+      path: "thunder", hp: 4650, atk: 112, spd: 1.06, rewardStones: 760, rewardExp: 540,
+      dropItem: "violet_ash", dropGu: "sky_volt_brain", dropHerb: "thunder_crown_cap", artKey: "boss_volt_matriarch",
       mech: "dual_polarity",
       mechName: "双相雷毒壳",
-      mechHint: "在【绝缘雷壳】与【抗毒血壳】间轮换！打被免疫的流派会反遭电击，顺克制流派进攻造成 1.45 倍破壳重创！"
+      mechHint: "在【绝缘雷壳】与【抗毒血壳】间轮换！打被免疫的病菌流派反遭电击，顺克制流派进攻造成 1.38 倍破壳重创！"
     },
     ancient_mother: {
       id: "ancient_mother", name: "太古母菌尊", title: "终极霸主 · 六转准仙母巢", rank: 6, region: "mother_abyss",
-      path: "illusion", hp: 24500, atk: 295, spd: 1.16, rewardStones: 1800, rewardExp: 1200,
-      dropItem: "mother_ichor", dropGu: "mother_hive_cap", artKey: "boss_ancient_mother",
+      path: "illusion", hp: 6400, atk: 132, spd: 1.08, rewardStones: 1800, rewardExp: 1200,
+      dropItem: "mother_ichor", dropGu: "mother_hive_cap", dropHerb: "primordial_mother_cap", artKey: "boss_ancient_mother",
       mech: "five_plague_cycle",
       mechName: "五病轮回劫",
-      mechHint: "每跌破 72% / 44% / 20% 血量轮换五病领域，并散发全屏【菌蚀潮】！备足稳菌散、打断大招并以多流派杀招逐层瓦解！"
+      mechHint: "每跌破 72% / 44% / 20% 血量轮换五病领域，并散发全屏【菌蚀潮】！备足稳菌散、打断大招并以多流派病菌杀招逐层瓦解！"
     }
   };
 
-  // ==================== 野外菌兽与敌修模板 ====================
+  // ==================== 野外菌兽与敌修模板（同步严控不崩曲线） ====================
   const WILD_ENEMIES = [
-    { id: "w_mire_toad", region: "rot_mire", name: "腐背菌蟾", rank: 1, path: "rot", hp: 145, atk: 17, stones: 24, exp: 28, dropItem: "rot_ash", wildGu: "toxic_umbrella", style: "毒孢慢喷" },
-    { id: "w_blood_bat", region: "rot_mire", name: "血孢盲蝠", rank: 1, path: "blood", hp: 155, atk: 20, stones: 28, exp: 32, dropItem: "beast_blood", wildGu: "blood_speck", style: "吸血突袭" },
-    { id: "w_rogue_1", region: "rot_mire", name: "劫道散修·黑三", rank: 1, path: "illusion", isCultivator: true, hp: 195, atk: 22, stones: 42, exp: 42, dropItem: "yin_dew", wildGu: "mist_spore", style: "迷孢偷袭" },
+    { id: "w_mire_toad", region: "rot_mire", name: "腐背菌蟾", rank: 1, path: "rot", hp: 112, atk: 13, stones: 24, exp: 28, dropItem: "rot_ash", dropHerb: "rot_spore_cap", wildGu: "toxic_umbrella", style: "毒孢慢喷" },
+    { id: "w_blood_bat", region: "rot_mire", name: "血孢盲蝠", rank: 1, path: "blood", hp: 124, atk: 15, stones: 28, exp: 32, dropItem: "beast_blood", dropHerb: "blood_moss_cap", wildGu: "blood_speck", style: "吸血突袭" },
+    { id: "w_rogue_1", region: "rot_mire", name: "劫道散修·黑三", rank: 1, path: "illusion", isCultivator: true, hp: 148, atk: 17, stones: 40, exp: 42, dropItem: "yin_dew", dropHerb: "mist_bell_cap", wildGu: "mist_spore", style: "迷孢偷袭" },
 
-    { id: "w_bone_wolf", region: "bone_pine", name: "骨藓白狼", rank: 2, path: "bone", hp: 380, atk: 36, stones: 56, exp: 64, dropItem: "bone_dust", wildGu: "bone_lichen", style: "叠甲扑咬" },
-    { id: "w_volt_mantis", region: "bone_pine", name: "雷丝菌螳", rank: 2, path: "thunder", hp: 350, atk: 42, stones: 62, exp: 70, dropItem: "thunder_ash", wildGu: "shock_umbrella", style: "高频雷斩" },
-    { id: "w_rogue_2", region: "bone_pine", name: "盗墓菌修·阴九", rank: 2, path: "rot", isCultivator: true, hp: 440, atk: 44, stones: 84, exp: 84, dropItem: "rock_marrow", wildGu: "iron_bone_cap", style: "腐甲反制" },
+    { id: "w_bone_wolf", region: "bone_pine", name: "骨藓白狼", rank: 2, path: "bone", hp: 280, atk: 24, stones: 56, exp: 64, dropItem: "bone_dust", dropHerb: "bone_bark_cap", wildGu: "bone_lichen", style: "叠甲扑咬" },
+    { id: "w_volt_mantis", region: "bone_pine", name: "雷丝菌螳", rank: 2, path: "thunder", hp: 265, atk: 27, stones: 62, exp: 70, dropItem: "thunder_ash", dropHerb: "volt_twig_cap", wildGu: "shock_umbrella", style: "高频雷斩" },
+    { id: "w_rogue_2", region: "bone_pine", name: "盗墓菌修·阴九", rank: 2, path: "rot", isCultivator: true, hp: 325, atk: 29, stones: 84, exp: 84, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "iron_bone_cap", style: "腐甲反制" },
 
-    { id: "w_salt_ghoul", region: "blood_salt", name: "血锈菌尸", rank: 3, path: "blood", hp: 820, atk: 68, stones: 118, exp: 125, dropItem: "blood_plasma", wildGu: "leech_crimson", style: "残血狂吸" },
-    { id: "w_rogue_3", region: "blood_salt", name: "血煞劫修·屠七", rank: 3, path: "blood", isCultivator: true, hp: 940, atk: 78, stones: 150, exp: 150, dropItem: "blood_plasma", wildGu: "plague_matriarch", style: "狂怒血斩" },
+    { id: "w_salt_ghoul", region: "blood_salt", name: "血锈菌尸", rank: 3, path: "blood", hp: 560, atk: 44, stones: 118, exp: 125, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "leech_crimson", style: "残血狂吸" },
+    { id: "w_rogue_3", region: "blood_salt", name: "血煞劫修·屠七", rank: 3, path: "blood", isCultivator: true, hp: 640, atk: 48, stones: 150, exp: 150, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "plague_matriarch", style: "狂怒血斩" },
 
-    { id: "w_volt_ape", region: "thunder_ridge", name: "焦雷菌猿", rank: 4, path: "thunder", hp: 1680, atk: 122, stones: 225, exp: 230, dropItem: "violet_ash", wildGu: "abyss_volt_web", style: "蓄力雷砸" },
-    { id: "w_enforcer_4", region: "thunder_ridge", name: "药宗执法巡使", rank: 4, path: "bone", isCultivator: true, hp: 1860, atk: 132, stones: 270, exp: 265, dropItem: "calm_powder", wildGu: "thousand_face_cap", style: "正道护罩" },
+    { id: "w_volt_ape", region: "thunder_ridge", name: "焦雷菌猿", rank: 4, path: "thunder", hp: 1080, atk: 74, stones: 225, exp: 230, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "abyss_volt_web", style: "蓄力雷砸" },
+    { id: "w_enforcer_4", region: "thunder_ridge", name: "药宗执法巡使", rank: 4, path: "bone", isCultivator: true, hp: 1180, atk: 80, stones: 270, exp: 265, dropItem: "calm_powder", dropHerb: "thunder_crown_cap", wildGu: "thousand_face_cap", style: "正道护罩" },
 
-    { id: "w_abyss_wraith", region: "mother_abyss", name: "太古菌魅", rank: 5, path: "illusion", hp: 3150, atk: 195, stones: 440, exp: 420, dropItem: "five_poison_sap", wildGu: "nightmare_cap", style: "梦魇控心" },
-    { id: "w_abyss_stalker", region: "mother_abyss", name: "疯魔五转老怪", rank: 5, path: "rot", isCultivator: true, hp: 3650, atk: 218, stones: 540, exp: 490, dropItem: "ancient_marrow", wildGu: "abyss_rot_cap", style: "百毒灭生" }
+    { id: "w_abyss_wraith", region: "mother_abyss", name: "太古菌魅", rank: 5, path: "illusion", hp: 1850, atk: 115, stones: 440, exp: 420, dropItem: "five_poison_sap", dropHerb: "primordial_mother_cap", wildGu: "nightmare_cap", style: "梦魇控心" },
+    { id: "w_abyss_stalker", region: "mother_abyss", name: "疯魔五转老怪", rank: 5, path: "rot", isCultivator: true, hp: 2150, atk: 128, stones: 540, exp: 490, dropItem: "ancient_marrow", dropHerb: "primordial_mother_cap", wildGu: "abyss_rot_cap", style: "百毒灭生" }
   ];
 
   // ==================== 6 位暗黑江湖关键人物（三幕恩怨与真实利益博弈） ====================
@@ -1479,13 +1546,13 @@ summary::-webkit-details-marker { display: none; }
     }
   ];
 
-  // ==================== 首 15 分钟「入道五劫」丝滑引导 ====================
+  // ==================== 首 15 分钟「入道五劫」丝滑引导（紧扣「以菇引菌 → 病菌强身 → 杀招 → 炼菌 → 破障」！） ====================
   const ONBOARDING_STEPS = [
-    { id: "ob_feed", title: "第一劫 · 养菇防噬", goal: "采集或购买菌材，在【菌窍养用】中喂养任意一株菇", rewardText: "+35 灵石 · 腐木灰×2", stones: 35, items: { rot_ash: 2 } },
-    { id: "ob_pathogen", title: "第二劫 · 引病入体", goal: "在【病菌异变】中接种你的第一株蘑菇病菌，刻下首道菌痕", rewardText: "+45 灵石 · 稳菌散×1", stones: 45, items: { calm_powder: 1 } },
-    { id: "ob_killer", title: "第三劫 · 拼装杀招", goal: "在【杀招推演】拼装一式菌道杀招，并在实战中轰出 1 次", rewardText: "+60 灵石 · 毒沼泥×1", stones: 60, items: { mire_mud: 1 } },
-    { id: "ob_refine", title: "第四劫 · 菌鼎升转", goal: "在【菌鼎炼菇】尝试炼制一株二转菇（成败或畸变皆计入）", rewardText: "+85 灵石 · 灵髓露×1", stones: 85, items: { spirit_marrow: 1 } },
-    { id: "ob_rank2", title: "第五劫 · 破障二转", goal: "击败第一域霸主或攒足修为，突破【二转·赤铁菌海】入枯骨松窟", rewardText: "+150 灵石 · 精血浆×2", stones: 150, items: { blood_plasma: 2 } }
+    { id: "ob_lure", title: "第一劫 · 以菇引菌", goal: "在【菌窍养菌 → 稀菇引菌】用随身稀世奇菇散发孢香，诱捕你的第二株活性病菌（蛊）", rewardText: "+32 灵石 · 腐木灰×2", stones: 32, items: { rot_ash: 2 } },
+    { id: "ob_pathogen", title: "第二劫 · 病菌入体", goal: "在【病菌异变】接种首阶母脉病菌，以病菌直接改造凡躯、刻下道痕", rewardText: "+42 灵石 · 稳菌散×1", stones: 42, items: { calm_powder: 1 } },
+    { id: "ob_killer", title: "第三劫 · 拼装杀招", goal: "用两株病菌在【杀招推演】拼出菌道杀招，并在实战中轰出 1 次", rewardText: "+55 灵石 · 毒沼泥×1", stones: 55, items: { mire_mud: 1 } },
+    { id: "ob_refine", title: "第四劫 · 菌鼎提纯", goal: "在【菌鼎炼菌】以病菌合奇菇药引尝试提纯二转病菌（成败或畸变皆计入）", rewardText: "+78 灵石 · 灵髓露×1", stones: 78, items: { spirit_marrow: 1 } },
+    { id: "ob_rank2", title: "第五劫 · 破障二转", goal: "攒足修为或斩杀腐沼毒蛟，突破【二转·赤铁菌海】入枯骨松窟", rewardText: "+130 灵石 · 精血浆×2", stones: 130, items: { blood_plasma: 2 } }
   ];
 
   // ==================== 五层随机古菌秘境（保留并菌道化 10 种高张力房间 + 6 秘境遗物） ====================
@@ -1527,11 +1594,134 @@ summary::-webkit-details-marker { display: none; }
     }
   };
 
+  // ==================== V2 菌窍福地生态链（以菌养菌 · 四大微型培养基） ====================
+  const HABITATS = [
+    {
+      id: "rot_bed", name: "腐土菌槽", path: "rot", reqRank: 1,
+      desc: "以腐朽灵泥铺就的湿暗菌床，每 2 日自动析出毒腐与调息口粮；委派同流派闲置菇作【菌母】驻守可增产并降低同道耗粮 30%。",
+      levels: [
+        { lv: 1, reqRank: 1, stones: 75, yields: { rot_ash: 2, clear_herb: 1 }, summary: "每2日：腐木灰×2 · 清心草×1" },
+        { lv: 2, reqRank: 2, stones: 175, yields: { rot_ash: 3, mire_mud: 1 }, summary: "每2日：腐木灰×3 · 毒沼泥×1" },
+        { lv: 3, reqRank: 4, stones: 350, yields: { mire_mud: 2, five_poison_sap: 1 }, summary: "每2日：毒沼泥×2 · 五毒菌浆×1" }
+      ]
+    },
+    {
+      id: "blood_pool", name: "血霉养池", path: "blood", reqRank: 1,
+      desc: "以兽血与暗红菌丝蓄成的微型血池，彻底破解血霉道断血反噬困局，实现以池养血菇。",
+      levels: [
+        { lv: 1, reqRank: 1, stones: 95, yields: { beast_blood: 2 }, summary: "每2日：兽血囊×2" },
+        { lv: 2, reqRank: 3, stones: 230, yields: { beast_blood: 2, blood_plasma: 1 }, summary: "每2日：兽血囊×2 · 精血浆×1" },
+        { lv: 3, reqRank: 4, stones: 440, yields: { blood_plasma: 2, five_poison_sap: 1 }, summary: "每2日：精血浆×2 · 五毒菌浆×1" }
+      ]
+    },
+    {
+      id: "bone_pit", name: "枯骨菌冢", path: "bone", reqRank: 2,
+      desc: "埋藏兽骸与寒潭石髓的阴骨坑，同步滋养骨癣道与幻孢道所需口粮与触媒。",
+      levels: [
+        { lv: 1, reqRank: 2, stones: 120, yields: { bone_dust: 2, yin_dew: 1 }, summary: "每2日：碎骨粉×2 · 阴潭露×1" },
+        { lv: 2, reqRank: 3, stones: 255, yields: { rock_marrow: 2, ghost_spore: 1 }, summary: "每2日：玄岩骨粉×2 · 鬼面孢粉×1" },
+        { lv: 3, reqRank: 5, stones: 480, yields: { rock_marrow: 2, ancient_marrow: 1 }, summary: "每2日：玄岩骨粉×2 · 太古骨髓×1" }
+      ]
+    },
+    {
+      id: "volt_altar", name: "雷焦菌床", path: "thunder", reqRank: 2,
+      desc: "引残雷淬炼的高压菌台，产雷丝口粮与稳菌散；三阶满级时更有机会析出稀世【太古母菌液】！",
+      levels: [
+        { lv: 1, reqRank: 2, stones: 145, yields: { thunder_ash: 2, calm_powder: 1 }, summary: "每2日：雷焦砂×2 · 稳菌散×1" },
+        { lv: 2, reqRank: 4, stones: 330, yields: { violet_ash: 2, spirit_marrow: 1 }, summary: "每2日：紫雷晶灰×2 · 灵髓露×1" },
+        { lv: 3, reqRank: 5, stones: 600, yields: { violet_ash: 2, calm_powder: 2 }, bonusIchorChance: 0.30, summary: "每2日：紫雷晶灰×2 · 稳菌散×2（30%析出母菌液）" }
+      ]
+    }
+  ];
+
+  // ==================== V2 大世界「螳螂捕蝉」动态奇遇模板（同步严控不崩曲线） ====================
+  const CONTEST_TEMPLATES = [
+    {
+      id: "contest_mire_cap", region: "rot_mire", rank: 1, path: "rot",
+      title: "腐沼争菇 · 螳螂捕蝉",
+      scene: "沼泽断木旁，一名青菌山寨外门弟子正与一名毒沼魔修死斗，只为争夺树洞中刚绽放的一株稀有【腐沼毒伞奇菇】以及被其孢香吸引而来的二转【蚀甲腐菌】！",
+      rivalA: "青菌外门弟子", rivalB: "毒沼散修·烂指",
+      enemyDef: { name: "负伤胜出者·烂指", rank: 1, path: "rot", isCultivator: true, hp: 175, atk: 17, stones: 68, exp: 52, dropItem: "mire_mud", dropHerb: "rot_spore_cap", wildGu: "corrode_cap", style: "残血毒拼" },
+      helpEnemyDef: { name: "毒沼魔修·烂指", rank: 1, path: "rot", isCultivator: true, hp: 165, atk: 16, stones: 52, exp: 46, dropItem: "mire_mud", dropHerb: "rot_spore_cap", wildGu: "toxic_umbrella", style: "毒孢狂攻" },
+      prizeText: "稀有奇菇 + 伴生二转【蚀甲腐菌】· 毒沼泥",
+      prizeGu: "corrode_cap", prizeHerb: "rot_spore_cap", prizeItem: "mire_mud", prizeStones: 72
+    },
+    {
+      id: "contest_bone_stele", region: "bone_pine", rank: 2, path: "bone",
+      title: "松窟火并 · 夺奇菇残方",
+      scene: "两伙盗墓菌修在古松骸坑里杀得鲜血淋漓，半截白骨匣滚落石缝——里面盛着【枯松骨芝奇菇】与伴生病菌残方！",
+      rivalA: "枯骨盗修·白牙", rivalB: "鬼市劫匪·铁爪",
+      enemyDef: { name: "血战余生·白牙", rank: 2, path: "bone", isCultivator: true, hp: 365, atk: 30, stones: 130, exp: 95, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "iron_bone_cap", recipeDrop: "rec_bone_king_cap", style: "骨甲拼死" },
+      helpEnemyDef: { name: "鬼市劫匪·铁爪", rank: 2, path: "bone", isCultivator: true, hp: 350, atk: 28, stones: 98, exp: 80, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "bone_lichen", style: "铁骨冲撞" },
+      prizeText: "【枯松骨芝奇菇】+ 伴生【铁皮骨菇】或三转残方",
+      prizeGu: "iron_bone_cap", prizeHerb: "bone_bark_cap", prizeItem: "rock_marrow", prizeStones: 125
+    },
+    {
+      id: "contest_blood_feud", region: "blood_salt", rank: 3, path: "blood",
+      title: "盐漠内讧 · 血菇引菌",
+      scene: "血锈盐井边，两名三转血修因分赃【百瘴母莲奇菇】反目成仇，奇菇孢香已招来稀世血道病菌盘旋！",
+      rivalA: "血煞堂护法", rivalB: "叛逃血修·赤鳞",
+      enemyDef: { name: "狂血余孽·赤鳞", rank: 3, path: "blood", isCultivator: true, hp: 720, atk: 52, stones: 230, exp: 175, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "blood_skull_cap", style: "燃血搏命" },
+      helpEnemyDef: { name: "叛逃血修·赤鳞", rank: 3, path: "blood", isCultivator: true, hp: 690, atk: 50, stones: 175, exp: 145, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "leech_crimson", style: "血刃乱斩" },
+      prizeText: "【百瘴母莲奇菇】+【血颅洗窍菌】· 精血浆",
+      prizeGu: "blood_skull_cap", prizeHerb: "plague_lotus_cap", prizeItem: "blood_plasma", prizeStones: 220
+    },
+    {
+      id: "contest_volt_hunt", region: "thunder_ridge", rank: 4, path: "thunder",
+      title: "雷崖围剿 · 渔翁之利",
+      scene: "青岚药宗执法队正围攻一名采得【九霄雷冠奇菇】的魔道雷修，漫天紫雷轰碎山石，双方真元俱已见底！",
+      rivalA: "药宗执法小队", rivalB: "魔道雷修·雷疯子",
+      enemyDef: { name: "孤注一掷·雷疯子", rank: 4, path: "thunder", isCultivator: true, hp: 1320, atk: 84, stones: 390, exp: 280, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "sky_volt_brain", style: "疯雷绝命" },
+      helpEnemyDef: { name: "魔道雷修·雷疯子", rank: 4, path: "thunder", isCultivator: true, hp: 1260, atk: 80, stones: 290, exp: 225, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "abyss_volt_web", style: "雷丝截杀" },
+      prizeText: "【九霄雷冠奇菇】+ 四转【天雷菌脑】· 紫雷晶灰",
+      prizeGu: "sky_volt_brain", prizeHerb: "thunder_crown_cap", prizeItem: "violet_ash", prizeStones: 370
+    },
+    {
+      id: "contest_abyss_ichor", region: "mother_abyss", rank: 5, path: "illusion",
+      title: "渊畔互噬 · 夺太古仙芝",
+      scene: "太古母菌渊裂隙旁，两名五转老怪为抢一株刚绽放的【太古母芝仙菇】打得菌躯残破，此刻正是黄雀出手绝佳良机！",
+      rivalA: "五转幻魔·无面客", rivalB: "五转腐尊·黑沼公",
+      enemyDef: { name: "残躯五转·黑沼公", rank: 5, path: "rot", isCultivator: true, hp: 2350, atk: 132, stones: 680, exp: 480, dropItem: "mother_ichor", dropHerb: "primordial_mother_cap", wildGu: "hundred_plague_cap", style: "百毒绝杀" },
+      helpEnemyDef: { name: "五转腐尊·黑沼公", rank: 5, path: "rot", isCultivator: true, hp: 2220, atk: 126, stones: 490, exp: 390, dropItem: "five_poison_sap", dropHerb: "primordial_mother_cap", wildGu: "abyss_rot_cap", style: "腐渊吞噬" },
+      prizeText: "【太古母芝仙菇】+【太古母菌液】· 五转病菌",
+      prizeGu: "hundred_plague_cap", prizeHerb: "primordial_mother_cap", prizeItem: "mother_ichor", prizeStones: 620
+    }
+  ];
+
+  // ==================== V2 二周目先知专属选项（仅春秋蜕菌重活后解锁！） ====================
+  const PROPHET_CHOICES = {
+    guyue_han: {
+      actIdx: 0,
+      label: "✦【先知破局】一语点破他私藏腐沼暗账，逼他乖乖吐出 110 灵石与二转残方！",
+      stonesDelta: 110, repDelta: 6, expDelta: 80, recipeGive: "rec_plague_matriarch", itemGive: { calm_powder: 2, mire_mud: 2 },
+      log: "【先知算计】你冷冷报出他私卖稳菌散的暗账与接货时辰，古月寒骇然失色，只得乖乖奉上重金与三转残方封口！"
+    },
+    bone_granny: {
+      actIdx: 0,
+      label: "✦【先知破局】直接道破她三十年前炸炉失目的火候秘辛，白嫖【白骨菌王】残方与骨髓！",
+      stonesDelta: 40, expDelta: 90, daoPath: "bone", daoDelta: 75, recipeGive: "rec_bone_king_cap", itemGive: { rock_marrow: 3 },
+      log: "【先知算计】白骨婆独眼圆睁，惊疑你莫非是老怪夺舍，当场奉上骨方与玄岩骨粉结交！"
+    },
+    blood_butcher: {
+      actIdx: 0,
+      label: "✦【先知破局】提前揭穿他想拿你当血祭炉鼎的阴谋，反勒索血颅禁方与精血浆×3！",
+      infamyDelta: 8, expDelta: 110, daoPath: "blood", daoDelta: 80, recipeGive: "rec_blood_skull_cap", itemGive: { blood_plasma: 3 },
+      log: "【先知算计】你洞悉了血屠子的阴狠后手，反以药宗暗哨行踪相胁，白白榨出禁方与三瓶精血浆！"
+    },
+    blind_achou: {
+      actIdx: 0,
+      label: "✦【先知破局】温和告知他母菌渊中那株畸变核的救命用法，提前获赠【万菌母巢】仙方线索与鬼面孢粉！",
+      repDelta: 14, expDelta: 110, daoPath: "illusion", daoDelta: 85, recipeGive: "rec_mother_hive_cap", itemGive: { ghost_spore: 3, calm_powder: 2 },
+      log: "【先知算计】阿丑热泪盈眶，提前将藏了一辈子的六转【万菌母巢】残方托付给你！"
+    }
+  };
+
   window.GzrData = {
-    MAP_W, MAP_H, PATHS, REGIONS, SHICHEN, TIDES, RANKS, APTITUDES, ORIGINS,
+    MAP_W, MAP_H, PATHS, REGIONS, SHICHEN, TIDES, RANKS, APTITUDES, ORIGINS, RARE_HERBS,
     PATHOGENS, ITEMS, MUSHROOMS, REFINE_RECIPES, SIGNATURE_KILLER_MOVES,
     LANDMARKS, HARVEST_NODES, BOSSES, WILD_ENEMIES, NPCS, ONBOARDING_STEPS,
-    EXPEDITION_MODS, EXPEDITION_RELICS, ENDINGS
+    EXPEDITION_MODS, EXPEDITION_RELICS, ENDINGS,
+    HABITATS, CONTEST_TEMPLATES, PROPHET_CHOICES
   };
 })();
 
@@ -2266,10 +2456,10 @@ summary::-webkit-details-marker { display: none; }
     return prefix + "_" + Math.random().toString(36).slice(2, 9);
   }
 
-  // 软压缩防数值爆炸（保持终局操作与破招博弈张力）
+  // 严格防战力写崩软压缩（全局最高乘区封死在 2.15x，保证一转到六转皆有操作与破招博弈）
   function softCompressMult(raw) {
-    if (raw <= 2.35) return raw;
-    return Math.min(3.85, 2.35 + (raw - 2.35) * 0.44);
+    if (raw <= 1.55) return raw;
+    return Math.min(2.15, 1.55 + (raw - 1.55) * 0.35);
   }
 
   function createGuInstance(guId, opts) {
@@ -2336,11 +2526,11 @@ summary::-webkit-details-marker { display: none; }
     if ((inf.illusion || 0) >= 1) { pathogenTypes++; dodge += 0.12; hpMult -= 0.06; }
     if ((inf.illusion || 0) >= 2) { startDecoys += 1; }
 
-    // 菌道总道痕也略微滋养体魄
+    // 菌道总道痕温和滋养体魄（上限 +22% 防膨胀）
     const totalDao = Object.values(state.daoMarks || {}).reduce((s, v) => s + (v || 0), 0);
-    const daoHpBonus = Math.min(0.45, totalDao * 0.00035);
-    const maxHp = Math.round(r.baseHp * Math.max(0.75, hpMult + daoHpBonus));
-    const atk = Math.round(r.baseAtk * (state.rank >= 6 ? 1.18 : 1.0));
+    const daoHpBonus = Math.min(0.22, totalDao * 0.00018);
+    const maxHp = Math.round(r.baseHp * Math.max(0.78, hpMult + daoHpBonus));
+    const atk = Math.round(r.baseAtk * (state.rank >= 6 ? 1.10 : 1.0));
     const maxEssence = Math.round(r.maxEssence * apt.essenceMult);
     const essenceRegen = +(r.regen * Math.max(0.65, regenMult)).toFixed(1);
 
@@ -2367,15 +2557,144 @@ summary::-webkit-details-marker { display: none; }
     };
   }
 
-  // 道痕增幅（每 100 道痕 +12%，采用软压缩防数值膨胀）
+  // 道痕增幅（每 100 道痕 +6% + 病菌母脉每阶 +5%，严格经由软上限防战力崩坏）
   function getPathMultiplier(state, pathId) {
     const marks = (state.daoMarks && state.daoMarks[pathId]) || 0;
     const infTier = (state.pathogens && state.pathogens[pathId]) || 0;
-    let raw = 1.0 + (marks / 100) * 0.12 + infTier * 0.08;
+    let raw = 1.0 + (marks / 100) * 0.06 + infTier * 0.05;
     return softCompressMult(raw);
   }
 
-  // ==================== 【养菇】日常消耗与喂养 ====================
+  // ==================== V2 【以菇引菌】：用稀有植物「菇」散发孢香诱捕活性病菌（蛊）！ ====================
+  function ensureRareHerbs(state) {
+    if (!state.rareHerbs) state.rareHerbs = {};
+    return state.rareHerbs;
+  }
+
+  function lurePathogenWithHerb(state, herbId, rngFn) {
+    const rng = rngFn || Math.random;
+    const herbs = ensureRareHerbs(state);
+    const herb = D.RARE_HERBS[herbId];
+    if (!herb) return { ok: false, msg: "未知稀世奇菇。" };
+    if ((herbs[herbId] || 0) < 1) return { ok: false, msg: `菌囊中暂无【${herb.name}】（可于野外采集、坊市收购或夺自奇遇）。` };
+
+    herbs[herbId]--;
+    const maxAllowRank = Math.min(6, state.rank + 1);
+    const pool = herb.lurePool.filter(id => D.MUSHROOMS[id] && D.MUSHROOMS[id].rank <= maxAllowRank);
+    const candidates = pool.length ? pool : [herb.lurePool[0]];
+    // 优先倾向诱出玩家尚未持有或当前转数适配的病菌
+    const unowned = candidates.filter(id => !(state.guBag || []).some(g => g.id === id));
+    const pickPool = unowned.length && rng() < 0.72 ? unowned : candidates;
+    const pickedId = pickPool[Math.floor(rng() * pickPool.length)] || "toxic_umbrella";
+    const tpl = D.MUSHROOMS[pickedId];
+    const dao = (state.daoMarks && state.daoMarks[tpl.path]) || 0;
+    const isPrime = rng() < Math.min(0.32, 0.10 + dao * 0.0005);
+    const inst = createGuInstance(pickedId, { day: state.day, hunger: 86, quality: isPrime ? 1.08 : 1.0 });
+    state.guBag.push(inst);
+    if (state.equippedGu.length < 5) state.equippedGu.push(inst.uid);
+    state.exp += 12 + herb.rank * 6;
+    if (tpl.path !== "meta") {
+      state.daoMarks[tpl.path] = (state.daoMarks[tpl.path] || 0) + 6 + herb.rank * 3;
+    }
+    state.flags.luredOnce = true;
+    state.flags.fedOnce = true;
+    return {
+      ok: true,
+      gu: inst,
+      msg: `以稀植【${herb.name}】散发孢香，成功诱捕${isPrime ? "极品" : ""}${tpl.rank}转活性病菌【${tpl.name}】入窍！`
+    };
+  }
+
+  function plantHerbInHabitat(state, habId, herbId) {
+    ensureHabitats(state);
+    const herbs = ensureRareHerbs(state);
+    const slot = state.habitats[habId];
+    const tpl = D.HABITATS.find(h => h.id === habId);
+    if (!slot || !tpl || slot.level < 1) return { ok: false, msg: "请先开辟此菌窍福地培养基。" };
+    const herb = D.RARE_HERBS[herbId];
+    if (!herb || (herbs[herbId] || 0) < 1) return { ok: false, msg: "菌囊中缺少该稀世奇菇。" };
+    herbs[herbId]--;
+    slot.plantedHerb = herbId;
+    return { ok: true, msg: `已在【${tpl.name}】栽活稀植【${herb.name}】！每 2 日将散发孢香自动吸引野生病菌并滋养菌窍！` };
+  }
+
+  // ==================== 【养菇】日常消耗、福地生态产粮与喂养 ====================
+  function ensureHabitats(state) {
+    if (!state.habitats) {
+      state.habitats = {};
+      for (const h of D.HABITATS) {
+        state.habitats[h.id] = { level: 0, stewardUid: null };
+      }
+    }
+    // 清理已不存在或已上战槽的菌母引用
+    for (const h of D.HABITATS) {
+      const slot = state.habitats[h.id] || (state.habitats[h.id] = { level: 0, stewardUid: null });
+      if (slot.stewardUid) {
+        const g = (state.guBag || []).find(x => x.uid === slot.stewardUid);
+        if (!g || g.withered || (state.equippedGu || []).includes(g.uid)) {
+          slot.stewardUid = null;
+        }
+      }
+    }
+    return state.habitats;
+  }
+
+  function upgradeHabitat(state, habId) {
+    ensureHabitats(state);
+    const tpl = D.HABITATS.find(h => h.id === habId);
+    if (!tpl) return { ok: false, msg: "未知福地培养基。" };
+    const slot = state.habitats[habId];
+    if (slot.level >= tpl.levels.length) return { ok: false, msg: `【${tpl.name}】已达三阶圆满！` };
+    const next = tpl.levels[slot.level];
+    if (state.rank < next.reqRank) {
+      return { ok: false, msg: `开辟/升阶至 ${next.lv}阶需突破【${getRankDef(next.reqRank).name}】！` };
+    }
+    if (state.stones < next.stones) {
+      return { ok: false, msg: `需要灵石 ${next.stones}（当前 ${state.stones}）。` };
+    }
+    state.stones -= next.stones;
+    slot.level = next.lv;
+    state.exp += 18 * next.lv;
+    return { ok: true, msg: `【${tpl.name}】升至 ${next.lv}阶！${next.summary}。` };
+  }
+
+  function assignHabitatSteward(state, habId, guUid) {
+    ensureHabitats(state);
+    const tpl = D.HABITATS.find(h => h.id === habId);
+    if (!tpl) return { ok: false, msg: "未知福地培养基。" };
+    const slot = state.habitats[habId];
+    if (slot.level < 1) return { ok: false, msg: `请先开辟【${tpl.name}】。` };
+    if (!guUid) {
+      slot.stewardUid = null;
+      return { ok: true, msg: `已撤回【${tpl.name}】驻守菌母。` };
+    }
+    const g = state.guBag.find(x => x.uid === guUid);
+    if (!g) return { ok: false, msg: "未找到该菌株。" };
+    if (g.withered) return { ok: false, msg: "枯萎菌株不可担任菌母，请先喂活。" };
+    if ((state.equippedGu || []).includes(g.uid)) {
+      return { ok: false, msg: "出战战槽中的菇不可兼任福地菌母，请先卸下或选用闲置菇。" };
+    }
+    const gTpl = D.MUSHROOMS[g.id];
+    if (gTpl.path !== tpl.path && gTpl.path !== "meta") {
+      return { ok: false, msg: `【${tpl.name}】需委派【${D.PATHS[tpl.path].short}】或秘道菌株驻守！` };
+    }
+    // 若该菇已在其他槽位，先解绑
+    for (const k of Object.keys(state.habitats)) {
+      if (state.habitats[k].stewardUid === guUid) state.habitats[k].stewardUid = null;
+    }
+    slot.stewardUid = guUid;
+    return { ok: true, msg: `委派【${gTpl.name}】驻守【${tpl.name}】！口粮增产、同道耗粮 -30% 且持续滋养道痕！` };
+  }
+
+  function getStewardedPaths(state) {
+    const habs = ensureHabitats(state);
+    const set = new Set();
+    for (const h of D.HABITATS) {
+      if (habs[h.id]?.level > 0 && habs[h.id]?.stewardUid) set.add(h.path);
+    }
+    return set;
+  }
+
   function tickUpkeep(state, daysPassed) {
     const events = [];
     const steps = Math.max(1, Math.floor(daysPassed));
@@ -2384,9 +2703,48 @@ summary::-webkit-details-marker { display: none; }
 
     const cycles = Math.floor(state._upkeepAccum / 2);
     state._upkeepAccum %= 2;
+    const habs = ensureHabitats(state);
 
     for (let c = 0; c < cycles; c++) {
-      // 血霉菌脉日常供血
+      // 1. 菌窍福地生态链自动产粮（先产粮再耗粮，实现真正以菌养菌！）
+      const produced = [];
+      for (const h of D.HABITATS) {
+        const slot = habs[h.id];
+        if (!slot || slot.level < 1) continue;
+        const lvDef = h.levels[slot.level - 1];
+        const hasSteward = Boolean(slot.stewardUid);
+        const entries = Object.entries(lvDef.yields || {});
+        entries.forEach(([itemId, qty], idx) => {
+          const total = qty + (hasSteward && idx === 0 ? 1 : 0);
+          state.items[itemId] = (state.items[itemId] || 0) + total;
+          produced.push(`${D.ITEMS[itemId].name}×${total}`);
+        });
+        if (lvDef.bonusIchorChance && Math.random() < lvDef.bonusIchorChance) {
+          state.items.mother_ichor = (state.items.mother_ichor || 0) + 1;
+          produced.push("太古母菌液×1");
+        }
+        if (hasSteward) {
+          state.daoMarks[h.path] = (state.daoMarks[h.path] || 0) + 4 + slot.level * 2;
+        }
+        // 有稀世奇菇栽种在福地时：孢香自动引来野生病菌或产额外稀菇孢露！
+        if (slot.plantedHerb && D.RARE_HERBS[slot.plantedHerb]) {
+          const herb = D.RARE_HERBS[slot.plantedHerb];
+          if (Math.random() < 0.28 && (state.guBag || []).length < 24) {
+            const maxR = Math.min(6, state.rank + 1);
+            const pool = herb.lurePool.filter(id => D.MUSHROOMS[id] && D.MUSHROOMS[id].rank <= maxR);
+            const pid = pool[Math.floor(Math.random() * pool.length)];
+            if (pid) {
+              state.guBag.push(createGuInstance(pid, { day: state.day, hunger: 82 }));
+              events.push(`【以菇引菌】福地所栽稀植【${herb.name}】香气四溢，竟自行引来一株野生病菌【${D.MUSHROOMS[pid].name}】！`);
+            }
+          }
+        }
+      }
+      if (produced.length) {
+        events.push(`【菌窍福地产出】自动收获：${produced.join("、")}！`);
+      }
+
+      // 2. 血霉菌脉日常供血
       if ((state.pathogens.blood || 0) >= 1) {
         if ((state.items.beast_blood || 0) > 0) {
           state.items.beast_blood--;
@@ -2398,11 +2756,18 @@ summary::-webkit-details-marker { display: none; }
         }
       }
 
-      // 每株菇的供养消耗
+      // 3. 每株菇的供养消耗（有同流派菌母福地驻守则耗粮 -30%，且驻守菌母本身不饿！）
+      const stewardPaths = getStewardedPaths(state);
+      const stewardUids = new Set(Object.values(habs).map(x => x.stewardUid).filter(Boolean));
       for (const g of state.guBag) {
         const tpl = D.MUSHROOMS[g.id];
         if (!tpl) continue;
-        const drain = tpl.hungerRate || 10;
+        if (stewardUids.has(g.uid)) {
+          g.hunger = clamp(g.hunger + 4, 65, 100);
+          continue;
+        }
+        const factor = stewardPaths.has(tpl.path) ? 0.7 : 1.0;
+        const drain = Math.max(4, Math.round((tpl.hungerRate || 10) * factor));
         g.hunger = Math.max(0, g.hunger - drain);
         if (g.hunger === 0) {
           g.withered = true;
@@ -2500,16 +2865,18 @@ summary::-webkit-details-marker { display: none; }
     const daoBonus = Math.min(0.18, (daoMarks / 100) * 0.045);
     const regionBonus = region && region.path === outTpl.path ? 0.12 : 0;
     const calmBonus = useCalmPowder ? 0.18 : 0;
+    const rebirthBonus = Math.min(0.15, (state.rebirthCount || 0) * 0.05);
     const rankPenalty = outTpl.rank > state.rank + 1 ? -0.18 : 0;
-    const total = clamp(rec.baseRate + daoBonus + regionBonus + calmBonus + rankPenalty, 0.12, 0.95);
+    const total = clamp(rec.baseRate + daoBonus + regionBonus + calmBonus + rebirthBonus + rankPenalty, 0.12, 0.96);
     return {
       base: rec.baseRate,
       daoBonus,
       regionBonus,
       calmBonus,
+      rebirthBonus,
       rankPenalty,
       total,
-      mutChanceOnFail: useCalmPowder ? 0 : 0.28
+      mutChanceOnFail: useCalmPowder ? 0 : Math.min(0.45, 0.28 + rebirthBonus)
     };
   }
 
@@ -2653,11 +3020,12 @@ summary::-webkit-details-marker { display: none; }
     const samePathCount = auxTpls.filter(t => t.path === coreTpl.path).length;
     const crossConflict = auxTpls.filter(t => t.path !== coreTpl.path && t.path !== "meta").length;
 
-    const baseMult = Math.max(1.3, coreTpl.mult) + auxTpls.reduce((s, t) => s + Math.max(0.38, t.mult * 0.42), 0);
-    const mult = +(baseMult + (sig ? sig.multBonus : 0.25 + samePathCount * 0.14)).toFixed(2);
-    const essenceCost = Math.round(coreTpl.essenceCost * 1.15 + auxTpls.reduce((s, t) => s + t.essenceCost * 0.55, 0));
-    const corrAdd = Math.max(4, Math.round(coreTpl.corrAdd + auxTpls.reduce((s, t) => s + Math.max(2, t.corrAdd * 0.65), 0) + crossConflict * 4 - (sig ? sig.corrDiscount : 0)));
-    const cd = +(Math.max(4.2, coreTpl.cd + 2.2 + auxTpls.length * 0.7)).toFixed(1);
+    // 严控杀招倍率（1.45x ~ 2.45x），核心强在机制连携而非一发秒 Boss！
+    const baseMult = Math.max(1.15, Math.min(1.65, coreTpl.mult * 0.92)) + auxTpls.reduce((s, t) => s + Math.min(0.28, Math.max(0.16, t.mult * 0.16)), 0);
+    const mult = +Math.min(2.45, baseMult + (sig ? Math.min(0.32, sig.multBonus * 0.38) : 0.12 + samePathCount * 0.08)).toFixed(2);
+    const essenceCost = Math.round(coreTpl.essenceCost * 1.15 + auxTpls.reduce((s, t) => s + t.essenceCost * 0.50, 0));
+    const corrAdd = Math.max(4, Math.round(coreTpl.corrAdd + auxTpls.reduce((s, t) => s + Math.max(2, t.corrAdd * 0.55), 0) + crossConflict * 4 - (sig ? sig.corrDiscount : 0)));
+    const cd = +(Math.max(4.6, coreTpl.cd + 2.4 + auxTpls.length * 0.8)).toFixed(1);
 
     const customNames = {
       rot: "腐毒", blood: "血霉", bone: "白骨", thunder: "惊雷", illusion: "迷孢", meta: "秘菌"
@@ -2802,6 +3170,7 @@ summary::-webkit-details-marker { display: none; }
   function checkOnboarding(state) {
     const claimed = state.onboardingClaimed || {};
     const status = {
+      ob_lure: Boolean(state.flags.luredOnce || (state.guBag && state.guBag.length >= 2)),
       ob_feed: Boolean(state.flags.fedOnce),
       ob_pathogen: Boolean(state.flags.inoculatedOnce),
       ob_killer: Boolean(state.flags.usedKillerInBattle),
@@ -2884,13 +3253,64 @@ summary::-webkit-details-marker { display: none; }
     });
   }
 
+  // ==================== V2 春秋蜕菌 · 二周目先知轮回 ====================
+  function canRebirth(state) {
+    const hasCicada = (state.guBag || []).some(g => g.id === "spring_autumn_cap" && !g.withered);
+    const hasEnding = Boolean(state.flags && state.flags.endingUnlocked);
+    if (!hasCicada && !hasEnding) {
+      return { ok: false, reason: "需炼成六转仙菇【春秋蜕菌】或达成任意终局后方可逆流轮回！" };
+    }
+    return { ok: true, nextLife: (state.rebirthCount || 0) + 1 };
+  }
+
+  function performSpringAutumnRebirth(oldState, carryGuUid) {
+    const chk = canRebirth(oldState);
+    if (!chk.ok) return { ok: false, msg: chk.reason };
+    const W = window.GzrWorld;
+    const nextLife = chk.nextLife;
+    const fresh = W.createWorld(oldState.originId || "reborn_c");
+    fresh.rebirthCount = nextLife;
+    fresh.difficulty = oldState.difficulty || "normal";
+
+    // 1. 100% 继承全部已掌握的炼菇残方！
+    const mergedRecipes = new Set([...(fresh.recipes || []), ...(oldState.recipes || [])]);
+    fresh.recipes = [...mergedRecipes];
+
+    // 2. 仅继承 12%（每道上限 60 点）前世道痕底蕴——绝不让二周目开局数值崩坏！
+    for (const p of Object.keys(fresh.daoMarks)) {
+      const legacy = Math.min(60, Math.round(((oldState.daoMarks && oldState.daoMarks[p]) || 0) * 0.12));
+      fresh.daoMarks[p] = (fresh.daoMarks[p] || 0) + legacy;
+    }
+
+    // 3. 携回 1 株前世本命病菌，但受光阴压制【封印至随宿主转数逐阶解封】，不破坏开局战力！
+    const picked = (oldState.guBag || []).find(g => g.uid === carryGuUid) ||
+      (oldState.guBag || []).slice().sort((a, b) => D.MUSHROOMS[b.id].rank - D.MUSHROOMS[a.id].rank)[0];
+    if (picked && !fresh.guBag.some(g => g.id === picked.id)) {
+      const carried = createGuInstance(picked.id, { day: 1, hunger: 90, quality: 1.05 });
+      carried.sealedByTime = true; // 战斗中威力按当前宿主转数逐转解封
+      fresh.guBag.push(carried);
+      if (fresh.equippedGu.length < 5) fresh.equippedGu.push(carried.uid);
+    }
+    fresh.stones += 25;
+    fresh.items.calm_powder = (fresh.items.calm_powder || 0) + 1;
+
+    const carryName = picked ? D.MUSHROOMS[picked.id].name : "前世道心";
+    fresh.chronicle = [
+      `第1日 · 【春秋逆命 · 第${nextLife + 1}世】你发动六转仙菌春秋蜕菌逆流重活！携全部 ${fresh.recipes.length} 张残方与封印态本命【${carryName}】重临腐沼湿林——今世战力仍须步步为营，但各路人物的暗算全在你先知掌控之中！`
+    ];
+    return { ok: true, state: fresh, msg: `春秋逆流！已携封印态【${carryName}】与 ${fresh.recipes.length} 张残方重活第 ${nextLife + 1} 世！` };
+  }
+
   window.GzrSystems = {
     clamp, uid, softCompressMult, createGuInstance, getRankDef, getAptitudeDef,
     getRegionAt, calcPlayerStats, getPathMultiplier,
+    ensureRareHerbs, lurePathogenWithHerb, plantHerbInHabitat,
+    ensureHabitats, upgradeHabitat, assignHabitatSteward, getStewardedPaths,
     tickUpkeep, feedGu, feedAllHungry, inoculatePathogen,
     calcRefineChance, findRefineIngredients, removeGuByUid, refineGu,
     previewKillerMove, saveKillerMove, canBreakthrough, breakthrough, upgradeAptitude,
     generateExpedition, checkOnboarding, claimOnboarding, evaluateEnding,
+    canRebirth, performSpringAutumnRebirth,
     getActiveSlot, setActiveSlot, saveSlot, loadSlot, listSlots
   };
 })();
@@ -2915,33 +3335,59 @@ summary::-webkit-details-marker { display: none; }
     return ctx;
   }
 
-  function tone(freq, dur, type, vol, slide) {
+  function tone(freq, dur, type, vol, slide, delay) {
     const ac = ensure();
     if (!ac) return;
-    const now = ac.currentTime;
+    const now = ac.currentTime + (delay || 0);
     const osc = ac.createOscillator();
     const gain = ac.createGain();
     osc.type = type || "triangle";
     osc.frequency.setValueAtTime(freq, now);
     if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slide), now + dur);
-    gain.gain.setValueAtTime(vol || 0.08, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol || 0.08, now + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(gain);
     gain.connect(ac.destination);
     osc.start(now);
-    osc.stop(now + dur);
+    osc.stop(now + dur + 0.02);
   }
 
   window.GzrAudio = {
     isEnabled: () => enabled,
     toggle: () => { enabled = !enabled; return enabled; },
     click: () => tone(360, 0.05, "sine", 0.05, 280),
-    cast: () => tone(240, 0.14, "triangle", 0.09, 420),
-    killer: () => { tone(160, 0.26, "sawtooth", 0.09, 520); tone(320, 0.30, "triangle", 0.07, 140); },
-    refineOk: () => { tone(440, 0.15, "sine", 0.08, 660); setTimeout(() => tone(660, 0.24, "triangle", 0.09, 880), 90); },
+    queue: () => tone(520, 0.045, "sine", 0.045, 640),
+    cast: () => {
+      tone(220, 0.14, "triangle", 0.09, 390);
+      tone(440, 0.09, "sine", 0.04, 260, 0.03);
+    },
+    killer: () => {
+      tone(140, 0.32, "sawtooth", 0.09, 460);
+      tone(280, 0.34, "triangle", 0.08, 120, 0.04);
+      tone(620, 0.22, "sine", 0.06, 310, 0.09);
+    },
+    interrupt: () => {
+      tone(680, 0.12, "sawtooth", 0.08, 220);
+      tone(980, 0.18, "triangle", 0.07, 480, 0.04);
+    },
+    backlash: () => {
+      tone(110, 0.28, "sawtooth", 0.11, 58);
+      tone(74, 0.34, "triangle", 0.09, 46, 0.05);
+    },
+    scheme: () => {
+      tone(290, 0.12, "triangle", 0.06, 210);
+      tone(430, 0.16, "sine", 0.05, 360, 0.08);
+    },
+    rebirth: () => {
+      tone(220, 0.45, "sine", 0.09, 330);
+      tone(330, 0.55, "triangle", 0.08, 440, 0.14);
+      tone(554, 0.70, "sine", 0.07, 660, 0.30);
+    },
+    refineOk: () => { tone(440, 0.15, "sine", 0.08, 660); tone(660, 0.24, "triangle", 0.09, 880, 0.09); },
     refineFail: () => tone(130, 0.35, "sawtooth", 0.11, 65),
-    mutate: () => { tone(210, 0.18, "sawtooth", 0.09, 620); setTimeout(() => tone(520, 0.25, "sine", 0.09, 310), 110); },
-    win: () => { tone(330, 0.12, "triangle", 0.08); setTimeout(() => tone(440, 0.14, "triangle", 0.08), 100); setTimeout(() => tone(554, 0.24, "triangle", 0.09), 200); }
+    mutate: () => { tone(210, 0.18, "sawtooth", 0.09, 620); tone(520, 0.25, "sine", 0.09, 310, 0.11); },
+    win: () => { tone(330, 0.12, "triangle", 0.08); tone(440, 0.14, "triangle", 0.08, 0, 0.1); tone(554, 0.24, "triangle", 0.09, 0, 0.2); }
   };
 })();
 
@@ -3019,10 +3465,11 @@ summary::-webkit-details-marker { display: none; }
     const startEssence = relics.includes('rel_spark') ? stats.maxEssence : Math.round(stats.maxEssence * 0.72);
     const startDecoys = stats.startDecoys + (relics.includes('rel_mirror') ? 1 : 0);
     const enemyMaxHp = Math.round(enemyDef.hp * diffMult * (o.hpScale || 1));
+    const enemyStartHp = o.startHpRatio ? Math.max(1, Math.round(enemyMaxHp * o.startHpRatio)) : enemyMaxHp;
     const enemyAtk = Math.round(enemyDef.atk * diffMult * (mod && mod.enemyAtkMult ? mod.enemyAtkMult : 1));
     const session = {
       id: S.uid('bat'), state, stats, relics, mod, opts: o,
-      time: 0, done: false, won: false, fled: false, auto: Boolean(state.autoBattle),
+      time: 0, done: false, won: false, fled: false, auto: Boolean(state.autoBattle), queuedAction: null,
       hitStop: 0, shake: 0, castCount: 0, killerUsedCount: 0, interruptCount: 0,
       hero: {
         hp: Math.min(stats.maxHp, Math.max(1, state.hp || stats.maxHp)), maxHp: stats.maxHp,
@@ -3042,9 +3489,9 @@ summary::-webkit-details-marker { display: none; }
         rank: enemyDef.rank || 1, path: enemyDef.path || 'rot', artKey: enemyDef.artKey || null,
         isBoss: Boolean(enemyDef.mech), isCultivator: Boolean(enemyDef.isCultivator),
         mech: enemyDef.mech || null, mechName: enemyDef.mechName || '', mechHint: enemyDef.mechHint || '',
-        hp: enemyMaxHp, maxHp: enemyMaxHp, atk: enemyAtk,
+        hp: enemyStartHp, maxHp: enemyMaxHp, atk: enemyAtk,
         spd: (enemyDef.spd || 1.0) * (mod && mod.enemySpdMult ? mod.enemySpdMult : 1),
-        shield: 0, rotStacks: 0, bloodPlague: 0, hallucinate: 0, voltWebTimer: 0, stunTimer: 0,
+        shield: 0, rotStacks: o.startRotStacks || 0, bloodPlague: 0, hallucinate: 0, voltWebTimer: 0, stunTimer: 0,
         thornTimer: 0, regenShellTimer: 0, polarity: enemyDef.mech === 'dual_polarity' ? 'anti_thunder' : null,
         phaseIdx: 0, rotTick: 0, castProg: 0, lunge: 0, flash: 0, intent: null, turnCount: 0, rawDef: enemyDef
       },
@@ -3121,24 +3568,24 @@ summary::-webkit-details-marker { display: none; }
     const inf = session.state.pathogens || {};
     if (!o.isDot) cue(session, 'slash', pathId, 'enemy');
     let mult = S.getPathMultiplier(session.state, pathId);
-    if (h.corrosion >= 75) mult *= 1.36;
-    else if (h.corrosion >= 40) mult *= 1.18;
-    if (h.overdriveTimer > 0) mult *= 1.35;
+    if (h.corrosion >= 75) mult *= 1.20;
+    else if (h.corrosion >= 40) mult *= 1.10;
+    if (h.overdriveTimer > 0) mult *= 1.22;
     if ((inf.blood || 0) >= 1) {
       const missingPct = 1 - h.hp / h.maxHp;
-      if (inf.blood >= 2) mult *= (1 + Math.min(0.36, missingPct * 0.45));
-      else if (h.hp / h.maxHp < 0.55) mult *= 1.16;
+      if (inf.blood >= 2) mult *= (1 + Math.min(0.22, missingPct * 0.28));
+      else if (h.hp / h.maxHp < 0.55) mult *= 1.10;
     }
     mult = S.softCompressMult(mult);
     if (e.mech === 'dual_polarity' && e.polarity && !o.isDot) {
       const blocked = (e.polarity === 'anti_thunder' && (pathId === 'thunder' || pathId === 'illusion')) || (e.polarity === 'anti_rot' && (pathId === 'rot' || pathId === 'blood'));
       if (blocked) {
-        mult *= 0.42;
-        const zap = Math.round(e.atk * 0.32);
+        mult *= 0.45;
+        const zap = Math.round(e.atk * 0.30);
         damageHero(session, zap, '极性反击');
         pushFloat(session, 'enemy', '极性阻挡!', '#79b8ff');
       } else {
-        mult *= 1.45;
+        mult *= 1.38;
         pushFloat(session, 'enemy', '克制破壳!', '#ffe07a');
       }
     }
@@ -3219,6 +3666,7 @@ summary::-webkit-details-marker { display: none; }
       e.stunTimer = Math.max(e.stunTimer, stunDur || 1.2);
       e.thornTimer = 0;
       session.interruptCount++;
+      if (window.GzrAudio && window.GzrAudio.interrupt) window.GzrAudio.interrupt();
       cue(session, 'wave', 'thunder', 'enemy');
       pushFloat(session, 'enemy', '⚡破招打断!', '#7cc4ff', true);
       addLog(session, `精准打断【${e.name}】的「${e.intent.name}」并麻痹 ${(stunDur || 1.2).toFixed(1)} 秒！`);
@@ -3545,10 +3993,12 @@ summary::-webkit-details-marker { display: none; }
       h.hp = Math.max(1, h.hp - nib);
       pushFloat(session, 'hero', `饿菇啃噬 -${nib}`, '#e38c5b');
     }
-    const rankScale = 1 + (slot.tpl.rank - 1) * 0.13;
-    let dmgMult = slot.tpl.mult * rankScale * hungerMult * (slot.inst.quality || 1);
-    if (slot.tpl.id === 'hundred_plague_cap') dmgMult *= (1 + session.stats.pathogenTypes * 0.22);
-    if (slot.tpl.id === 'mut_mad_laugh') dmgMult *= (1 + (h.corrosion / 100) * 0.55);
+    const effRank = slot.inst.sealedByTime ? Math.min(slot.tpl.rank, session.state.rank) : slot.tpl.rank;
+    const sealRatio = slot.inst.sealedByTime && slot.tpl.rank > session.state.rank ? (session.state.rank / slot.tpl.rank) : 1.0;
+    const rankScale = 1 + (effRank - 1) * 0.05;
+    let dmgMult = slot.tpl.mult * sealRatio * rankScale * hungerMult * (slot.inst.quality || 1);
+    if (slot.tpl.id === 'hundred_plague_cap') dmgMult *= (1 + session.stats.pathogenTypes * 0.12);
+    if (slot.tpl.id === 'mut_mad_laugh') dmgMult *= (1 + (h.corrosion / 100) * 0.28);
     const baseAtk = session.stats.atk;
     if (slot.tpl.mult > 0) {
       const extraLifesteal = ['lifesteal', 'blood_pact', 'blood_skull', 'asura_drain', 'blood_bone_twin'].includes(slot.tpl.effect) ? slot.tpl.effVal : 0;
@@ -3583,9 +4033,9 @@ summary::-webkit-details-marker { display: none; }
     const thunderExtra = (session.state.pathogens.thunder || 0) >= 1 ? 3 : 0;
     addCorrosion(session, km.corrAdd + thunderExtra);
     if (checkHighCorrosionBacklash(session)) return { ok: true, backlashed: true };
-    const relicBoost = session.relics.includes('rel_fang') ? 1.24 : 1.0;
+    const relicBoost = session.relics.includes('rel_fang') ? 1.18 : 1.0;
     const baseAtk = session.stats.atk;
-    const totalMult = km.mult * relicBoost * (1 + (session.state.rank - 1) * 0.07);
+    const totalMult = km.mult * relicBoost;
     const steal = ['blood_bone_armor', 'blood_plague_detonate', 'asura_abyss_tide'].includes(km.effect) ? 0.45 : 0;
     const shred = ['rot_mist_storm', 'asura_abyss_tide', 'hundred_plague_nova', 'immortal_convergence'].includes(km.effect);
     cue(session, 'banner', km.path, 'hero', km.name);
@@ -3608,8 +4058,55 @@ summary::-webkit-details-marker { display: none; }
     cue(session, 'wave', 'blood', 'hero');
     pushFloat(session, 'hero', '☠ 病菌暴走! +45真元', '#ff4d6d', true);
     spawnParticles(session, 'hero', '#ff3b5c', 22);
-    addLog(session, '开启【病菌暴走】！瞬回 45 真元、全伤害 +35% 持续 5.5 秒（菌蚀 +18）！');
+    addLog(session, '开启【病菌暴走】！瞬回 45 真元、全伤害 +22% 持续 5.5 秒（菌蚀 +18）！');
     return { ok: true };
+  }
+
+  // V2 战斗技能预输入队列（GCD 期间按键自动排队，调息完毕毫秒级顺滑触发！）
+  function queueAction(session, kind, value) {
+    if (session.done) return { ok: false, msg: '战斗已结束' };
+    const h = session.hero;
+    if (kind === 'item') return useBattleItem(session, value);
+
+    // 若已在队列中点击同一动作，则取消预输入
+    if (session.queuedAction && session.queuedAction.kind === kind && session.queuedAction.value === value) {
+      session.queuedAction = null;
+      return { ok: true, canceled: true };
+    }
+
+    // 校验目标是否合法
+    if (kind === 'gu') {
+      const slot = session.guSlots[value];
+      if (!slot) return { ok: false, msg: '空槽位' };
+      if (slot.inst.withered) return { ok: false, msg: `【${slot.tpl.name}】饥饿枯萎，无法催动！` };
+      if (slot.cdLeft > 0.7) return { ok: false, msg: `冷却中 (${slot.cdLeft.toFixed(1)}s)` };
+      const cost = getGuEssenceCost(session, slot.tpl);
+      if (h.essence + h.essenceRegen * 0.7 < cost) return { ok: false, msg: `真元不足（需 ${cost}）` };
+    } else if (kind === 'km') {
+      const slot = session.killerSlots[value];
+      if (!slot) return { ok: false, msg: '未配置杀招' };
+      if (slot.cdLeft > 0.7) return { ok: false, msg: `杀招冷却中 (${slot.cdLeft.toFixed(1)}s)` };
+      if (h.essence + h.essenceRegen * 0.7 < slot.km.essenceCost) return { ok: false, msg: `真元不足（需 ${slot.km.essenceCost}）` };
+    } else if (kind === 'overdrive') {
+      if (h.overdriveTimer > 0) return { ok: false, msg: '已处于【病菌暴走】状态！' };
+      if (h.corrosion < 40) return { ok: false, msg: '需菌蚀 ≥ 40% 方可引燃【病菌暴走】！' };
+      return triggerOverdrive(session);
+    }
+
+    // 若当前无 GCD 且无晕眩且已满足释放条件，直接立即释放！
+    if (h.gcd <= 0 && h.stunTimer <= 0) {
+      if (kind === 'gu') {
+        const res = castGu(session, value);
+        if (res.ok) { session.queuedAction = null; return res; }
+      } else if (kind === 'km') {
+        const res = castKillerMove(session, value);
+        if (res.ok) { session.queuedAction = null; return res; }
+      }
+    }
+
+    // 否则平滑挂入预输入队列，待调息完毕自动轰出！
+    session.queuedAction = { kind, value, expiresAt: session.time + 1.45 };
+    return { ok: true, queued: true };
   }
 
   function useBattleItem(session, itemId) {
@@ -3763,6 +4260,26 @@ summary::-webkit-details-marker { display: none; }
     if (h.overdriveTimer > 0) h.overdriveTimer = Math.max(0, h.overdriveTimer - stepDt);
     for (const s of session.guSlots) if (s.cdLeft > 0) s.cdLeft = Math.max(0, s.cdLeft - stepDt);
     for (const k of session.killerSlots) if (k.cdLeft > 0) k.cdLeft = Math.max(0, k.cdLeft - stepDt);
+
+    // 毫秒级消费技能预输入队列
+    if (session.queuedAction) {
+      if (session.time > session.queuedAction.expiresAt) {
+        session.queuedAction = null;
+      } else if (h.gcd <= 0 && h.stunTimer <= 0) {
+        const qa = session.queuedAction;
+        let fired = null;
+        if (qa.kind === 'gu') fired = castGu(session, qa.value);
+        else if (qa.kind === 'km') fired = castKillerMove(session, qa.value);
+        if (fired && fired.ok) {
+          session.queuedAction = null;
+          if (window.GzrAudio) {
+            if (qa.kind === 'km') window.GzrAudio.killer();
+            else window.GzrAudio.cast();
+          }
+          if (session.done) return;
+        }
+      }
+    }
     if (h.corrosion >= 40) {
       h.boilTick += stepDt;
       if (h.boilTick >= 3.0) {
@@ -4228,7 +4745,7 @@ summary::-webkit-details-marker { display: none; }
     g.restore();
   }
 
-  window.GzrBattle = { createSession, step, castGu, castKillerMove, triggerOverdrive, useBattleItem, getGuEssenceCost, render };
+  window.GzrBattle = { createSession, step, castGu, castKillerMove, triggerOverdrive, useBattleItem, queueAction, getGuEssenceCost, render };
 })();
 
 </script>
@@ -4259,9 +4776,10 @@ summary::-webkit-details-marker { display: none; }
     }
 
     const state = {
-      version: 1,
+      version: 2,
       originId: origin.id,
       originName: origin.name,
+      rebirthCount: 0,
       difficulty: "normal",
       autoBattle: false,
       day: 1,
@@ -4270,18 +4788,20 @@ summary::-webkit-details-marker { display: none; }
       speed: 1,
       rank: 1,
       aptitude: origin.aptitude,
-      exp: 18,
+      exp: 12,
       stones: origin.stones,
       rep: origin.rep || 0,
       infamy: origin.infamy || 0,
       mutation,
-      corrosion: 6,
-      hp: 185,
+      corrosion: 4,
+      hp: 130,
       pathogens,
       daoMarks,
       guBag,
       equippedGu,
       killerMoves: [],
+      rareHerbs: Object.assign({}, origin.startHerbs || { rot_spore_cap: 1 }),
+      habitats: null,
       items,
       recipes: (origin.startRecipes || []).slice(),
       defeatedBosses: {},
@@ -4289,6 +4809,7 @@ summary::-webkit-details-marker { display: none; }
       npcActs: {},
       onboardingClaimed: {},
       flags: {
+        luredOnce: false,
         fedOnce: false,
         inoculatedOnce: Boolean(origin.startPathogen),
         composedKillerOnce: false,
@@ -4299,6 +4820,7 @@ summary::-webkit-details-marker { display: none; }
       stats: {
         battlesWon: 0,
         caravansRobbed: 0,
+        contestsSchemed: 0,
         refinedSuccess: 0,
         mutatedBorn: 0,
         expeditionsCleared: 0
@@ -4314,24 +4836,53 @@ summary::-webkit-details-marker { display: none; }
       harvestCd: {},
       roamers: [],
       caravans: [],
+      contests: [],
       chronicle: [
-        `第1日 · 以【${origin.name}】身世苏醒于腐沼湿林边缘。一窍藏万菌，百病铸真身！`
+        `第1日 · 以【${origin.name}】苏醒于腐沼湿林。凡有稀世奇菇处，必招各式病菌——以菇引菌，病菌入体方成大道！`
       ],
       _upkeepAccum: 0,
       _bountyCd: 0
     };
 
+    S.ensureHabitats(state);
     const pStats = S.calcPlayerStats(state);
     state.hp = pStats.maxHp;
 
-    // 贴心地在开局帮玩家预装一记可实战体验的杀招（若前两株可拼装）
-    if (guBag.length >= 2) {
-      const km = S.previewKillerMove(state, guBag[0].uid, [guBag[1].uid]);
-      if (km) state.killerMoves = [km];
-    }
-
     spawnWorldEntities(state);
+    spawnContest(state, "rot_mire");
     return state;
+  }
+
+  function spawnContest(state, preferRegion) {
+    state.contests = (state.contests || []).filter(c => !c.resolved && (c.expireDay || 999) >= state.day);
+    if (state.contests.length >= 2) return null;
+    const unlockedRegs = D.REGIONS.filter(r => state.rank >= r.reqRank).map(r => r.id);
+    const pool = D.CONTEST_TEMPLATES.filter(t =>
+      unlockedRegs.includes(t.region) &&
+      (!preferRegion || t.region === preferRegion) &&
+      !state.contests.some(c => c.tplId === t.id)
+    );
+    const tpl = pool[Math.floor(Math.random() * pool.length)] ||
+      D.CONTEST_TEMPLATES.find(t => unlockedRegs.includes(t.region) && !state.contests.some(c => c.tplId === t.id));
+    if (!tpl) return null;
+    const reg = D.REGIONS.find(r => r.id === tpl.region);
+    const ang = 0.85 + Math.random() * 4.5;
+    const rad = reg.radius ? 210 : 285;
+    const x = S.clamp(reg.center.x + Math.cos(ang) * rad, 220, D.MAP_W - 220);
+    const y = S.clamp(reg.center.y + Math.sin(ang) * rad, 220, D.MAP_H - 220);
+    const inst = {
+      uid: S.uid("cnt"),
+      tplId: tpl.id,
+      region: tpl.region,
+      rank: tpl.rank,
+      path: tpl.path,
+      title: tpl.title,
+      x, y,
+      expireDay: state.day + 5,
+      resolved: false
+    };
+    state.contests.push(inst);
+    return inst;
   }
 
   function addChronicle(state, text) {
@@ -4494,6 +5045,17 @@ summary::-webkit-details-marker { display: none; }
           events.push({ type: "toast", text: m });
         });
 
+        // 每隔 2~3 日刷新大世界「螳螂捕蝉」动态奇遇
+        if (state.day % 2 === 0 || !(state.contests && state.contests.some(c => !c.resolved))) {
+          const spawned = spawnContest(state);
+          if (spawned) {
+            const reg = D.REGIONS.find(r => r.id === spawned.region);
+            const msg = `【动态奇遇】${reg ? reg.short : "荒野"}爆发「${spawned.title}」！可速往螳螂捕蝉！`;
+            addChronicle(state, msg);
+            events.push({ type: "toast", text: msg });
+          }
+        }
+
         // 高恶名/高显性菌相在正道域触发正道执法追杀！
         state._bountyCd = Math.max(0, (state._bountyCd || 0) - 1);
         const curReg = S.getRegionAt(state.player.x, state.player.y);
@@ -4572,7 +5134,20 @@ summary::-webkit-details-marker { display: none; }
         return { id: rid, rec, out, price: Math.round((45 + out.rank * 55) * priceFactor) };
       });
 
-    return { items, gus, recipes, priceFactor, statusNote, sellRate: isBlack ? 0.72 : 0.58 };
+    const herbMap = {
+      town_qingshan: ["rot_spore_cap", "blood_moss_cap", "bone_bark_cap"],
+      town_bone_market: ["bone_bark_cap", "volt_twig_cap", "mist_bell_cap", "rot_spore_cap"],
+      town_blood_auction: ["plague_lotus_cap", "blood_moss_cap", "mist_bell_cap", "volt_twig_cap"],
+      town_thunder_sect: ["thunder_crown_cap", "volt_twig_cap", "plague_lotus_cap"],
+      town_abyss_camp: ["primordial_mother_cap", "thunder_crown_cap", "plague_lotus_cap"]
+    };
+
+    const herbs = (herbMap[landmark.id] || herbMap.town_qingshan).map(id => {
+      const h = D.RARE_HERBS[id];
+      return { id, herb: h, price: Math.round(h.price * priceFactor) };
+    });
+
+    return { items, herbs, gus, recipes, priceFactor, statusNote, sellRate: isBlack ? 0.72 : 0.58 };
   }
 
   function harvestNode(state, nodeId) {
@@ -4584,9 +5159,16 @@ summary::-webkit-details-marker { display: none; }
     const qty = node.qty[0] + Math.floor(Math.random() * (node.qty[1] - node.qty[0] + 1));
     state.items[node.item] = (state.items[node.item] || 0) + qty;
     let extraText = "";
-    if (node.bonusItem && Math.random() < 0.38) {
+    if (node.bonusItem && Math.random() < 0.35) {
       state.items[node.bonusItem] = (state.items[node.bonusItem] || 0) + 1;
-      extraText = `，意外掘出【${D.ITEMS[node.bonusItem].name}】×1`;
+      extraText += `，掘出【${D.ITEMS[node.bonusItem].name}】×1`;
+    }
+    // 野外菌点核心产出：52% 概率采获当地【稀世奇菇植物】，用来散发孢香诱捕各式病菌！
+    if (Math.random() < 0.52) {
+      const regHerbs = Object.values(D.RARE_HERBS).filter(h => h.region === node.region);
+      const pick = regHerbs[Math.floor(Math.random() * regHerbs.length)] || D.RARE_HERBS.rot_spore_cap;
+      S.ensureRareHerbs(state)[pick.id] = (state.rareHerbs[pick.id] || 0) + 1;
+      extraText += `，并采得稀有奇植【${pick.name}】×1（可用于以菇引菌）`;
     }
     state.harvestCd[nodeId] = 28;
     state.exp += 8;
@@ -4618,7 +5200,7 @@ summary::-webkit-details-marker { display: none; }
   }
 
   window.GzrWorld = {
-    createWorld, addChronicle, getTide, isRegionUnlocked, stepWorld,
+    createWorld, addChronicle, spawnContest, getTide, isRegionUnlocked, stepWorld,
     getShopInventory, harvestNode, generateAuctionLots
   };
 })();
@@ -5068,6 +5650,18 @@ summary::-webkit-details-marker { display: none; }
       if(c.respawn>0 || !visible(c.x,c.y) || !unlocked(c.region)) continue;
       local(c.x,c.y,()=>cart(g,t*2));label(c.x,c.y-20,-12,`商队 · ${c.name}`,GOLD,hover('caravan',c.uid)?10:2);
     }
+    for(const ct of state.contests || []) {
+      if(ct.resolved || !visible(ct.x,ct.y) || !unlocked(ct.region)) continue;
+      const col=D.PATHS[ct.path]?.color || '#e5bc63', pulse=Math.sin(t*4)*3;
+      local(ct.x,ct.y,()=>{
+        wash(g,0,0,28+pulse,22+pulse,'#d66a5848');
+        oval(g,0,0,18+pulse*.6,14+pulse*.6,null,GOLD,1.6);
+        oval(g,0,0,12,10,'#211717',col,1.8);
+        pen(g,[[-7,-7],[7,7]],null,GOLD,1.8);
+        pen(g,[[7,-7],[-7,7]],null,'#e26b6b',1.8);
+      });
+      label(ct.x,ct.y-22,-13,`奇遇 · ${ct.title}`,'#f0cf7b',hover('contest',ct.uid)?10:6);
+    }
     for(const r of state.roamers || []) {
       if(r.respawn>0 || !visible(r.x,r.y) || !unlocked(r.region)) continue;
       const col=D.PATHS[r.path]?.color || '#de5260';
@@ -5112,6 +5706,7 @@ summary::-webkit-details-marker { display: none; }
   }
 
   function hitTest(state,wx,wy) {
+    for(const ct of state.contests || []) if(!ct.resolved && Math.hypot(wx-ct.x,wy-ct.y)<=28) return {kind:'contest',uid:ct.uid,obj:ct};
     for(const lm of D.LANDMARKS) if(Math.hypot(wx-lm.x,wy-lm.y)<=lm.radius+10) return {kind:'landmark',id:lm.id,obj:lm};
     for(const c of state.caravans || []) if((c.respawn || 0)<=0 && Math.hypot(wx-c.x,wy-c.y)<=24) return {kind:'caravan',uid:c.uid,obj:c};
     for(const r of state.roamers || []) if((r.respawn || 0)<=0 && Math.hypot(wx-r.x,wy-r.y)<=22) return {kind:'roamer',uid:r.uid,obj:r};
@@ -5172,7 +5767,19 @@ summary::-webkit-details-marker { display: none; }
   }, true);
   ['hero_stage1', 'hero_stage2', 'hero_stage3', 'boss_mire_hydra', 'boss_bone_treant', 'boss_blood_fiend', 'boss_volt_matriarch', 'boss_ancient_mother'].forEach(preloadArtKey);
 
-  const loaded = S.loadSlot(S.getActiveSlot());
+  function migrateV2State(st) {
+    if (!st) return st;
+    S.ensureRareHerbs(st);
+    S.ensureHabitats(st);
+    st.rebirthCount = st.rebirthCount || 0;
+    if (!Array.isArray(st.contests)) {
+      st.contests = [];
+      W.spawnContest(st, 'rot_mire');
+    }
+    return st;
+  }
+
+  const loaded = migrateV2State(S.loadSlot(S.getActiveSlot()));
   let chosenOrigin = Boolean(loaded);
   let state = loaded || W.createWorld('reborn_c');
   let activeBattle = null;
@@ -5366,11 +5973,12 @@ summary::-webkit-details-marker { display: none; }
     pauseForModal();
     el('originGrid').innerHTML = D.ORIGINS.map(o => {
       const gus = o.startGu.map(id => D.MUSHROOMS[id]);
+      const herbs = Object.entries(o.startHerbs || {}).filter(([, q]) => q > 0).map(([id, q]) => `${D.RARE_HERBS[id]?.name || id}×${q}`);
       const feeds = [...new Set(gus.map(g => D.ITEMS[g.feedItem].name))];
       const accent = D.PATHS[gus[0]?.path]?.color || 'var(--gold)';
       return `<button class='origin-card' style='--accent:${accent}' data-pick-origin='${esc(o.id)}'>
         <span class='origin-tag'>${esc(o.tag)} · ${esc(S.getAptitudeDef(o.aptitude).short)}</span><strong class='card-title'>${esc(o.name)}</strong>
-        <span class='card-desc'>${esc(o.perk)}</span><span class='origin-facts'><span><b>承得</b>${esc(gus.map(g => g.name).join('、'))}</span><span class='burden'><b>养耗</b>${esc(feeds.join('、'))}</span></span></button>`;
+        <span class='card-desc'>${esc(o.perk)}</span><span class='origin-facts'><span><b>初得病菌</b>${esc(gus.map(g => g.name).join('、'))}</span><span><b>随身稀菇</b>${esc(herbs.join('、') || '待寻野菇')}</span><span class='burden'><b>口粮</b>${esc(feeds.join('、'))}</span></span></button>`;
     }).join('');
     hydrateArt(el('originModal'));
     showLayer('originModal', 'originHeading');
@@ -5384,34 +5992,97 @@ summary::-webkit-details-marker { display: none; }
     const hungry = !g.withered && g.hunger < 50;
     const classes = [slot >= 0 && 'equipped', t.mutated && 'mutated', hungry && 'hungry', g.withered && 'withered', t.rank >= 6 && 'immortal'].filter(Boolean).join(' ');
     const hunger = g.withered ? '枯萎 · 双份口粮' : `${hungry ? '饥饿' : '饱食'} ${Math.round(g.hunger)}%`;
+    const sealedTag = g.sealedByTime && t.rank > state.rank ? pill(`光阴封印 · 随${rankText(state.rank)}解封`, 'gold') : '';
     return `<article class='item-card ${classes}' style='--accent:${D.PATHS[t.path].color}'>
-      <div class='specimen-head'>${renderArtBox(t.artKey, t.name.slice(0, 2))}<div><div class='rank-line'>${rankText(t.rank)}${t.mutated ? ' · 败炼异种' : t.rank >= 6 ? ' · 仙菇' : ' · 本草'}${g.quality > 1.05 ? ' · 极品' : ''}</div><h4 class='card-title'>${esc(t.name)}</h4><div class='cluster'>${pathPill(t.path)}${pill(t.role)}</div></div></div>
-      <div class='cluster'>${pill(hunger, hungry || g.withered ? 'blood' : 'rot')}${slot < 0 ? '' : pill(`${shortcuts[slot]} · 在战槽`, 'gold')}</div>
+      <div class='specimen-head'>${renderArtBox(t.artKey, t.name.slice(0, 2))}<div><div class='rank-line'>${rankText(t.rank)}${t.mutated ? ' · 败炼异种病菌' : t.rank >= 6 ? ' · 仙道病菌' : ' · 活性病菌(蛊)'}${g.quality > 1.05 ? ' · 极品' : ''}</div><h4 class='card-title'>${esc(t.name)}</h4><div class='cluster'>${pathPill(t.path)}${pill(t.role)}</div></div></div>
+      <div class='cluster'>${pill(hunger, hungry || g.withered ? 'blood' : 'rot')}${slot < 0 ? '' : pill(`${shortcuts[slot]} · 在战槽`, 'gold')}${sealedTag}</div>
       <p class='card-desc'>${esc(t.desc)}</p><p class='card-lore'>耗元 ${t.essenceCost} · 菌蚀 ${t.corrAdd >= 0 ? '+' : ''}${t.corrAdd}<br/>口粮 ${food.name} · 余 ${state.items[t.feedItem] || 0}</p>
-      <div class='card-actions'>${action(slot >= 0 ? '卸下战菇' : '装配出战', 'toggle-eq', g.uid, slot >= 0 ? 'primary' : '')}${action('喂食', 'feed-gu', g.uid)}${t.id === 'blood_skull_cap' ? action('吞噬洗窍', 'blood-skull', g.uid, 'gold') : ''}</div></article>`;
+      <div class='card-actions'>${action(slot >= 0 ? '卸下病菌' : '装配出战', 'toggle-eq', g.uid, slot >= 0 ? 'primary' : '')}${action('供养', 'feed-gu', g.uid)}${t.id === 'blood_skull_cap' ? action('吞噬洗窍', 'blood-skull', g.uid, 'gold') : ''}</div></article>`;
   }
-  function openApertureModal() {
+  function openApertureModal(tab = 'strains') {
+    if (typeof tab !== 'string') tab = 'strains';
     const stats = S.calcPlayerStats(state);
     const brk = S.canBreakthrough(state);
+    const reb = S.canRebirth(state);
+    const herbs = S.ensureRareHerbs(state);
+    const totalHerbs = Object.values(herbs).reduce((s, v) => s + (v || 0), 0);
     const hungryCount = state.guBag.filter(g => g.hunger < 80 || g.withered).length;
     const medicines = [['clear_herb', '清心草 · 降蚀18'], ['calm_powder', '稳菌散 · 降蚀30'], ['spirit_marrow', '灵髓露 · 修为+90'], ['mother_ichor', '太古母菌液 · 洗窍']];
-    const front = `<section class='aperture-front'>${renderArtBox(heroKey(stats), '菌修', 'lg')}<div><div class='rank-line'>孢海内视</div><h3>${esc(S.getRankDef(state.rank).name)}</h3><div class='cluster'>${pill(S.getAptitudeDef(state.aptitude).name, 'gold')}${pill(`总道痕 ${stats.totalDao}`, 'bone')}${pill(`菌相 ${stats.rawMutation} · 显性 ${stats.visibleMutation}${stats.hasVeil ? ' · 伪肤' : ''}`, 'illusion')}</div>
-      <p class='card-desc'>攻击 ${stats.atk} · 气血 ${Math.round(state.hp)}/${stats.maxHp} · 真元 ${stats.maxEssence}（每秒 +${stats.essenceRegen}） · 菌蚀 ${Math.round(state.corrosion)}%</p><div class='cluster'>${action(`一键喂养 (${hungryCount})`, 'act', 'feed_all', 'primary')}${brk.ok ? action(`突破 · ${brk.nextRank.short}`, 'act', 'breakthrough', 'gold') : `<button disabled>${esc(brk.reason)}</button>`}</div></div></section>
-      <div class='section-bar medicines'><strong>丹散调理</strong><div class='cluster'>${medicines.map(([id, label]) => action(`${label} (${state.items[id] || 0})`, 'use-item', id, id === 'mother_ichor' ? 'gold' : '', !state.items[id])).join('')}</div></div>`;
-    const ranks = new Map();
-    for (const g of state.guBag) {
-      const t = D.MUSHROOMS[g.id];
-      const group = t.mutated ? 7 : t.rank;
-      if (!ranks.has(group)) ranks.set(group, []);
-      ranks.get(group).push(g);
+    const lifePill = (state.rebirthCount || 0) > 0 ? pill(`第${state.rebirthCount + 1}世 · 先知`, 'gold') : '';
+    const front = `<section class='aperture-front'>${renderArtBox(heroKey(stats), '菌修', 'lg')}<div><div class='rank-line'>孢海内视 · 稀菇引菌，病菌入窍强身</div><h3>${esc(S.getRankDef(state.rank).name)}</h3><div class='cluster'>${pill(S.getAptitudeDef(state.aptitude).name, 'gold')}${lifePill}${pill(`总道痕 ${stats.totalDao}`, 'bone')}${pill(`菌相 ${stats.rawMutation} · 显性 ${stats.visibleMutation}${stats.hasVeil ? ' · 伪肤' : ''}`, 'illusion')}</div>
+      <p class='card-desc'>攻击 ${stats.atk} · 气血 ${Math.round(state.hp)}/${stats.maxHp} · 真元 ${stats.maxEssence}（每秒 +${stats.essenceRegen}） · 菌蚀 ${Math.round(state.corrosion)}%</p><div class='cluster'>${action(`一键供养 (${hungryCount})`, 'act', 'feed_all', 'primary')}${brk.ok ? action(`突破 · ${brk.nextRank.short}`, 'act', 'breakthrough', 'gold') : `<button disabled>${esc(brk.reason)}</button>`}${reb.ok ? action('✦ 春秋逆命重生', 'act', 'open_rebirth', 'gold') : ''}</div></div></section>`;
+
+    const subTabs = `<div class='tabs-row'>${[
+      ['strains', `病菌战槽 (${state.guBag.length})`],
+      ['lure', `稀菇引菌 (奇植 ${totalHerbs})`],
+      ['habitat', '菌窍福地 · 生态链']
+    ].map(([id, label]) => action(label, 'ap-tab', id, `tab-pill ${tab === id ? 'active' : ''}`)).join('')}</div>`;
+
+    let content = '';
+    if (tab === 'strains') {
+      const meds = `<div class='section-bar medicines'><strong>丹散调理</strong><div class='cluster'>${medicines.map(([id, label]) => action(`${label} (${state.items[id] || 0})`, 'use-item', id, id === 'mother_ichor' ? 'gold' : '', !state.items[id])).join('')}</div></div>`;
+      const ranks = new Map();
+      for (const g of state.guBag) {
+        const t = D.MUSHROOMS[g.id];
+        const group = t.mutated ? 7 : t.rank;
+        if (!ranks.has(group)) ranks.set(group, []);
+        ranks.get(group).push(g);
+      }
+      const catalog = [...ranks.keys()].sort((a, b) => a - b).map(r => {
+        const group = ranks.get(r).slice().sort((a, b) => D.MUSHROOMS[a.id].path.localeCompare(D.MUSHROOMS[b.id].path));
+        const title = r === 7 ? '败炼畸变病菌' : r === 6 ? '六转仙道病菌' : `${rankText(r)}活性病菌（蛊）`;
+        return `${heading(title, `${group.length} 株`)}<div class='grid-3'>${group.map(specimenCard).join('')}</div>`;
+      }).join('');
+      const items = Object.entries(state.items).filter(([, q]) => q > 0).map(([id, q]) => `<span class='pill' title='${esc(D.ITEMS[id].desc)}'>${esc(D.ITEMS[id].name)} ×${q}</span>`).join('');
+      content = `${meds}${catalog}${heading('菌囊口粮与触媒')}<div class='cluster'>${items || '菌囊空置'}</div>`;
+    } else if (tab === 'lure') {
+      const tip = `<div class='section-bar'><div><strong>以菇引菌 · 有稀世奇菇处，必聚各式病菌！</strong><p class='card-desc'>「菇」是天地稀有植物，本身不直接攻伐，但散发的孢香可吸引、诱捕对应的活性病菌（蛊）入窍强化己身！</p></div>${pill(`持有奇菇 ${totalHerbs} 株`, 'rot')}</div>`;
+      const herbCards = Object.values(D.RARE_HERBS).map(h => {
+        const qty = herbs[h.id] || 0;
+        const lureNames = h.lurePool.map(id => D.MUSHROOMS[id]?.name || id).join(' / ');
+        return `<article class='item-card ${qty > 0 ? 'equipped' : ''}' style='--accent:${D.PATHS[h.path].color}'>
+          <div class='specimen-head'>${renderArtBox(h.artKey, h.name.slice(0, 2))}<div><div class='rank-line'>${rankText(h.rank)}稀世奇植</div><h4 class='card-title'>${esc(h.name)}</h4><div class='cluster'>${pathPill(h.path)}${pill(`持有 ×${qty}`, qty > 0 ? 'rot' : '')}</div></div></div>
+          <p class='card-desc'>${esc(h.desc)}</p>
+          <p class='card-lore'>可诱集病菌：${esc(lureNames)}</p>
+          <div class='card-actions'>${action(qty > 0 ? '散香引菌（消耗×1）' : '暂无此奇菇', 'lure-herb', h.id, qty > 0 ? 'primary' : '', qty < 1)}</div>
+        </article>`;
+      }).join('');
+      content = `${tip}<div class='grid-3'>${herbCards}</div>`;
+    } else {
+      const habs = S.ensureHabitats(state);
+      const idleGu = state.guBag.filter(g => !g.withered && !state.equippedGu.includes(g.uid));
+      const ownedHerbs = Object.entries(herbs).filter(([, q]) => q > 0);
+      const tip = `<div class='section-bar'><div><strong>菌窍福地 · 以菇养菌生态链</strong><p class='card-desc'>开辟培养基每 2 日自动产粮；栽入【稀世奇菇】可自动散香引来野生病菌；委派闲置同道病菌任【菌母】可增产口粮、降同道耗粮 30% 并涨道痕！</p></div></div>`;
+      const habCards = D.HABITATS.map(h => {
+        const slot = habs[h.id] || { level: 0, stewardUid: null, plantedHerb: null };
+        const curDef = slot.level > 0 ? h.levels[slot.level - 1] : null;
+        const nextDef = h.levels[slot.level] || null;
+        const steward = slot.stewardUid ? state.guBag.find(g => g.uid === slot.stewardUid) : null;
+        const planted = slot.plantedHerb ? D.RARE_HERBS[slot.plantedHerb] : null;
+        const eligible = idleGu.filter(g => D.MUSHROOMS[g.id].path === h.path || D.MUSHROOMS[g.id].path === 'meta');
+        const stewardOpts = `<option value=''>— 不驻守菌母 —</option>` + eligible.map(g => `<option value='${esc(g.uid)}' ${slot.stewardUid === g.uid ? 'selected' : ''}>${rankText(D.MUSHROOMS[g.id].rank)} ${esc(D.MUSHROOMS[g.id].name)}</option>`).join('');
+        const herbButtons = slot.level > 0 && ownedHerbs.length
+          ? ownedHerbs.slice(0, 3).map(([hid]) => action(`栽入·${D.RARE_HERBS[hid].name}`, 'plant-herb', `${h.id}:${hid}`)).join('')
+          : '';
+        return `<article class='item-card ${slot.level > 0 ? 'equipped' : ''}' style='--accent:${D.PATHS[h.path].color}'>
+          <div class='card-top'><div><div class='rank-line'>${D.PATHS[h.path].short}生态槽</div><h4 class='card-title'>${esc(h.name)}</h4></div>${pill(slot.level > 0 ? `${numerals[slot.level]}阶运行中` : '未开辟', slot.level > 0 ? 'rot' : '')}</div>
+          <p class='card-desc'>${esc(h.desc)}</p>
+          <div class='habitat-meta'>
+            <div>当前产出：${curDef ? esc(curDef.summary) : '尚未开辟'}</div>
+            <div>驻守菌母：${steward ? esc(D.MUSHROOMS[steward.id].name) + '（增产+减耗30%+涨道痕）' : '空置'}</div>
+            <div>所栽奇菇：${planted ? esc(planted.name) + '（每2日28%自引野生病菌）' : '未栽奇菇'}</div>
+          </div>
+          ${slot.level > 0 ? `<div class='cluster'><label style='font-size:12px;'>菌母：<select class='steward-select' data-hab-steward='${esc(h.id)}'>${stewardOpts}</select></label></div>` : ''}
+          <div class='card-actions'>
+            ${nextDef ? action(`${slot.level ? '升阶' : '开辟'}至${numerals[nextDef.lv]}阶 · ${nextDef.stones}灵石`, 'up-hab', h.id, 'gold', state.rank < nextDef.reqRank) : '<button disabled>三阶圆满</button>'}
+            ${herbButtons}
+          </div>
+        </article>`;
+      }).join('');
+      content = `${tip}<div class='grid-2'>${habCards}</div>`;
     }
-    const catalog = [...ranks.keys()].sort((a, b) => a - b).map(r => {
-      const group = ranks.get(r).slice().sort((a, b) => D.MUSHROOMS[a.id].path.localeCompare(D.MUSHROOMS[b.id].path));
-      const title = r === 7 ? '败炼畸变' : r === 6 ? '六转仙菇' : `${rankText(r)}菌藏`;
-      return `${heading(title, `${group.length} 株`)}<div class='grid-3'>${group.map(specimenCard).join('')}</div>`;
-    }).join('');
-    const items = Object.entries(state.items).filter(([, q]) => q > 0).map(([id, q]) => `<span class='pill' title='${esc(D.ITEMS[id].desc)}'>${esc(D.ITEMS[id].name)} ×${q}</span>`).join('');
-    openModal('菌窍养用', `战槽 ${state.equippedGu.length}/5 · Q W E R T 依序催动。每过两日耗粮，枯萎须双份口粮救活。`, `${front}${catalog}${heading('菌囊口粮与触媒')}<div class='cluster'>${items || '菌囊空置'}</div>`, 'aperture');
+
+    openModal('菌窍养菌', `战槽 ${state.equippedGu.length}/5 · Q W E R T 依序催动活性病菌。寻稀菇以引菌，筑福地以养菌。`, `${front}${subTabs}${content}`, 'aperture', tab);
   }
   function openPathogensModal() {
     const stats = S.calcPlayerStats(state);
@@ -5424,13 +6095,13 @@ summary::-webkit-details-marker { display: none; }
       const btn = next ? action(`接种${numerals[next.tier]}阶 · ${D.ITEMS[next.costItem].name} ×${next.costQty}（余${state.items[next.costItem] || 0}） · ${next.stones}灵石`, 'inoculate', p.id, 'primary') : '<button disabled>三阶菌化真身</button>';
       return `<article class='atlas-page' style='--accent:${path.color}'><div class='atlas-specimen'>${renderArtBox(p.artKey, path.short)}<span class='rank-line'>${path.short} · ${tier}/3阶</span><h3>${p.name}</h3><p class='card-lore'>${esc(p.tagline)}</p></div><div><div class='section-bar'>${pathPill(p.id)}<span>道痕 ${state.daoMarks[p.id] || 0} · 威力 ${S.getPathMultiplier(state, p.id).toFixed(2)}×</span></div><div class='stages'>${stages}</div><div class='card-actions'>${btn}</div></div></article>`;
     }).join('');
-    openModal('病菌异变', '接种永久刻下道痕。每百点同道增幅 12%，高段软压缩至 3.8 倍；显性菌相会引来盘查。', intro + pages, 'pathogens');
+    openModal('病菌异变', '接种永久刻下道痕。每百点同道增幅 6%，高段严控软压缩上限 2.15 倍（绝不崩坏战力）；显性菌相会引来盘查。', intro + pages, 'pathogens');
   }
   function openRefineModal() {
     const reg = S.getRegionAt(state.player.x, state.player.y);
     const calmQty = state.items.calm_powder || 0;
     const useCalm = refineUseCalm && calmQty > 0;
-    const front = `<section class='section-bar furnace ${useCalm ? '' : 'risky'}'>${icon('ding')}<div><span class='rank-line'>炉中地气</span><h3>${reg.short} · ${D.PATHS[reg.path].short}</h3><p class='card-desc'>合地气 +12% · ${useCalm ? '稳菌护主菇，成率 +18%' : `<strong class='gamble'>${calmQty ? '' : '稳菌散已尽 · '}赌败炼生异种 28%</strong>`}</p></div><label class='calm-switch'><input id='chkCalmPowder' type='checkbox' ${useCalm ? 'checked' : ''} ${disabled(!calmQty)}/>投入稳菌散 · 余 ${calmQty}</label></section>`;
+    const front = `<section class='section-bar furnace ${useCalm ? '' : 'risky'}'>${icon('ding')}<div><span class='rank-line'>炉中地气</span><h3>${reg.short} · ${D.PATHS[reg.path].short}</h3><p class='card-desc'>合地气 +12% · ${useCalm ? '稳菌护主菌，成率 +18%' : `<strong class='gamble'>${calmQty ? '' : '稳菌散已尽 · '}赌败炼生异种 28%</strong>`}</p></div><label class='calm-switch'><input id='chkCalmPowder' type='checkbox' ${useCalm ? 'checked' : ''} ${disabled(!calmQty)}/>投入稳菌散 · 余 ${calmQty}</label></section>`;
     const learned = D.REFINE_RECIPES.filter(r => state.recipes.includes(r.id));
     const cards = learned.map(rec => {
       const out = D.MUSHROOMS[rec.outId];
@@ -5439,11 +6110,11 @@ summary::-webkit-details-marker { display: none; }
       const parts = [['基础', ch.base, '#ab986c'], ['道痕', ch.daoBonus, '#80a481'], ['地气', ch.regionBonus, '#86a5b1'], ['稳菌', ch.calmBonus, '#b098b3']];
       const partsBar = parts.map(([, v, color]) => `<span style='width:${Math.max(0, v * 100)}%;background:${color}'></span>`).join('');
       const legend = parts.map(([name, v, color]) => `<span style='--swatch:${color}'>${name} ${pct(v)}%</span>`).join('');
-      return `<article class='item-card' style='--accent:${D.PATHS[out.path].color}'><div class='card-top'><div class='specimen-head'>${renderArtBox(out.artKey, '菇方')}<div><div class='rank-line'>${rankText(out.rank)}菇方</div><h4 class='card-title'>${esc(out.name)}</h4>${pathPill(out.path)}</div></div><strong class='recipe-total'>${pct(ch.total)}%</strong></div><p class='card-desc'>${esc(rec.desc)}</p>
-        <div class='equation'><span class='reagent'><small>主菇</small>${D.MUSHROOMS[rec.mainId].name}</span><i>+</i><span class='reagent'><small>辅菇</small>${D.MUSHROOMS[rec.auxId].name}</span><i>+</i><span class='reagent'><small>触媒</small>${D.ITEMS[rec.catalyst].name} ×${rec.catQty}</span></div><p class='card-lore'>触媒余 ${state.items[rec.catalyst] || 0} · 开炉 ${rec.stones} 灵石</p>
-        <div class='chance-track' aria-label='合计成功率 ${pct(ch.total)}%'>${partsBar}<i style='left:${pct(ch.total)}%'></i></div><div class='legend chance-legend'>${legend}${ch.rankPenalty ? ` · 越转扣 ${Math.abs(pct(ch.rankPenalty))}%` : ''}</div><div class='card-actions'>${action(ing.ok ? '开炉炼菇' : ing.msg, 'refine', rec.id, ing.ok ? 'primary' : '', !ing.ok)}${ch.mutChanceOnFail > 0 ? pill('败炼时 · 异种 28%', 'illusion') : ''}</div></article>`;
+      return `<article class='item-card' style='--accent:${D.PATHS[out.path].color}'><div class='card-top'><div class='specimen-head'>${renderArtBox(out.artKey, '菌方')}<div><div class='rank-line'>${rankText(out.rank)}菌方</div><h4 class='card-title'>${esc(out.name)}</h4>${pathPill(out.path)}</div></div><strong class='recipe-total'>${pct(ch.total)}%</strong></div><p class='card-desc'>${esc(rec.desc)}</p>
+        <div class='equation'><span class='reagent'><small>主菌</small>${D.MUSHROOMS[rec.mainId].name}</span><i>+</i><span class='reagent'><small>辅菌</small>${D.MUSHROOMS[rec.auxId].name}</span><i>+</i><span class='reagent'><small>触媒</small>${D.ITEMS[rec.catalyst].name} ×${rec.catQty}</span></div><p class='card-lore'>触媒余 ${state.items[rec.catalyst] || 0} · 开炉 ${rec.stones} 灵石</p>
+        <div class='chance-track' aria-label='合计成功率 ${pct(ch.total)}%'>${partsBar}<i style='left:${pct(ch.total)}%'></i></div><div class='legend chance-legend'>${legend}${ch.rankPenalty ? ` · 越转扣 ${Math.abs(pct(ch.rankPenalty))}%` : ''}</div><div class='card-actions'>${action(ing.ok ? '开炉炼菌' : ing.msg, 'refine', rec.id, ing.ok ? 'primary' : '', !ing.ok)}${ch.mutChanceOnFail > 0 ? pill('败炼时 · 异种 28%', 'illusion') : ''}</div></article>`;
     }).join('');
-    openModal('菌鼎炼菇', `已掌握 ${learned.length}/${D.REFINE_RECIPES.length} 张菇方。古碑、鬼市、拍卖会与强敌均可能藏有残方。`, `${front}<div class='grid-2'>${cards}</div>`, 'refine');
+    openModal('菌鼎炼菌', `已掌握 ${learned.length}/${D.REFINE_RECIPES.length} 张菌方。古碑、鬼市、拍卖会与强敌均可能藏有残方。`, `${front}<div class='grid-2'>${cards}</div>`, 'refine');
   }
   function openKillerMoveModal() {
     const rank = S.getRankDef(state.rank);
@@ -5498,35 +6169,83 @@ summary::-webkit-details-marker { display: none; }
   }
   function openNpcEncounter(id) {
     const npc = D.NPCS.find(n => n.id === id);
-    const act = npc?.acts[state.npcActs[id] || 0];
+    const actIdx = state.npcActs[id] || 0;
+    const act = npc?.acts[actIdx];
     if (!act) return;
+    const prophet = (state.rebirthCount || 0) >= 1 && D.PROPHET_CHOICES?.[id]?.actIdx === actIdx ? D.PROPHET_CHOICES[id] : null;
+    const prophetBtn = prophet ? action(prophet.label, 'npc-choice', `${id}:prophet`, 'prophet-btn') : '';
     const choices = act.choices.map((ch, i) => action(ch.label, 'npc-choice', `${id}:${i}`, i ? 'danger' : 'primary')).join('');
-    openModal(`${npc.name} · ${act.title}`, npc.title, `<section class='aperture-front'>${renderArtBox(npc.artKey, npc.name.slice(0, 2), 'lg')}<p>${esc(act.text)}</p></section>${heading('抉择')}<div class='page-list'>${choices}</div>`, 'npc_dialog', id);
+    openModal(`${npc.name} · ${act.title}`, npc.title, `<section class='aperture-front'>${renderArtBox(npc.artKey, npc.name.slice(0, 2), 'lg')}<p>${esc(act.text)}</p></section>${heading('抉择')}<div class='page-list'>${prophetBtn}${choices}</div>`, 'npc_dialog', id);
+  }
+  function openContestModal(contest) {
+    const tpl = D.CONTEST_TEMPLATES.find(t => t.id === contest.tplId);
+    if (!tpl) return;
+    const hasStealth = state.equippedGu.some(u => {
+      const g = state.guBag.find(x => x.uid === u);
+      return g && !g.withered && (g.id === 'skin_veil' || g.id === 'mist_spore' || g.id === 'decoy_cocoon');
+    });
+    const canPoison = (state.items.spore_bomb || 0) > 0 || (state.pathogens.rot || 0) >= 1 || (state.pathogens.illusion || 0) >= 1;
+    const html = `
+      <div class='section-bar'><div><span class='rank-line'>动态奇遇 · 螳螂捕蝉</span><h3>${esc(tpl.title)}</h3><p class='card-desc'>${esc(tpl.scene)}</p></div>${pill(tpl.prizeText, 'gold')}</div>
+      <div class='contest-grid'>
+        <button class='contest-choice primary' data-contest-act='ambush'>
+          <strong>螳螂捕蝉 · 潜伏偷袭</strong>
+          <small>坐等两派互拼至残血（52% 血）后暴起通吃！${hasStealth ? '已配伪肤/迷孢：100% 隐匿成功！' : '隐匿成率 75%（暴露则打 85% 血）'} · 恶名 +12</small>
+        </button>
+        <button class='contest-choice danger' data-contest-act='poison' ${disabled(!canPoison)}>
+          <strong>暗撒毒孢 · 借刀杀人</strong>
+          <small>${canPoison ? '顺风暗投毒孢令双方疯拼，直斩 32% 濒死幸存者（自带 3 层腐斑）！恶名 +16 · 菌蚀 +8' : '需持有【爆孢毒囊】或已染【毒腐/幻孢】母脉病菌'}</small>
+        </button>
+        <button class='contest-choice' data-contest-act='help'>
+          <strong>假意助正 · 顺手牵羊</strong>
+          <small>借正道之力夹击魔修（68% 血），正道声望 +14，顺手摸走灵材与奇菇。</small>
+        </button>
+        <button class='contest-choice gold' data-contest-act='storm'>
+          <strong>正面横推 · 霸道强抢</strong>
+          <small>硬吃全盛强敌（100% 血），胜出额外威震一方，直涨 +45 同流派道痕！</small>
+        </button>
+      </div>`;
+    openModal(tpl.title, `交战双方：${tpl.rivalA} vs ${tpl.rivalB} · 抉择如何算计这桩机缘`, html, 'contest', { contest, tpl, hasStealth });
+  }
+  function openRebirthModal() {
+    const chk = S.canRebirth(state);
+    const cards = state.guBag.map(g => {
+      const t = D.MUSHROOMS[g.id];
+      return `<article class='item-card' style='--accent:${D.PATHS[t.path].color}'><div class='specimen-head'>${renderArtBox(t.artKey, t.name.slice(0, 2))}<div><div class='rank-line'>${rankText(t.rank)} · ${D.PATHS[t.path].short}</div><h4 class='card-title'>${esc(t.name)}</h4></div></div><p class='card-desc'>携回后受光阴压制封印至一转态，随你破境逐转解封恢复全盛（绝不写崩开局战力）。</p><div class='card-actions'>${action('携此病菌逆流重生', 'do-rebirth', g.uid, 'gold', !chk.ok)}</div></article>`;
+    }).join('');
+    openModal('春秋蜕菌 · 逆流重活', chk.ok ? `即将开启第 ${chk.nextLife + 1} 世！100% 保留全部 ${state.recipes.length} 张菇方、12% 道痕底蕴，并解锁人物专属【先知破局】选项！` : chk.reason, `<div class='grid-3'>${cards}</div>`, 'rebirth');
   }
   function openCodexModal() {
     const owned = new Set(state.guBag.map(g => g.id));
+    const herbs = S.ensureRareHerbs(state);
+    const allHerbs = Object.values(D.RARE_HERBS || {});
+    const herbCards = allHerbs.map(h => {
+      const lureNames = h.lurePool.map(id => D.MUSHROOMS[id]?.name || id).join(' / ');
+      return `<article class='item-card ${(herbs[h.id] || 0) > 0 ? 'equipped' : ''}' style='--accent:${D.PATHS[h.path].color}'><div class='specimen-head'>${renderArtBox(h.artKey, h.name.slice(0, 2))}<div><span class='rank-line'>${rankText(h.rank)}稀世奇菇 · 引菌奇植</span><h4 class='card-title'>${esc(h.name)}</h4><div class='cluster'>${pathPill(h.path)}${(herbs[h.id] || 0) > 0 ? pill(`持有 ×${herbs[h.id]}`, 'rot') : ''}</div></div></div><p class='card-desc'>${esc(h.desc)}</p><p class='card-lore'>所引病菌：${esc(lureNames)}</p></article>`;
+    }).join('');
     const all = Object.values(D.MUSHROOMS);
-    const cards = all.map(m => `<article class='item-card ${m.mutated ? 'mutated' : ''} ${m.rank >= 6 ? 'immortal' : ''} ${owned.has(m.id) ? 'equipped' : ''}' style='--accent:${D.PATHS[m.path].color}'><div class='specimen-head'>${renderArtBox(m.artKey, m.name.slice(0, 2))}<div><span class='rank-line'>${rankText(m.rank)}${m.rank >= 6 ? '仙菇' : ''} · ${D.PATHS[m.path].short}</span><h4 class='card-title'>${m.name}</h4><div class='cluster'>${pill(m.mutated ? '败炼异种' : m.role, m.mutated ? 'illusion' : '')}${owned.has(m.id) ? pill('持有', 'rot') : ''}</div></div></div><p class='card-desc'>${m.desc}</p><p class='card-lore'>${m.lore}</p></article>`).join('');
-    openModal('百菌图鉴', `收录 ${all.length} 株 · 当前持有 ${owned.size} 种`, `<div class='grid-3'>${cards}</div>`, 'codex');
+    const cards = all.map(m => `<article class='item-card ${m.mutated ? 'mutated' : ''} ${m.rank >= 6 ? 'immortal' : ''} ${owned.has(m.id) ? 'equipped' : ''}' style='--accent:${D.PATHS[m.path].color}'><div class='specimen-head'>${renderArtBox(m.artKey, m.name.slice(0, 2))}<div><span class='rank-line'>${rankText(m.rank)}${m.rank >= 6 ? '仙菌' : '病菌(蛊)'} · ${D.PATHS[m.path].short}</span><h4 class='card-title'>${m.name}</h4><div class='cluster'>${pill(m.mutated ? '败炼异种' : m.role, m.mutated ? 'illusion' : '')}${owned.has(m.id) ? pill('持有', 'rot') : ''}</div></div></div><p class='card-desc'>${m.desc}</p><p class='card-lore'>${m.lore}</p></article>`).join('');
+    openModal('百菌图鉴', `稀菇为引（${allHerbs.length} 种奇植），病菌为蛊（收录 ${all.length} 株 · 持有 ${owned.size} 种）`, `${heading('稀世奇菇（天地引菌植物）', `${allHerbs.length} 种`)}<div class='grid-3'>${herbCards}</div>${heading('百菌活性病菌（真正入窍强身之蛊）', `${owned.size} / ${all.length}`)}<div class='grid-3'>${cards}</div>`, 'codex');
   }
   function openTownModal(lm, tab = 'buy') {
     const inv = W.getShopInventory(lm, state);
-    const modes = [['buy', '菌材活菇'], ['recipes', `残方 (${inv.recipes.length})`], ['sell', `变卖 · ${pct(inv.sellRate)}%价`]];
+    const modes = [['buy', '稀菇活菌'], ['recipes', `残方 (${inv.recipes.length})`], ['sell', `变卖 · ${pct(inv.sellRate)}%价`]];
     if (lm.type === 'auction_hub') modes.push(['auction', '万菌拍卖会']);
     const tabs = modes.map(([id, name]) => action(name, 'town-tab', id, `tab-pill ${tab === id ? 'active' : ''}`)).join('');
     const marketCard = (name, price, desc, actions, cls = '') => `<article class='item-card ${cls}'><div class='card-top'><h4 class='card-title'>${esc(name)}</h4>${pill(price, 'gold')}</div><p class='card-desc'>${esc(desc)}</p><div class='card-actions'>${actions}</div></article>`;
     let body = '';
     if (tab === 'buy') {
+      const herbs = (inv.herbs || []).map(x => marketCard(`${rankText(x.herb.rank)}奇植 · ${x.herb.name}`, `${x.price} 灵石`, x.herb.desc, action('购入引菌奇菇', 'buy-herb', `${x.id}:${x.price}`, 'gold') + pill(`持有 ${state.rareHerbs?.[x.id] || 0}`))).join('');
       const items = inv.items.map(x => marketCard(x.item.name, `${x.price} 灵石`, x.item.desc, action('买 ×1', 'buy-item', `${x.id}:${x.price}:1`, 'primary') + action('买 ×3', 'buy-item', `${x.id}:${x.price}:3`) + pill(`持有 ${state.items[x.id] || 0}`))).join('');
-      const gus = inv.gus.map(x => marketCard(`${rankText(x.tpl.rank)} · ${x.tpl.name}`, `${x.price} 灵石`, x.tpl.desc, action('购入此菇', 'buy-gu', `${x.id}:${x.price}`, 'gold'))).join('');
-      body = `${heading('口粮、触媒与战备')}<div class='grid-3'>${items}</div>${heading('坊市现货活菇')}<div class='grid-3'>${gus}</div>`;
+      const gus = inv.gus.map(x => marketCard(`${rankText(x.tpl.rank)}病菌 · ${x.tpl.name}`, `${x.price} 灵石`, x.tpl.desc, action('收买病菌', 'buy-gu', `${x.id}:${x.price}`, 'gold'))).join('');
+      body = `${heading('稀世奇菇（散布孢香以引病菌）')}<div class='grid-3'>${herbs}</div>${heading('口粮、触媒与战备')}<div class='grid-3'>${items}</div>${heading('坊市现货病菌株')}<div class='grid-3'>${gus}</div>`;
     } else if (tab === 'recipes') {
       body = inv.recipes.length ? `<div class='grid-2'>${inv.recipes.map(x => marketCard(`残方 · ${rankText(x.out.rank)} ${x.out.name}`, `${x.price} 灵石`, x.rec.desc, action('购入菇方', 'buy-rec', `${x.id}:${x.price}`, 'gold'))).join('')}</div>` : `<div class='section-bar'>此间残方已悉数拓印，可往高域古碑与拍卖会寻方。</div>`;
     } else if (tab === 'sell') {
-      body = `<div class='section-bar'>菌窍须留一株本命菇，枯萎菇折半作价。</div><div class='grid-3'>${state.guBag.map(g => {
+      body = `<div class='section-bar'>菌窍须留一株本命病菌，枯萎病菌折半作价。</div><div class='grid-3'>${state.guBag.map(g => {
         const t = D.MUSHROOMS[g.id];
         const val = Math.round(t.price * inv.sellRate * (g.withered ? 0.5 : 1));
-        return marketCard(`${rankText(t.rank)} · ${t.name}`, `回收 ${val} 灵石`, `饱食 ${Math.round(g.hunger)}%${g.withered ? ' · 枯萎折价' : ''}`, action('出售此菇', 'sell-gu', `${g.uid}:${val}`, 'danger', state.guBag.length <= 1));
+        return marketCard(`${rankText(t.rank)} · ${t.name}`, `回收 ${val} 灵石`, `饱食 ${Math.round(g.hunger)}%${g.withered ? ' · 枯萎折价' : ''}`, action('出售病菌', 'sell-gu', `${g.uid}:${val}`, 'danger', state.guBag.length <= 1));
       }).join('')}</div>`;
     } else if (tab === 'auction') {
       if (!activeAuction) activeAuction = W.generateAuctionLots(state);
@@ -5671,24 +6390,27 @@ summary::-webkit-details-marker { display: none; }
     if (controlsSession !== b) createBattleControls();
     const h = b.hero;
     const root = el('battleControls');
-    function syncSkill(btn, cd, cost, corr, withered, extra = '') {
-      const status = b.done ? '已结算' : withered ? '枯萎' : h.stunTimer > 0 ? '晕眩' : cd > 0 ? '冷却' : h.essence < cost ? '缺元' : '';
-      const label = status === '冷却' ? `${cd.toFixed(1)}s` : status === '缺元' ? `差 ${Math.ceil(cost - h.essence)} 元` : status;
-      btn.disabled = Boolean(status);
+    function syncSkill(btn, kind, idx, cd, cost, corr, withered, extra = '') {
+      const isQueued = b.queuedAction && b.queuedAction.kind === kind && b.queuedAction.value === idx;
+      const canQueue = !b.done && !withered && cd <= 0.7 && (h.essence + h.essenceRegen * 0.7 >= cost);
+      const status = b.done ? '已结算' : withered ? '枯萎' : isQueued ? '待发' : (h.stunTimer > 0.5 ? '晕眩' : cd > 0.7 ? '冷却' : !canQueue ? '缺元' : '');
+      const label = isQueued ? `调息后即出` : status === '冷却' ? `${cd.toFixed(1)}s` : status === '缺元' ? `差 ${Math.ceil(cost - h.essence)} 元` : status;
+      btn.disabled = Boolean(status && !isQueued);
+      btn.classList.toggle('queued', Boolean(isQueued));
       btn.dataset.status = status;
-      btn.querySelector('.skill-meta').textContent = status ? `${status === '冷却' ? '冷却 ' : ''}${label} · 元${cost}` : `元${cost} · 蚀${corr >= 0 ? '+' : ''}${corr}${extra}`;
+      btn.querySelector('.skill-meta').textContent = isQueued ? `✦ 待发 · ${label}` : (status ? `${status === '冷却' ? '冷却 ' : ''}${label} · 元${cost}` : (h.gcd > 0 ? `可预输入 · 元${cost}` : `元${cost} · 蚀${corr >= 0 ? '+' : ''}${corr}${extra}`));
     }
     b.guSlots.forEach((slot, i) => {
       const btn = root.querySelector(`[data-b-gu='${i}']`);
-      if (btn) syncSkill(btn, slot.cdLeft, B.getGuEssenceCost(b, slot.tpl), slot.tpl.corrAdd, slot.inst.withered);
+      if (btn) syncSkill(btn, 'gu', i, slot.cdLeft, B.getGuEssenceCost(b, slot.tpl), slot.tpl.corrAdd, slot.inst.withered);
     });
     b.killerSlots.forEach((ks, i) => {
       const btn = root.querySelector(`[data-b-km='${i}']`);
-      if (ks && btn) syncSkill(btn, ks.cdLeft, ks.km.essenceCost, ks.km.corrAdd, false, ` · ${ks.km.mult}×`);
+      if (ks && btn) syncSkill(btn, 'km', i, ks.cdLeft, ks.km.essenceCost, ks.km.corrAdd, false, ` · ${ks.km.mult}×`);
     });
     const over = root.querySelector('[data-b-overdrive]');
     over.disabled = b.done || h.corrosion < 40 || h.overdriveTimer > 0;
-    over.querySelector('.skill-meta').textContent = h.overdriveTimer > 0 ? `暴走 ${h.overdriveTimer.toFixed(1)}s` : '蚀≥40 · +45元 · 增伤35%';
+    over.querySelector('.skill-meta').textContent = h.overdriveTimer > 0 ? `暴走 ${h.overdriveTimer.toFixed(1)}s` : '蚀≥40 · +45元 · 增伤22%';
     battleItems.forEach(([id, label]) => {
       const btn = root.querySelector(`[data-b-item='${id}']`);
       btn.textContent = `${label} (${state.items[id] || 0})`;
@@ -5719,12 +6441,11 @@ summary::-webkit-details-marker { display: none; }
   }
   function battleAction(kind, value) {
     if (!activeBattle || activeBattle.done) return;
-    let result;
-    if (kind === 'gu') result = B.castGu(activeBattle, Number(value));
-    else if (kind === 'km') result = B.castKillerMove(activeBattle, Number(value));
-    else if (kind === 'overdrive') result = B.triggerOverdrive(activeBattle);
-    else result = B.useBattleItem(activeBattle, value);
+    const val = (kind === 'gu' || kind === 'km') ? Number(value) : value;
+    const result = B.queueAction(activeBattle, kind, val);
     if (!result.ok) toast(result.msg);
+    else if (result.queued) A.queue?.();
+    else if (result.canceled) A.click();
     else if (kind === 'gu') A.cast();
     else if (kind === 'km') A.killer();
     else if (kind === 'overdrive') A.mutate();
@@ -5753,6 +6474,10 @@ summary::-webkit-details-marker { display: none; }
         state.items[enemy.dropItem] = (state.items[enemy.dropItem] || 0) + qty;
         loot.push(`${D.ITEMS[enemy.dropItem].name}×${qty}`);
       }
+      if (enemy.dropHerb && D.RARE_HERBS[enemy.dropHerb] && Math.random() < (enemy.mech ? 0.95 : 0.45)) {
+        S.ensureRareHerbs(state)[enemy.dropHerb] = (state.rareHerbs[enemy.dropHerb] || 0) + 1;
+        loot.push(`稀植【${D.RARE_HERBS[enemy.dropHerb].name}】`);
+      }
       if (enemy.recipeDrop && !state.recipes.includes(enemy.recipeDrop)) {
         state.recipes.push(enemy.recipeDrop);
         const rec = D.REFINE_RECIPES.find(r => r.id === enemy.recipeDrop);
@@ -5773,10 +6498,19 @@ summary::-webkit-details-marker { display: none; }
       }
       text = `战果 · ${loot.join(' · ')}`;
     } else text = '重伤遁走 · 气血余 25%，可先调息养菇再战。';
-    res.innerHTML = `<strong>${esc(text)}</strong><button id='btnBattleClose' class='${activeBattle.won ? 'primary' : 'danger'}'>${activeBattle.won ? '收菇凯旋' : '舔伤撤离'}</button>`;
+    const canRebirthNow = !activeBattle.won && S.canRebirth(state).ok;
+    res.innerHTML = `<strong>${esc(text)}</strong><div class='cluster'>${canRebirthNow ? `<button id='btnBattleRebirth' class='gold'>✦ 发动春秋蜕菌逆命重生</button>` : ''}<button id='btnBattleClose' class='${activeBattle.won ? 'primary' : 'danger'}'>${activeBattle.won ? '收菌凯旋' : '舔伤撤离'}</button></div>`;
     res.classList.remove('hidden');
     renderBattleControls();
     updateBattleHud();
+    const rBtn = el('btnBattleRebirth');
+    if (rBtn) {
+      rBtn.onclick = () => {
+        activeBattle = controlsSession = null;
+        hideLayer('battleModal');
+        openRebirthModal();
+      };
+    }
     el('btnBattleClose').onclick = () => {
       const cb = activeBattle.won && activeBattle.opts?.onVictory;
       const ending = activeBattle.won && enemy.id === 'ancient_mother';
@@ -5798,12 +6532,14 @@ summary::-webkit-details-marker { display: none; }
     state.flags.endingUnlocked = end.id;
     W.addChronicle(state, `达成终极结局：${end.title}！`);
     persist();
-    openModal('五域终局碑', end.subtitle, `<article class='ending-stone'><span class='seal'>命定</span><h3>${end.title}</h3><p>${end.desc}</p><div class='card-lore'>第 ${state.day} 日 · ${S.getRankDef(state.rank).name} · ${S.getAptitudeDef(state.aptitude).name}<br/>胜场 ${state.stats.battlesWon} · 败炼异种 ${state.stats.mutatedBorn}</div><button class='gold' id='btnContinueFree'>继续游历五域菌土</button></article>`, 'ending');
+    openModal('五域终局碑', end.subtitle, `<article class='ending-stone'><span class='seal'>命定</span><h3>${end.title}</h3><p>${end.desc}</p><div class='card-lore'>第 ${state.day} 日 · ${S.getRankDef(state.rank).name} · ${S.getAptitudeDef(state.aptitude).name}<br/>胜场 ${state.stats.battlesWon} · 败炼异种 ${state.stats.mutatedBorn}</div><div class='cluster' style='justify-content:center;margin-top:12px;'><button class='gold' id='btnEndingRebirth'>✦ 发动春秋逆命 · 开启先知二周目</button><button class='primary' id='btnContinueFree'>继续游历五域菌土</button></div></article>`, 'ending');
     el('btnContinueFree').onclick = closeModal;
+    el('btnEndingRebirth').onclick = openRebirthModal;
   }
 
   function interactWithTarget(target) {
     if (!target) return;
+    if (target.kind === 'contest') { openContestModal(target.obj); return; }
     if (target.kind === 'harvest') {
       const res = W.harvestNode(state, target.id);
       toast(res.msg);
@@ -5936,7 +6672,7 @@ summary::-webkit-details-marker { display: none; }
       if (res.ok) A.win();
       persist(); refreshHud();
     } else {
-      const guide = { ob_feed: openApertureModal, ob_rank2: openApertureModal, ob_pathogen: openPathogensModal, ob_killer: openKillerMoveModal, ob_refine: openRefineModal };
+      const guide = { ob_lure: () => openApertureModal('lure'), ob_feed: () => openApertureModal('strains'), ob_rank2: () => openApertureModal('strains'), ob_pathogen: openPathogensModal, ob_killer: openKillerMoveModal, ob_refine: openRefineModal };
       guide[btn.dataset.guideOb]?.();
     }
   });
@@ -5983,6 +6719,10 @@ summary::-webkit-details-marker { display: none; }
   });
   el('modalBody').addEventListener('change', e => {
     if (e.target.id === 'chkCalmPowder') { refineUseCalm = e.target.checked; openRefineModal(); }
+    else if (e.target.dataset.habSteward) {
+      showOutcome(S.assignHabitatSteward(state, e.target.dataset.habSteward, e.target.value || null), 'click');
+      commitPanel(() => openApertureModal('habitat'));
+    }
   });
   function commitPanel(render) { persist(); render(); refreshHud(); }
   function showOutcome(res, sound, chronicle = false) {
@@ -5996,7 +6736,8 @@ summary::-webkit-details-marker { display: none; }
     const [id, index] = value.split(':');
     const npc = D.NPCS.find(n => n.id === id);
     const actIndex = state.npcActs[id] || 0;
-    const ch = npc.acts[actIndex].choices[Number(index)];
+    const ch = index === 'prophet' ? D.PROPHET_CHOICES[id] : npc.acts[actIndex].choices[Number(index)];
+    if (!ch) return;
     if (ch.stonesDelta < 0 && state.stones < -ch.stonesDelta) { toast(`灵石不足，需 ${-ch.stonesDelta}！`); return; }
     for (const [k, qty] of Object.entries(ch.itemCost || {})) {
       if ((state.items[k] || 0) < qty) { toast(`缺少【${D.ITEMS[k].name}】×${qty}！`); return; }
@@ -6036,6 +6777,11 @@ summary::-webkit-details-marker { display: none; }
       if (!pay(Number(price) * Number(qty))) return;
       state.items[id] = (state.items[id] || 0) + Number(qty);
       toast(`购入【${D.ITEMS[id].name}】×${qty}！`); nextTab = 'buy';
+    } else if (d.buyHerb) {
+      const [id, price] = d.buyHerb.split(':');
+      if (!pay(Number(price))) return;
+      S.ensureRareHerbs(state)[id] = (state.rareHerbs[id] || 0) + 1;
+      toast(`购得稀植【${D.RARE_HERBS[id].name}】！可于菌窍散香引菌或栽入福地。`); nextTab = 'buy';
     } else if (d.buyGu) {
       const [id, price] = d.buyGu.split(':');
       if (!pay(Number(price))) return;
@@ -6081,6 +6827,73 @@ summary::-webkit-details-marker { display: none; }
     if (!t || t.disabled) return;
     const d = t.dataset;
     if (currentModalKind === 'town') { handleTown(d); return; }
+    if (d.apTab) { openApertureModal(d.apTab); return; }
+    if (d.lureHerb) {
+      showOutcome(S.lurePathogenWithHerb(state, d.lureHerb), 'mutate', true);
+      commitPanel(() => openApertureModal('lure')); return;
+    }
+    if (d.upHab) {
+      showOutcome(S.upgradeHabitat(state, d.upHab), 'refineOk', true);
+      commitPanel(() => openApertureModal('habitat')); return;
+    }
+    if (d.plantHerb) {
+      const [habId, herbId] = d.plantHerb.split(':');
+      showOutcome(S.plantHerbInHabitat(state, habId, herbId), 'refineOk', true);
+      commitPanel(() => openApertureModal('habitat')); return;
+    }
+    if (d.act === 'open_rebirth') { openRebirthModal(); return; }
+    if (d.doRebirth) {
+      const res = S.performSpringAutumnRebirth(state, d.doRebirth);
+      toast(res.msg);
+      if (res.ok) {
+        A.rebirth?.();
+        state = res.state;
+        resetWorldView();
+        persist();
+        closeModal();
+        refreshHud();
+      }
+      return;
+    }
+    if (d.contestAct && currentModalContext) {
+      const { contest, tpl, hasStealth } = currentModalContext;
+      const act = d.contestAct;
+      contest.resolved = true;
+      state.stats.contestsSchemed = (state.stats.contestsSchemed || 0) + 1;
+      A.scheme?.();
+      closeModal();
+      const onWin = extraDao => () => {
+        if (tpl.prizeHerb && D.RARE_HERBS[tpl.prizeHerb]) {
+          S.ensureRareHerbs(state)[tpl.prizeHerb] = (state.rareHerbs[tpl.prizeHerb] || 0) + 1;
+        }
+        if (extraDao) state.daoMarks[tpl.path] = (state.daoMarks[tpl.path] || 0) + extraDao;
+      };
+      if (act === 'ambush') {
+        state.infamy += 12;
+        const hidden = hasStealth || Math.random() < 0.75;
+        const ratio = hidden ? 0.52 : 0.85;
+        W.addChronicle(state, `于【${tpl.title}】潜伏螳螂捕蝉${hidden ? '（隐匿奇袭成功！）' : '（行迹微露，仍强行截杀！）'}。`);
+        toast(hidden ? '潜伏得手！趁两派两败俱伤直袭 52% 残血胜出者！' : '行迹微露，对手尚余 85% 气血，速战速决！');
+        startBattle(Object.assign({}, tpl.enemyDef, { stones: tpl.prizeStones }), { startHpRatio: ratio, onVictory: onWin(0) });
+      } else if (act === 'poison') {
+        if ((state.items.spore_bomb || 0) > 0) state.items.spore_bomb--;
+        state.infamy += 16;
+        state.corrosion = S.clamp(state.corrosion + 8, 0, 96);
+        W.addChronicle(state, `于【${tpl.title}】顺风暗撒毒孢借刀杀人！`);
+        toast('毒孢奏效！双方疯拼同伤，直斩 32% 濒死幸存者（已沾 3 层腐斑）！');
+        startBattle(Object.assign({}, tpl.enemyDef, { stones: tpl.prizeStones }), { startHpRatio: 0.32, startRotStacks: 3, onVictory: onWin(0) });
+      } else if (act === 'help') {
+        state.rep += 14;
+        W.addChronicle(state, `于【${tpl.title}】假意助正夹击魔修，顺手牵羊获利。`);
+        toast('借正道之势合击魔修（68% 血），正道声望 +14！');
+        startBattle(tpl.helpEnemyDef, { startHpRatio: 0.68, onVictory: onWin(0) });
+      } else {
+        W.addChronicle(state, `于【${tpl.title}】正面横推强夺机缘！`);
+        toast('霸道强抢！硬撼全盛强敌，胜出额外直涨 +45 道痕！');
+        startBattle(Object.assign({}, tpl.enemyDef, { stones: tpl.prizeStones }), { startHpRatio: 1.0, onVictory: onWin(45) });
+      }
+      return;
+    }
     if (d.act === 'feed_all') {
       toast(S.feedAllHungry(state).msg); commitPanel(openApertureModal);
     } else if (d.act === 'breakthrough') {
@@ -6163,7 +6976,7 @@ summary::-webkit-details-marker { display: none; }
       persist(Number(d.saveSlot)); toast(`已保存至菌录槽位 ${d.saveSlot}。`); openSavesModal();
     } else if (d.loadSlot) {
       const slot = Number(d.loadSlot);
-      const data = S.loadSlot(slot);
+      const data = migrateV2State(S.loadSlot(slot));
       if (data) {
         S.setActiveSlot(slot);
         state = data; chosenOrigin = true; speedBeforeModal = data.speed ?? 1;
@@ -6218,11 +7031,7 @@ summary::-webkit-details-marker { display: none; }
     }
     requestAnimationFrame(frame);
   }
-  const originImgEl = el('originPortrait');
-  if (originImgEl && !originImgEl.getAttribute('src')) {
-    const coverSrc = getAssetSrc('hero_stage1');
-    if (coverSrc) originImgEl.src = coverSrc;
-  }
+  hydrateArt(el('originModal'));
   refreshHud();
   syncSpeedButtons();
   positionNotes();

@@ -69,10 +69,11 @@
     const startEssence = relics.includes('rel_spark') ? stats.maxEssence : Math.round(stats.maxEssence * 0.72);
     const startDecoys = stats.startDecoys + (relics.includes('rel_mirror') ? 1 : 0);
     const enemyMaxHp = Math.round(enemyDef.hp * diffMult * (o.hpScale || 1));
+    const enemyStartHp = o.startHpRatio ? Math.max(1, Math.round(enemyMaxHp * o.startHpRatio)) : enemyMaxHp;
     const enemyAtk = Math.round(enemyDef.atk * diffMult * (mod && mod.enemyAtkMult ? mod.enemyAtkMult : 1));
     const session = {
       id: S.uid('bat'), state, stats, relics, mod, opts: o,
-      time: 0, done: false, won: false, fled: false, auto: Boolean(state.autoBattle),
+      time: 0, done: false, won: false, fled: false, auto: Boolean(state.autoBattle), queuedAction: null,
       hitStop: 0, shake: 0, castCount: 0, killerUsedCount: 0, interruptCount: 0,
       hero: {
         hp: Math.min(stats.maxHp, Math.max(1, state.hp || stats.maxHp)), maxHp: stats.maxHp,
@@ -92,9 +93,9 @@
         rank: enemyDef.rank || 1, path: enemyDef.path || 'rot', artKey: enemyDef.artKey || null,
         isBoss: Boolean(enemyDef.mech), isCultivator: Boolean(enemyDef.isCultivator),
         mech: enemyDef.mech || null, mechName: enemyDef.mechName || '', mechHint: enemyDef.mechHint || '',
-        hp: enemyMaxHp, maxHp: enemyMaxHp, atk: enemyAtk,
+        hp: enemyStartHp, maxHp: enemyMaxHp, atk: enemyAtk,
         spd: (enemyDef.spd || 1.0) * (mod && mod.enemySpdMult ? mod.enemySpdMult : 1),
-        shield: 0, rotStacks: 0, bloodPlague: 0, hallucinate: 0, voltWebTimer: 0, stunTimer: 0,
+        shield: 0, rotStacks: o.startRotStacks || 0, bloodPlague: 0, hallucinate: 0, voltWebTimer: 0, stunTimer: 0,
         thornTimer: 0, regenShellTimer: 0, polarity: enemyDef.mech === 'dual_polarity' ? 'anti_thunder' : null,
         phaseIdx: 0, rotTick: 0, castProg: 0, lunge: 0, flash: 0, intent: null, turnCount: 0, rawDef: enemyDef
       },
@@ -171,24 +172,24 @@
     const inf = session.state.pathogens || {};
     if (!o.isDot) cue(session, 'slash', pathId, 'enemy');
     let mult = S.getPathMultiplier(session.state, pathId);
-    if (h.corrosion >= 75) mult *= 1.36;
-    else if (h.corrosion >= 40) mult *= 1.18;
-    if (h.overdriveTimer > 0) mult *= 1.35;
+    if (h.corrosion >= 75) mult *= 1.20;
+    else if (h.corrosion >= 40) mult *= 1.10;
+    if (h.overdriveTimer > 0) mult *= 1.22;
     if ((inf.blood || 0) >= 1) {
       const missingPct = 1 - h.hp / h.maxHp;
-      if (inf.blood >= 2) mult *= (1 + Math.min(0.36, missingPct * 0.45));
-      else if (h.hp / h.maxHp < 0.55) mult *= 1.16;
+      if (inf.blood >= 2) mult *= (1 + Math.min(0.22, missingPct * 0.28));
+      else if (h.hp / h.maxHp < 0.55) mult *= 1.10;
     }
     mult = S.softCompressMult(mult);
     if (e.mech === 'dual_polarity' && e.polarity && !o.isDot) {
       const blocked = (e.polarity === 'anti_thunder' && (pathId === 'thunder' || pathId === 'illusion')) || (e.polarity === 'anti_rot' && (pathId === 'rot' || pathId === 'blood'));
       if (blocked) {
-        mult *= 0.42;
-        const zap = Math.round(e.atk * 0.32);
+        mult *= 0.45;
+        const zap = Math.round(e.atk * 0.30);
         damageHero(session, zap, '极性反击');
         pushFloat(session, 'enemy', '极性阻挡!', '#79b8ff');
       } else {
-        mult *= 1.45;
+        mult *= 1.38;
         pushFloat(session, 'enemy', '克制破壳!', '#ffe07a');
       }
     }
@@ -269,6 +270,7 @@
       e.stunTimer = Math.max(e.stunTimer, stunDur || 1.2);
       e.thornTimer = 0;
       session.interruptCount++;
+      if (window.GzrAudio && window.GzrAudio.interrupt) window.GzrAudio.interrupt();
       cue(session, 'wave', 'thunder', 'enemy');
       pushFloat(session, 'enemy', '⚡破招打断!', '#7cc4ff', true);
       addLog(session, `精准打断【${e.name}】的「${e.intent.name}」并麻痹 ${(stunDur || 1.2).toFixed(1)} 秒！`);
@@ -595,10 +597,12 @@
       h.hp = Math.max(1, h.hp - nib);
       pushFloat(session, 'hero', `饿菇啃噬 -${nib}`, '#e38c5b');
     }
-    const rankScale = 1 + (slot.tpl.rank - 1) * 0.13;
-    let dmgMult = slot.tpl.mult * rankScale * hungerMult * (slot.inst.quality || 1);
-    if (slot.tpl.id === 'hundred_plague_cap') dmgMult *= (1 + session.stats.pathogenTypes * 0.22);
-    if (slot.tpl.id === 'mut_mad_laugh') dmgMult *= (1 + (h.corrosion / 100) * 0.55);
+    const effRank = slot.inst.sealedByTime ? Math.min(slot.tpl.rank, session.state.rank) : slot.tpl.rank;
+    const sealRatio = slot.inst.sealedByTime && slot.tpl.rank > session.state.rank ? (session.state.rank / slot.tpl.rank) : 1.0;
+    const rankScale = 1 + (effRank - 1) * 0.05;
+    let dmgMult = slot.tpl.mult * sealRatio * rankScale * hungerMult * (slot.inst.quality || 1);
+    if (slot.tpl.id === 'hundred_plague_cap') dmgMult *= (1 + session.stats.pathogenTypes * 0.12);
+    if (slot.tpl.id === 'mut_mad_laugh') dmgMult *= (1 + (h.corrosion / 100) * 0.28);
     const baseAtk = session.stats.atk;
     if (slot.tpl.mult > 0) {
       const extraLifesteal = ['lifesteal', 'blood_pact', 'blood_skull', 'asura_drain', 'blood_bone_twin'].includes(slot.tpl.effect) ? slot.tpl.effVal : 0;
@@ -633,9 +637,9 @@
     const thunderExtra = (session.state.pathogens.thunder || 0) >= 1 ? 3 : 0;
     addCorrosion(session, km.corrAdd + thunderExtra);
     if (checkHighCorrosionBacklash(session)) return { ok: true, backlashed: true };
-    const relicBoost = session.relics.includes('rel_fang') ? 1.24 : 1.0;
+    const relicBoost = session.relics.includes('rel_fang') ? 1.18 : 1.0;
     const baseAtk = session.stats.atk;
-    const totalMult = km.mult * relicBoost * (1 + (session.state.rank - 1) * 0.07);
+    const totalMult = km.mult * relicBoost;
     const steal = ['blood_bone_armor', 'blood_plague_detonate', 'asura_abyss_tide'].includes(km.effect) ? 0.45 : 0;
     const shred = ['rot_mist_storm', 'asura_abyss_tide', 'hundred_plague_nova', 'immortal_convergence'].includes(km.effect);
     cue(session, 'banner', km.path, 'hero', km.name);
@@ -658,8 +662,55 @@
     cue(session, 'wave', 'blood', 'hero');
     pushFloat(session, 'hero', '☠ 病菌暴走! +45真元', '#ff4d6d', true);
     spawnParticles(session, 'hero', '#ff3b5c', 22);
-    addLog(session, '开启【病菌暴走】！瞬回 45 真元、全伤害 +35% 持续 5.5 秒（菌蚀 +18）！');
+    addLog(session, '开启【病菌暴走】！瞬回 45 真元、全伤害 +22% 持续 5.5 秒（菌蚀 +18）！');
     return { ok: true };
+  }
+
+  // V2 战斗技能预输入队列（GCD 期间按键自动排队，调息完毕毫秒级顺滑触发！）
+  function queueAction(session, kind, value) {
+    if (session.done) return { ok: false, msg: '战斗已结束' };
+    const h = session.hero;
+    if (kind === 'item') return useBattleItem(session, value);
+
+    // 若已在队列中点击同一动作，则取消预输入
+    if (session.queuedAction && session.queuedAction.kind === kind && session.queuedAction.value === value) {
+      session.queuedAction = null;
+      return { ok: true, canceled: true };
+    }
+
+    // 校验目标是否合法
+    if (kind === 'gu') {
+      const slot = session.guSlots[value];
+      if (!slot) return { ok: false, msg: '空槽位' };
+      if (slot.inst.withered) return { ok: false, msg: `【${slot.tpl.name}】饥饿枯萎，无法催动！` };
+      if (slot.cdLeft > 0.7) return { ok: false, msg: `冷却中 (${slot.cdLeft.toFixed(1)}s)` };
+      const cost = getGuEssenceCost(session, slot.tpl);
+      if (h.essence + h.essenceRegen * 0.7 < cost) return { ok: false, msg: `真元不足（需 ${cost}）` };
+    } else if (kind === 'km') {
+      const slot = session.killerSlots[value];
+      if (!slot) return { ok: false, msg: '未配置杀招' };
+      if (slot.cdLeft > 0.7) return { ok: false, msg: `杀招冷却中 (${slot.cdLeft.toFixed(1)}s)` };
+      if (h.essence + h.essenceRegen * 0.7 < slot.km.essenceCost) return { ok: false, msg: `真元不足（需 ${slot.km.essenceCost}）` };
+    } else if (kind === 'overdrive') {
+      if (h.overdriveTimer > 0) return { ok: false, msg: '已处于【病菌暴走】状态！' };
+      if (h.corrosion < 40) return { ok: false, msg: '需菌蚀 ≥ 40% 方可引燃【病菌暴走】！' };
+      return triggerOverdrive(session);
+    }
+
+    // 若当前无 GCD 且无晕眩且已满足释放条件，直接立即释放！
+    if (h.gcd <= 0 && h.stunTimer <= 0) {
+      if (kind === 'gu') {
+        const res = castGu(session, value);
+        if (res.ok) { session.queuedAction = null; return res; }
+      } else if (kind === 'km') {
+        const res = castKillerMove(session, value);
+        if (res.ok) { session.queuedAction = null; return res; }
+      }
+    }
+
+    // 否则平滑挂入预输入队列，待调息完毕自动轰出！
+    session.queuedAction = { kind, value, expiresAt: session.time + 1.45 };
+    return { ok: true, queued: true };
   }
 
   function useBattleItem(session, itemId) {
@@ -813,6 +864,26 @@
     if (h.overdriveTimer > 0) h.overdriveTimer = Math.max(0, h.overdriveTimer - stepDt);
     for (const s of session.guSlots) if (s.cdLeft > 0) s.cdLeft = Math.max(0, s.cdLeft - stepDt);
     for (const k of session.killerSlots) if (k.cdLeft > 0) k.cdLeft = Math.max(0, k.cdLeft - stepDt);
+
+    // 毫秒级消费技能预输入队列
+    if (session.queuedAction) {
+      if (session.time > session.queuedAction.expiresAt) {
+        session.queuedAction = null;
+      } else if (h.gcd <= 0 && h.stunTimer <= 0) {
+        const qa = session.queuedAction;
+        let fired = null;
+        if (qa.kind === 'gu') fired = castGu(session, qa.value);
+        else if (qa.kind === 'km') fired = castKillerMove(session, qa.value);
+        if (fired && fired.ok) {
+          session.queuedAction = null;
+          if (window.GzrAudio) {
+            if (qa.kind === 'km') window.GzrAudio.killer();
+            else window.GzrAudio.cast();
+          }
+          if (session.done) return;
+        }
+      }
+    }
     if (h.corrosion >= 40) {
       h.boilTick += stepDt;
       if (h.boilTick >= 3.0) {
@@ -1278,5 +1349,5 @@
     g.restore();
   }
 
-  window.GzrBattle = { createSession, step, castGu, castKillerMove, triggerOverdrive, useBattleItem, getGuEssenceCost, render };
+  window.GzrBattle = { createSession, step, castGu, castKillerMove, triggerOverdrive, useBattleItem, queueAction, getGuEssenceCost, render };
 })();

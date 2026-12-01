@@ -92,80 +92,137 @@
   ];
 
   const RANKS = [
-    { rank: 1, name: "一转·青铜菌海", short: "一转", breakExp: 110, breakStones: 45, baseHp: 185, baseAtk: 24, maxEssence: 100, regen: 10.5, killerSlots: 1, unlockRegion: "rot_mire", perk: "初开青铜菌窍 · 可装配 5 战菇 + 1 杀招，可炼二转菇。" },
-    { rank: 2, name: "二转·赤铁菌海", short: "二转", breakExp: 290, breakStones: 120, baseHp: 335, baseAtk: 44, maxEssence: 135, regen: 13.0, killerSlots: 2, unlockRegion: "bone_pine", perk: "破障入【枯骨松窟】 · 解锁双杀招槽位与黑市拍卖。" },
-    { rank: 3, name: "三转·白银菌海", short: "三转", breakExp: 620, breakStones: 260, baseHp: 590, baseAtk: 78, maxEssence: 175, regen: 16.0, killerSlots: 2, unlockRegion: "blood_salt", perk: "破障入【血锈盐漠】 · 可炼洗窍菇逆改资质，镇压宗门内门。" },
-    { rank: 4, name: "四转·黄金菌海", short: "四转", breakExp: 1180, breakStones: 520, baseHp: 1020, baseAtk: 136, maxEssence: 225, regen: 19.5, killerSlots: 2, unlockRegion: "thunder_ridge", perk: "破障入【雷焦菌岭】 · 黄金真元压制低转，正魔博弈白热化。" },
-    { rank: 5, name: "五转·紫晶菌海", short: "五转", breakExp: 2150, breakStones: 980, baseHp: 1740, baseAtk: 228, maxEssence: 285, regen: 24.0, killerSlots: 2, unlockRegion: "mother_abyss", perk: "破障入【太古母菌渊】 · 凡间五转极境，可触及六转仙菇方！" },
-    { rank: 6, name: "六转·仙窍菌尊", short: "六转仙", breakExp: 99999, breakStones: 0, baseHp: 2950, baseAtk: 380, maxEssence: 365, regen: 30.0, killerSlots: 2, unlockRegion: "mother_abyss", perk: "化窍成仙！仙元滚滚，全菌道杀招威力额外 +18%，迎战终局！" }
+    { rank: 1, name: "一转·青铜菌海", short: "一转", breakExp: 110, breakStones: 45, baseHp: 130, baseAtk: 13, maxEssence: 86, regen: 9.2, killerSlots: 1, unlockRegion: "rot_mire", perk: "初开青铜菌窍 · 可宿养 5 株战用病菌 + 1 杀招，寻稀菇诱捕二转病菌。" },
+    { rank: 2, name: "二转·赤铁菌海", short: "二转", breakExp: 280, breakStones: 115, baseHp: 225, baseAtk: 21, maxEssence: 112, regen: 11.4, killerSlots: 2, unlockRegion: "bone_pine", perk: "破障入【枯骨松窟】 · 解锁双杀招槽位、稀菇福地扩张与鬼市拍卖。" },
+    { rank: 3, name: "三转·白银菌海", short: "三转", breakExp: 580, breakStones: 250, baseHp: 375, baseAtk: 34, maxEssence: 142, regen: 14.0, killerSlots: 2, unlockRegion: "blood_salt", perk: "破障入【血锈盐漠】 · 可借稀菇炼制洗窍病菌逆改资质，纵横血漠。" },
+    { rank: 4, name: "四转·黄金菌海", short: "四转", breakExp: 1120, breakStones: 480, baseHp: 610, baseAtk: 52, maxEssence: 176, regen: 17.0, killerSlots: 2, unlockRegion: "thunder_ridge", perk: "破障入【雷焦菌岭】 · 黄金真元统御高转病菌，正魔博弈白热化。" },
+    { rank: 5, name: "五转·紫晶菌海", short: "五转", breakExp: 2050, breakStones: 920, baseHp: 980, baseAtk: 78, maxEssence: 215, regen: 20.5, killerSlots: 2, unlockRegion: "mother_abyss", perk: "破障入【太古母菌渊】 · 凡间五转极境，可循太古稀菇诱捕六转仙菌！" },
+    { rank: 6, name: "六转·仙窍菌尊", short: "六转仙", breakExp: 99999, breakStones: 0, baseHp: 1520, baseAtk: 114, maxEssence: 265, regen: 25.0, killerSlots: 2, unlockRegion: "mother_abyss", perk: "化窍成仙！仙元厚重，全病菌杀招威力额外 +10%，迎战太古母菌尊！" }
   ];
 
   const APTITUDES = [
-    { id: "D", name: "丁等·42%孢海", short: "丁等", essenceMult: 0.74, regenMult: 0.82, corrResist: 0.14, desc: "窍壁狭隘真元浅，但残躯对畸变反噬多出 14% 抗性。" },
-    { id: "C", name: "丙等·58%孢海", short: "丙等", essenceMult: 0.90, regenMult: 0.94, corrResist: 0.05, desc: "寒门散修常见资质，需靠算计与血颅洗窍菇逆天改命。" },
-    { id: "B", name: "乙等·76%孢海", short: "乙等", essenceMult: 1.06, regenMult: 1.08, corrResist: 0, desc: "正道宗门内门门槛，真元充沛运转流畅。" },
-    { id: "A", name: "甲等·94%孢海", short: "甲等", essenceMult: 1.24, regenMult: 1.22, corrResist: -0.04, desc: "万里挑一的天骄孢海，高转杀招连发无碍。" },
-    { id: "S", name: "十绝菌体·115%", short: "十绝体", essenceMult: 1.44, regenMult: 1.40, corrResist: -0.14, desc: "逆天打破极境的十绝菌体！真元狂涌，但菌蚀滋生加快 14%。" }
+    { id: "D", name: "丁等·42%孢海", short: "丁等", essenceMult: 0.78, regenMult: 0.84, corrResist: 0.14, desc: "窍壁狭隘真元浅，但残躯对病菌畸变反噬多出 14% 抗性。" },
+    { id: "C", name: "丙等·58%孢海", short: "丙等", essenceMult: 0.92, regenMult: 0.94, corrResist: 0.05, desc: "寒门散修常见资质，需靠寻稀菇诱菌与算计一步步逆天改命。" },
+    { id: "B", name: "乙等·76%孢海", short: "乙等", essenceMult: 1.04, regenMult: 1.05, corrResist: 0, desc: "正道宗门内门门槛，真元充沛运转流畅。" },
+    { id: "A", name: "甲等·94%孢海", short: "甲等", essenceMult: 1.18, regenMult: 1.16, corrResist: -0.04, desc: "万里挑一的天骄孢海，高转病菌连发游刃有余。" },
+    { id: "S", name: "十绝菌体·115%", short: "十绝体", essenceMult: 1.34, regenMult: 1.28, corrResist: -0.14, desc: "逆天打破极境的十绝菌体！真元狂涌，但病菌侵蚀加快 14%。" }
   ];
 
+  // 开局克制不写崩：各身世仅携 1 株一转初始病菌 + 1 株稀有伴生奇菇（用于诱菌/育苗），绝不白送现成杀招！
   const ORIGINS = [
     {
       id: "reborn_c",
       name: "寒门重活 · 丙等旧魂",
-      tag: "推荐 · 算计开局",
+      tag: "推荐 · 步步算计",
       aptitude: "C",
-      stones: 75,
+      stones: 38,
       rep: 0,
-      infamy: 6,
-      startGu: ["toxic_umbrella", "mist_spore", "skin_veil"],
+      infamy: 4,
+      startGu: ["toxic_umbrella"],
+      startHerbs: { rot_spore_cap: 1 },
       startPathogen: null,
-      startItems: { rot_ash: 5, yin_dew: 4, clear_herb: 3, calm_powder: 2, wild_cage: 3, spore_bomb: 1 },
-      startRecipes: ["rec_corrode_cap", "rec_decoy_cocoon", "rec_iron_bone_cap", "rec_shock_umbrella", "rec_leech_crimson"],
-      perk: "黑市买价 -10%，自带三株基础菇与五张二转残方，深谙养用炼门道。"
+      startItems: { rot_ash: 3, clear_herb: 2, calm_powder: 1, wild_cage: 2 },
+      startRecipes: ["rec_corrode_cap", "rec_decoy_cocoon", "rec_iron_bone_cap"],
+      perk: "仅携一株一转【毒伞腐菌】与一株稀有【腐沼毒伞奇菇】起步；黑市买入 -10%，需亲手以菇诱菌、筹谋杀招。"
     },
     {
       id: "blood_slave",
       name: "血窟药奴 · 丁等残躯",
-      tag: "硬核 · 魔道血修",
+      tag: "硬核 · 险中求活",
       aptitude: "D",
-      stones: 55,
-      rep: -15,
-      infamy: 22,
-      startGu: ["blood_speck", "bone_lichen", "toxic_umbrella"],
-      startPathogen: "blood",
-      startItems: { beast_blood: 7, bone_dust: 4, rot_ash: 3, calm_powder: 2, wild_cage: 2 },
-      startRecipes: ["rec_leech_crimson", "rec_iron_bone_cap", "rec_blood_skull_cap", "rec_corrode_cap"],
-      perk: "开局已染【一阶·噬血红霉菌】与血颅洗窍菇残方；低资质起步，越伤越疯。"
+      stones: 28,
+      rep: -12,
+      infamy: 16,
+      startGu: ["blood_speck"],
+      startHerbs: { blood_moss_cap: 1 },
+      startPathogen: null,
+      startItems: { beast_blood: 4, rot_ash: 1, calm_powder: 1, wild_cage: 2 },
+      startRecipes: ["rec_leech_crimson", "rec_iron_bone_cap", "rec_blood_skull_cap"],
+      perk: "丁等低资质起步，携一转【血斑噬菌】与【血窟红伞奇菇】及血颅残方，每一步皆须以战养菌。"
     },
     {
       id: "sect_exile",
       name: "药宗弃徒 · 乙等罪籍",
-      tag: "稳健 · 高资正途",
+      tag: "稳健 · 资质略优",
       aptitude: "B",
-      stones: 65,
-      rep: 18,
+      stones: 34,
+      rep: 12,
       infamy: 4,
-      startGu: ["bone_lichen", "volt_thread", "skin_veil"],
+      startGu: ["bone_lichen"],
+      startHerbs: { bone_bark_cap: 1 },
       startPathogen: null,
-      startItems: { bone_dust: 5, thunder_ash: 5, clear_herb: 4, calm_powder: 2, wild_cage: 2 },
-      startRecipes: ["rec_iron_bone_cap", "rec_shock_umbrella", "rec_essence_mother", "rec_corrode_cap"],
-      perk: "乙等高资质开局，自带伪肤菇与聚元母菇残方，但药宗古月寒处处提防。"
+      startItems: { bone_dust: 3, clear_herb: 2, calm_powder: 1, wild_cage: 2 },
+      startRecipes: ["rec_iron_bone_cap", "rec_shock_umbrella", "rec_essence_mother"],
+      perk: "乙等资质真元略丰，携一转【白骨癣菌】与【枯松骨芝奇菇】，前期偏防需尽快寻稀菇诱捕攻伐病菌。"
     },
     {
       id: "black_broker",
       name: "鬼市菌贩 · 丙等重利",
-      tag: "商战 · 以财养菇",
+      tag: "商战 · 以财买菇",
       aptitude: "C",
-      stones: 155,
-      rep: -5,
-      infamy: 12,
-      startGu: ["volt_thread", "toxic_umbrella", "skin_veil"],
+      stones: 82,
+      rep: -4,
+      infamy: 10,
+      startGu: ["volt_thread"],
+      startHerbs: { volt_twig_cap: 1 },
       startPathogen: null,
-      startItems: { rot_ash: 5, thunder_ash: 5, clear_herb: 4, beast_blood: 3, bone_dust: 3, calm_powder: 3, wild_cage: 4 },
-      startRecipes: ["rec_shock_umbrella", "rec_corrode_cap", "rec_essence_mother", "rec_decoy_cocoon"],
-      perk: "开局重金 155 灵石 + 丰厚口粮储备，擅长倒卖菌材、以战养菇。"
+      startItems: { thunder_ash: 3, clear_herb: 2, calm_powder: 1, wild_cage: 3 },
+      startRecipes: ["rec_shock_umbrella", "rec_corrode_cap", "rec_essence_mother"],
+      perk: "手头宽裕（82 灵石）并携【电丝麻痹菌】与【雷焦电伞奇菇】，适合靠倒卖奇菇与菌材白手起家。"
     }
   ];
+
+  // ==================== 稀世奇菇植物名录（菇 = 稀有植物，专门用于散发孢香吸引并滋养各式病菌！） ====================
+  const RARE_HERBS = {
+    rot_spore_cap: {
+      id: "rot_spore_cap", name: "腐沼毒伞奇菇", rank: 1, path: "rot", region: "rot_mire", price: 32,
+      lurePool: ["toxic_umbrella", "mist_spore", "skin_veil", "corrode_cap"],
+      artKey: "gu_toxic_umbrella",
+      desc: "生于毒沼阴根的稀有奇植。自身无战力，但其伞褶孢香最易吸引【毒腐/迷魂/伪肤】系活性病菌群聚！"
+    },
+    blood_moss_cap: {
+      id: "blood_moss_cap", name: "血窟红伞奇菇", rank: 1, path: "blood", region: "rot_mire", price: 36,
+      lurePool: ["blood_speck", "toxic_umbrella", "leech_crimson"],
+      artKey: "gu_blood_speck",
+      desc: "浸血腐木孕育的稀缺血植。栽于菌窍或野外焚香，可引来嗜血类病菌株寄生，亦是炼制血道病菌的药引。"
+    },
+    bone_bark_cap: {
+      id: "bone_bark_cap", name: "枯松骨芝奇菇", rank: 1, path: "bone", region: "bone_pine", price: 36,
+      lurePool: ["bone_lichen", "skin_veil", "iron_bone_cap"],
+      artKey: "gu_bone_lichen",
+      desc: "形如枯骨的硬质灵菇植物。散发寒骨气息，极易诱来【骨癣】护体病菌与隐息伪肤病菌。"
+    },
+    volt_twig_cap: {
+      id: "volt_twig_cap", name: "雷焦电伞奇菇", rank: 2, path: "thunder", region: "bone_pine", price: 54,
+      lurePool: ["volt_thread", "shock_umbrella", "essence_mother"],
+      artKey: "gu_volt_thread",
+      desc: "焦雷木裂隙偶生之稀有灵菇，能聚拢游离【雷丝神经病菌】与续元母菌。"
+    },
+    mist_bell_cap: {
+      id: "mist_bell_cap", name: "幽潭迷铃奇菇", rank: 2, path: "illusion", region: "bone_pine", price: 56,
+      lurePool: ["mist_spore", "decoy_cocoon", "thousand_face_cap"],
+      artKey: "gu_mist_spore",
+      desc: "终年吐雾的稀罕幽植，每逢阴湿潮汐便吸引大批【幻孢/替身】诡道病菌附生。"
+    },
+    plague_lotus_cap: {
+      id: "plague_lotus_cap", name: "百瘴母莲奇菇", rank: 3, path: "rot", region: "blood_salt", price: 118,
+      lurePool: ["corrode_cap", "plague_matriarch", "blood_skull_cap", "bone_king_cap"],
+      artKey: "gu_plague_matriarch",
+      desc: "三域极罕见的层叠奇菇植物，有此菇在手，三转凶戾病菌（万瘟/血颅/骨王）亦会被其奇香引出！"
+    },
+    thunder_crown_cap: {
+      id: "thunder_crown_cap", name: "九霄雷冠奇菇", rank: 4, path: "thunder", region: "thunder_ridge", price: 210,
+      lurePool: ["abyss_volt_web", "sky_volt_brain", "nightmare_cap", "abyss_rot_cap", "asura_blood_cap"],
+      artKey: "gu_shock_umbrella",
+      desc: "绝岭雷崖十年一绽的珍稀古植，能引来四转巅峰病菌株（灭世腐渊/修罗血海/天雷菌脑/梦魇孢尊）！"
+    },
+    primordial_mother_cap: {
+      id: "primordial_mother_cap", name: "太古母芝仙菇", rank: 5, path: "meta", region: "mother_abyss", price: 420,
+      lurePool: ["hundred_plague_cap", "immortal_bone_cap", "spring_autumn_cap", "mother_hive_cap"],
+      artKey: "gu_mother_hive_cap",
+      desc: "传说级的太古奇菇圣植！凡有此仙菇绽放之地，连五转百病与六转仙道病菌都会循香而来！"
+    }
+  };
 
   // ==================== 五大蘑菇病菌寄生体系（核心：病菌直接改造并强化主角！） ====================
   const PATHOGENS = {
@@ -800,68 +857,68 @@
     { id: "h_abyss2", region: "mother_abyss", name: "母菌渗液池", x: 1940, y: 1320, item: "mother_ichor", qty: [1, 1], bonusItem: "five_poison_sap" }
   ];
 
-  // ==================== 5 大域首领（每只自带独特破招机制） ====================
+  // ==================== 5 大域首领（严格匹配收敛后战力曲线：每战 14~36s 真实意图博弈！） ====================
   const BOSSES = {
     mire_hydra: {
       id: "mire_hydra", name: "腐沼毒蛟", title: "第一域霸主 · 二转妖兽", rank: 2, region: "rot_mire",
-      path: "rot", hp: 620, atk: 34, spd: 1.0, rewardStones: 115, rewardExp: 95,
-      dropItem: "mire_mud", dropGu: "corrode_cap", artKey: "boss_mire_hydra",
+      path: "rot", hp: 460, atk: 26, spd: 0.96, rewardStones: 115, rewardExp: 95,
+      dropItem: "mire_mud", dropGu: "corrode_cap", dropHerb: "rot_spore_cap", artKey: "boss_mire_hydra",
       mech: "mire_regen_shell",
       mechName: "毒瘴回血壳",
-      mechHint: "每两轮张开【毒瘴回血壳】并持续回血！用腐斑/碎甲技或杀招轰破护壳，否则它会越打越满血！"
+      mechHint: "每两轮张开【毒瘴回血壳】并持续回血！用腐斑/碎甲病菌或杀招轰破护壳，否则它会越打越满血！"
     },
     bone_treant: {
       id: "bone_treant", name: "枯骨松王", title: "第二域霸主 · 三转菌木", rank: 3, region: "bone_pine",
-      path: "bone", hp: 1850, atk: 58, spd: 0.94, rewardStones: 230, rewardExp: 180,
-      dropItem: "rock_marrow", dropGu: "bone_king_cap", artKey: "boss_bone_treant",
+      path: "bone", hp: 1080, atk: 36, spd: 0.92, rewardStones: 230, rewardExp: 180,
+      dropItem: "rock_marrow", dropGu: "bone_king_cap", dropHerb: "bone_bark_cap", artKey: "boss_bone_treant",
       mech: "bone_thorn_stance",
       mechName: "百骨反刺阵",
-      mechHint: "血量每跌破一截就竖起【百骨反刺】，此时直接猛攻会遭 42% 反刺！趁反刺期叠甲/降蚀/用致幻破刺或用打断打停！"
+      mechHint: "血量跌破阈值或周期竖起【百骨反刺】，此时硬砍遭 42% 反刺！趁反刺期叠骨甲/压菌蚀/致幻或惊雷打断！"
     },
     blood_fiend: {
       id: "blood_fiend", name: "血锈魔修·厉煞", title: "第三域霸主 · 三转巅峰魔修", rank: 3, region: "blood_salt",
-      path: "blood", hp: 3800, atk: 98, spd: 1.08, rewardStones: 420, rewardExp: 320,
-      dropItem: "blood_plasma", dropGu: "blood_skull_cap", artKey: "boss_blood_fiend",
+      path: "blood", hp: 2450, atk: 68, spd: 1.04, rewardStones: 420, rewardExp: 320,
+      dropItem: "blood_plasma", dropGu: "blood_skull_cap", dropHerb: "plague_lotus_cap", artKey: "boss_blood_fiend",
       mech: "blood_frenzy_cleave",
       mechName: "嗜血狂怒斩",
-      mechHint: "蓄力【嗜血狂怒斩】造成 2.15 倍巨伤并吸血回命！看准头顶红条，务必留【惊雷打断】或开【替身菌茧】吃刀！"
+      mechHint: "蓄力【嗜血狂怒斩】造成 2.0 倍巨伤并吸血回命！看准头顶红条，务必留【雷丝打断】或开【替身菌茧】吃刀！"
     },
     volt_matriarch: {
       id: "volt_matriarch", name: "雷焦母伞", title: "第四域霸主 · 四转天菌", rank: 4, region: "thunder_ridge",
-      path: "thunder", hp: 11800, atk: 195, spd: 1.12, rewardStones: 760, rewardExp: 540,
-      dropItem: "violet_ash", dropGu: "sky_volt_brain", artKey: "boss_volt_matriarch",
+      path: "thunder", hp: 4650, atk: 112, spd: 1.06, rewardStones: 760, rewardExp: 540,
+      dropItem: "violet_ash", dropGu: "sky_volt_brain", dropHerb: "thunder_crown_cap", artKey: "boss_volt_matriarch",
       mech: "dual_polarity",
       mechName: "双相雷毒壳",
-      mechHint: "在【绝缘雷壳】与【抗毒血壳】间轮换！打被免疫的流派会反遭电击，顺克制流派进攻造成 1.45 倍破壳重创！"
+      mechHint: "在【绝缘雷壳】与【抗毒血壳】间轮换！打被免疫的病菌流派反遭电击，顺克制流派进攻造成 1.38 倍破壳重创！"
     },
     ancient_mother: {
       id: "ancient_mother", name: "太古母菌尊", title: "终极霸主 · 六转准仙母巢", rank: 6, region: "mother_abyss",
-      path: "illusion", hp: 24500, atk: 295, spd: 1.16, rewardStones: 1800, rewardExp: 1200,
-      dropItem: "mother_ichor", dropGu: "mother_hive_cap", artKey: "boss_ancient_mother",
+      path: "illusion", hp: 6400, atk: 132, spd: 1.08, rewardStones: 1800, rewardExp: 1200,
+      dropItem: "mother_ichor", dropGu: "mother_hive_cap", dropHerb: "primordial_mother_cap", artKey: "boss_ancient_mother",
       mech: "five_plague_cycle",
       mechName: "五病轮回劫",
-      mechHint: "每跌破 72% / 44% / 20% 血量轮换五病领域，并散发全屏【菌蚀潮】！备足稳菌散、打断大招并以多流派杀招逐层瓦解！"
+      mechHint: "每跌破 72% / 44% / 20% 血量轮换五病领域，并散发全屏【菌蚀潮】！备足稳菌散、打断大招并以多流派病菌杀招逐层瓦解！"
     }
   };
 
-  // ==================== 野外菌兽与敌修模板 ====================
+  // ==================== 野外菌兽与敌修模板（同步严控不崩曲线） ====================
   const WILD_ENEMIES = [
-    { id: "w_mire_toad", region: "rot_mire", name: "腐背菌蟾", rank: 1, path: "rot", hp: 145, atk: 17, stones: 24, exp: 28, dropItem: "rot_ash", wildGu: "toxic_umbrella", style: "毒孢慢喷" },
-    { id: "w_blood_bat", region: "rot_mire", name: "血孢盲蝠", rank: 1, path: "blood", hp: 155, atk: 20, stones: 28, exp: 32, dropItem: "beast_blood", wildGu: "blood_speck", style: "吸血突袭" },
-    { id: "w_rogue_1", region: "rot_mire", name: "劫道散修·黑三", rank: 1, path: "illusion", isCultivator: true, hp: 195, atk: 22, stones: 42, exp: 42, dropItem: "yin_dew", wildGu: "mist_spore", style: "迷孢偷袭" },
+    { id: "w_mire_toad", region: "rot_mire", name: "腐背菌蟾", rank: 1, path: "rot", hp: 112, atk: 13, stones: 24, exp: 28, dropItem: "rot_ash", dropHerb: "rot_spore_cap", wildGu: "toxic_umbrella", style: "毒孢慢喷" },
+    { id: "w_blood_bat", region: "rot_mire", name: "血孢盲蝠", rank: 1, path: "blood", hp: 124, atk: 15, stones: 28, exp: 32, dropItem: "beast_blood", dropHerb: "blood_moss_cap", wildGu: "blood_speck", style: "吸血突袭" },
+    { id: "w_rogue_1", region: "rot_mire", name: "劫道散修·黑三", rank: 1, path: "illusion", isCultivator: true, hp: 148, atk: 17, stones: 40, exp: 42, dropItem: "yin_dew", dropHerb: "mist_bell_cap", wildGu: "mist_spore", style: "迷孢偷袭" },
 
-    { id: "w_bone_wolf", region: "bone_pine", name: "骨藓白狼", rank: 2, path: "bone", hp: 380, atk: 36, stones: 56, exp: 64, dropItem: "bone_dust", wildGu: "bone_lichen", style: "叠甲扑咬" },
-    { id: "w_volt_mantis", region: "bone_pine", name: "雷丝菌螳", rank: 2, path: "thunder", hp: 350, atk: 42, stones: 62, exp: 70, dropItem: "thunder_ash", wildGu: "shock_umbrella", style: "高频雷斩" },
-    { id: "w_rogue_2", region: "bone_pine", name: "盗墓菌修·阴九", rank: 2, path: "rot", isCultivator: true, hp: 440, atk: 44, stones: 84, exp: 84, dropItem: "rock_marrow", wildGu: "iron_bone_cap", style: "腐甲反制" },
+    { id: "w_bone_wolf", region: "bone_pine", name: "骨藓白狼", rank: 2, path: "bone", hp: 280, atk: 24, stones: 56, exp: 64, dropItem: "bone_dust", dropHerb: "bone_bark_cap", wildGu: "bone_lichen", style: "叠甲扑咬" },
+    { id: "w_volt_mantis", region: "bone_pine", name: "雷丝菌螳", rank: 2, path: "thunder", hp: 265, atk: 27, stones: 62, exp: 70, dropItem: "thunder_ash", dropHerb: "volt_twig_cap", wildGu: "shock_umbrella", style: "高频雷斩" },
+    { id: "w_rogue_2", region: "bone_pine", name: "盗墓菌修·阴九", rank: 2, path: "rot", isCultivator: true, hp: 325, atk: 29, stones: 84, exp: 84, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "iron_bone_cap", style: "腐甲反制" },
 
-    { id: "w_salt_ghoul", region: "blood_salt", name: "血锈菌尸", rank: 3, path: "blood", hp: 820, atk: 68, stones: 118, exp: 125, dropItem: "blood_plasma", wildGu: "leech_crimson", style: "残血狂吸" },
-    { id: "w_rogue_3", region: "blood_salt", name: "血煞劫修·屠七", rank: 3, path: "blood", isCultivator: true, hp: 940, atk: 78, stones: 150, exp: 150, dropItem: "blood_plasma", wildGu: "plague_matriarch", style: "狂怒血斩" },
+    { id: "w_salt_ghoul", region: "blood_salt", name: "血锈菌尸", rank: 3, path: "blood", hp: 560, atk: 44, stones: 118, exp: 125, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "leech_crimson", style: "残血狂吸" },
+    { id: "w_rogue_3", region: "blood_salt", name: "血煞劫修·屠七", rank: 3, path: "blood", isCultivator: true, hp: 640, atk: 48, stones: 150, exp: 150, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "plague_matriarch", style: "狂怒血斩" },
 
-    { id: "w_volt_ape", region: "thunder_ridge", name: "焦雷菌猿", rank: 4, path: "thunder", hp: 1680, atk: 122, stones: 225, exp: 230, dropItem: "violet_ash", wildGu: "abyss_volt_web", style: "蓄力雷砸" },
-    { id: "w_enforcer_4", region: "thunder_ridge", name: "药宗执法巡使", rank: 4, path: "bone", isCultivator: true, hp: 1860, atk: 132, stones: 270, exp: 265, dropItem: "calm_powder", wildGu: "thousand_face_cap", style: "正道护罩" },
+    { id: "w_volt_ape", region: "thunder_ridge", name: "焦雷菌猿", rank: 4, path: "thunder", hp: 1080, atk: 74, stones: 225, exp: 230, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "abyss_volt_web", style: "蓄力雷砸" },
+    { id: "w_enforcer_4", region: "thunder_ridge", name: "药宗执法巡使", rank: 4, path: "bone", isCultivator: true, hp: 1180, atk: 80, stones: 270, exp: 265, dropItem: "calm_powder", dropHerb: "thunder_crown_cap", wildGu: "thousand_face_cap", style: "正道护罩" },
 
-    { id: "w_abyss_wraith", region: "mother_abyss", name: "太古菌魅", rank: 5, path: "illusion", hp: 3150, atk: 195, stones: 440, exp: 420, dropItem: "five_poison_sap", wildGu: "nightmare_cap", style: "梦魇控心" },
-    { id: "w_abyss_stalker", region: "mother_abyss", name: "疯魔五转老怪", rank: 5, path: "rot", isCultivator: true, hp: 3650, atk: 218, stones: 540, exp: 490, dropItem: "ancient_marrow", wildGu: "abyss_rot_cap", style: "百毒灭生" }
+    { id: "w_abyss_wraith", region: "mother_abyss", name: "太古菌魅", rank: 5, path: "illusion", hp: 1850, atk: 115, stones: 440, exp: 420, dropItem: "five_poison_sap", dropHerb: "primordial_mother_cap", wildGu: "nightmare_cap", style: "梦魇控心" },
+    { id: "w_abyss_stalker", region: "mother_abyss", name: "疯魔五转老怪", rank: 5, path: "rot", isCultivator: true, hp: 2150, atk: 128, stones: 540, exp: 490, dropItem: "ancient_marrow", dropHerb: "primordial_mother_cap", wildGu: "abyss_rot_cap", style: "百毒灭生" }
   ];
 
   // ==================== 6 位暗黑江湖关键人物（三幕恩怨与真实利益博弈） ====================
@@ -1025,13 +1082,13 @@
     }
   ];
 
-  // ==================== 首 15 分钟「入道五劫」丝滑引导 ====================
+  // ==================== 首 15 分钟「入道五劫」丝滑引导（紧扣「以菇引菌 → 病菌强身 → 杀招 → 炼菌 → 破障」！） ====================
   const ONBOARDING_STEPS = [
-    { id: "ob_feed", title: "第一劫 · 养菇防噬", goal: "采集或购买菌材，在【菌窍养用】中喂养任意一株菇", rewardText: "+35 灵石 · 腐木灰×2", stones: 35, items: { rot_ash: 2 } },
-    { id: "ob_pathogen", title: "第二劫 · 引病入体", goal: "在【病菌异变】中接种你的第一株蘑菇病菌，刻下首道菌痕", rewardText: "+45 灵石 · 稳菌散×1", stones: 45, items: { calm_powder: 1 } },
-    { id: "ob_killer", title: "第三劫 · 拼装杀招", goal: "在【杀招推演】拼装一式菌道杀招，并在实战中轰出 1 次", rewardText: "+60 灵石 · 毒沼泥×1", stones: 60, items: { mire_mud: 1 } },
-    { id: "ob_refine", title: "第四劫 · 菌鼎升转", goal: "在【菌鼎炼菇】尝试炼制一株二转菇（成败或畸变皆计入）", rewardText: "+85 灵石 · 灵髓露×1", stones: 85, items: { spirit_marrow: 1 } },
-    { id: "ob_rank2", title: "第五劫 · 破障二转", goal: "击败第一域霸主或攒足修为，突破【二转·赤铁菌海】入枯骨松窟", rewardText: "+150 灵石 · 精血浆×2", stones: 150, items: { blood_plasma: 2 } }
+    { id: "ob_lure", title: "第一劫 · 以菇引菌", goal: "在【菌窍养菌 → 稀菇引菌】用随身稀世奇菇散发孢香，诱捕你的第二株活性病菌（蛊）", rewardText: "+32 灵石 · 腐木灰×2", stones: 32, items: { rot_ash: 2 } },
+    { id: "ob_pathogen", title: "第二劫 · 病菌入体", goal: "在【病菌异变】接种首阶母脉病菌，以病菌直接改造凡躯、刻下道痕", rewardText: "+42 灵石 · 稳菌散×1", stones: 42, items: { calm_powder: 1 } },
+    { id: "ob_killer", title: "第三劫 · 拼装杀招", goal: "用两株病菌在【杀招推演】拼出菌道杀招，并在实战中轰出 1 次", rewardText: "+55 灵石 · 毒沼泥×1", stones: 55, items: { mire_mud: 1 } },
+    { id: "ob_refine", title: "第四劫 · 菌鼎提纯", goal: "在【菌鼎炼菌】以病菌合奇菇药引尝试提纯二转病菌（成败或畸变皆计入）", rewardText: "+78 灵石 · 灵髓露×1", stones: 78, items: { spirit_marrow: 1 } },
+    { id: "ob_rank2", title: "第五劫 · 破障二转", goal: "攒足修为或斩杀腐沼毒蛟，突破【二转·赤铁菌海】入枯骨松窟", rewardText: "+130 灵石 · 精血浆×2", stones: 130, items: { blood_plasma: 2 } }
   ];
 
   // ==================== 五层随机古菌秘境（保留并菌道化 10 种高张力房间 + 6 秘境遗物） ====================
@@ -1073,10 +1130,133 @@
     }
   };
 
+  // ==================== V2 菌窍福地生态链（以菌养菌 · 四大微型培养基） ====================
+  const HABITATS = [
+    {
+      id: "rot_bed", name: "腐土菌槽", path: "rot", reqRank: 1,
+      desc: "以腐朽灵泥铺就的湿暗菌床，每 2 日自动析出毒腐与调息口粮；委派同流派闲置菇作【菌母】驻守可增产并降低同道耗粮 30%。",
+      levels: [
+        { lv: 1, reqRank: 1, stones: 75, yields: { rot_ash: 2, clear_herb: 1 }, summary: "每2日：腐木灰×2 · 清心草×1" },
+        { lv: 2, reqRank: 2, stones: 175, yields: { rot_ash: 3, mire_mud: 1 }, summary: "每2日：腐木灰×3 · 毒沼泥×1" },
+        { lv: 3, reqRank: 4, stones: 350, yields: { mire_mud: 2, five_poison_sap: 1 }, summary: "每2日：毒沼泥×2 · 五毒菌浆×1" }
+      ]
+    },
+    {
+      id: "blood_pool", name: "血霉养池", path: "blood", reqRank: 1,
+      desc: "以兽血与暗红菌丝蓄成的微型血池，彻底破解血霉道断血反噬困局，实现以池养血菇。",
+      levels: [
+        { lv: 1, reqRank: 1, stones: 95, yields: { beast_blood: 2 }, summary: "每2日：兽血囊×2" },
+        { lv: 2, reqRank: 3, stones: 230, yields: { beast_blood: 2, blood_plasma: 1 }, summary: "每2日：兽血囊×2 · 精血浆×1" },
+        { lv: 3, reqRank: 4, stones: 440, yields: { blood_plasma: 2, five_poison_sap: 1 }, summary: "每2日：精血浆×2 · 五毒菌浆×1" }
+      ]
+    },
+    {
+      id: "bone_pit", name: "枯骨菌冢", path: "bone", reqRank: 2,
+      desc: "埋藏兽骸与寒潭石髓的阴骨坑，同步滋养骨癣道与幻孢道所需口粮与触媒。",
+      levels: [
+        { lv: 1, reqRank: 2, stones: 120, yields: { bone_dust: 2, yin_dew: 1 }, summary: "每2日：碎骨粉×2 · 阴潭露×1" },
+        { lv: 2, reqRank: 3, stones: 255, yields: { rock_marrow: 2, ghost_spore: 1 }, summary: "每2日：玄岩骨粉×2 · 鬼面孢粉×1" },
+        { lv: 3, reqRank: 5, stones: 480, yields: { rock_marrow: 2, ancient_marrow: 1 }, summary: "每2日：玄岩骨粉×2 · 太古骨髓×1" }
+      ]
+    },
+    {
+      id: "volt_altar", name: "雷焦菌床", path: "thunder", reqRank: 2,
+      desc: "引残雷淬炼的高压菌台，产雷丝口粮与稳菌散；三阶满级时更有机会析出稀世【太古母菌液】！",
+      levels: [
+        { lv: 1, reqRank: 2, stones: 145, yields: { thunder_ash: 2, calm_powder: 1 }, summary: "每2日：雷焦砂×2 · 稳菌散×1" },
+        { lv: 2, reqRank: 4, stones: 330, yields: { violet_ash: 2, spirit_marrow: 1 }, summary: "每2日：紫雷晶灰×2 · 灵髓露×1" },
+        { lv: 3, reqRank: 5, stones: 600, yields: { violet_ash: 2, calm_powder: 2 }, bonusIchorChance: 0.30, summary: "每2日：紫雷晶灰×2 · 稳菌散×2（30%析出母菌液）" }
+      ]
+    }
+  ];
+
+  // ==================== V2 大世界「螳螂捕蝉」动态奇遇模板（同步严控不崩曲线） ====================
+  const CONTEST_TEMPLATES = [
+    {
+      id: "contest_mire_cap", region: "rot_mire", rank: 1, path: "rot",
+      title: "腐沼争菇 · 螳螂捕蝉",
+      scene: "沼泽断木旁，一名青菌山寨外门弟子正与一名毒沼魔修死斗，只为争夺树洞中刚绽放的一株稀有【腐沼毒伞奇菇】以及被其孢香吸引而来的二转【蚀甲腐菌】！",
+      rivalA: "青菌外门弟子", rivalB: "毒沼散修·烂指",
+      enemyDef: { name: "负伤胜出者·烂指", rank: 1, path: "rot", isCultivator: true, hp: 175, atk: 17, stones: 68, exp: 52, dropItem: "mire_mud", dropHerb: "rot_spore_cap", wildGu: "corrode_cap", style: "残血毒拼" },
+      helpEnemyDef: { name: "毒沼魔修·烂指", rank: 1, path: "rot", isCultivator: true, hp: 165, atk: 16, stones: 52, exp: 46, dropItem: "mire_mud", dropHerb: "rot_spore_cap", wildGu: "toxic_umbrella", style: "毒孢狂攻" },
+      prizeText: "稀有奇菇 + 伴生二转【蚀甲腐菌】· 毒沼泥",
+      prizeGu: "corrode_cap", prizeHerb: "rot_spore_cap", prizeItem: "mire_mud", prizeStones: 72
+    },
+    {
+      id: "contest_bone_stele", region: "bone_pine", rank: 2, path: "bone",
+      title: "松窟火并 · 夺奇菇残方",
+      scene: "两伙盗墓菌修在古松骸坑里杀得鲜血淋漓，半截白骨匣滚落石缝——里面盛着【枯松骨芝奇菇】与伴生病菌残方！",
+      rivalA: "枯骨盗修·白牙", rivalB: "鬼市劫匪·铁爪",
+      enemyDef: { name: "血战余生·白牙", rank: 2, path: "bone", isCultivator: true, hp: 365, atk: 30, stones: 130, exp: 95, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "iron_bone_cap", recipeDrop: "rec_bone_king_cap", style: "骨甲拼死" },
+      helpEnemyDef: { name: "鬼市劫匪·铁爪", rank: 2, path: "bone", isCultivator: true, hp: 350, atk: 28, stones: 98, exp: 80, dropItem: "rock_marrow", dropHerb: "bone_bark_cap", wildGu: "bone_lichen", style: "铁骨冲撞" },
+      prizeText: "【枯松骨芝奇菇】+ 伴生【铁皮骨菇】或三转残方",
+      prizeGu: "iron_bone_cap", prizeHerb: "bone_bark_cap", prizeItem: "rock_marrow", prizeStones: 125
+    },
+    {
+      id: "contest_blood_feud", region: "blood_salt", rank: 3, path: "blood",
+      title: "盐漠内讧 · 血菇引菌",
+      scene: "血锈盐井边，两名三转血修因分赃【百瘴母莲奇菇】反目成仇，奇菇孢香已招来稀世血道病菌盘旋！",
+      rivalA: "血煞堂护法", rivalB: "叛逃血修·赤鳞",
+      enemyDef: { name: "狂血余孽·赤鳞", rank: 3, path: "blood", isCultivator: true, hp: 720, atk: 52, stones: 230, exp: 175, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "blood_skull_cap", style: "燃血搏命" },
+      helpEnemyDef: { name: "叛逃血修·赤鳞", rank: 3, path: "blood", isCultivator: true, hp: 690, atk: 50, stones: 175, exp: 145, dropItem: "blood_plasma", dropHerb: "plague_lotus_cap", wildGu: "leech_crimson", style: "血刃乱斩" },
+      prizeText: "【百瘴母莲奇菇】+【血颅洗窍菌】· 精血浆",
+      prizeGu: "blood_skull_cap", prizeHerb: "plague_lotus_cap", prizeItem: "blood_plasma", prizeStones: 220
+    },
+    {
+      id: "contest_volt_hunt", region: "thunder_ridge", rank: 4, path: "thunder",
+      title: "雷崖围剿 · 渔翁之利",
+      scene: "青岚药宗执法队正围攻一名采得【九霄雷冠奇菇】的魔道雷修，漫天紫雷轰碎山石，双方真元俱已见底！",
+      rivalA: "药宗执法小队", rivalB: "魔道雷修·雷疯子",
+      enemyDef: { name: "孤注一掷·雷疯子", rank: 4, path: "thunder", isCultivator: true, hp: 1320, atk: 84, stones: 390, exp: 280, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "sky_volt_brain", style: "疯雷绝命" },
+      helpEnemyDef: { name: "魔道雷修·雷疯子", rank: 4, path: "thunder", isCultivator: true, hp: 1260, atk: 80, stones: 290, exp: 225, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "abyss_volt_web", style: "雷丝截杀" },
+      prizeText: "【九霄雷冠奇菇】+ 四转【天雷菌脑】· 紫雷晶灰",
+      prizeGu: "sky_volt_brain", prizeHerb: "thunder_crown_cap", prizeItem: "violet_ash", prizeStones: 370
+    },
+    {
+      id: "contest_abyss_ichor", region: "mother_abyss", rank: 5, path: "illusion",
+      title: "渊畔互噬 · 夺太古仙芝",
+      scene: "太古母菌渊裂隙旁，两名五转老怪为抢一株刚绽放的【太古母芝仙菇】打得菌躯残破，此刻正是黄雀出手绝佳良机！",
+      rivalA: "五转幻魔·无面客", rivalB: "五转腐尊·黑沼公",
+      enemyDef: { name: "残躯五转·黑沼公", rank: 5, path: "rot", isCultivator: true, hp: 2350, atk: 132, stones: 680, exp: 480, dropItem: "mother_ichor", dropHerb: "primordial_mother_cap", wildGu: "hundred_plague_cap", style: "百毒绝杀" },
+      helpEnemyDef: { name: "五转腐尊·黑沼公", rank: 5, path: "rot", isCultivator: true, hp: 2220, atk: 126, stones: 490, exp: 390, dropItem: "five_poison_sap", dropHerb: "primordial_mother_cap", wildGu: "abyss_rot_cap", style: "腐渊吞噬" },
+      prizeText: "【太古母芝仙菇】+【太古母菌液】· 五转病菌",
+      prizeGu: "hundred_plague_cap", prizeHerb: "primordial_mother_cap", prizeItem: "mother_ichor", prizeStones: 620
+    }
+  ];
+
+  // ==================== V2 二周目先知专属选项（仅春秋蜕菌重活后解锁！） ====================
+  const PROPHET_CHOICES = {
+    guyue_han: {
+      actIdx: 0,
+      label: "✦【先知破局】一语点破他私藏腐沼暗账，逼他乖乖吐出 110 灵石与二转残方！",
+      stonesDelta: 110, repDelta: 6, expDelta: 80, recipeGive: "rec_plague_matriarch", itemGive: { calm_powder: 2, mire_mud: 2 },
+      log: "【先知算计】你冷冷报出他私卖稳菌散的暗账与接货时辰，古月寒骇然失色，只得乖乖奉上重金与三转残方封口！"
+    },
+    bone_granny: {
+      actIdx: 0,
+      label: "✦【先知破局】直接道破她三十年前炸炉失目的火候秘辛，白嫖【白骨菌王】残方与骨髓！",
+      stonesDelta: 40, expDelta: 90, daoPath: "bone", daoDelta: 75, recipeGive: "rec_bone_king_cap", itemGive: { rock_marrow: 3 },
+      log: "【先知算计】白骨婆独眼圆睁，惊疑你莫非是老怪夺舍，当场奉上骨方与玄岩骨粉结交！"
+    },
+    blood_butcher: {
+      actIdx: 0,
+      label: "✦【先知破局】提前揭穿他想拿你当血祭炉鼎的阴谋，反勒索血颅禁方与精血浆×3！",
+      infamyDelta: 8, expDelta: 110, daoPath: "blood", daoDelta: 80, recipeGive: "rec_blood_skull_cap", itemGive: { blood_plasma: 3 },
+      log: "【先知算计】你洞悉了血屠子的阴狠后手，反以药宗暗哨行踪相胁，白白榨出禁方与三瓶精血浆！"
+    },
+    blind_achou: {
+      actIdx: 0,
+      label: "✦【先知破局】温和告知他母菌渊中那株畸变核的救命用法，提前获赠【万菌母巢】仙方线索与鬼面孢粉！",
+      repDelta: 14, expDelta: 110, daoPath: "illusion", daoDelta: 85, recipeGive: "rec_mother_hive_cap", itemGive: { ghost_spore: 3, calm_powder: 2 },
+      log: "【先知算计】阿丑热泪盈眶，提前将藏了一辈子的六转【万菌母巢】残方托付给你！"
+    }
+  };
+
   window.GzrData = {
-    MAP_W, MAP_H, PATHS, REGIONS, SHICHEN, TIDES, RANKS, APTITUDES, ORIGINS,
+    MAP_W, MAP_H, PATHS, REGIONS, SHICHEN, TIDES, RANKS, APTITUDES, ORIGINS, RARE_HERBS,
     PATHOGENS, ITEMS, MUSHROOMS, REFINE_RECIPES, SIGNATURE_KILLER_MOVES,
     LANDMARKS, HARVEST_NODES, BOSSES, WILD_ENEMIES, NPCS, ONBOARDING_STEPS,
-    EXPEDITION_MODS, EXPEDITION_RELICS, ENDINGS
+    EXPEDITION_MODS, EXPEDITION_RELICS, ENDINGS,
+    HABITATS, CONTEST_TEMPLATES, PROPHET_CHOICES
   };
 })();

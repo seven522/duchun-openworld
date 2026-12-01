@@ -23,9 +23,10 @@
     }
 
     const state = {
-      version: 1,
+      version: 2,
       originId: origin.id,
       originName: origin.name,
+      rebirthCount: 0,
       difficulty: "normal",
       autoBattle: false,
       day: 1,
@@ -34,18 +35,20 @@
       speed: 1,
       rank: 1,
       aptitude: origin.aptitude,
-      exp: 18,
+      exp: 12,
       stones: origin.stones,
       rep: origin.rep || 0,
       infamy: origin.infamy || 0,
       mutation,
-      corrosion: 6,
-      hp: 185,
+      corrosion: 4,
+      hp: 130,
       pathogens,
       daoMarks,
       guBag,
       equippedGu,
       killerMoves: [],
+      rareHerbs: Object.assign({}, origin.startHerbs || { rot_spore_cap: 1 }),
+      habitats: null,
       items,
       recipes: (origin.startRecipes || []).slice(),
       defeatedBosses: {},
@@ -53,6 +56,7 @@
       npcActs: {},
       onboardingClaimed: {},
       flags: {
+        luredOnce: false,
         fedOnce: false,
         inoculatedOnce: Boolean(origin.startPathogen),
         composedKillerOnce: false,
@@ -63,6 +67,7 @@
       stats: {
         battlesWon: 0,
         caravansRobbed: 0,
+        contestsSchemed: 0,
         refinedSuccess: 0,
         mutatedBorn: 0,
         expeditionsCleared: 0
@@ -78,24 +83,53 @@
       harvestCd: {},
       roamers: [],
       caravans: [],
+      contests: [],
       chronicle: [
-        `第1日 · 以【${origin.name}】身世苏醒于腐沼湿林边缘。一窍藏万菌，百病铸真身！`
+        `第1日 · 以【${origin.name}】苏醒于腐沼湿林。凡有稀世奇菇处，必招各式病菌——以菇引菌，病菌入体方成大道！`
       ],
       _upkeepAccum: 0,
       _bountyCd: 0
     };
 
+    S.ensureHabitats(state);
     const pStats = S.calcPlayerStats(state);
     state.hp = pStats.maxHp;
 
-    // 贴心地在开局帮玩家预装一记可实战体验的杀招（若前两株可拼装）
-    if (guBag.length >= 2) {
-      const km = S.previewKillerMove(state, guBag[0].uid, [guBag[1].uid]);
-      if (km) state.killerMoves = [km];
-    }
-
     spawnWorldEntities(state);
+    spawnContest(state, "rot_mire");
     return state;
+  }
+
+  function spawnContest(state, preferRegion) {
+    state.contests = (state.contests || []).filter(c => !c.resolved && (c.expireDay || 999) >= state.day);
+    if (state.contests.length >= 2) return null;
+    const unlockedRegs = D.REGIONS.filter(r => state.rank >= r.reqRank).map(r => r.id);
+    const pool = D.CONTEST_TEMPLATES.filter(t =>
+      unlockedRegs.includes(t.region) &&
+      (!preferRegion || t.region === preferRegion) &&
+      !state.contests.some(c => c.tplId === t.id)
+    );
+    const tpl = pool[Math.floor(Math.random() * pool.length)] ||
+      D.CONTEST_TEMPLATES.find(t => unlockedRegs.includes(t.region) && !state.contests.some(c => c.tplId === t.id));
+    if (!tpl) return null;
+    const reg = D.REGIONS.find(r => r.id === tpl.region);
+    const ang = 0.85 + Math.random() * 4.5;
+    const rad = reg.radius ? 210 : 285;
+    const x = S.clamp(reg.center.x + Math.cos(ang) * rad, 220, D.MAP_W - 220);
+    const y = S.clamp(reg.center.y + Math.sin(ang) * rad, 220, D.MAP_H - 220);
+    const inst = {
+      uid: S.uid("cnt"),
+      tplId: tpl.id,
+      region: tpl.region,
+      rank: tpl.rank,
+      path: tpl.path,
+      title: tpl.title,
+      x, y,
+      expireDay: state.day + 5,
+      resolved: false
+    };
+    state.contests.push(inst);
+    return inst;
   }
 
   function addChronicle(state, text) {
@@ -258,6 +292,17 @@
           events.push({ type: "toast", text: m });
         });
 
+        // 每隔 2~3 日刷新大世界「螳螂捕蝉」动态奇遇
+        if (state.day % 2 === 0 || !(state.contests && state.contests.some(c => !c.resolved))) {
+          const spawned = spawnContest(state);
+          if (spawned) {
+            const reg = D.REGIONS.find(r => r.id === spawned.region);
+            const msg = `【动态奇遇】${reg ? reg.short : "荒野"}爆发「${spawned.title}」！可速往螳螂捕蝉！`;
+            addChronicle(state, msg);
+            events.push({ type: "toast", text: msg });
+          }
+        }
+
         // 高恶名/高显性菌相在正道域触发正道执法追杀！
         state._bountyCd = Math.max(0, (state._bountyCd || 0) - 1);
         const curReg = S.getRegionAt(state.player.x, state.player.y);
@@ -336,7 +381,20 @@
         return { id: rid, rec, out, price: Math.round((45 + out.rank * 55) * priceFactor) };
       });
 
-    return { items, gus, recipes, priceFactor, statusNote, sellRate: isBlack ? 0.72 : 0.58 };
+    const herbMap = {
+      town_qingshan: ["rot_spore_cap", "blood_moss_cap", "bone_bark_cap"],
+      town_bone_market: ["bone_bark_cap", "volt_twig_cap", "mist_bell_cap", "rot_spore_cap"],
+      town_blood_auction: ["plague_lotus_cap", "blood_moss_cap", "mist_bell_cap", "volt_twig_cap"],
+      town_thunder_sect: ["thunder_crown_cap", "volt_twig_cap", "plague_lotus_cap"],
+      town_abyss_camp: ["primordial_mother_cap", "thunder_crown_cap", "plague_lotus_cap"]
+    };
+
+    const herbs = (herbMap[landmark.id] || herbMap.town_qingshan).map(id => {
+      const h = D.RARE_HERBS[id];
+      return { id, herb: h, price: Math.round(h.price * priceFactor) };
+    });
+
+    return { items, herbs, gus, recipes, priceFactor, statusNote, sellRate: isBlack ? 0.72 : 0.58 };
   }
 
   function harvestNode(state, nodeId) {
@@ -348,9 +406,16 @@
     const qty = node.qty[0] + Math.floor(Math.random() * (node.qty[1] - node.qty[0] + 1));
     state.items[node.item] = (state.items[node.item] || 0) + qty;
     let extraText = "";
-    if (node.bonusItem && Math.random() < 0.38) {
+    if (node.bonusItem && Math.random() < 0.35) {
       state.items[node.bonusItem] = (state.items[node.bonusItem] || 0) + 1;
-      extraText = `，意外掘出【${D.ITEMS[node.bonusItem].name}】×1`;
+      extraText += `，掘出【${D.ITEMS[node.bonusItem].name}】×1`;
+    }
+    // 野外菌点核心产出：52% 概率采获当地【稀世奇菇植物】，用来散发孢香诱捕各式病菌！
+    if (Math.random() < 0.52) {
+      const regHerbs = Object.values(D.RARE_HERBS).filter(h => h.region === node.region);
+      const pick = regHerbs[Math.floor(Math.random() * regHerbs.length)] || D.RARE_HERBS.rot_spore_cap;
+      S.ensureRareHerbs(state)[pick.id] = (state.rareHerbs[pick.id] || 0) + 1;
+      extraText += `，并采得稀有奇植【${pick.name}】×1（可用于以菇引菌）`;
     }
     state.harvestCd[nodeId] = 28;
     state.exp += 8;
@@ -382,7 +447,7 @@
   }
 
   window.GzrWorld = {
-    createWorld, addChronicle, getTide, isRegionUnlocked, stepWorld,
+    createWorld, addChronicle, spawnContest, getTide, isRegionUnlocked, stepWorld,
     getShopInventory, harvestNode, generateAuctionLots
   };
 })();

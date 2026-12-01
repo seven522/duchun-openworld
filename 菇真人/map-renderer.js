@@ -417,6 +417,35 @@
       boundary(g,r,t);
       if(visible(r.center.x,r.center.y+87)) label(r.center.x,r.center.y+87,0,`${r.short} · 需${S.getRankDef(r.reqRank).short}破障`,'#afaa97',3);
     }
+    // V3 四大险地地貌屏障（高山绝崖 / 绝毒浓瘴 / 地火焦缝 / 沉渊暗河）
+    const funcCaps=S.getActiveFuncCapabilities(state);
+    for(const hz of D.HAZARD_ZONES || []) {
+      if(!visible(hz.x,hz.y,hz.radius+30) || !unlocked(hz.region)) continue;
+      const canPass=Boolean(funcCaps[hz.reqFunc]);
+      const ready=(state.day || 1)>=(state.claimedHazards?.[hz.id] || 0);
+      local(hz.x,hz.y,()=>{
+        wash(g,0,0,hz.radius,hz.radius*.78,hz.color+(canPass?'22':'3a'));
+        g.save();g.setLineDash(canPass?[8,6]:[4,5]);g.lineDashOffset=-t*12;
+        oval(g,0,0,hz.radius*.74,hz.radius*.58,null,hz.color+(canPass?'aa':'dd'),1.8);g.restore();
+        oval(g,0,0,15,12,'#151a15',ready?GOLD:hz.color,1.6);
+        mushroom(g,0,2,1.15,ready?GOLD:hz.color);
+      });
+      const sel=hover('hazard',hz.id);
+      label(hz.x,hz.y-20,-10,`${hz.name}${canPass?(ready?' · 可探宝':' · 再生中'):` · 需${hz.reqLabel.slice(0,4)}`}`,hz.color,sel?10:5);
+    }
+    // V3 血沃新菇 & 千年老菇孢光信标
+    for(const sp of state.bloodSprouts || []) {
+      if(sp.picked || !visible(sp.x,sp.y) || !unlocked(sp.region)) continue;
+      const col=sp.isAncient?'#f5cb6e':'#78e398', pulse=Math.sin(t*5)*2.5;
+      local(sp.x,sp.y,()=>{
+        wash(g,0,0,22+pulse,17+pulse,col+'44');
+        oval(g,0,0,14+pulse*.5,11+pulse*.5,null,col,1.5);
+        mushroom(g,0,2,sp.isAncient?1.2:0.95,col);
+      });
+      if(funcCaps.scout || sp.isAncient || hover('sprout',sp.uid) || Math.hypot(state.player.x-sp.x,state.player.y-sp.y)<260) {
+        label(sp.x,sp.y-18,-12,sp.name,col,hover('sprout',sp.uid)?10:7);
+      }
+    }
     for(const n of D.HARVEST_NODES) {
       if(!visible(n.x,n.y) || !unlocked(n.region)) continue;
       const cd=state.harvestCd?.[n.id] || 0, col=cd>0?'#777c70':regions.get(n.region).accent;
@@ -496,7 +525,9 @@
   }
 
   function hitTest(state,wx,wy) {
+    for(const sp of state.bloodSprouts || []) if(!sp.picked && Math.hypot(wx-sp.x,wy-sp.y)<=24) return {kind:'sprout',uid:sp.uid,obj:sp};
     for(const ct of state.contests || []) if(!ct.resolved && Math.hypot(wx-ct.x,wy-ct.y)<=28) return {kind:'contest',uid:ct.uid,obj:ct};
+    for(const hz of D.HAZARD_ZONES || []) if(Math.hypot(wx-hz.x,wy-hz.y)<=34) return {kind:'hazard',id:hz.id,obj:hz};
     for(const lm of D.LANDMARKS) if(Math.hypot(wx-lm.x,wy-lm.y)<=lm.radius+10) return {kind:'landmark',id:lm.id,obj:lm};
     for(const c of state.caravans || []) if((c.respawn || 0)<=0 && Math.hypot(wx-c.x,wy-c.y)<=24) return {kind:'caravan',uid:c.uid,obj:c};
     for(const r of state.roamers || []) if((r.respawn || 0)<=0 && Math.hypot(wx-r.x,wy-r.y)<=22) return {kind:'roamer',uid:r.uid,obj:r};

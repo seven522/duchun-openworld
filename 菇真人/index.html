@@ -24,16 +24,17 @@
       <div class="hud-left">
         <button id="heroThumb" class="hero-thumb" aria-label="查看菌窍养菌"><span class="thumb-glyph">菌</span></button>
         <div class="hero-meta">
-          <div class="hero-title-row"><strong id="hudRank"></strong><span id="hudApt" class="pill pill-gold"></span><span id="hudRegion" class="region-name"></span></div>
+          <div class="hero-title-row"><strong id="hudRank"></strong><span id="hudApt" class="pill pill-gold"></span><span id="hudRegion" class="region-name"></span><span id="hudHerbWarn" class="pill pill-blood hidden"></span></div>
           <div class="bars-row">
             <div class="mini-bar"><span>气血</span><div class="track"><div id="hudHpBar" class="fill fill-hp"></div></div><em id="hudHpText"></em></div>
             <div class="mini-bar"><span>菌蚀</span><div class="track redline"><div id="hudCorrBar" class="fill fill-corr"></div></div><em id="hudCorrText"></em></div>
-            <div class="mini-bar"><span>修为</span><div class="track"><div id="hudExpBar" class="fill fill-exp"></div></div><em id="hudExpText"></em></div>
+            <div class="mini-bar"><span>窍壁</span><div class="track"><div id="hudExpBar" class="fill fill-exp"></div></div><em id="hudExpText"></em></div>
           </div>
         </div>
       </div>
       <div class="hud-right">
-        <div class="stat-chip"><span>灵石</span><strong id="hudStones"></strong></div>
+        <div class="stat-chip"><span>元石</span><strong id="hudStones"></strong></div>
+        <div class="stat-chip"><span>负荷</span><strong id="hudLoad"></strong></div>
         <div class="stat-chip"><span>显性菌相</span><strong id="hudMut"></strong></div>
         <div class="stat-chip"><span>正魔声名</span><strong id="hudAlign"></strong></div>
         <div class="stat-chip"><span id="hudTide"></span><strong id="hudDay"></strong></div>
@@ -46,23 +47,23 @@
     <aside id="miniLogBox" class="floating-card"><details open><summary>江湖札记</summary><div class="note-body"><div id="miniLogList"></div><div class="note-tools"><button id="btnCenter" class="tiny-btn" title="回到主角位置 [C]">回身</button><button id="btnFastTravel" class="tiny-btn">五域遁行</button></div></div></details></aside>
     <nav id="bottomDock" aria-label="本草菌经">
       <button class="dock-btn" data-tab="aperture"><svg aria-hidden="true"><use href="#ink-gu"/></svg><strong>菌窍养菌</strong></button>
-      <button class="dock-btn" data-tab="pathogens"><svg aria-hidden="true"><use href="#ink-vein"/></svg><strong>病菌异变</strong></button>
+      <button class="dock-btn" data-tab="pathogens"><svg aria-hidden="true"><use href="#ink-vein"/></svg><strong>五脏融脉</strong></button>
       <button class="dock-btn" data-tab="refine"><svg aria-hidden="true"><use href="#ink-ding"/></svg><strong>菌鼎炼菌</strong></button>
       <button class="dock-btn" data-tab="killermove"><svg aria-hidden="true"><use href="#ink-array"/></svg><strong>杀招推演</strong></button>
       <button class="dock-btn" data-tab="jianghu"><svg aria-hidden="true"><use href="#ink-knot"/></svg><strong>江湖恩怨</strong></button>
-      <button class="dock-btn" data-tab="codex"><svg aria-hidden="true"><use href="#ink-book"/></svg><strong>百菌图鉴</strong></button>
+      <button class="dock-btn" data-tab="codex"><svg aria-hidden="true"><use href="#ink-book"/></svg><strong>实验图鉴</strong></button>
     </nav>
     <div id="toastStack" role="status" aria-live="polite"></div>
     <section id="mainModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-card modal-wide engraved"><header class="modal-head"><div><h2 id="modalTitle" tabindex="-1">菌窍</h2><p id="modalSub" class="modal-sub"></p></div><button id="modalClose" class="close-btn">合卷 <kbd>Esc</kbd></button></header><div id="modalBody" class="modal-body"></div></div>
     </section>
     <section id="battleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="battleTitle">
-      <div class="modal-card modal-battle engraved"><header class="modal-head battle-head"><h2 id="battleTitle" tabindex="-1">菌道生死斗</h2><div class="cluster"><button id="btnBattleAuto">手动操控</button><button id="btnBattleFlee" class="danger">遁走</button></div></header>
+      <div class="modal-card modal-battle engraved"><header class="modal-head battle-head"><h2 id="battleTitle" tabindex="-1">菌道生死斗</h2><div class="cluster"><span id="bTurnPill" class="pill pill-gold">T1 · AP ●●</span><button id="btnBattleFast" title="切换回合动画速度">1×常速</button><button id="btnBattleAuto">手动回合</button><button id="btnBattleFlee" class="danger">遁走</button></div></header>
         <div id="battleMechHint" class="mech-banner"></div>
-        <div class="battle-stage-wrap"><canvas id="battleCanvas" width="780" height="330" aria-label="实时决斗与敌方意图"></canvas>
+        <div class="battle-stage-wrap"><canvas id="battleCanvas" width="780" height="330" aria-label="回合制决斗与敌方意图"></canvas>
           <div class="battle-bars-grid"><section class="b-side"><div class="b-line"><span>我方气血</span><strong id="bHeroHp"></strong></div><div class="track"><div id="bHeroHpBar" class="fill fill-hp"></div></div><div class="b-line"><span>菌窍真元</span><strong id="bHeroEss"></strong></div><div class="track"><div id="bHeroEssBar" class="fill fill-ess"></div></div><div class="b-line"><span>菌蚀红线</span><strong id="bHeroCorr"></strong></div><div class="track redline"><div id="bHeroCorrBar" class="fill fill-corr"></div></div><div class="b-line armor"><span>骨菌护甲</span><strong id="bHeroArmor"></strong></div></section>
-          <section class="b-side"><div class="b-line"><span id="bEnemyName">敌方气血</span><strong id="bEnemyHp"></strong></div><div class="track"><div id="bEnemyHpBar" class="fill fill-enemy"></div></div><div class="b-line armor"><span>敌方护壳</span><strong id="bEnemyShield"></strong></div><div id="battleLogBox" class="battle-log-box" aria-label="战报"></div></section></div>
-        </div><div id="battleControls" class="battle-controls"></div><div id="battleResultBar" class="battle-result hidden"></div>
+          <section class="b-side"><div class="b-line"><span id="bEnemyName">敌方气血</span><strong id="bEnemyHp"></strong></div><div class="track"><div id="bEnemyHpBar" class="fill fill-enemy"></div></div><div class="b-line"><span>敌方真元</span><strong id="bEnemyEss"></strong></div><div class="track"><div id="bEnemyEssBar" class="fill fill-ess"></div></div><div class="b-line armor"><span>敌方护壳</span><strong id="bEnemyShield"></strong></div><div id="battleLogBox" class="battle-log-box" aria-label="战报"></div></section></div>
+        </div><div id="battlePreviewBar" class="preview-strip">悬停病菌或杀招可预演伤害、已悟跨道反应与菌蚀涨幅 · [Q~T] 催菌 · [Z/X] 菌拳/敛息 · [S] 捏元石 · [Space] 结束回合</div><div id="battleControls" class="battle-controls"></div><div id="battleResultBar" class="battle-result hidden"></div>
       </div>
     </section>
     <section id="originModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="originHeading">

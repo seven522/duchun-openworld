@@ -67,6 +67,31 @@
     refineOk: () => { tone(440, 0.15, "sine", 0.08, 660); tone(660, 0.24, "triangle", 0.09, 880, 0.09); },
     refineFail: () => tone(130, 0.35, "sawtooth", 0.11, 65),
     mutate: () => { tone(210, 0.18, "sawtooth", 0.09, 620); tone(520, 0.25, "sine", 0.09, 310, 0.11); },
+    reaction: () => {
+      tone(340, 0.14, "sawtooth", 0.08, 720);
+      tone(580, 0.22, "triangle", 0.09, 920, 0.05);
+    },
+    pinch: () => {
+      tone(780, 0.08, "triangle", 0.08, 420);
+      tone(520, 0.16, "sine", 0.07, 680, 0.05);
+    },
+    drawFlip: (rarity) => {
+      if (rarity === "keystone") {
+        tone(140, 0.36, "sawtooth", 0.10, 280);
+        tone(440, 0.42, "triangle", 0.09, 880, 0.08);
+        tone(880, 0.45, "sine", 0.08, 1180, 0.16);
+      } else if (rarity === "variant") {
+        tone(260, 0.22, "sawtooth", 0.08, 520);
+        tone(540, 0.28, "triangle", 0.08, 410, 0.08);
+      } else if (rarity === "prime") {
+        tone(520, 0.16, "sine", 0.08, 780);
+        tone(780, 0.26, "triangle", 0.08, 990, 0.08);
+      } else if (rarity === "good") {
+        tone(420, 0.14, "triangle", 0.07, 560);
+      } else {
+        tone(220, 0.10, "sine", 0.06, 170);
+      }
+    },
     win: () => { tone(330, 0.12, "triangle", 0.08); tone(440, 0.14, "triangle", 0.08, 0, 0.1); tone(554, 0.24, "triangle", 0.09, 0, 0.2); }
   };
 })();

@@ -60,6 +60,7 @@
       defeatedBosses: {},
       readSteles: {},
       npcActs: {},
+      story: { completed: {}, flags: {}, heavenCutCount: 0, chosenLog: {} },
       onboardingClaimed: {},
       flags: {
         drawnOnce: false,

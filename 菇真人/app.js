@@ -44,13 +44,14 @@
   document.addEventListener('error', e => {
     if (e.target instanceof HTMLImageElement && e.target.hasAttribute('data-art')) e.target.hidden = true;
   }, true);
-  ['hero_stage1', 'hero_stage2', 'hero_stage3', 'boss_mire_hydra', 'boss_bone_treant', 'boss_blood_fiend', 'boss_volt_matriarch', 'boss_ancient_mother'].forEach(preloadArtKey);
+  ['hero_stage1', 'hero_stage2', 'hero_stage3', 'npc_ji_qingshuang', 'boss_mire_hydra', 'boss_bone_treant', 'boss_blood_fiend', 'boss_volt_matriarch', 'boss_ancient_mother'].forEach(preloadArtKey);
 
   function migrateV3State(st) {
     if (!st) return st;
     S.ensureHerbStash(st);
     S.ensureHabitats(st);
     S.ensureOrgans(st);
+    S.ensureStory(st);
     st.equippedFunc = st.equippedFunc || [];
     st.discoveredReactions = st.discoveredReactions || [];
     st.discoveredSignatures = st.discoveredSignatures || [];
@@ -222,6 +223,7 @@
       thumb.innerHTML = `<span class='thumb-glyph'>菌</span><img data-art='${key}' alt=''/>`;
       hydrateArt(thumb);
     }
+    renderStoryCard();
     renderOnboarding();
     replaceNote('miniLogList', (state.chronicle || []).slice(0, 6).map(l => `<div class='log-line'>${esc(l)}</div>`).join(''));
   }
@@ -229,6 +231,30 @@
   const noteCache = new Map();
   function replaceNote(id, html) {
     if (noteCache.get(id) !== html) { el(id).innerHTML = html; noteCache.set(id, html); }
+  }
+  function renderStoryCard() {
+    const card = el('storyCard');
+    if (!card) return;
+    const prog = S.getStoryProgress(state);
+    card.classList.toggle('ready', Boolean(prog.nextAvailable));
+    let html;
+    if (prog.nextAvailable) {
+      const ch = prog.nextAvailable;
+      const vol = D.STORY_VOLUMES.find(v => v.id === ch.volId);
+      html = `<div class='story-card-head'><strong>✦ 五卷主线 · ${esc(vol?.title.split(' · ')[0] || '启卷')}</strong><span class='folio-count'>${prog.completedCount}/${prog.total}</span></div>
+        <div class='story-card-title'>${esc(ch.title)}</div>
+        <div class='ob-foot'><span class='ob-rew'>新幕已启 · 含算计后账</span><div class='cluster'>${action('启卷', 'open-story-ch', ch.id, 'gold tiny-btn')}${action('五卷', 'open-story-list', 1, 'tiny-btn')}</div></div>`;
+    } else if (prog.nextLocked) {
+      const ch = prog.nextLocked;
+      html = `<div class='story-card-head'><strong>五卷主线</strong><span class='folio-count'>${prog.completedCount}/${prog.total}</span></div>
+        <div class='story-card-title'>待启 · ${esc(ch.title)}</div>
+        <div class='story-card-sub'>${esc(ch.unlockDesc)}</div>
+        <div class='ob-foot'><span class='folio-count'>${prog.heavenCutCount ? `✦ 斩丝 ${prog.heavenCutCount}` : '本草异志 · 病祖五篇'}</span>${action('阅五卷', 'open-story-list', 1, 'tiny-btn')}</div>`;
+    } else {
+      html = `<div class='story-card-head'><strong>✦ 五卷主线圆满</strong><span class='folio-count'>${prog.total}/${prog.total}</span></div>
+        <div class='ob-foot'><span class='ob-rew'>斩天丝线 ${prog.heavenCutCount} 缕</span>${action('回顾全卷', 'open-story-list', 1, 'gold tiny-btn')}</div>`;
+    }
+    replaceNote('storyCard', html);
   }
   function renderOnboarding() {
     const ob = S.checkOnboarding(state);
@@ -505,10 +531,131 @@
     openModal('杀招推演', '真传谱未自行悟出前只显残卷线索！三转可加装【阵眼引信】打造独门条件引擎。', `<div class='tabs-row'>${tabs}</div><section class='section-bar'>${output}</section><section class='section-bar choices'><h4>阵心 · 择一</h4><div class='cluster'>${live.map(g => selection(g, true)).join('')}</div><h4>辅菌 · 择一至二</h4><div class='cluster'>${live.filter(g => g.uid !== kmDraftCore).map(g => selection(g, false)).join('') || '需至少两株战菌'}</div><h4>阵眼引信（三转开放条件修饰）</h4><div class='cluster'>${fuseBar}</div></section>${heading(`真传杀招实验谱（已悟 ${discSigs.length}/${D.SIGNATURE_KILLER_MOVES.length}）`)}<div class='grid-3'>${library}</div>`, 'killermove');
   }
 
-  function openJianghuModal(tab = 'npcs') {
-    const tabs = [['npcs', '人物三幕'], ['travel', '五域遁行'], ['chronicle', '因果与结局']].map(([id, text]) => action(text, 'jh-tab', id, `tab-pill ${id === tab ? 'active' : ''}`)).join('');
+  function describeStoryChoice(c) {
+    const parts = [];
+    if (c.stonesDelta > 0) parts.push(`元石 +${c.stonesDelta}`);
+    if (c.stonesDelta < 0) parts.push(`耗元石 ${-c.stonesDelta}`);
+    for (const [k, q] of Object.entries(c.itemCost || {})) parts.push(`耗${D.ITEMS[k]?.name || k}×${q}`);
+    for (const [k, q] of Object.entries(c.itemGive || {})) parts.push(`获${D.ITEMS[k]?.name || k}×${q}`);
+    if (c.herbGive && D.RARE_HERBS[c.herbGive]) parts.push(`鲜菇【${D.RARE_HERBS[c.herbGive].name}】`);
+    if (c.recipeGive) {
+      const rec = D.REFINE_RECIPES.find(r => r.id === c.recipeGive);
+      if (rec && D.MUSHROOMS[rec.outId]) parts.push(`残方【${D.MUSHROOMS[rec.outId].name}】`);
+    }
+    if (c.wallGain) parts.push(`窍壁 +${c.wallGain}%`);
+    if (c.hpPctDelta < 0) parts.push(`气血 ${Math.round(c.hpPctDelta * 100)}%`);
+    if (c.daoPath && c.daoDelta) parts.push(`${D.PATHS[c.daoPath]?.short || ''}道痕 +${c.daoDelta}`);
+    if (c.repDelta) parts.push(`声望 ${c.repDelta > 0 ? '+' : ''}${c.repDelta}`);
+    if (c.infamyDelta) parts.push(`恶名 +${c.infamyDelta}`);
+    if (c.heavenCut) parts.push('✦ 斩断天意丝线 +1（真结局关键）');
+    if (c.battleEnemy) parts.push(`⚔ 触发宿敌实战【${c.battleEnemy.name}】`);
+    if (c.openEnding) parts.push('✦ 刻碑见证最终结局');
+    return parts.join(' · ') || '推进因果脉络';
+  }
+
+  function openStoryChapterModal(chId) {
+    const ch = (D.STORY_CHAPTERS || []).find(c => c.id === chId);
+    if (!ch) return;
+    const vol = D.STORY_VOLUMES.find(v => v.id === ch.volId) || D.STORY_VOLUMES[0];
+    const st = S.ensureStory(state);
+    const stats = S.calcPlayerStats(state);
+    const rankDef = S.getRankDef(state.rank);
+    const aptDef = S.getAptitudeDef(state.aptitude);
+    const doneKey = st.completed[ch.id];
+    const unlocked = S.isChapterUnlocked(state, ch);
+    A.storyOpen?.();
+
+    const parableHtml = `<section class='parable-folio'>
+      <div class='parable-folio-head'><h4>${esc(vol.parableTitle)}</h4><span class='parable-seal'>${esc(vol.title.split(' · ')[0])} · 病祖篇</span></div>
+      <blockquote>${esc(vol.parableText)}</blockquote>
+    </section>`;
+
+    const dynamicNotes = (ch.flagNotes || []).filter(fn => {
+      const cur = st.flags[fn.flag];
+      return fn.eq === false ? !cur : cur === fn.eq;
+    }).map(fn => `<div class='flag-note'>${esc(fn.text)}</div>`).join('');
+
+    const stageHtml = `<section class='theater-stage'>
+      <div class='theater-actor'>${renderArtBox(heroKey(stats), '沈晦', 'lg')}<strong>沈晦</strong><small>${esc(rankDef.short)} · ${esc(aptDef.short)}</small></div>
+      <div class='theater-script'><p>${esc(ch.scene)}</p>${dynamicNotes}</div>
+      <div class='theater-actor'>${renderArtBox(ch.artKey, ch.speaker.slice(0, 2), 'lg')}<strong>${esc(ch.speaker)}</strong><small>${esc(ch.speakerTitle)}</small></div>
+    </section>`;
+
+    let footerHtml = '';
+    if (doneKey) {
+      footerHtml = `<div class='section-bar'><div><strong>✓ 本幕已刻入菌史</strong><p class='card-desc'>当时抉择：${esc(st.chosenLog[ch.id] || doneKey)}（因果既定，无法回改）</p></div>${action('返回主线五卷', 'story-back', 1, 'primary')}</div>`;
+    } else if (!unlocked) {
+      footerHtml = `<div class='section-bar'><div><strong>🔒 尚未启卷</strong><p class='card-desc'>启卷条件：${esc(ch.unlockDesc)}</p></div>${action('返回主线五卷', 'story-back', 1)}</div>`;
+    } else {
+      const prophetBtn = (state.rebirthCount || 0) >= 1 && ch.prophetChoice
+        ? `<button class='story-choice-btn prophet-btn' data-story-choice='${esc(ch.id)}:prophet'>
+            <div class='story-choice-top'><strong>${esc(ch.prophetChoice.label)}</strong>${pill('二周目 · 识破天意', 'gold')}</div>
+            <span class='story-choice-meta'>${esc(describeStoryChoice(ch.prophetChoice))}</span>
+          </button>`
+        : '';
+      const choiceBtns = (ch.choices || []).map(c => {
+        const flagOk = S.isStoryChoiceAvailable(state, c);
+        const needStones = (c.stonesDelta || 0) < 0 && state.stones < -c.stonesDelta;
+        const missingItem = Object.entries(c.itemCost || {}).find(([k, q]) => (state.items[k] || 0) < q);
+        const lockReason = !flagOk ? '（需前置人物后账解锁）' : needStones ? `（元石不足 ${-c.stonesDelta}）` : missingItem ? `（缺少${D.ITEMS[missingItem[0]]?.name}×${missingItem[1]}）` : '';
+        return `<button class='story-choice-btn' data-story-choice='${esc(ch.id)}:${esc(c.key)}' ${disabled(!flagOk || needStones || Boolean(missingItem))}>
+          <div class='story-choice-top'><strong>${esc(c.label)}</strong>${c.tag ? pill(c.tag, c.battleEnemy ? 'blood' : 'gold') : ''}</div>
+          <span class='story-choice-meta'>${esc(describeStoryChoice(c))}${lockReason ? ` <b style='color:var(--blood)'>${esc(lockReason)}</b>` : ''}</span>
+        </button>`;
+      }).join('');
+      footerHtml = `${heading('菌道算计 · 择一落子', (state.rebirthCount || 0) >= 1 ? '二周目先知可洞察天意丝线' : '抉择将化作人物后账影响后卷')}<div class='story-choices'>${prophetBtn}${choiceBtns}</div>`;
+    }
+
+    openModal(`${vol.title} · ${ch.title}`, `${vol.rankRange} · 人物后账实时联动`, `${parableHtml}${stageHtml}${footerHtml}`, 'story_chapter', ch.id);
+  }
+
+  function openJianghuModal(tab = 'story') {
+    const tabs = [['story', '主线五卷'], ['npcs', `人物三幕 (${D.NPCS.length})`], ['travel', '五域遁行'], ['chronicle', '因果与结局']].map(([id, text]) => action(text, 'jh-tab', id, `tab-pill ${id === tab ? 'active' : ''}`)).join('');
     let body;
-    if (tab === 'npcs') {
+    if (tab === 'story') {
+      const st = S.ensureStory(state);
+      const prog = S.getStoryProgress(state);
+      const f = st.flags || {};
+      const guyueTxt = f.guyue_fate === 'mole' ? '暗桩内线（卷三传信）' : f.guyue_fate === 'dead' ? '已葬毒雾（斩草除根）' : '山寨暗斗未决';
+      const achouTxt = f.achou_fate === 'ally' ? '鬼市善缘（卷五赠双倍母液）' : f.achou_fate === 'exploited' ? '冷血榨取（卷五唯认筹码）' : '尚在枯骨鬼市';
+      const jiTxt = f.ji_final_stance === 'ally' ? '✦ 断枷冷盟（卷五削弱天祖！）' : f.ji_final_stance === 'duel_won' ? '绝巅问剑 · 对等棋手' : f.exposed_edict_to_ji ? '霜心初裂（手握血坛密令）' : f.blackmailed_sect ? '视你为巨魔（雷岭死敌）' : '净火圣女 · 一号宿敌';
+      const heavenTxt = prog.heavenCutCount >= 2 ? `✦ 已斩 ${prog.heavenCutCount} 缕（已达隐藏真结局【执棋斩天】！）` : (state.rebirthCount || 0) >= 1 ? `已斩 ${prog.heavenCutCount}/2 缕（二周目寻金字抉择）` : '首周目尚在棋局中（二周目觉醒）';
+
+      const topBar = `<div class='section-bar'>
+        <div><strong>《菇真人》五卷小说主线 · 进度 ${prog.completedCount} / ${prog.total} 幕</strong>
+        <p class='card-desc'>循《本草异志 · 病祖五篇》推进五域算计，每卷抉择化作动态人物后账；二周目更可亲手斩断天意丝线，解锁第四隐藏真结局【执棋斩天】！</p></div>
+        ${prog.nextAvailable ? action(`✦ 启卷 · ${prog.nextAvailable.title}`, 'story-open', prog.nextAvailable.id, 'gold') : pill(prog.allDone ? '五卷圆满' : '修行破境解封下幕', 'gold')}
+      </div>
+      <div class='ledger-grid'>
+        <div class='ledger-chip'><span>卷一后账 · 古月寒</span><strong>${esc(guyueTxt)}</strong></div>
+        <div class='ledger-chip'><span>卷二后账 · 盲眼阿丑</span><strong>${esc(achouTxt)}</strong></div>
+        <div class='ledger-chip'><span>五卷宿敌 · 纪清霜</span><strong>${esc(jiTxt)}</strong></div>
+        <div class='ledger-chip'><span>天意棋局 · 斩丝进度</span><strong>${esc(heavenTxt)}</strong></div>
+      </div>`;
+
+      const volumesHtml = (D.STORY_VOLUMES || []).map(vol => {
+        const reg = D.REGIONS.find(r => r.id === vol.region);
+        const chs = (D.STORY_CHAPTERS || []).filter(c => c.volId === vol.id);
+        const chHtml = chs.map(ch => {
+          const done = Boolean(st.completed[ch.id]);
+          const unlocked = S.isChapterUnlocked(state, ch);
+          const statusCls = done ? 'done' : unlocked ? 'ready' : 'locked';
+          const badge = done ? pill('✓ 已结', 'rot') : unlocked ? pill('✦ 可启卷', 'gold') : pill('🔒 未启');
+          const btn = done ? action('回味旧卷', 'story-open', ch.id, 'tiny-btn') : unlocked ? action('启卷演出', 'story-open', ch.id, 'gold tiny-btn') : `<span class='card-lore'>${esc(ch.unlockDesc)}</span>`;
+          return `<div class='chapter-mini ${statusCls}'>
+            <div class='card-top'><strong class='card-title' style='font-size:13.5px'>${esc(ch.title)}</strong>${badge}</div>
+            <div class='card-lore'>主登场：${esc(ch.speaker)}</div>
+            <div class='card-actions'>${btn}</div>
+          </div>`;
+        }).join('');
+        return `<section class='vol-folio' style='--accent:${reg?.accent || '#b99c62'}'>
+          <div class='card-top'><div><h3>${esc(vol.title)}</h3><span class='card-lore'>${esc(vol.rankRange)} · ${esc(reg?.name || '')}</span></div>${pill(vol.parableTitle.replace(/《|》/g, ''), 'gold')}</div>
+          <div class='vol-folio-quote'>${esc(vol.parableText)}</div>
+          <div class='chapter-row'>${chHtml}</div>
+        </section>`;
+      }).join('');
+      body = topBar + volumesHtml;
+    } else if (tab === 'npcs') {
       body = `<div class='grid-2'>${D.NPCS.map(n => {
         const reg = D.REGIONS.find(r => r.id === n.region);
         const unlocked = W.isRegionUnlocked(state, n.region);
@@ -525,9 +672,9 @@
     } else {
       const pred = S.evaluateEnding(state);
       const stones = Object.values(D.ENDINGS).map(ed => `<article class='memorial ${state.flags.endingUnlocked === ed.id ? 'current' : ''}'><h3>${ed.title}</h3><span class='card-lore'>${ed.subtitle}</span><p class='card-desc'>${ed.desc}</p>${state.flags.endingUnlocked === ed.id ? pill('已刻碑', 'gold') : ''}</article>`).join('');
-      body = `<div class='section-bar'><div><strong>命途倾向 · ${pred.title}</strong><p class='card-desc'>声望 ${state.rep} · 恶名 ${state.infamy} · 胜场 ${state.stats.battlesWon} · 劫商 ${state.stats.caravansRobbed} · 已悟反应 ${(state.discoveredReactions || []).length}/10</p></div>${pill('斩杀太古母菌尊定局', 'gold')}</div><div class='memorials'>${stones}</div>${heading('江湖因果簿')}<div class='item-card'>${(state.chronicle || []).map(c => `<div class='log-line'>${esc(c)}</div>`).join('')}</div>`;
+      body = `<div class='section-bar'><div><strong>命途倾向 · ${pred.title}</strong><p class='card-desc'>声望 ${state.rep} · 恶名 ${state.infamy} · 天意斩丝 ${S.ensureStory(state).heavenCutCount} 缕 · 胜场 ${state.stats.battlesWon} · 已悟反应 ${(state.discoveredReactions || []).length}/10</p></div>${pill('斩杀太古母菌尊定局', 'gold')}</div><div class='memorials'>${stones}</div>${heading('江湖因果簿')}<div class='item-card'>${(state.chronicle || []).map(c => `<div class='log-line'>${esc(c)}</div>`).join('')}</div>`;
     }
-    openModal('江湖恩怨', '五域之中，交易、伪装、血债与劫杀皆有后账。', `<div class='tabs-row'>${tabs}</div>${body}`, 'jianghu', tab);
+    openModal('江湖恩怨 · 五卷主线', '稀菇为引、病菌为蛊、万修为皿——五域之中每一笔算计皆有后账。', `<div class='tabs-row'>${tabs}</div>${body}`, 'jianghu', tab);
   }
 
   function openNpcEncounter(id) {
@@ -1118,8 +1265,15 @@
   [0, 1, 2].forEach(v => { el('btnSpeed' + v).onclick = () => { state.speed = v; syncSpeedButtons(); persist(); }; });
   el('btnSound').onclick = () => { A.toggle(); refreshHud(); };
   el('btnSaves').onclick = openSavesModal;
-  const tabs = { aperture: () => openApertureModal('strains'), pathogens: openPathogensModal, refine: openRefineModal, killermove: openKillerMoveModal, jianghu: () => openJianghuModal('npcs'), codex: openCodexModal };
+  const tabs = { aperture: () => openApertureModal('strains'), pathogens: openPathogensModal, refine: openRefineModal, killermove: openKillerMoveModal, jianghu: () => openJianghuModal('story'), codex: openCodexModal };
   el('bottomDock').addEventListener('click', e => { const btn = e.target.closest('.dock-btn'); if (btn) { A.click(); tabs[btn.dataset.tab](); } });
+
+  el('storyCard').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.openStoryCh) openStoryChapterModal(btn.dataset.openStoryCh);
+    else if (btn.dataset.openStoryList) openJianghuModal('story');
+  });
 
   el('onboardingBox').addEventListener('click', e => {
     const btn = e.target.closest('button');
@@ -1143,7 +1297,7 @@
     if (!btn) return;
     A.win(); chosenOrigin = true; state = W.createWorld(btn.dataset.pickOrigin);
     resetWorldView(); speedBeforeModal = 1; hideLayer('originModal'); resumeAfterModal(); persist(); refreshHud();
-    toast(`以【${state.originName}】入世！快去【菌窍养菌 → 稀菇抽菌台】翻牌开盒！`);
+    toast(`以【${state.originName}】入世！左侧【五卷主线】已可启卷，亦可在【稀菇抽菌台】翻牌抽菌！`);
   });
 
   el('btnBattleAuto').onclick = () => { if (!activeBattle || activeBattle.done) return; activeBattle.auto = !activeBattle.auto; state.autoBattle = activeBattle.auto; updateBattleHud(); };
@@ -1435,6 +1589,27 @@
     else if (d.kmFuse) { kmDraftFuse = d.kmFuse; openKillerMoveModal(); }
     else if (d.kmSave) { showOutcome(S.saveKillerMove(state, kmDraftSlot, kmDraftCore, kmDraftAux, kmDraftFuse), 'refineOk'); commitPanel(openKillerMoveModal); }
     else if (d.jhTab) openJianghuModal(d.jhTab);
+    else if (d.storyOpen) openStoryChapterModal(d.storyOpen);
+    else if (d.storyBack) openJianghuModal('story');
+    else if (d.storyChoice) {
+      const [chId, cKey] = d.storyChoice.split(':');
+      const res = S.resolveStoryChoice(state, chId, cKey);
+      toast(res.msg);
+      if (res.ok) {
+        if (cKey === 'prophet') A.rebirth?.();
+        else A.scheme?.();
+        W.addChronicle(state, res.msg);
+        persist(); refreshHud();
+        if (res.battleEnemy) {
+          closeModal();
+          startBattle(res.battleEnemy, { onVictory: () => { toast('宿敌交锋落幕！'); openJianghuModal('story'); } });
+        } else if (res.openEnding) {
+          showEndingModal();
+        } else {
+          openJianghuModal('story');
+        }
+      }
+    }
     else if (d.npcMeet) openNpcEncounter(d.npcMeet);
     else if (d.npcChoice) chooseNpc(d.npcChoice);
     else if (d.tpLm) {

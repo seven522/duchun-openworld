@@ -1199,6 +1199,36 @@
           ]
         }
       ]
+    },
+    {
+      id: "ji_qingshuang", name: "纪清霜", title: "青岚药宗净火圣女 · 一号宿敌", region: "rot_mire", faction: "righteous", artKey: "npc_ji_qingshuang",
+      bio: "甲等 94% 孢海的『正道版沈晦』——极度自律、聪慧冷绝，绝非天真温室花朵。她真心欲以大净火焚尽腐潮救世，却在层层真相中与你展开贯穿五域的棋手级博弈。",
+      acts: [
+        {
+          title: "第一幕 · 开窍霜眸",
+          text: "开窍大典高台之上，纪清霜袖间跃动一朵寒蓝净火莲，冷眸却越过人群死死锁住丙等席上的你：『你方才被古月寒折辱时，眼底竟无半点少年忿怒——倒像活了四百年的老怪物。』",
+          choices: [
+            { label: "平静拱手：『圣女眼毒，寒门命贱，早学会把怒气换成元石了』", repDelta: 6, stonesDelta: 18, daoPath: "illusion", daoDelta: 22, log: "纪清霜唇角微勾，抛下一瓶稳菌散记住了你的名字。" },
+            { label: "冷笑反问：『药宗高台之上，可曾闻见山脚下腐土的血腥味？』", infamyDelta: 8, daoPath: "rot", daoDelta: 28, itemGive: { calm_powder: 1 }, log: "纪清霜眸色骤冷，指尖霜火吞吐，将你列为头号可疑散修！" }
+          ]
+        },
+        {
+          title: "第二幕 · 霜火试锋",
+          text: "枯骨鬼市暗巷中，微服查探叛徒的纪清霜与你狭路相逢。她掌心霜火未散：『我查的是药宗私流黑市的血霉残方——你若肯交出古月寒暗账，今日便算两清。』",
+          choices: [
+            { label: "各取所需：交出暗账副本，换取药宗四转雷方线索与稳菌散", repDelta: 10, stonesDelta: 55, itemGive: { calm_powder: 2, rock_marrow: 1 }, log: "你与纪清霜各自留了三成后手，冷淡成交，却默契记下彼此路数。" },
+            { label: "正面试招！亲自称量甲等圣女【大净霜火】的斤两！", battleEnemy: { name: "净火圣女·纪清霜", rank: 2, path: "thunder", isCultivator: true, hp: 255, atk: 26, maxEssence: 92, turnRegen: 17, stones: 95, dropItem: "calm_powder", dropHerb: "volt_twig_cap", wildGu: "shock_umbrella", style: "大净霜火" }, infamyDelta: 10, log: "霜蓝火莲与毒腐孢雾轰然对撞，你与宿敌初分高下！" }
+          ]
+        },
+        {
+          title: "第三幕 · 断枷成棋",
+          text: "雷焦绝巅风雪扑面，纪清霜亲手捏碎了腰间象征药宗圣女的净火玉佩，寒声道：『师门以万修为皿，地底母菌视众生为棋。从今日起，我既不跪天祖，也不臣你——太古母菌渊中，各凭本事掀翻这盘死棋！』",
+          choices: [
+            { label: "敬她是个清醒对手，赠出一枚稀菇线索缔结渊心暂盟", repDelta: 16, daoPath: "thunder", daoDelta: 70, itemGive: { violet_ash: 2, calm_powder: 2 }, log: "纪清霜微不可察地颔首：『渊心见。』你们成为互相忌惮却能背靠背杀棋手的双骄！" },
+            { label: "『既为同路棋手，先分个高下再入渊！』", battleEnemy: { name: "断枷圣女·纪清霜", rank: 4, path: "thunder", isCultivator: true, hp: 1580, atk: 78, maxEssence: 185, turnRegen: 28, stones: 280, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "sky_volt_brain", style: "霜火焚世" }, infamyDelta: 14, log: "雷焦绝巅一战震动四域，你与纪清霜以命试锋！" }
+          ]
+        }
+      ]
     }
   ];
 
@@ -1228,7 +1258,7 @@
     { id: "rel_pouch", name: "黑市贪囊", desc: "秘境灵石与材料收益 +45%" }
   ];
 
-  // ==================== 三大终极结局 ====================
+  // ==================== 四大终极结局（含二周目斩天隐藏真结局！） ====================
   const ENDINGS = {
     plague_demon: {
       id: "plague_demon",
@@ -1247,6 +1277,12 @@
       title: "结局三 · 【春秋独行】",
       subtitle: "不入正魔棋局，执仙菇超脱菌海",
       desc: "炼成六转仙菇【春秋蜕菌】的那一刻，五域正魔纷争于你眼中已如尘埃。你斩断母菌枷锁，带着一窍仙菌与满身道痕踏出腐土苍穹，向更浩瀚无垠的大道彼岸独行而去。"
+    },
+    chessmaster_true: {
+      id: "chessmaster_true",
+      title: "终局·真 · 【执棋斩天】",
+      subtitle: "既不做药宗药皿，亦不做天意猎犬——今日换吾执子！",
+      desc: "二周目中你亲手斩断识海深处太古母菌埋下的天意丝线，借药宗天祖【大净火】烧穿母菌真核，再于两败俱伤刹那尽诛双棋手！断枷后的纪清霜于渊畔冷眼颔首，五域自此无天意亦无伪道，唯余你化百病为舟、执掌苍穹真界棋局！"
     }
   };
 
@@ -1369,6 +1405,12 @@
       label: "✦【先知破局】温和告知他母菌渊中那株畸变核的救命用法，提前获赠【万菌母巢】仙方线索与鬼面孢粉！",
       repDelta: 14, expDelta: 110, daoPath: "illusion", daoDelta: 85, recipeGive: "rec_mother_hive_cap", itemGive: { ghost_spore: 3, calm_powder: 2 },
       log: "【先知算计】阿丑热泪盈眶，提前将藏了一辈子的六转【万菌母巢】残方托付给你！"
+    },
+    ji_qingshuang: {
+      actIdx: 0,
+      label: "✦【先知破局】低声吐出「赤煞血坛·朱红密令」七字，令纪清霜霜眸剧震，提前奉上稳菌散与雷道秘闻！",
+      repDelta: 12, stonesDelta: 45, daoPath: "thunder", daoDelta: 55, itemGive: { calm_powder: 2, thunder_ash: 2 },
+      log: "【先知算计】纪清霜指尖霜火骤然熄灭半分，深深望了你一眼，悄然塞来药宗密记与灵材！"
     }
   };
 
@@ -1487,6 +1529,369 @@
     { id: "hz_fire",   type: "fire",   reqFunc: "antiFire",   reqLabel: "寒髓避火菌（防火）", region: "blood_salt", x: 2940, y: 2060, radius: 145, name: "🔥 盐漠地火焦缝", treasureName: "地火百瘴母莲", herbId: "plague_lotus_cap", relicId: "relic_silver", stones: 185, color: "#e6674a", desc: "炽烈地火翻涌灼骨！唯装【寒髓避火菌】护体方可深入采摘百瘴母莲与白银舍利！" }
   ];
 
+  // ==================== V3.5 五卷小说主线：《本草异志 · 病祖五篇》与十五幕算计剧情 ====================
+  const STORY_VOLUMES = [
+    {
+      id: "vol1", volNum: 1, title: "卷一 · 腐沼求生", rankRange: "一转青铜 → 二转赤铁", region: "rot_mire",
+      parableTitle: "《本草异志 · 病祖第一篇〈求菇〉》",
+      parableText: "病祖初生体弱，见天地长满稀世奇菇却食之无味，反被菇下钻出的毒菌咬破指尖。毒菌笑曰：『菇只引路，痛才强身；不敢纳病者，终为腐土。』"
+    },
+    {
+      id: "vol2", volNum: 2, title: "卷二 · 鬼市搏命", rankRange: "二转赤铁 → 三转白银", region: "bone_pine",
+      parableTitle: "《本草异志 · 病祖第二篇〈伪肤〉》",
+      parableText: "病祖满身生斑，为群兽所逐。他寻来【伪肤病菌】蒙面入城，城中人见他光鲜皆奉为上宾。病祖叹道：『世人所恶非病也，乃见病之丑耳。』"
+    },
+    {
+      id: "vol3", volNum: 3, title: "卷三 · 血漠洗窍", rankRange: "三转白银 → 四转黄金", region: "blood_salt",
+      parableTitle: "《本草异志 · 病祖第三篇〈碎窍〉》",
+      parableText: "病祖怨己窍小难容大菌，遇【贪血菌】曰：『若要窍大，先自碎之。』病祖以刀剖腹洗窍，痛极反笑：『天生资质既为牢笼，何不亲手砸烂？』"
+    },
+    {
+      id: "vol4", volNum: 4, title: "卷四 · 雷岭斩丝", rankRange: "四转黄金 → 五转紫晶", region: "thunder_ridge",
+      parableTitle: "《本草异志 · 病祖第四篇〈丝线〉》",
+      parableText: "病祖登高绝顶，忽见自己每一步脚印下都连着细如蛛丝的菌脉。地底传来宏音：『吾引尔行，尔替吾杀。』病祖挥雷斩丝：『借尔之路，斩尔之命！』"
+    },
+    {
+      id: "vol5", volNum: 5, title: "卷五 · 渊心独行", rankRange: "五转紫晶 → 六转仙窍", region: "mother_abyss",
+      parableTitle: "《本草异志 · 病祖第五篇〈跳尸〉》",
+      parableText: "病祖行至腐海尽头，见净火欲焚世、母巢欲吞天。他既不入火，亦不入巢，化百病为舟，独行苍穹之外。"
+    }
+  ];
+
+  const STORY_CHAPTERS = [
+    // ---------- 卷一 · 腐沼求生 ----------
+    {
+      id: "ch01_rebirth", volId: "vol1", chNum: 1, title: "序章 · 春秋逆流与丙等旧魂",
+      speaker: "古月寒 / 纪清霜", speakerTitle: "青菌山寨开窍大典", artKey: "npc_ji_qingshuang", isVolOpener: true,
+      unlock: { type: "always" }, unlockDesc: "初入五域即可启卷",
+      scene: "紫晶菌海在太古母菌渊轰然炸裂的剧痛尚未散尽，你再度睁眼，竟回到了四百年前的青菌山寨开窍大典。仍是丙等 58% 孢海、囊中羞涩。嫡系少主【古月寒】摇扇笑道：『丙等寒门也配领足额稳菌散？』而高台玉阶之上，测出甲等 94% 的青岚药宗圣女【纪清霜】冷眼俯瞰全场，唯独在你毫无波澜的眸底停留了一瞬——仿佛看穿了这副少年皮囊下藏着四百年的老人死气。",
+      choices: [
+        {
+          key: "a", label: "低眉忍辱，冷眼记下后山枯木奇菇方位与纪清霜的注视",
+          tag: "稳健隐忍", stonesDelta: 18, repDelta: 4, setFlags: { low_profile: true },
+          log: "【卷一·序章】你面不改色吞下屈辱，心里已算好今夜去后山采菇引菌的时辰。高台上的纪清霜眸色微动。"
+        },
+        {
+          key: "b", label: "当众微笑点破古月寒私囤稳菌散的暗账，逼他补齐月例",
+          tag: "锋芒算计", stonesDelta: 24, itemGive: { calm_powder: 1 }, infamyDelta: 6, setFlags: { humiliate_guyue: true },
+          log: "【卷一·序章】你轻描淡写报出药堂批号，古月寒脸色铁青只得补发稳菌散与元石；纪清霜却将你记进了心底。"
+        }
+      ],
+      prophetChoice: {
+        label: "✦【识破天意】慢着——你骤然察觉识海深处有缕幽暗菌丝正催你急奔后山！当场掐断此丝反制布局！",
+        stonesDelta: 28, daoPath: "illusion", daoDelta: 24, heavenCut: 1, setFlags: { cut_silk_v1: true },
+        log: "【斩天破丝 · 1】你冷笑震碎识海深处那缕催促你『巧遇奇菇』的幽丝——这一世，绝不再做太古母菌的猎犬！"
+      }
+    },
+    {
+      id: "ch02_mantis", volId: "vol1", chNum: 2, title: "第二幕 · 腐沼争菇，螳螂捕蝉",
+      speaker: "青菌外门 / 烂指", speakerTitle: "腐沼湿林 · 深夜泥沼", artKey: "npc_guyue_han",
+      unlock: { type: "prev_and_flag", prev: "ch01_rebirth", flag: "drawnOnce" }, unlockDesc: "完成序章并在【稀菇抽菌台】抽得至少 1 株病菌",
+      scene: "子时瘴气弥漫。前世记忆丝毫不差——腐木树洞旁，青菌山寨外门弟子正与魔道散修『烂指』为争一株新鲜【腐沼毒伞奇菇】拼得两败俱伤。双方真元将竭，正是最肥美的黄雀局。",
+      choices: [
+        {
+          key: "a", label: "撒腐饵拖垮双方后暴起通吃，留半口气伪造魔修残杀现场",
+          tag: "魔道借刀", stonesDelta: 28, herbGive: "rot_spore_cap", infamyDelta: 10, daoPath: "rot", daoDelta: 20, setFlags: { mire_framed: true },
+          log: "【卷一·二幕】你收走新鲜奇菇与财帛，还顺手将锅甩得干干净净，山寨丝毫未疑到你头上。"
+        },
+        {
+          key: "b", label: "冷眼补刀魔修、顺势「救下」外门弟子换取药堂暗账",
+          tag: "正道借势", stonesDelta: 22, itemGive: { calm_powder: 1, rot_ash: 2 }, repDelta: 10, setFlags: { mire_ledger: true },
+          log: "【卷一·二幕】外门弟子感恩戴德交出药堂出入簿——你从中看出了古月寒勾结毒蛟的蛛丝马迹。"
+        }
+      ]
+    },
+    {
+      id: "ch03_blood_hydra", volId: "vol1", chNum: 3, title: "第三幕 · 血夜借蛟，破壁赤铁",
+      speaker: "古月寒", speakerTitle: "腐沼毒蛟潭 · 卷一高潮", artKey: "boss_mire_hydra",
+      unlock: { type: "prev_and_boss_or_rank", prev: "ch02_mantis", bossId: "mire_hydra", rank: 2 }, unlockDesc: "完成上幕，且击败【腐沼毒蛟】或晋升二转",
+      scene: "大比血夜，真相大白！原来古月寒深知自己乙等难入三转，竟暗中拿寒门弟子喂养【腐沼毒蛟】换取奇材。你提前三天在护阵节点埋下奇菇引动百菌蚀阵——此刻毒蛟狂怒冲垮阵眼，古月寒底牌尽出、重伤跌在毒雾中，惊骇盯着步步走来的你：『你早就算好了？！』",
+      choices: [
+        {
+          key: "a", label: "借浓雾断其退路，斩草除根夺其私藏（绝无后患）",
+          tag: "魔道铁腕", stonesDelta: 48, itemGive: { mire_mud: 2 }, infamyDelta: 14, setFlags: { guyue_fate: "dead" },
+          log: "【卷一终幕 · 后账已定】古月寒葬身毒雾，你拿走他的二转毒沼泥与元石，不留一丝话柄。"
+        },
+        {
+          key: "b", label: "当众「舍身挡蛟」赚足正道声名，暗中种毒逼他做你内线",
+          tag: "养虎为桩", stonesDelta: 32, itemGive: { calm_powder: 2 }, repDelta: 12, setFlags: { guyue_fate: "mole" },
+          log: "【卷一终幕 · 后账已定】古月寒屈辱咽下腐毒奴印，沦为你在正道坊市的暗桩——这步闲棋将在卷三与卷五见血！"
+        },
+        {
+          key: "c", label: "亲自出手清算古月寒残部，当场搜菌剥窍！（宿敌实战）",
+          tag: "血战剥窍", stonesDelta: 36, infamyDelta: 12, setFlags: { guyue_fate: "dead" },
+          battleEnemy: { name: "青菌少主·古月寒", rank: 2, path: "bone", isCultivator: true, hp: 215, atk: 24, maxEssence: 82, turnRegen: 15, stones: 75, dropItem: "mire_mud", dropHerb: "bone_bark_cap", wildGu: "iron_bone_cap", style: "折扇骨刺" },
+          log: "【卷一终幕】你在漫天毒火中亲手镇压古月寒，踏着青菌山寨的废墟迈向枯骨松窟！"
+        }
+      ]
+    },
+
+    // ---------- 卷二 · 鬼市搏命 ----------
+    {
+      id: "ch04_ghost_market", volId: "vol2", chNum: 4, title: "第四幕 · 枯骨鬼市与盲眼阿丑",
+      speaker: "盲眼菌奴·阿丑", speakerTitle: "枯骨鬼市废炉旁", artKey: "npc_achou", isVolOpener: true,
+      unlock: { type: "prev_and_rank", prev: "ch03_blood_hydra", rank: 2 }, unlockDesc: "完成卷一并晋升【二转·赤铁菌海】",
+      scene: "初入枯骨松窟，高转病菌耗粮陡增，稍有差池便会被菌啃死。你在鬼市废炉边撞见被白骨婆斥责毒打的盲眼药奴【阿丑】——别人只当他是废人，唯有拥有四百年记忆的你清楚：此人竟是五十年后唯一活着走出太古母菌渊的怪胎！",
+      choices: [
+        {
+          key: "a", label: "花 15 元石替他解围并赠以清心草，悄然埋下长线棋子",
+          tag: "长线投资", stonesDelta: -15, repDelta: 10, itemGive: { ghost_spore: 2, calm_powder: 1 }, setFlags: { achou_fate: "ally" },
+          log: "【卷二·四幕 · 后账已定】阿丑浑身一颤，悄悄将废炉畸变火候刻进你手心——这笔善缘将在卷五母菌渊结出惊天硕果！"
+        },
+        {
+          key: "b", label: "冷酷威逼他交出废炉畸变秘辛，绝不浪费一粒元石",
+          tag: "冷血榨取", stonesDelta: 22, infamyDelta: 10, daoPath: "illusion", daoDelta: 26, setFlags: { achou_fate: "exploited" },
+          log: "【卷二·四幕 · 后账已定】你榨出幻孢秘径，阿丑缩进炭灰阴影中，对你彻底闭紧了心门。"
+        }
+      ]
+    },
+    {
+      id: "ch05_ji_alliance", volId: "vol2", chNum: 5, title: "第五幕 · 鬼市暗盟，冰火试探",
+      speaker: "纪清霜", speakerTitle: "枯骨鬼市暗巷 · 一号宿敌", artKey: "npc_ji_qingshuang",
+      unlock: { type: "prev_and_rank", prev: "ch04_ghost_market", rank: 2 }, unlockDesc: "完成上幕并身处二转及以上",
+      scene: "炭烟弥漫的暗巷尽头，一道素白披风截断去路——青岚药宗净火圣女【纪清霜】竟微服潜入鬼市追查私售血方的叛徒！她指尖悬着一朵幽蓝霜火莲，冷眸审视你：『开窍大典的丙等寒门，半载便修到二转？联手查出鬼市背后那条药宗内鬼线，我饶你今日不问魔相；否则——』",
+      choices: [
+        {
+          key: "a", label: "各藏三成杀招，与纪清霜暂时结盟查炉、暗记她净火罩门",
+          tag: "棋手暂盟", stonesDelta: 45, itemGive: { rock_marrow: 2 }, daoPath: "bone", daoDelta: 24, setFlags: { ji_bond: "respect" },
+          log: "【卷二·五幕】你与纪清霜全程彼此试探、互不相欠地端掉了暗仓；临别时她冷声道：『下次再见，未必是盟友。』"
+        },
+        {
+          key: "b", label: "『与其合作，不如先称量圣女大净霜火的斤两！』（宿敌过招）",
+          tag: "霜火试锋", daoPath: "thunder", daoDelta: 30, infamyDelta: 8, setFlags: { ji_bond: "rival" },
+          battleEnemy: { name: "微服圣女·纪清霜", rank: 2, path: "thunder", isCultivator: true, hp: 265, atk: 27, maxEssence: 96, turnRegen: 17, stones: 98, dropItem: "calm_powder", dropHerb: "volt_twig_cap", wildGu: "shock_umbrella", style: "大净霜火" },
+          log: "【卷二·五幕】你在鬼市暗巷与甲等圣女正面交锋，彻底摸清了药宗净火的运转节律！"
+        }
+      ],
+      prophetChoice: {
+        label: "✦【识破天意】冷笑点破「你查的叛徒正是药宗天祖暗棋」，并顺势震断第二缕天意诱导丝！",
+        stonesDelta: 55, itemGive: { calm_powder: 2 }, heavenCut: 1, setFlags: { ji_bond: "shaken", cut_silk_v2: true },
+        log: "【斩天破丝 · 2】纪清霜瞳孔骤缩、首次对师门生出裂痕；而你识海中第二缕母菌诱导丝亦应声崩断！"
+      }
+    },
+    {
+      id: "ch06_bone_mausoleum", volId: "vol2", chNum: 6, title: "第六幕 · 反刺破局，易容出关",
+      speaker: "白骨婆", speakerTitle: "枯骨松王陵 · 卷二高潮", artKey: "npc_bone_granny",
+      unlock: { type: "prev_and_boss_or_rank", prev: "ch05_ji_alliance", bossId: "bone_treant", rank: 3 }, unlockDesc: "完成上幕，且击败【枯骨松王】或晋升三转",
+      scene: "松王陵铁门轰然闭合！独眼老怪【白骨婆】暗中勾连枯骨松王布下『百骨反刺阵』杀猪盘，贪心闯陵的数十魔修盲目狂砍反被 45% 反刺活活震死！唯独你早已看穿局势，借破阵之机把一株沾满怨血的稀菇抛向白骨婆藏身处——狂暴松王调转矛头扑杀幕后主使，老妪断腕倒地！",
+      choices: [
+        {
+          key: "a", label: "逼重伤白骨婆献出【白骨菌王】残方与骨粉，留她苟活搅乱鬼市",
+          tag: "榨取残方", stonesDelta: 68, recipeGive: "rec_bone_king_cap", itemGive: { rock_marrow: 2 }, setFlags: { granny_fate: "tribute" },
+          log: "【卷二终幕】白骨婆咬牙奉上残方低头让路，你催动伪肤菇易容成战死正道弟子，大摇大摆踏入血锈盐漠！"
+        },
+        {
+          key: "b", label: "斩杀老怪独吞她三十年私藏炼炉与太古骨髓，扬长出关",
+          tag: "黑吃黑绝杀", stonesDelta: 96, itemGive: { ancient_marrow: 1 }, infamyDelta: 16, setFlags: { granny_fate: "dead" },
+          log: "【卷二终幕】鬼市再无白骨婆。你提着染血骨匣，携三转白银底蕴迈入血锈盐漠！"
+        }
+      ]
+    },
+
+    // ---------- 卷三 · 血漠洗窍 ----------
+    {
+      id: "ch07_salt_auction", volId: "vol3", chNum: 7, title: "第七幕 · 万菌拍卖会与血屠虚情",
+      speaker: "血屠子", speakerTitle: "血锈万菌城", artKey: "npc_blood_butcher", isVolOpener: true,
+      unlock: { type: "prev_and_rank", prev: "ch06_bone_mausoleum", rank: 3 }, unlockDesc: "完成卷二并晋升【三转·白银菌海】",
+      scene: "十年一度的血锈万菌拍卖会暗流涌动。天生丁等却杀成三转魔头的【血屠子】满面豪爽拍你肩膀，热情邀你结拜共夺【血颅洗窍菌】残方——实则早已串通血锈霸主厉煞，准备拿你当活体血鼎献祭！",
+      flagNotes: [
+        { flag: "guyue_fate", eq: "mole", text: "【暗桩密报】你在卷一留作内线的古月寒冒死传出密信，提前标明了血煞堂在城南盐井藏匿奇菇的精确时辰！" }
+      ],
+      choices: [
+        {
+          key: "a", label: "笑纳血屠子结拜厚礼，暗中把血煞堂走私密报塞给药宗探子",
+          tag: "借刀搅局", stonesDelta: 82, itemGive: { blood_plasma: 2 }, setFlags: { blood_snitched: true },
+          log: "【卷三·七幕】拍卖压轴夜正魔轰然混战，血屠子至死不知是谁卖了他，你坐收渔利！"
+        },
+        {
+          key: "b", label: "趁乱直扑城南盐井，截胡内讧血修的【百瘴母莲奇菇】！",
+          tag: "趁火夺菇", herbGive: "plague_lotus_cap", infamyDelta: 12, daoPath: "blood", daoDelta: 32, setFlags: { blood_ambushed: true },
+          log: "【卷三·七幕】你在盐雾血战中抢走稀世百瘴母莲奇菇，血道道痕暴涨！"
+        }
+      ]
+    },
+    {
+      id: "ch08_blood_skull", volId: "vol3", chNum: 8, title: "第八幕 · 赤煞血坛，碎窍改命",
+      speaker: "血锈魔修·厉煞", speakerTitle: "赤煞血坛崩塌之夜", artKey: "boss_blood_fiend",
+      unlock: { type: "prev_and_boss_or_rank", prev: "ch07_salt_auction", bossId: "blood_fiend", rank: 4 }, unlockDesc: "完成上幕，且击败【血锈魔修·厉煞】或晋升四转",
+      scene: "血屠子与三转巅峰霸主厉煞俱已伏诛，但药宗四转追兵就在十里之外！你立于血雨漫天的赤煞血坛，看着掌中猩红血颅禁方——若不借血洗窍，天生资质便永远是悬顶死笼！而在崩裂的血坛石缝深处，你竟意外摸出一块盖着【青岚药宗朱红大印】的绝密玉简！",
+      choices: [
+        {
+          key: "a", label: "以刀裂窍强催血髓冲壁！自损两成气血，换取巨额窍壁冲刺与血颅禁方",
+          tag: "疯魔碎窍", hpPctDelta: -0.20, wallGain: 28, daoPath: "blood", daoDelta: 42, recipeGive: "rec_blood_skull_cap", setFlags: { has_blood_edict: true },
+          log: "【卷三·八幕】剧痛中旧窍寸寸崩裂又在血光中重铸！你紧握染血玉简，终于看清了青岚药宗最肮脏的秘密！"
+        },
+        {
+          key: "b", label: "耗 1 份稳菌散护脉收拢血坛遗宝与密令玉简，稳健脱身",
+          tag: "冷静收割", itemCost: { calm_powder: 1 }, stonesDelta: 115, wallGain: 18, recipeGive: "rec_blood_skull_cap", setFlags: { has_blood_edict: true },
+          log: "【卷三·八幕】你稳住菌脉带走血颅禁方与药宗染血密令，冷笑望向雷焦菌岭方向。"
+        }
+      ]
+    },
+    {
+      id: "ch09_edict_reveal", volId: "vol3", chNum: 9, title: "第九幕 · 万修为皿，霜心初裂",
+      speaker: "纪清霜", speakerTitle: "血漠边缘 · 第一重惊天反转", artKey: "npc_ji_qingshuang",
+      unlock: { type: "prev", prev: "ch08_blood_skull" }, unlockDesc: "完成第八幕【赤煞血坛，碎窍改命】",
+      scene: "血坛之外，纪清霜踏寒风拦路，霜火莲照亮她冷峻眉眼：『你斩了厉煞，却满身血魔菌气。今日交出洗窍禁方，随我回药宗受审。』\n你没有拔招，只是缓缓举起那枚盖着青岚药宗朱红大印的染血玉简——上面清清楚楚写着：【暗中纵容扶植魔修厉煞三年，待其四转菌相成熟，今秋以除魔令收割剥菌，送呈天祖炼制大净仙丹】！\n所谓正魔对立，原是一场「万修为皿」的养猪局！",
+      choices: [
+        {
+          key: "a", label: "将染血密令直接抛给纪清霜，任这位正道圣女亲手拆穿师门伪善！",
+          tag: "攻心裂道 · 关键后账", repDelta: 12, daoPath: "illusion", daoDelta: 36, setFlags: { exposed_edict_to_ji: true, ji_ally_seed: true },
+          log: "【卷三终幕 · 关键后账】纪清霜接住玉简，指尖霜火剧烈颤抖。她一言未发转身离去——正道圣女的信仰，今夜彻底裂开血缝！"
+        },
+        {
+          key: "b", label: "扣下密令当把柄狠狠勒索药宗外坊，冷笑逼退纪清霜！",
+          tag: "唯利是图 · 关键后账", stonesDelta: 185, itemGive: { five_poison_sap: 2 }, infamyDelta: 16, setFlags: { exposed_edict_to_ji: false, blackmailed_sect: true },
+          log: "【卷三终幕 · 关键后账】你拿着把柄敲诈出五毒菌浆与重金；纪清霜只当你是挟私污蔑师门的疯魔，杀意已决！"
+        }
+      ],
+      prophetChoice: {
+        label: "✦【识破天意】抛出密令同时点破：「连这块玉简恰巧躺在我脚边，也是地底太古母菌想借你我之手咬死天祖！」",
+        stonesDelta: 135, daoPath: "illusion", daoDelta: 45, heavenCut: 1, setFlags: { exposed_edict_to_ji: true, ji_ally_seed: true, ji_knows_heaven: true },
+        log: "【斩天破丝 · 3】你一语撕开双重黑幕！纪清霜如遭雷击，从此彻底摆脱天祖与母菌双方的棋局操弄！"
+      }
+    },
+
+    // ---------- 卷四 · 雷岭斩丝 ----------
+    {
+      id: "ch10_manhunt", volId: "vol4", chNum: 10, title: "第十幕 · 灭菌诛魔令，执事对峙",
+      speaker: "青岚执事", speakerTitle: "焦雷菌峡 · 执法天网", artKey: "npc_qinglan_warden", isVolOpener: true,
+      unlock: { type: "prev_and_rank", prev: "ch09_edict_reveal", rank: 4 }, unlockDesc: "完成卷三并晋升【四转·黄金菌海】",
+      scene: "四转成名之日，青岚药宗颁布『灭菌诛魔令』封锁雷焦菌岭！监察首座【青岚执事】提着验菌青灯率众合围，慷慨斥你草菅人命。你却冷笑指着她心口隐秘泛红的印记：『你替天祖卖命三十年，可曾照过自己体内那枚【采菌母印】？你也不过是天祖炉里养熟的一味药材！』",
+      flagNotes: [
+        { flag: "blackmailed_sect", eq: true, text: "【敲诈后账】因你在卷三扣下密令勒索药宗，执法堂今日布下了加倍死阵，绝不留活口！" },
+        { flag: "exposed_edict_to_ji", eq: true, text: "【霜心后账】纪清霜并未现身合围阵中——执法堂内部已隐隐传出圣女闭关质询天祖的风声！" }
+      ],
+      choices: [
+        {
+          key: "a", label: "当众揭穿「采菌母印」震散正道军心，趁乱洗劫雷岭补给线",
+          tag: "诛心破阵", stonesDelta: 165, itemGive: { violet_ash: 3 }, repDelta: 8, setFlags: { warden_shaken: true },
+          log: "【卷四·十幕】青岚执事道心剧震、验菌灯险些脱手！你从容夺走紫雷晶灰扬长而去。"
+        },
+        {
+          key: "b", label: "懒得废话——正面杀穿执法天网，以战养菌！（四转强敌战）",
+          tag: "以战养菌", stonesDelta: 120, itemGive: { violet_ash: 3 }, infamyDelta: 18, setFlags: { warden_crushed: true },
+          battleEnemy: { name: "青岚执法·苏青岚", rank: 4, path: "thunder", isCultivator: true, hp: 1280, atk: 74, maxEssence: 168, turnRegen: 26, stones: 260, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "sky_volt_brain", style: "执法天网" },
+          log: "【卷四·十幕】你在焦雷菌峡硬撼药宗执法堂，四转黄金凶名彻底震彻五域！"
+        }
+      ]
+    },
+    {
+      id: "ch11_ji_crossroads", volId: "vol4", chNum: 11, title: "第十一幕 · 雷焦绝岭，霜火断枷",
+      speaker: "纪清霜", speakerTitle: "雷焦母伞崖绝巅", artKey: "npc_ji_qingshuang",
+      unlock: { type: "prev_and_boss_or_rank", prev: "ch10_manhunt", bossId: "volt_matriarch", rank: 5 }, unlockDesc: "完成上幕，且击败【雷焦母伞】或晋升五转",
+      scene: "紫雷撕裂苍穹，母伞崖巅碎石飞溅。纪清霜独身立于雷云之下，素白道袍染着焦痕。",
+      flagNotes: [
+        { flag: "exposed_edict_to_ji", eq: true, text: "【圣女断枷】她亲手查验了药宗秘库，已将象征天祖容器的圣女玉佩震成齑粉！她冷冷望向你：『我不再是天祖的净火器皿，也不会向你低头——但太古母菌渊中，我可以替你牵制天祖大净火，换你替我掀翻母菌！』" },
+        { flag: "exposed_edict_to_ji", eq: false, text: "【宿敌死局】因你卷三扣令敲诈，纪清霜认定你乃祸乱五域的绝世巨魔，掌中大净霜火轰然暴涨，势要在你跨入五转前将你焚于绝崖！" }
+      ],
+      choices: [
+        {
+          key: "a", label: "与断枷后的纪清霜立下「渊心互不掣肘」冷约（需卷三曾交出密令）",
+          tag: "双骄冷盟 · 卷五助阵", reqFlag: "exposed_edict_to_ji", stonesDelta: 185, itemGive: { calm_powder: 3 }, daoPath: "thunder", daoDelta: 48, setFlags: { ji_final_stance: "ally" },
+          log: "【卷四·十一幕 · 关键后账】你们各自留下底牌却达成最清醒的盟约——卷五决战时，纪清霜将亲自为你削弱药宗天祖大净火！"
+        },
+        {
+          key: "b", label: "宿敌无需多言——于雷焦绝巅正面领教【大净霜火】！（巅峰决斗）",
+          tag: "绝巅问剑", herbGive: "thunder_crown_cap", daoPath: "thunder", daoDelta: 55, setFlags: { ji_final_stance: "duel_won" },
+          battleEnemy: { name: "净火圣女·纪清霜（巅峰）", rank: 4, path: "thunder", isCultivator: true, hp: 1580, atk: 80, maxEssence: 188, turnRegen: 28, stones: 340, dropItem: "violet_ash", dropHerb: "thunder_crown_cap", wildGu: "sky_volt_brain", style: "大净霜火" },
+          log: "【卷四·十一幕】雷焦绝巅一战天崩地裂！纪清霜退入雷云深处，眸中已无轻视，只剩对等棋手的寒芒。"
+        }
+      ]
+    },
+    {
+      id: "ch12_heaven_silk", volId: "vol4", chNum: 12, title: "第十二幕 · 雷脑残忆，猎犬觉醒",
+      speaker: "太古残灵·母菌使", speakerTitle: "雷焦绝巅 · 第二重惊天反转", artKey: "npc_mother_envoy",
+      unlock: { type: "prev_and_rank", prev: "ch11_ji_crossroads", rank: 5 }, unlockDesc: "完成上幕并晋升【五转·紫晶菌海】",
+      scene: "五转紫晶菌海成型的刹那，雷丝超频神经轰然震碎了你识海深处几缕隐秘幽暗的菌丝！冷汗瞬间湿透脊背——你骇然看穿了整座天地的终极真相：\n五域陆地之下沉睡着【太古母菌天尸】，一切稀世奇菇都是它探出地表的触须！连你前世之所以能炼成【春秋蜕菌】逆流重生，竟也是母菌天意故意放回四百年前去咬死药宗天祖的疯狗猎犬！\n狂风中，你非但没有崩溃，反而仰天大笑：『好一个天意，好一个天祖！今日这五域棋盘，换我来执子！』",
+      choices: [
+        {
+          key: "a", label: "一掌震碎识海残留母菌丝，立誓既杀天祖亦斩母菌！",
+          tag: "猎犬反噬", wallGain: 25, daoPath: "thunder", daoDelta: 52, itemGive: { mother_ichor: 1 }, setFlags: { awakened_chessmaster: true },
+          log: "【卷四终幕】识海清明如镜！你握紧太古母菌液，正式踏入五域中央禁地【太古母菌渊】！"
+        },
+        {
+          key: "b", label: "将计就计伪装仍受天意驱使，暗中布局诱令天祖与母菌互噬",
+          tag: "借天杀天", stonesDelta: 250, itemGive: { calm_powder: 3, mother_ichor: 1 }, setFlags: { feigned_hound: true },
+          log: "【卷四终幕】你压下眸中杀机，准备在太古母菌渊中演一出最狠毒的双杀戏码！"
+        }
+      ],
+      prophetChoice: {
+        label: "✦【识破天意】以两世记忆彻底反噬地底母菌意志，顺丝反刻【斩天道印】！（解锁隐藏真结局关键！）",
+        wallGain: 32, daoPath: "illusion", daoDelta: 65, itemGive: { mother_ichor: 1 }, heavenCut: 1, setFlags: { awakened_chessmaster: true, cut_silk_v4: true },
+        log: "【斩天破丝 · 终】地底传来太古母菌惊怒的震颤！天意丝线尽断，隐藏真结局【执棋斩天】之门已为你敞开！"
+      }
+    },
+
+    // ---------- 卷五 · 渊心独行 ----------
+    {
+      id: "ch13_achou_truth", volId: "vol5", chNum: 13, title: "第十三幕 · 踏入母菌渊与三千年药童",
+      speaker: "盲眼菌奴·阿丑", speakerTitle: "太古母菌渊口 · 初代守渊人", artKey: "npc_achou", isVolOpener: true,
+      unlock: { type: "prev_and_rank", prev: "ch12_heaven_silk", rank: 5 }, unlockDesc: "完成卷四并步入五转紫晶菌海",
+      scene: "万丈菌渊雾气滔天，当年枯骨鬼市那名蜷缩废炉旁的盲眼药奴【阿丑】竟早已负手立于渊口——淡紫菌丝在他周身化作星海。他微笑开口：『三千年前初代药祖与母菌签下肮脏契约时，我是唯一没死的守渊药童。我装瞎装傻三千年，只等一个敢同时掀翻天祖与母菌的疯子。』",
+      flagNotes: [
+        { flag: "achou_fate", eq: "ally", text: "【鬼市善缘回收】阿丑记得你当年一包稳菌散与 15 元石的体面，毫无保留奉上双份太古母菌液与六转至高仙方【万菌母巢】！" },
+        { flag: "achou_fate", eq: "exploited", text: "【鬼市恶果回收】阿丑神色冷淡：『你虽冷血，却确实够疯。想要六转仙方？拿 120 元石买，或者自己去抢。』" }
+      ],
+      choices: [
+        {
+          key: "a", label: "承阿丑守渊之托，接过六转至高仙方【万菌母巢】（鬼市善缘获双倍母菌液！）",
+          tag: "善缘硕果", reqFlag: "achou_fate", reqFlagVal: "ally", recipeGive: "rec_mother_hive_cap", itemGive: { mother_ichor: 2, calm_powder: 3 },
+          log: "【卷五·十三幕】阿丑将三千年积攒的母菌液与【万菌母巢】仙方尽数交付，含笑化作荧光消散渊口！"
+        },
+        {
+          key: "b", label: "以 120 元石等价买断【万菌母巢】仙方与太古母菌液，两不相欠",
+          tag: "筹码交易", stonesDelta: -120, recipeGive: "rec_mother_hive_cap", itemGive: { mother_ichor: 1 },
+          log: "【卷五·十三幕】一买一卖，干脆利落。六转至高仙方【万菌母巢】落入掌中！"
+        },
+        {
+          key: "c", label: "冷笑以力强夺守渊残卷，不付分毫代价（恶名大涨）",
+          tag: "魔道强夺", infamyDelta: 18, recipeGive: "rec_mother_hive_cap", itemGive: { mother_ichor: 1 },
+          log: "【卷五·十三幕】阿丑叹息退入渊雾，你强夺仙方直指渊心王座！"
+        }
+      ]
+    },
+    {
+      id: "ch14_patriarch_fire", volId: "vol5", chNum: 14, title: "第十四幕 · 三方死斗，借火焚巢",
+      speaker: "药宗天祖化身 / 纪清霜", speakerTitle: "渊心祭坛 · 三方混战", artKey: "npc_ji_qingshuang",
+      unlock: { type: "prev", prev: "ch13_achou_truth" }, unlockDesc: "完成第十三幕【踏入母菌渊与三千年药童】",
+      scene: "轰隆！！【大净焚世阵】撕裂渊顶苍穹，药宗天祖净火化身携三千年积累的万修道痕降临，欲将你与地底苏醒的太古母菌一并焚作飞灰！正魔五域因果尽数卷入此战！",
+      flagNotes: [
+        { flag: "ji_final_stance", eq: "ally", text: "【宿敌助阵！】一道霜蓝火柱冲天斩断天祖半数阵纹！纪清霜踏雷而至，冷声传音：『我已斩碎天祖三成护阵——剩下的，你自己杀穿！』【药宗天祖气血大幅削弱！】" },
+        { flag: "warden_shaken", eq: true, text: "【军心已溃】因你在雷岭揭穿「采菌母印」，大批药宗执法弟子临阵倒戈，天祖后援断绝！" }
+      ],
+      choices: [
+        {
+          key: "a", label: "诱使天祖大净火轰碎母菌外障，反手亲斩【药宗天祖净火化身】！（史诗决战）",
+          tag: "斩天祖 · 夺春秋仙方", recipeGive: "rec_spring_autumn_cap", herbGive: "primordial_mother_cap", setFlags: { patriarch_slain: true },
+          battleEnemy: { name: "药宗天祖·大净火化身", rank: 5, path: "thunder", isCultivator: true, hp: 3400, allyReducedHp: 2350, atk: 112, maxEssence: 235, turnRegen: 35, stones: 680, dropItem: "mother_ichor", dropHerb: "primordial_mother_cap", wildGu: "hundred_plague_cap", mech: "dual_polarity", mechName: "大净焚世阵", mechHint: "天祖借大净火切换双相护阵！若卷四曾与纪清霜缔盟，其护阵已被预先斩削三成！" },
+          log: "【卷五·十四幕】你借大净火烧穿母菌外障，亲手斩灭药宗天祖化身，夺得【春秋蜕菌】仙方与太古母芝！"
+        },
+        {
+          key: "b", label: "坐山观虎斗，趁天祖与母菌互噬抢走【春秋蜕菌】仙方直扑母菌王座！",
+          tag: "黄雀坐收", recipeGive: "rec_spring_autumn_cap", itemGive: { mother_ichor: 1 }, infamyDelta: 15, setFlags: { bypassed_patriarch: true },
+          log: "【卷五·十四幕】你在净火与腐潮的夹缝中精准掠走六转【春秋蜕菌】仙方，前方唯余太古母菌王座！"
+        }
+      ]
+    },
+    {
+      id: "ch15_jump_corpse", volId: "vol5", chNum: 15, title: "终幕 · 渊心跳尸，执棋定鼎",
+      speaker: "太古母菌尊", speakerTitle: "太古母菌王座 · 全书收束", artKey: "boss_ancient_mother",
+      unlock: { type: "prev_and_boss", prev: "ch14_patriarch_fire", bossId: "ancient_mother" }, unlockDesc: "完成第十四幕并在大世界斩杀【太古母菌尊】",
+      scene: "太古母菌尊的万丈巨核在你脚下缓缓崩裂，三千年腐潮哀鸣散尽。天地这具庞大腐尸终于停止了呼吸。漫天荧光孢雨中，你回望自己走过的五域血路——从青菌山寨一株最卑微的一转毒伞开始，步步算计、以病铸骨，终于站到了跳出棋盘的终点。",
+      flagNotes: [
+        { flag: "cut_silk_v4", eq: true, text: "✦【天意尽断】你已彻底斩碎识海天意丝线！此刻刻碑定局，必将证得隐藏第四真结局——【终局·真 · 执棋斩天】！" }
+      ],
+      choices: [
+        {
+          key: "a", label: "刻下五域终局碑，见证属于你的最终结局！",
+          tag: "刻碑定局", openEnding: true, setFlags: { story_finished: true },
+          log: "【全书终幕】五卷血路终成正果，你的名号永刻五域终局碑！"
+        }
+      ]
+    }
+  ];
+
   window.GzrData = {
     MAP_W, MAP_H, PATHS, REGIONS, SHICHEN, TIDES, RANKS, APTITUDES, ORIGINS, RARE_HERBS,
     PATHOGENS, ITEMS, MUSHROOMS, REFINE_RECIPES, SIGNATURE_KILLER_MOVES,
@@ -1494,6 +1899,7 @@
     EXPEDITION_MODS, EXPEDITION_RELICS, ENDINGS,
     HABITATS, CONTEST_TEMPLATES, PROPHET_CHOICES,
     CROSS_REACTIONS, GU_RARITIES, GU_AFFIXES, ORGANS, KILLER_FUSES,
-    TRIAL_DUNGEONS, TRAINING_DUMMIES, HAZARD_ZONES
+    TRIAL_DUNGEONS, TRAINING_DUMMIES, HAZARD_ZONES,
+    STORY_VOLUMES, STORY_CHAPTERS
   };
 })();

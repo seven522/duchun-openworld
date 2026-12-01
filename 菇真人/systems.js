@@ -1319,7 +1319,147 @@
     return { ok: true, msg: `渡过【${step.title}】！获赏 ${step.rewardText}！` };
   }
 
+  // ==================== V3.5 五卷主线引擎、人物后账与四结局判定 ====================
+  function ensureStory(state) {
+    if (!state.story || typeof state.story !== "object") {
+      state.story = { completed: {}, flags: {}, heavenCutCount: 0, chosenLog: {} };
+    }
+    state.story.completed = state.story.completed || {};
+    state.story.flags = state.story.flags || {};
+    state.story.chosenLog = state.story.chosenLog || {};
+    if (typeof state.story.heavenCutCount !== "number") state.story.heavenCutCount = 0;
+    return state.story;
+  }
+
+  function isChapterUnlocked(state, ch) {
+    if (!ch) return false;
+    const st = ensureStory(state);
+    const u = ch.unlock || { type: "always" };
+    if (u.type === "always") return true;
+    if (u.type === "prev") return Boolean(st.completed[u.prev]);
+    if (u.type === "prev_and_flag") return Boolean(st.completed[u.prev]) && Boolean(state.flags && state.flags[u.flag]);
+    if (u.type === "prev_and_rank") return Boolean(st.completed[u.prev]) && (state.rank || 1) >= (u.rank || 1);
+    if (u.type === "prev_and_boss_or_rank") {
+      return Boolean(st.completed[u.prev]) && (Boolean(state.defeatedBosses && state.defeatedBosses[u.bossId]) || (state.rank || 1) >= (u.rank || 2));
+    }
+    if (u.type === "prev_and_boss") {
+      return Boolean(st.completed[u.prev]) && Boolean(state.defeatedBosses && state.defeatedBosses[u.bossId]);
+    }
+    return false;
+  }
+
+  function isStoryChoiceAvailable(state, chDef) {
+    if (!chDef) return false;
+    const st = ensureStory(state);
+    if (!chDef.reqFlag) return true;
+    if (chDef.reqFlagVal !== undefined) return st.flags[chDef.reqFlag] === chDef.reqFlagVal;
+    return Boolean(st.flags[chDef.reqFlag]);
+  }
+
+  function getStoryProgress(state) {
+    const st = ensureStory(state);
+    const chapters = D.STORY_CHAPTERS || [];
+    let completedCount = 0;
+    let nextAvailable = null;
+    let nextLocked = null;
+    for (const ch of chapters) {
+      const done = Boolean(st.completed[ch.id]);
+      if (done) {
+        completedCount++;
+      } else if (isChapterUnlocked(state, ch)) {
+        if (!nextAvailable) nextAvailable = ch;
+      } else if (!nextLocked) {
+        nextLocked = ch;
+      }
+    }
+    return {
+      total: chapters.length,
+      completedCount,
+      nextAvailable,
+      nextLocked,
+      allDone: chapters.length > 0 && completedCount >= chapters.length,
+      heavenCutCount: st.heavenCutCount || 0
+    };
+  }
+
+  function resolveStoryChoice(state, chId, choiceKey) {
+    const st = ensureStory(state);
+    const ch = (D.STORY_CHAPTERS || []).find(c => c.id === chId);
+    if (!ch) return { ok: false, msg: "未知主线章节。" };
+    if (st.completed[chId]) return { ok: false, msg: "此幕已刻入菌史，因果不可逆转。" };
+    if (!isChapterUnlocked(state, ch)) return { ok: false, msg: `尚未满足启卷条件：${ch.unlockDesc}` };
+
+    let picked = null;
+    if (choiceKey === "prophet") {
+      if ((state.rebirthCount || 0) < 1 || !ch.prophetChoice) {
+        return { ok: false, msg: "需经【春秋蜕菌】逆流二周目方可识破天意诱导！" };
+      }
+      picked = ch.prophetChoice;
+    } else {
+      picked = (ch.choices || []).find(c => c.key === choiceKey);
+    }
+    if (!picked) return { ok: false, msg: "无效抉择。" };
+    if (!isStoryChoiceAvailable(state, picked)) {
+      return { ok: false, msg: "前置人物后账未满足，此分支已封锁！" };
+    }
+    if ((picked.stonesDelta || 0) < 0 && state.stones < -picked.stonesDelta) {
+      return { ok: false, msg: `元石不足，需 ${-picked.stonesDelta} 元石！` };
+    }
+    for (const [k, qty] of Object.entries(picked.itemCost || {})) {
+      if ((state.items[k] || 0) < qty) {
+        return { ok: false, msg: `缺少【${D.ITEMS[k]?.name || k}】×${qty}！` };
+      }
+    }
+
+    for (const [k, qty] of Object.entries(picked.itemCost || {})) state.items[k] -= qty;
+    state.stones = Math.max(0, (state.stones || 0) + (picked.stonesDelta || 0));
+    state.rep = (state.rep || 0) + (picked.repDelta || 0);
+    state.infamy = Math.max(0, (state.infamy || 0) + (picked.infamyDelta || 0));
+    if (picked.hpPctDelta) {
+      const pStats = calcPlayerStats(state);
+      state.hp = clamp(Math.round(state.hp + pStats.maxHp * picked.hpPctDelta), 1, pStats.maxHp);
+    }
+    if (picked.wallGain) addWallProgress(state, picked.wallGain, false);
+    if (picked.daoPath && picked.daoDelta) {
+      state.daoMarks[picked.daoPath] = (state.daoMarks[picked.daoPath] || 0) + picked.daoDelta;
+    }
+    if (picked.recipeGive && !state.recipes.includes(picked.recipeGive)) {
+      state.recipes.push(picked.recipeGive);
+    }
+    if (picked.herbGive) addHerb(state, picked.herbGive, 1);
+    for (const [k, qty] of Object.entries(picked.itemGive || {})) {
+      state.items[k] = (state.items[k] || 0) + qty;
+    }
+    if (picked.heavenCut) {
+      st.heavenCutCount = (st.heavenCutCount || 0) + picked.heavenCut;
+    }
+    if (picked.setFlags) {
+      Object.assign(st.flags, picked.setFlags);
+    }
+    st.completed[chId] = choiceKey;
+    st.chosenLog[chId] = picked.tag || (choiceKey === "prophet" ? "识破天意" : ch.title);
+
+    let battleEnemy = null;
+    if (picked.battleEnemy) {
+      battleEnemy = Object.assign({}, picked.battleEnemy);
+      if (battleEnemy.allyReducedHp && st.flags.ji_final_stance === "ally") {
+        battleEnemy.hp = battleEnemy.allyReducedHp;
+      }
+    }
+
+    return {
+      ok: true,
+      msg: picked.log || `完成【${ch.title}】！`,
+      battleEnemy,
+      openEnding: Boolean(picked.openEnding),
+      chapter: ch
+    };
+  }
+
   function evaluateEnding(state) {
+    const st = ensureStory(state);
+    const cutHeaven = (st.heavenCutCount || 0) >= 2 || ((state.rebirthCount || 0) >= 1 && (st.heavenCutCount || 0) >= 1 && st.flags.ji_final_stance === "ally");
+    if (cutHeaven && D.ENDINGS.chessmaster_true) return D.ENDINGS.chessmaster_true;
     const hasSpringAutumn = (state.guBag || []).some(g => g.id === "spring_autumn_cap");
     if (hasSpringAutumn) return D.ENDINGS.spring_autumn_loner;
     if ((state.infamy || 0) >= 45 || (state.rep || 0) < -10) return D.ENDINGS.plague_demon;
@@ -1363,11 +1503,12 @@
     }
     fresh.stones += 24;
     fresh.items.calm_powder = (fresh.items.calm_powder || 0) + 1;
+    fresh.story = { completed: {}, flags: {}, heavenCutCount: 0, chosenLog: {} };
     const carryName = picked ? D.MUSHROOMS[picked.id].name : "前世道心";
     fresh.chronicle = [
-      `第1日 · 【春秋逆命 · 第${nextLife + 1}世】你携 ${fresh.discoveredReactions.length} 条实验录规律、${fresh.recipes.length} 张菌方与光阴封印态【${carryName}】重回腐沼！`
+      `第1日 · 【春秋逆命 · 第${nextLife + 1}世】你携 ${fresh.discoveredReactions.length} 条实验录规律、${fresh.recipes.length} 张菌方与光阴封印态【${carryName}】重回腐沼！主线五卷已觉醒【✦识破天意】隐藏真结局分支！`
     ];
-    return { ok: true, state: fresh, msg: `春秋逆流！已继承《菌道实验录》(${fresh.discoveredReactions.length}条)与光阴封印【${carryName}】开启第 ${nextLife + 1} 世！` };
+    return { ok: true, state: fresh, msg: `春秋逆流！已继承《菌道实验录》(${fresh.discoveredReactions.length}条)与光阴封印【${carryName}】，五卷主线已觉醒【识破天意】分支！` };
   }
 
   // ==================== 3 槽位独立存档 ====================
@@ -1423,7 +1564,8 @@
     tickUpkeep, feedGu, feedAllHungry, doHardLabor, takeBloodDebt, repayBloodDebt,
     calcRefineChance, findRefineIngredients, removeGuByUid, refineGu,
     recordDiscovery, recordSignatureDiscovery, previewKillerMove, saveKillerMove, upgradeAptitude,
-    checkOnboarding, claimOnboarding, evaluateEnding, canRebirth, performSpringAutumnRebirth,
+    checkOnboarding, claimOnboarding, ensureStory, isChapterUnlocked, isStoryChoiceAvailable, getStoryProgress, resolveStoryChoice,
+    evaluateEnding, canRebirth, performSpringAutumnRebirth,
     getActiveSlot, setActiveSlot, saveSlot, loadSlot, listSlots
   };
 })();

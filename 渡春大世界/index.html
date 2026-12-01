@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>渡春 · 实时开放大世界御兽试玩</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-Screen 60fps Ink Overworld Map Canvas -->
+    <canvas id="mapCanvas" class="map-canvas" aria-label="渡春大世界水墨地图"></canvas>
+
+    <!-- Top Translucent Ink HUD Bar -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <div class="brand-seal">渡春</div>
+        <span id="hudOrigin" class="hidden">白榆渡短工</span>
+        <span id="hudDomain" class="hud-chip gold-text" title="当前所在域区与开疆进度">白榆渡洲 · 1域</span>
+      </div>
+
+      <div class="hud-clock-box">
+        <span id="hudClockText" class="clock-text">1年 春汛1日 辰时</span>
+        <div class="speed-group" role="group" aria-label="时间流速控制">
+          <button class="spd-btn" data-speed="0" title="暂停 [Space]">⏸</button>
+          <button class="spd-btn is-active" data-speed="1" title="1×">1×</button>
+          <button class="spd-btn" data-speed="2" title="2×">2×</button>
+          <button class="spd-btn" data-speed="4" title="4×">4×</button>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="hudRealmBtn" class="hud-chip clickable" title="打开修行与破境面板">
+          <span id="hudRealmText">炼气初期</span>
+          <span id="hudQiText" class="qi-sub">24/120</span>
+        </button>
+        <div id="hudStonesBox" class="hud-chip" title="当前灵石">石 <strong id="hudStones">55</strong></div>
+        <div id="hudHpBox" class="hud-chip" title="修士气血">血 <strong id="hudHp">165/165</strong></div>
+        <button id="btnAudio" class="hud-chip clickable" title="开关水墨声景">🔇</button>
+        <button id="btnOrigin" class="hud-chip clickable" title="切换出身重新开局">换出身</button>
+      </div>
+    </header>
+
+    <!-- Top-Left Live World Event Feed (compact 2-line) -->
+    <aside class="live-feed" aria-live="polite">
+      <div id="liveFeedList" class="live-feed-list"></div>
+    </aside>
+
+    <!-- World Rumor Scroll Banner (九州传闻播报) -->
+    <div id="rumorTicker" class="rumor-ticker hidden" aria-live="polite">
+      <span id="rumorTickerRegion" class="rumor-tag">传闻</span>
+      <span id="rumorTickerText" class="rumor-text"></span>
+    </div>
+
+    <!-- Top-Right Compact Context & Navigation Widget -->
+    <aside class="map-context-card">
+      <div class="ctx-head">
+        <span id="ctxNearestName" class="ctx-title">白榆渡</span>
+        <span id="ctxNearestDist" class="ctx-dist">已抵达</span>
+      </div>
+      <div id="ctxNearestDesc" class="ctx-desc hidden"></div>
+      <div class="ctx-actions">
+        <button id="btnPrimaryContext" class="ink-btn primary" title="进城或前往最近地标 [E]">🏮 进城</button>
+        <button id="btnMeditate" class="ink-btn" title="扎营打坐修炼 [M]">⚡ 打坐</button>
+      </div>
+      <div class="ctx-nav-row">
+        <select id="selQuickNav" class="ink-select" aria-label="寻路目的地">
+          <option value="">🧭 寻路…</option>
+        </select>
+      </div>
+      <div class="ctx-actions">
+        <button id="btnSeekWild" class="ink-btn small" title="寻路至最近敌怪">⚔ 寻敌</button>
+        <button id="btnSeekOmen" class="ink-btn small gold" title="寻路至发光奇遇">✦ 奇遇</button>
+        <button id="btnSeekNpc" class="ink-btn small" title="寻路拜访游历同行">🧙 同行</button>
+      </div>
+      <button id="btnStoryQuest" class="milestone-bar story-bar" title="查看或推进《渡春志》主线章节">📖 主线 · 白榆潮信</button>
+      <button id="btnMilestone" class="milestone-bar" title="点击前往当前目标"></button>
+      <div class="ctx-actions">
+        <button id="btnOpenLetters" class="ink-btn tiny" title="查看游历同行寄来的飞剑传书">✉ 传书</button>
+        <button id="btnOpenTournament" class="ink-btn tiny" title="参加五域御兽大比三轮淘汰赛">🏆 大比</button>
+        <span id="hudExplorePct" class="muted" style="font-size:11px;white-space:nowrap;" title="已开疆域探索度">拓图 0%</span>
+      </div>
+      <button id="btnSosAlert" class="sos-bar hidden" title="点击驰援遇险同行 (+45好感)"></button>
+      <div class="ctx-cam-row" title="WASD/左键行走 · 右键拖图 · 滚轮缩放 · 快捷键 B/C/I/Q/M/H">
+        <button id="btnRecenter" class="ink-btn tiny" title="定位到主角 [H]">📍</button>
+        <button id="btnZoomIn" class="ink-btn tiny" title="放大">＋</button>
+        <button id="btnZoomOut" class="ink-btn tiny" title="缩小">－</button>
+      </div>
+    </aside>
+
+    <!-- Bottom-Left Live Active Squad & Formation Strip -->
+    <aside id="squadStrip" class="squad-strip" aria-label="当前出战灵兽与阵法"></aside>
+
+    <!-- Bottom-Right Interactive Ink Minimap -->
+    <div class="minimap-wrap" title="点击小地图任意处自动寻路">
+      <div class="minimap-label">舆图</div>
+      <canvas id="minimapCanvas" width="216" height="140"></canvas>
+    </div>
+
+    <!-- Bottom Main Navigation Dock -->
+    <nav class="bottom-dock" aria-label="主功能抽屉">
+      <button class="dock-btn" data-drawer="beasts" title="灵兽养成与进化 [B]">
+        <span>🐾 灵兽</span>
+        <span id="badgeBeasts" class="dock-badge">1只</span>
+      </button>
+      <button class="dock-btn" data-drawer="sanctuary" title="修行破境与灵田 [C]">
+        <span>🔥 修行</span>
+        <span id="badgeSanctuary" class="dock-badge">灵田</span>
+      </button>
+      <button class="dock-btn" data-drawer="alchemy" title="炼丹制符与行囊 [I]">
+        <span>⚗ 丹囊</span>
+        <span id="badgeAlchemy" class="dock-badge">0</span>
+      </button>
+      <button class="dock-btn" data-drawer="bounties" title="悬赏榜与异兽图鉴 [Q]">
+        <span>📜 悬赏</span>
+        <span id="badgeBounties" class="dock-badge">1/15</span>
+      </button>
+    </nav>
+
+    <!-- Slide-Over Raising / Sanctuary / Alchemy / Bounties Drawer -->
+    <section id="drawerModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="drawer-panel">
+        <div class="drawer-header">
+          <div class="drawer-tabs">
+            <button class="tab-btn" data-drawer="beasts">🐾 灵兽养成</button>
+            <button class="tab-btn" data-drawer="sanctuary">🔥 修行空间</button>
+            <button class="tab-btn" data-drawer="alchemy">⚗ 炼丹行囊</button>
+            <button class="tab-btn" data-drawer="bounties">📜 悬赏图鉴</button>
+          </div>
+          <button id="btnCloseDrawer" class="close-btn" aria-label="关闭面板">✕ 返回</button>
+        </div>
+        <div id="drawerBody" class="drawer-body"></div>
+      </div>
+    </section>
+
+    <!-- Town / Caravan / Secret Realm Modal -->
+    <section id="townModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="town-panel">
+        <div class="town-banner-wrap">
+          <img id="townBannerImg" class="town-banner-img" alt="地标水墨画">
+          <div class="town-banner-mask">
+            <div>
+              <h2 id="townTitle" class="town-title">白榆渡</h2>
+              <p id="townSub" class="town-sub"></p>
+            </div>
+            <button id="btnCloseTown" class="close-btn">✕ 离开</button>
+          </div>
+        </div>
+        <div id="townBody" class="town-body"></div>
+      </div>
+    </section>
+
+    <!-- Real-Time ATB Battle Canvas Theater Modal -->
+    <section id="battleModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="battle-panel">
+        <div class="battle-top">
+          <div id="battleTitle" class="battle-title">⚔ 实时斗法</div>
+          <div class="battle-ctrl">
+            <button id="btnBattlePause" class="ink-btn small">⏸ 暂停</button>
+            <button id="btnBattleSpeed" class="ink-btn small">1×</button>
+            <button id="btnBattleAuto" class="ink-btn small">托战:关</button>
+            <button id="btnBattleFlee" class="ink-btn small danger">撤退</button>
+          </div>
+        </div>
+        <div class="battle-stage-wrap">
+          <canvas id="battleCanvas" width="820" height="400"></canvas>
+          <div id="battleResultOverlay" class="battle-result hidden">
+            <h3 id="battleResultTitle">斗法大胜</h3>
+            <p id="battleResultSummary"></p>
+            <button id="btnBattleDone" class="ink-btn primary">✦ 返回大地图</button>
+          </div>
+        </div>
+        <div id="battleManaWrap" class="battle-mana-wrap">
+          <div class="battle-mana-head">
+            <span class="mana-label">⚡ 灵力 <strong id="battleManaNum">4/10</strong></span>
+            <div id="battleManaPips" class="mana-pips"></div>
+            <span class="mana-hint muted">按 [Q/W/E/R/T/Y] 或点击指令牌施放灵兽绝技</span>
+          </div>
+          <div id="battleCommandDeck" class="battle-cmd-deck"></div>
+        </div>
+        <div id="battleSkillBar" class="battle-skills">
+          <button class="skill-btn" data-act="guard">
+            <span class="sk-key">[1]</span>
+            <span class="sk-name">破招</span>
+            <span id="skGuardSub" class="sk-sub">盾/打断</span>
+          </button>
+          <button class="skill-btn" data-act="splash">
+            <span class="sk-key">[2]</span>
+            <span class="sk-name">润场</span>
+            <span id="skSplashSub" class="sk-sub">水润</span>
+          </button>
+          <button class="skill-btn" data-act="thunder_talisman">
+            <span class="sk-key">[3]</span>
+            <span class="sk-name">引雷符</span>
+            <span id="skThunderSub" class="sk-sub">×0</span>
+          </button>
+          <button class="skill-btn" data-act="frost_net">
+            <span class="sk-key">[4]</span>
+            <span class="sk-name">冰水网</span>
+            <span id="skFrostSub" class="sk-sub">×0</span>
+          </button>
+          <button class="skill-btn" data-act="fusion">
+            <span class="sk-key">[5]</span>
+            <span class="sk-name">合体</span>
+            <span id="skFusionSub" class="sk-sub">25%</span>
+          </button>
+          <button class="skill-btn" data-act="capture">
+            <span class="sk-key">[6]</span>
+            <span class="sk-name">收服</span>
+            <span id="skCaptureSub" class="sk-sub">残血</span>
+          </button>
+        </div>
+        <div id="battleLogs" class="battle-logs"></div>
+      </div>
+    </section>
+
+    <!-- Saint Tier Ascension Ceremony & Custom Epithet Modal (万兽登圣大典) -->
+    <section id="saintModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="saint-panel">
+        <div class="saint-top">
+          <div class="saint-kicker">✦ 天地异象 · 破九阶天锁 · 万兽登圣大典 ✦</div>
+          <h2 id="saintBeastTitle">圣尊·溯江蛟狸</h2>
+          <div id="saintMarkSub" class="muted"></div>
+        </div>
+        <div class="saint-hero">
+          <div class="saint-art-frame">
+            <img id="saintArtImg" class="saint-art-img" alt="圣阶灵兽水墨立绘">
+          </div>
+          <div class="saint-details">
+            <div id="saintStatsDiff" class="stat-pills"></div>
+            <div id="saintSkillBox" class="panel-card gold-text" style="font-size:13px;"></div>
+            <div class="panel-card">
+              <div style="font-size:12px;margin-bottom:6px;"><strong>👑 敕封九州圣号</strong> <span class="muted">（可点选或亲手输入，永久铭刻于九州志）</span></div>
+              <div id="saintPresetChips" class="chip-row" style="margin-top:0;margin-bottom:8px;"></div>
+              <input id="saintEpithetInput" class="saint-input" type="text" maxlength="14" placeholder="输入专属圣号（如：渡春镇江圣尊）">
+            </div>
+          </div>
+        </div>
+        <div class="panel-card" style="border-color:rgba(233,217,164,0.45);">
+          <div class="section-title" style="font-size:14px;">
+            <span class="gold-text">📣 九州四城轰动传闻</span>
+            <span class="jade-text" style="font-size:12px;">✦ 四城声望齐涨 +60 · 天降圣光瑞雪！</span>
+          </div>
+          <div id="saintRumorsList" class="grid-2"></div>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <button id="btnConfirmSaint" class="ink-btn gold" style="padding:11px 32px;font-size:15px;">✦ 敕封圣号 · 驾临九州！</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- #2: Auction House & Blind Appraisal Modal (九州万宝拍卖会 & 黑市赌石) -->
+    <section id="auctionModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="drawer-panel" style="height:min(84vh, 740px);">
+        <div class="drawer-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="tier-badge is-saint">🔨 九州万宝拍卖会</span>
+            <strong id="auctionStonesTitle" class="gold-text">当前灵石：0</strong>
+          </div>
+          <button id="btnCloseAuction" class="close-btn">✕ 离开拍场</button>
+        </div>
+        <div id="auctionBody" class="drawer-body"></div>
+      </div>
+    </section>
+
+    <!-- #3: Roguelike Taixu Rift Modal (太虚肉鸽灵隙 · 三选一仙法祝福) -->
+    <section id="riftModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="omen-panel" style="width:min(760px, 94vw);border-color:var(--gold-ink);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <span class="tier-badge is-saint">🌀 太虚肉鸽灵隙</span>
+            <h2 id="riftTitle" style="margin:6px 0 0;font-family:var(--serif);font-size:22px;color:#fff4cf;">第 1 / 5 隙</h2>
+          </div>
+          <button id="btnCloseRift" class="close-btn">✕ 暂退灵隙</button>
+        </div>
+        <div id="riftBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- Roaming Peer NPC Interaction Modal (江湖同行 · 结交切磋) -->
+    <section id="npcModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="omen-panel" style="width:min(640px, 94vw);border-color:#8dd2de;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <div id="npcModalCrest" class="npc-crest-badge" aria-hidden="true"></div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="tier-badge is-high" id="npcModalTitleBadge">栖雷剑宗真传</span>
+                <h2 id="npcModalName" style="margin:0;font-family:var(--serif);font-size:22px;color:#fff4cf;">沈清秋</h2>
+              </div>
+              <div id="npcModalQuote" class="muted" style="margin-top:6px;font-style:italic;"></div>
+            </div>
+          </div>
+          <button id="btnCloseNpc" class="close-btn">✕ 告辞</button>
+        </div>
+        <div id="npcModalBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- Open-World Omen Random Encounter Modal -->
+    <section id="omenModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="omen-panel">
+        <div class="omen-head">
+          <span class="tier-badge is-saint">✦ 江湖奇遇</span>
+          <h2 id="omenTitle">竹林负伤异兽</h2>
+        </div>
+        <p id="omenDesc" class="omen-desc"></p>
+        <div id="omenChoices" class="omen-choices"></div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button id="btnCloseOmen" class="ink-btn small">暂且离去</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- V2: Main Story Chapter Dialogue & Karma Choice Modal (《渡春志》主线剧情) -->
+    <section id="storyModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="omen-panel story-panel" style="width:min(740px, 95vw);">
+        <div class="town-banner-wrap" style="height:126px;border-radius:6px;">
+          <img id="storyBannerImg" class="town-banner-img" alt="章节水墨景致">
+          <div class="town-banner-mask">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div id="storySpeakerCrest" class="npc-crest-badge" aria-hidden="true"></div>
+              <div>
+                <span class="tier-badge is-saint">📖 渡春志 · 主线章节</span>
+                <h2 id="storyTitle" style="margin:4px 0 0;font-family:var(--serif);font-size:22px;">第一章 · 白榆潮信</h2>
+              </div>
+            </div>
+            <button id="btnCloseStory" class="close-btn">✕ 暂退</button>
+          </div>
+        </div>
+        <div id="storyBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- V2: Multi-Room Branching Expedition Modal (古迹分支秘境探险) -->
+    <section id="expeditionModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="drawer-panel" style="height:min(86vh, 760px);">
+        <div class="drawer-header">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="tier-badge is-saint">🗺 古迹分支秘境</span>
+            <h2 id="expeditionTitle" style="margin:0;font-family:var(--serif);font-size:20px;">沉舟古水府</h2>
+          </div>
+          <button id="btnCloseExpedition" class="close-btn">✕ 退出秘境</button>
+        </div>
+        <div id="expeditionBody" class="drawer-body"></div>
+      </div>
+    </section>
+
+    <!-- V2: Grand Five-Domain Tournament Bracket Modal (五域御兽大比) -->
+    <section id="tournamentModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="omen-panel" style="width:min(760px, 95vw);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <span class="tier-badge is-saint">🏆 九州盛事</span>
+            <h2 id="tournamentTitle" style="margin:5px 0 0;font-family:var(--serif);font-size:22px;">五域御兽大比</h2>
+          </div>
+          <button id="btnCloseTournament" class="close-btn">✕ 离开会场</button>
+        </div>
+        <div id="tournamentBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- V2: Autonomous NPC Flying-Sword Letters Modal (飞剑传书匣) -->
+    <section id="letterModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="omen-panel" style="width:min(680px, 95vw);max-height:84vh;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <span class="tier-badge is-high">✉ 江湖飞剑传书</span>
+            <h2 id="letterTitle" style="margin:5px 0 0;font-family:var(--serif);font-size:21px;">传书匣</h2>
+          </div>
+          <button id="btnCloseLetters" class="close-btn">✕ 合匣</button>
+        </div>
+        <div id="letterBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- Origin Selector Modal -->
+    <section id="originModal" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="origin-panel">
+        <div class="origin-head">
+          <h2>渡春 · 选择入世出身</h2>
+          <p>实时水墨大地图 · 昼夜节气流转 · 多宠实时斗法 · 进化/灵饰/孵蛋/种田全开放</p>
+        </div>
+        <div id="originGrid" class="origin-grid"></div>
+        <div class="origin-foot">
+          <button id="btnCancelOrigin" class="ink-btn">继续当前游历</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Tactile Feedback Layer (Click Ripples + Delta Popups + Toast) -->
+    <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+  </div>
+
+  <script src="audio.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="icons.js" defer></script>
+  <script src="world-sim.js" defer></script>
+  <script src="v2-systems.js" defer></script>
+  <script src="map-renderer.js" defer></script>
+  <script src="battle-canvas.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

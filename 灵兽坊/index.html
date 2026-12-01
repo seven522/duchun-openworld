@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141513">
+  <link rel="icon" href="data:,">
+  <title>灵兽坊 · 三日文字冒险</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="world.js" defer></script>
+  <script src="tides.js" defer></script>
+  <script src="reading.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#story">跳到故事</a>
+  <div class="stage">
+    <figure class="landscape">
+      <img id="scene-art" alt="" decoding="async" fetchpriority="high">
+      <figcaption id="scene-caption" class="sr-only"></figcaption>
+    </figure>
+
+    <header class="topline">
+      <div class="identity">
+        <h1 id="game-title">灵兽坊</h1>
+        <div class="whereabouts" aria-label="日期、时辰和地点">
+          <span id="day"></span><span id="phase"></span><span id="place"></span>
+          <span class="sr-only" id="remaining"></span>
+        </div>
+      </div>
+      <nav class="tools" aria-label="游戏操作">
+        <button type="button" id="route-button" aria-haspopup="dialog" aria-controls="dialog"><span class="sign sign-route" aria-hidden="true"></span>行路</button>
+        <button type="button" id="notes-button" aria-haspopup="dialog" aria-controls="dialog"><span class="sign sign-notes" aria-hidden="true"></span>手记</button>
+        <button type="button" id="menu-button" aria-haspopup="dialog" aria-controls="dialog"><span class="sign sign-more" aria-hidden="true"></span>更多</button>
+      </nav>
+    </header>
+
+    <main id="story" class="reading" tabindex="-1">
+      <article id="scene-play" aria-labelledby="scene-title">
+        <h2 id="scene-title" tabindex="-1"></h2>
+        <div id="scene-text" class="prose"></div>
+        <div id="feedback" class="sr-only" tabindex="-1" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div id="objects" role="group" aria-label="其他可细看的事物"></div>
+        <div id="object-detail"></div>
+        <div id="actions" role="group" aria-label="选择行动"></div>
+      </article>
+
+      <article id="ending" hidden aria-labelledby="ending-title">
+        <h2 id="ending-title" tabindex="-1"></h2>
+        <div id="ending-text" class="prose"></div>
+        <img id="ending-art" hidden alt="">
+        <div class="replay-controls">
+          <button type="button" id="replay">再过三日</button>
+          <button type="button" id="revisit">重游这次开局</button>
+        </div>
+        <details class="memories">
+          <summary>历次后记</summary>
+          <div id="collection"></div>
+        </details>
+      </article>
+      <noscript>开启 JavaScript 即可进入灵兽坊。</noscript>
+    </main>
+  </div>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-heading">
+      <h2 id="dialog-title"></h2>
+      <button id="dialog-close" type="button">关闭</button>
+    </div>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>

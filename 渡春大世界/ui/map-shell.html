@@ -1,0 +1,100 @@
+<div class="atlas-shell">
+  <header class="atlas-mast">
+    <div class="atlas-imprint"><h1>渡春</h1><span id="hudOrigin">白榆渡短工</span></div>
+    <p class="atlas-controls-hint">点击行走　右键拖图　滚轮缩放</p>
+    <div class="atlas-time">
+      <span id="hudClockText">1年 春汛1日 辰时</span>
+      <div class="atlas-speed" role="group" aria-label="时间流速">
+        <button type="button" class="spd-btn" data-speed="0" title="暂停（空格）" aria-label="暂停时间"><i class="atlas-pause" aria-hidden="true"></i></button>
+        <button type="button" class="spd-btn is-active" data-speed="1" title="正常流速" aria-label="一倍流速">1×</button>
+        <button type="button" class="spd-btn" data-speed="2" title="两倍流速" aria-label="两倍流速">2×</button>
+        <button type="button" class="spd-btn" data-speed="4" title="四倍流速" aria-label="四倍流速">4×</button>
+      </div>
+    </div>
+    <button type="button" id="atlasTravelToggle" aria-controls="atlasTravel" aria-expanded="false">行旅</button>
+  </header>
+
+  <section class="atlas-location" aria-label="附近地标">
+    <div class="atlas-locale">
+      <span id="hudDomain" title="当前域区与开疆进度">白榆渡洲 · 1域</span>
+      <div class="atlas-place"><h2 id="ctxNearestName">白榆渡</h2><span id="ctxNearestDist">已抵达</span></div>
+      <p id="ctxNearestDesc" class="hidden"></p>
+    </div>
+    <div class="atlas-place-actions">
+      <button type="button" id="btnPrimaryContext" class="primary">进城</button>
+      <button type="button" id="btnMeditate">打坐</button>
+    </div>
+  </section>
+
+  <button type="button" id="atlasScrim" aria-label="收起行旅" tabindex="-1"></button>
+  <aside id="atlasTravel" class="atlas-travel" aria-label="行旅手记">
+    <section class="atlas-entry atlas-quest">
+      <h3>手头之事</h3>
+      <button type="button" id="btnStoryQuest" class="atlas-story-link" title="查看或推进《渡春志》主线剧情">主线 · 白榆潮信</button>
+      <button type="button" id="btnMilestone" title="前往当前目标"></button>
+      <div class="atlas-shortcuts atlas-v2-bar">
+        <button type="button" id="btnOpenLetters" title="查看游历同行寄来的飞剑传书">传书</button>
+        <button type="button" id="btnOpenTournament" title="参加五域御兽大比">大比</button>
+        <span id="hudExplorePct" class="atlas-explore-pct" title="已开疆域探索进度">拓图 0%</span>
+      </div>
+    </section>
+    <section class="atlas-entry atlas-routes">
+      <h3><label for="selQuickNav">行路</label></h3>
+      <select id="selQuickNav" aria-label="寻路目的地"><option value="">选择目的地</option></select>
+      <div class="atlas-shortcuts">
+        <button type="button" id="btnSeekWild" title="寻路至最近敌怪">寻敌</button>
+        <button type="button" id="btnSeekOmen" title="寻路至发光奇遇">奇遇</button>
+        <button type="button" id="btnSeekNpc" title="寻路拜访游历同行">访友</button>
+      </div>
+    </section>
+    <section class="atlas-entry atlas-roster">
+      <h3>出战阵容</h3>
+      <div id="squadStrip" aria-label="出战灵兽与阵法"></div>
+    </section>
+    <section class="atlas-entry atlas-account">
+      <h3>修士</h3>
+      <button type="button" id="hudRealmBtn" title="查看修行与破境">
+        <strong id="hudRealmText">炼气初期</strong><span id="hudQiText" aria-label="灵气">24/120</span>
+      </button>
+      <div class="atlas-ledger">
+        <div id="hudHpBox"><span>气血</span><b id="hudHp">165/165</b></div>
+        <div id="hudStonesBox"><span>灵石</span><b id="hudStones">55</b></div>
+      </div>
+    </section>
+    <details class="atlas-entry atlas-overview" open>
+      <summary>全域舆图</summary>
+      <canvas id="minimapCanvas" width="216" height="140" aria-label="点击舆图前往该处" title="点击舆图前往该处"></canvas>
+    </details>
+    <div class="atlas-options">
+      <span>声景 <button type="button" id="btnAudio" title="开关环境声" aria-label="切换环境声">关</button></span>
+      <button type="button" id="btnOrigin" title="选择出身重新开局">更换出身</button>
+    </div>
+  </aside>
+
+  <main class="atlas-field" aria-label="探索地图">
+    <div class="atlas-mapspace">
+      <canvas id="mapCanvas" class="map-canvas" aria-label="渡春大世界水墨地图，可点击行走"></canvas>
+    </div>
+    <div class="atlas-chart-foot">
+      <div class="atlas-news">
+        <div class="atlas-news-current"><span class="atlas-news-label">见闻</span><div id="liveFeedList" aria-live="polite"></div></div>
+        <div id="rumorTicker" class="hidden" aria-live="polite">
+          <span id="rumorTickerRegion">传闻</span><span id="rumorTickerText"></span>
+        </div>
+        <button type="button" id="btnSosAlert" class="hidden" title="前往驰援遇险同行"></button>
+      </div>
+      <div class="atlas-camera" role="group" aria-label="地图视野">
+        <button type="button" id="btnRecenter" title="回到主角位置" aria-label="回到主角位置"><i class="atlas-target" aria-hidden="true"></i></button>
+        <button type="button" id="btnZoomOut" title="缩小地图" aria-label="缩小地图">−</button>
+        <button type="button" id="btnZoomIn" title="放大地图" aria-label="放大地图">＋</button>
+      </div>
+    </div>
+  </main>
+
+  <nav class="atlas-dock" aria-label="修行与行囊">
+    <button class="dock-btn" type="button" data-drawer="beasts"><span>灵兽</span><small id="badgeBeasts" class="dock-badge">1只</small></button>
+    <button class="dock-btn" type="button" data-drawer="sanctuary"><span>修行</span><small id="badgeSanctuary" class="dock-badge">灵田</small></button>
+    <button class="dock-btn" type="button" data-drawer="alchemy"><span>丹囊</span><small id="badgeAlchemy" class="dock-badge">行囊</small></button>
+    <button class="dock-btn" type="button" data-drawer="bounties"><span>悬赏</span><small id="badgeBounties" class="dock-badge">1/15</small></button>
+  </nav>
+</div>

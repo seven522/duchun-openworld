@@ -1,0 +1,50 @@
+#originModal { z-index: 120; padding: 0; background: #eee9dd; display: block; overflow: auto; color: #1c2823; }
+#originModal.hidden, #originModal [hidden] { display: none !important; }
+.atlas-origin { --book-serif: "Songti SC", STSong, "Noto Serif CJK SC", SimSun, serif; display: grid; grid-template-columns: 56% 44%; min-height: 100%; width: 100%; background: #f3efe4; }
+.origin-picture { margin: 0; position: relative; min-height: 100%; overflow: hidden; isolation: isolate; background: #242923; color: #fff8e5; }
+.origin-picture img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; object-position: 54% 50%; filter: grayscale(1) sepia(.13); }
+.origin-picture:after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,rgba(9,19,17,.30),transparent 67%),linear-gradient(0deg,rgba(6,17,15,.67),transparent 42%),linear-gradient(165deg,rgba(8,17,15,.52),transparent 46%); pointer-events: none; }
+.origin-wordmark, .origin-picture figcaption { position: absolute; z-index: 1; }
+.origin-wordmark { top: clamp(34px,7vh,85px); left: clamp(30px,5.5vw,116px); display: flex; align-items: flex-start; gap: 12px; flex-direction: row-reverse; }
+.origin-wordmark h1, .origin-wordmark p { margin: 0; writing-mode: vertical-rl; }
+.origin-wordmark h1 { font: 500 clamp(72px,7vw,132px)/1 var(--book-serif); letter-spacing: .1em; text-shadow: 0 2px 18px #12231d77; }
+.origin-wordmark p { padding-top: 9px; font: 14px/1.1 var(--book-serif); letter-spacing: .48em; }
+.origin-picture figcaption { left: clamp(30px,5.5vw,116px); bottom: clamp(24px,7vh,85px); display: flex; align-items: center; gap: 12px; font: 16px var(--book-serif); letter-spacing: .12em; }
+.origin-stamp { background: #87392e; border: 1px solid #e4be9e; color: #f8dfc0; padding: 5px 3px; writing-mode: vertical-rl; font-size: 13px; line-height: 1; }
+.origin-page { display: grid; place-items: center; padding: clamp(28px,5vh,66px) clamp(26px,5vw,84px); }
+.origin-leaf { width: 100%; max-width: 442px; }
+.origin-leaf header p { margin: 0 0 10px; color: #716453; font: 13px var(--book-serif); letter-spacing: .16em; }
+.origin-leaf h2 { margin: 0 0 clamp(22px,3.5vh,42px); color: #1b2923; font: 500 clamp(32px,3.1vw,56px)/1.2 var(--book-serif); letter-spacing: .045em; }
+.origin-options { border-top: 1px solid #aaa697; }
+.origin-options button { width: 100%; height: clamp(48px,7.2vh,72px); border: 0; border-bottom: 1px solid #c8c3b3; background: none; color: #313c34; padding: 0 12px; display: flex; gap: 11px; align-items: center; cursor: pointer; }
+.origin-options button:before { content: ""; width: 7px; height: 7px; flex: none; border: 1px solid #8b8e7e; transform: rotate(45deg); }
+.origin-options button strong { font: 600 clamp(17px,1.5vw,24px) var(--book-serif); }
+.origin-options button small { font-size: 13px; color: #5a655a; margin-left: auto; }
+.origin-options button[aria-pressed=true] { background: #e7e4d5; color: #7c3028; }
+.origin-options button[aria-pressed=true]:before { background: #913e31; border-color: #913e31; }
+.origin-options button:hover { background: #e8e5d9; }
+.origin-detail { margin: 22px 0; }
+.origin-detail p { margin: 0 0 10px; min-height: 3.4em; font: 16px/1.75 var(--book-serif); color: #394237; }
+.origin-detail small, .origin-warning { display: block; font-size: 12px; line-height: 1.7; color: #5e6256; }
+.origin-confirm { display: block; width: 100%; padding: 13px; border: 1px solid #24352d; background: #23382f; color: #fff8e7; cursor: pointer; font: 600 18px/1.2 var(--book-serif); letter-spacing: .14em; }
+.origin-confirm:hover { background: #354d40; }
+.origin-warning { margin-top: 9px; }
+#btnCancelOrigin { background: none; border: 0; color: #455548; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; margin: 6px 0 0; padding: 7px 0; }
+#originModal :focus-visible { outline: 2px solid #953f32; outline-offset: 2px; }
+.overlay-backdrop[role=dialog] :is(h2, #battleTitle)[tabindex="-1"]:focus,
+#originModal #originTitle:focus { outline: none; }
+@media(max-width: 760px) {
+  .atlas-origin { grid-template-columns: 1fr; grid-template-rows: clamp(145px,29svh,255px) 1fr; }
+  .origin-picture img { object-position: 50% 46%; }
+  .origin-wordmark { left: 21px; top: 17px; gap: 7px; }
+  .origin-wordmark h1 { font-size: clamp(44px,7vh,72px); }
+  .origin-wordmark p { font-size: 10px; }
+  .origin-picture figcaption { left: auto; right: 20px; bottom: 14px; font-size: 12px; gap: 7px; }
+  .origin-page { padding: 24px max(23px,6vw) 28px; align-items: start; }
+  .origin-leaf h2 { font-size: 32px; margin-bottom: 18px; }
+  .origin-leaf header p { font-size: 12px; margin-bottom: 6px; }
+  .origin-options button { height: 46px; }
+  .origin-detail { margin: 16px 0; }
+  .origin-detail p { font-size: 15px; min-height: 0; }
+}
+@media(max-height: 600px) and (min-width: 761px) { .origin-page { padding: 22px 30px; } .origin-leaf h2 { margin-bottom: 14px; } .origin-detail { margin: 12px 0; } }

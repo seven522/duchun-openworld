@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111311">
+  <link rel="icon" href="data:,">
+  <title>渡春 · 文字御兽修仙沙盒试演</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="audio.js" defer></script>
+  <script src="scenario-spring.js" defer></script>
+  <script src="scenario-drought.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <div class="stage" id="stage">
+    <figure class="backdrop" aria-hidden="true">
+      <img id="scene-art" alt="" decoding="async" fetchpriority="high">
+      <div class="ripple-ring" id="ripple-ring"></div>
+    </figure>
+
+    <header class="topbar">
+      <div class="brand-group">
+        <h1 class="brand-title">渡春</h1>
+        <div class="status-strip" aria-label="当前局势、日期、时辰与地点">
+          <span id="scenario-tag" class="scenario-tag"></span>
+          <span id="day-phase"></span>
+          <span id="place-name"></span>
+        </div>
+      </div>
+
+      <nav class="top-tools" aria-label="功能栏">
+        <button type="button" id="btn-notes" aria-haspopup="dialog" aria-controls="modal">
+          <span class="ico ico-notes" aria-hidden="true"></span>手记
+          <span id="notes-badge" class="micro-badge" hidden></span>
+        </button>
+        <button type="button" id="btn-sound" aria-pressed="false">
+          <span class="ico ico-sound" aria-hidden="true"></span><span id="sound-label">声景关</span>
+        </button>
+        <button type="button" id="btn-menu" aria-haspopup="dialog" aria-controls="modal">
+          <span class="ico ico-more" aria-hidden="true"></span>局势与重来
+        </button>
+      </nav>
+    </header>
+
+    <nav id="place-ribbon" class="place-ribbon" aria-label="往来地点" hidden></nav>
+
+    <main id="main-content" class="content-shell" tabindex="-1">
+      <!-- 1. 卷首立意 -->
+      <article id="view-intro" class="card-reading" hidden aria-labelledby="intro-title">
+        <p id="intro-sub" class="eyebrow"></p>
+        <h2 id="intro-title" class="scene-heading" tabindex="-1"></h2>
+        <div id="intro-prose" class="prose"></div>
+        <div class="aspiration-list" id="aspiration-list" role="group" aria-label="挑一件这三日想挣来的东西"></div>
+        <div class="intro-footer">
+          <button type="button" id="btn-switch-scenario-intro" class="text-link"></button>
+        </div>
+      </article>
+
+      <!-- 2. 日常漫步与探索 -->
+      <article id="view-roam" class="card-reading" hidden aria-labelledby="roam-title">
+        <div class="heading-row">
+          <h2 id="roam-title" class="scene-heading" tabindex="-1"></h2>
+          <button type="button" id="btn-look-around" class="look-around-btn" hidden>环顾此地</button>
+        </div>
+        <div id="roam-prose" class="prose"></div>
+        <div id="roam-objects" class="object-chips" role="group" aria-label="可细看的人与物"></div>
+        <div id="roam-detail" class="object-detail" hidden aria-live="polite"></div>
+        <div id="roam-actions" class="action-list" role="group" aria-label="可选行动"></div>
+      </article>
+
+      <!-- 3. 第二日试渡 / 引船（两声号子） -->
+      <article id="view-trial" class="card-reading card-wide" hidden aria-labelledby="trial-title">
+        <div class="rhythm-bar" aria-label="号子进度">
+          <span id="trial-badge" class="eyebrow"></span>
+          <ol class="beat-steps" id="beat-steps">
+            <li data-step="1">第一声号子前</li>
+            <li data-step="2">第二声号子前</li>
+            <li data-step="3">定局</li>
+          </ol>
+        </div>
+        <h2 id="trial-title" class="scene-heading" tabindex="-1"></h2>
+        <div id="trial-prose" class="prose"></div>
+
+        <section id="trial-inspect-wrap" class="inspect-section" hidden>
+          <p class="section-label">号子响前可自由察看（不耗时）</p>
+          <div id="trial-inspect-list" class="inspect-chips" role="group" aria-label="现场察看"></div>
+          <div id="trial-inspect-detail" class="object-detail" hidden aria-live="polite"></div>
+        </section>
+
+        <section id="trial-dispatch-wrap" class="dispatch-board" hidden aria-label="人兽分工调度">
+          <div class="dispatch-grid">
+            <div class="dispatch-col">
+              <h3 class="dispatch-title">你的去向</h3>
+              <div id="dispatch-player" class="dispatch-options" role="radiogroup" aria-label="你的去向"></div>
+            </div>
+            <div class="dispatch-col">
+              <h3 class="dispatch-title">指给小狸的去向</h3>
+              <div id="dispatch-xi" class="dispatch-options" role="radiogroup" aria-label="小狸的去向"></div>
+            </div>
+          </div>
+          <div class="dispatch-gestures">
+            <h3 class="dispatch-title">给它的手势</h3>
+            <div id="dispatch-gesture" class="gesture-row" role="radiogroup" aria-label="给小狸的手势"></div>
+          </div>
+          <div class="dispatch-footer">
+            <p id="dispatch-preview" class="dispatch-preview"></p>
+            <button type="button" id="btn-commit-round1" class="primary-commit">定下分工，迎第一声号子</button>
+          </div>
+        </section>
+
+        <div id="trial-round2-actions" class="action-list" hidden role="group" aria-label="第二声号子前行动"></div>
+      </article>
+
+      <!-- 4. 第三日新身份玩法 -->
+      <article id="view-day3" class="card-reading card-wide" hidden aria-labelledby="day3-title">
+        <p id="day3-badge" class="eyebrow"></p>
+        <h2 id="day3-title" class="scene-heading" tabindex="-1"></h2>
+        <div id="day3-prose" class="prose"></div>
+
+        <section id="day3-inspect-wrap" class="inspect-section" hidden>
+          <p class="section-label">落手前先察看（不耗时）</p>
+          <div id="day3-inspect-list" class="inspect-chips" role="group" aria-label="细查细节"></div>
+          <div id="day3-inspect-detail" class="object-detail" hidden aria-live="polite"></div>
+        </section>
+
+        <div id="day3-actions" class="action-list" role="group" aria-label="第三日行动"></div>
+      </article>
+
+      <!-- 5. 三日小传 -->
+      <article id="view-ending" class="card-reading card-wide" hidden aria-labelledby="ending-title">
+        <p id="ending-scenario" class="eyebrow"></p>
+        <h2 id="ending-title" class="scene-heading" tabindex="-1"></h2>
+        <p id="ending-identity" class="identity-pill"></p>
+        <div id="ending-prose" class="prose"></div>
+
+        <section class="chronicle-summary" aria-label="这三日世界记住了什么">
+          <div class="chronicle-block">
+            <h3>次日之后</h3>
+            <p id="ending-tomorrow"></p>
+          </div>
+          <div class="chronicle-block">
+            <h3>缺耳汐纹狸自己为你做的事</h3>
+            <ul id="ending-xi-list"></ul>
+          </div>
+          <div class="chronicle-block">
+            <h3>你们真正完成过的配合</h3>
+            <ul id="ending-coop-list"></ul>
+          </div>
+        </section>
+
+        <div class="ending-controls">
+          <button type="button" id="btn-next-scenario" class="primary-commit"></button>
+          <button type="button" id="btn-revisit" class="secondary-btn">重游本局 · 试另一条路</button>
+        </div>
+
+        <details class="memories-fold" id="memories-fold">
+          <summary>历次三日小传</summary>
+          <div id="memories-list" class="memories-list"></div>
+        </details>
+      </article>
+
+      <noscript>请开启 JavaScript 以游玩《渡春》试演。</noscript>
+    </main>
+  </div>
+
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h2 id="modal-title"></h2>
+      <button type="button" id="modal-close">关闭</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </dialog>
+</body>
+</html>

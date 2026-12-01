@@ -1,0 +1,20 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python & Node temp
+__pycache__/
+*.pyc
+node_modules/
+
+# Logs, temp & secrets
+*.log
+*.tmp
+*.tmp.*
+.env
+.env.*

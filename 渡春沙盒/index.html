@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101210">
+  <link rel="icon" href="data:,">
+  <title>渡春 · 高互动御兽修仙沙盒</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="audio.js" defer></script>
+  <script src="world-data.js" defer></script>
+  <script src="feedback-fx.js" defer></script>
+  <script src="world-events.js" defer></script>
+  <script src="sandbox-engine.js" defer></script>
+  <script src="canvas-views.js" defer></script>
+  <script src="combat-board.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="bg-stage" aria-hidden="true">
+      <img id="bg-art" alt="">
+    </div>
+
+    <!-- Top HUD -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <h1 class="hud-brand">渡春 · 沙盒</h1>
+        <div class="hud-meta">
+          <span id="hud-time"></span>
+          <span id="hud-region"></span>
+          <span id="hud-realm"></span>
+          <span id="hud-stones"></span>
+          <span id="hud-stamina"></span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button type="button" id="btn-rest" class="hud-btn">歇息半日</button>
+        <button type="button" id="btn-bio" class="hud-btn">立传回顾</button>
+        <button type="button" id="btn-sound" class="hud-btn" aria-pressed="false">声景关</button>
+        <button type="button" id="btn-origin-menu" class="hud-btn">换出身 / 重开</button>
+      </div>
+    </header>
+
+    <!-- Primary 4-Domain Navigation -->
+    <nav class="domain-nav" role="tablist" aria-label="沙盒视图">
+      <button type="button" class="domain-tab" data-tab="desk" role="tab" aria-selected="true">眼前桌面<small>万物相碰</small></button>
+      <button type="button" class="domain-tab" data-tab="map" role="tab" aria-selected="false">山河活卷<small>四地游历</small></button>
+      <button type="button" class="domain-tab" data-tab="sanctuary" role="tab" aria-selected="false">灵兽与空间<small>共息 · 进化 · 破境</small></button>
+      <button type="button" class="domain-tab" data-tab="chronicle" role="tab" aria-selected="false">江湖世事<small>大局 · 恩怨 · 本纪</small><span id="events-badge" class="tab-dot" hidden></span></button>
+    </nav>
+
+    <!-- Main Interactive Workspace -->
+    <main class="workspace">
+      <!-- Feedback Narrative Ribbon -->
+      <section class="story-banner" id="story-banner" aria-live="polite">
+        <div class="banner-head">
+          <strong id="banner-title"></strong>
+          <div id="banner-chips" class="banner-chips" hidden></div>
+        </div>
+        <p id="banner-text"></p>
+      </section>
+
+      <!-- TAB 1: 眼前桌面（万物相碰） -->
+      <section id="panel-desk" class="domain-panel">
+        <div id="quick-travel-bar" class="quick-travel-bar" aria-label="快捷往来地域"></div>
+        <div class="region-header">
+          <div>
+            <h2 id="desk-region-name"></h2>
+            <p id="desk-region-desc" class="muted-line"></p>
+          </div>
+          <div class="quick-strip" id="desk-quick-actions"></div>
+        </div>
+        <div id="sonar-clue" class="sonar-banner" hidden></div>
+        <div id="desk-slots" class="slot-grid" aria-label="当前地点可交互目标"></div>
+      </section>
+
+      <!-- TAB 2: 山河活卷（动态水墨沙盘） -->
+      <section id="panel-map" class="domain-panel" hidden>
+        <div class="map-layout">
+          <div class="map-canvas-wrap">
+            <canvas id="ink-map-canvas"></canvas>
+            <div class="map-legend">点选卷上地标查看时价与兽踪，支持直抵或沿途探野</div>
+          </div>
+          <aside class="map-inspector" id="map-inspector"></aside>
+        </div>
+      </section>
+
+      <!-- TAB 3: 灵兽与御兽空间 -->
+      <section id="panel-sanctuary" class="domain-panel" hidden>
+        <div class="sanctuary-top">
+          <div class="realm-card" id="realm-card"></div>
+          <div class="soil-slot drop-target" id="sanctuary-soil" data-target="sanctuary_soil"></div>
+          <div class="soil-slot drop-target" id="sanctuary-cauldron" data-target="sanctuary_cauldron"></div>
+          <div class="soil-slot drop-target" id="sanctuary-farm" data-target="sanctuary_farm"></div>
+        </div>
+        <h3 class="subhead">随行灵兽（拖灵材喂养 · 拖玉简窥脉 · 拖另一只灵兽切磋偷师！）</h3>
+        <div id="beast-roster" class="beast-grid"></div>
+      </section>
+
+      <!-- TAB 4: 江湖世事、恩怨与平生本纪 -->
+      <section id="panel-chronicle" class="domain-panel" hidden>
+        <h3 class="subhead">天下三大活局势（随日历自行推进，你可随时插手改写）</h3>
+        <div id="arcs-grid" class="arc-grid"></div>
+        <div class="chronicle-grid" style="margin-top:16px">
+          <div>
+            <h3 class="subhead">江湖恩怨与飞鸽来信</h3>
+            <div id="relations-box" class="log-stack" style="margin-bottom:14px"></div>
+            <h3 class="subhead">平生本纪 · 自动织传</h3>
+            <div id="chronicle-list" class="log-stack"></div>
+          </div>
+          <div>
+            <h3 class="subhead">四方世道传闻</h3>
+            <div id="news-list" class="log-stack"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent Bottom Tactile Card Tray -->
+    <footer class="card-tray-shell" aria-label="手边灵牌托盘">
+      <div class="tray-hint-bar">
+        <span id="tray-hint">拖起下方任意灵牌碰触上方人物、灵兽、环境或空间槽（也可单击选中再点目标槽）</span>
+        <button type="button" id="btn-clear-pick" class="mini-link" hidden>放下手中灵牌</button>
+      </div>
+      <div id="card-tray" class="card-tray"></div>
+    </footer>
+  </div>
+
+  <!-- Origin Picker Overlay -->
+  <div id="overlay-origin" class="overlay-backdrop" hidden>
+    <div class="overlay-card overlay-wide">
+      <p class="eyebrow">渡春 · 高自由度强互动御兽修仙沙盒</p>
+      <h2 class="overlay-title">择一出身，步入活着的兽道江湖</h2>
+      <p class="overlay-sub">无空气墙、无死选项——拖牌相碰试万物、按波共息借兽感、拉锯驯野兽、五格势场顺兽意斗法、案台自由摆筹码谈世情。</p>
+      <div id="origin-grid" class="origin-grid"></div>
+    </div>
+  </div>
+
+  <!-- Interactive Overlay Container (Breath / Taming / Combat / Negotiate / Market) -->
+  <div id="overlay-modal" class="overlay-backdrop" hidden>
+    <div class="overlay-card overlay-wide" id="overlay-content"></div>
+  </div>
+</body>
+</html>

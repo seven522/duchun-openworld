@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101211">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="episode.js" defer></script>
+  <script src="app.js" defer></script>
+  <title>候铃</title>
+</head>
+<body>
+  <a class="skip-story" href="#scene-name">跳到正文</a>
+  <div class="shore">
+    <div class="river-frame">
+      <img id="art" src="../灵兽坊/assets/dock-scene.webp" fetchpriority="high" alt="柳枝垂到木跳板上方，泊在岸边的篷船上，船匠正低头理缆。">
+    </div>
+    <header class="mast">
+      <h1>候铃</h1>
+      <nav class="options" aria-label="选项">
+        <button id="sound" type="button" aria-pressed="false">声音已关</button>
+        <button id="again" type="button">重来</button>
+      </nav>
+    </header>
+    <main class="manuscript" aria-labelledby="scene-name">
+      <h2 id="scene-name" tabindex="-1"></h2>
+      <div id="story" tabindex="-1" aria-live="polite"></div>
+      <p id="cue" role="status" hidden></p>
+      <div class="response">
+        <div class="action" id="actions" role="group" aria-label="选择行动"></div>
+        <button type="button" id="skip" hidden>略过等待</button>
+      </div>
+      <details id="previous">
+        <summary>回想</summary>
+        <div id="history"></div>
+      </details>
+      <noscript>开启 JavaScript 即可开始阅读。</noscript>
+    </main>
+  </div>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <h2 id="reset-title">从头再来？</h2>
+    <div class="reset-controls">
+      <button type="button" id="reset-no" autofocus>留在此刻</button>
+      <button type="button" id="reset-yes">重新开始</button>
+    </div>
+  </dialog>
+</body>
+</html>

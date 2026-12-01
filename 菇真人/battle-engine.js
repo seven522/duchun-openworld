@@ -1271,8 +1271,8 @@
     }
     const h = session.hero;
     const e = session.enemy;
-    h.lunge = Math.max(0, h.lunge - stepDt * 4.5);
-    e.lunge = Math.max(0, e.lunge - stepDt * 4.5);
+    h.lunge = Math.max(0, h.lunge - stepDt * 2.25);
+    e.lunge = Math.max(0, e.lunge - stepDt * 2.25);
     h.flash = Math.max(0, h.flash - stepDt);
     e.flash = Math.max(0, e.flash - stepDt);
     session.shake = Math.max(0, session.shake - stepDt * 24);
@@ -1359,24 +1359,31 @@
 
   const BG_BY_PATH = { rot: 'bg_rot_mire', bone: 'bg_bone_pine', blood: 'bg_blood_salt', thunder: 'bg_thunder_ridge', illusion: 'bg_mother_abyss', meta: 'bg_mother_abyss' };
 
-  function coverImage(g, img, W, H) {
+  function coverImage(g, img, W, H, t = 0) {
     const iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1;
-    const sc = Math.max(W / iw, H / ih), dw = iw * sc, dh = ih * sc;
-    g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    const zoom = 1.045 + Math.sin(t * 0.42) * 0.015;
+    const sc = Math.max(W / iw, H / ih) * zoom, dw = iw * sc, dh = ih * sc;
+    const panX = Math.sin(t * 0.31) * Math.max(0, (dw - W) * 0.38);
+    const panY = Math.cos(t * 0.24) * Math.max(0, (dh - H) * 0.32);
+    g.drawImage(img, (W - dw) / 2 + panX, (H - dh) / 2 + panY, dw, dh);
   }
 
-  function background(g, canvas, e, cache) {
+  function background(g, canvas, e, cache, t = 0) {
     const reg = D.REGIONS.find(r => r.id === e.rawDef?.region);
     const style = reg?.path || e.path, col = pathColor(style), tint = reg?.tint || D.PATHS[style]?.ink || '#39362a';
     const bgKey = reg ? `bg_${reg.id}` : (BG_BY_PATH[e.path] || 'bg_rot_mire');
     const bgImg = cache && loaded(cache[bgKey]) ? cache[bgKey] : null;
     if (bgImg) {
-      coverImage(g, bgImg, canvas.width, canvas.height);
+      coverImage(g, bgImg, canvas.width, canvas.height, t);
       const veil = g.createLinearGradient(0, 0, 0, canvas.height);
-      veil.addColorStop(0, '#0a0e0a38');
-      veil.addColorStop(0.55, '#0a0e0a1a');
-      veil.addColorStop(1, '#090d098c');
+      veil.addColorStop(0, '#0a0e0a34');
+      veil.addColorStop(0.55, '#0a0e0a14');
+      veil.addColorStop(1, '#090d098e');
       g.fillStyle = veil; g.fillRect(0, 0, canvas.width, canvas.height);
+      if (style === 'thunder' && Math.sin(t * 7.3) * Math.sin(t * 19.1) > 0.92) {
+        g.fillStyle = 'rgba(136, 206, 255, 0.14)';
+        g.fillRect(0, 0, canvas.width, canvas.height);
+      }
       return col;
     }
     const key = style + tint;
@@ -1403,11 +1410,12 @@
 
   function loaded(img) { return img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0; }
   function specimen(g, x, y, r, img, col, kind) {
-    g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip();
-    g.fillStyle = '#1b221d'; g.fillRect(-r, -r, r * 2, r * 2);
+    g.save(); g.translate(x, y);
+    g.beginPath(); g.ellipse(0, 0, r * 0.94, r * 1.06, 0, 0, TAU); g.clip();
+    g.fillStyle = '#151b15'; g.fillRect(-r, -r * 1.1, r * 2, r * 2.2);
     if (loaded(img)) {
       const side = Math.min(img.naturalWidth, img.naturalHeight);
-      g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, -r, -r, r * 2, r * 2);
+      g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, -r * 1.06, -r * 1.08, r * 2.12, r * 2.16);
     } else {
       g.scale(r / 50, r / 50); mist(g, 0, -12, 48, 58, col + '38');
       if (kind === 'human') {
@@ -1418,30 +1426,62 @@
         line(g, [[-22, -8], [-6, -4], [-10, 1]], null, 0, col); line(g, [[21, -9], [6, -4], [11, 0]], null, 0, col);
       }
     }
+    const feather = g.createRadialGradient(0, -r * 0.08, r * 0.48, 0, 0, r * 1.08);
+    feather.addColorStop(0, 'rgba(18, 22, 18, 0)');
+    feather.addColorStop(0.76, 'rgba(18, 22, 18, 0.25)');
+    feather.addColorStop(1, 'rgba(14, 18, 14, 0.94)');
+    g.fillStyle = feather; g.fillRect(-r, -r * 1.1, r * 2, r * 2.2);
     g.restore();
   }
 
-  function jadeFrame(g, x, y, r, col, flash) {
-    ellipse(g, x, y, r + 2, r + 2, '#101610', 5); ellipse(g, x, y, r, r, '#a8a48c', 1.3);
-    ellipse(g, x, y, r + 5, r + 5, '#677666', 3); ellipse(g, x, y, r + 7, r + 7, GOLD, 1.1);
-    if (flash > 0) { g.save(); g.globalAlpha = .68 * bound(flash / .22); ellipse(g, x, y, r, r, null, 0, '#fffae8'); g.restore(); }
+  function jadeFrame(g, x, y, r, col, flash, rimAlpha) {
+    const glow = Math.max(0.28, Math.min(0.95, rimAlpha || 0.28));
+    g.save();
+    g.globalAlpha = glow;
+    g.beginPath(); g.ellipse(x, y, r * 0.94, r * 1.06, 0, 0, TAU);
+    g.strokeStyle = col; g.lineWidth = rimAlpha > 0.35 ? 2.6 : 1.3; g.stroke();
+    g.globalAlpha = glow * 0.45;
+    g.beginPath(); g.ellipse(x, y, r * 0.99, r * 1.11, 0, 0, TAU);
+    g.strokeStyle = GOLD; g.lineWidth = 0.9; g.stroke();
+    if (flash > 0) {
+      g.globalAlpha = .72 * bound(flash / .24);
+      g.beginPath(); g.ellipse(x, y, r * 0.94, r * 1.06, 0, 0, TAU);
+      g.fillStyle = '#fff5dc'; g.fill();
+    }
+    g.restore();
   }
 
-  function slantPortrait(g, x, y, r, img, col, actor, direction, kind, vfxTr) {
-    const tr = vfxTr || { scale: 1, rimAlpha: 0, rimColor: col };
-    if (actor.lunge > .08) {
-      g.save(); g.globalAlpha = .22 * bound(actor.lunge);
-      specimen(g, x - direction * 20, y, r, img, col, kind); g.restore();
+  function slantPortrait(g, x, y, r, img, col, actor, direction, kind, vfxTr, t = 0) {
+    const tr = vfxTr || { scale: 1, rot: 0, rimAlpha: 0, rimColor: col };
+    const phase = direction > 0 ? 0.3 : 2.1;
+    const breath = Math.sin(t * 2.5 + phase);
+    const hover = Math.sin(t * 1.9 + phase) * 4.2;
+    const sway = Math.sin(t * 1.35 + phase) * 0.024;
+    const dashCurve = Math.sin(bound(actor.lunge) * Math.PI);
+    const lean = dashCurve * direction * 0.16 + (tr.rot || 0) * 0.14;
+
+    if (actor.lunge > .06) {
+      for (let k = 1; k <= 3; k++) {
+        g.save();
+        g.globalAlpha = (0.28 / k) * bound(actor.lunge);
+        g.translate(x - direction * k * 24, y + hover);
+        g.rotate(lean * 0.6);
+        specimen(g, 0, 0, r * 0.98, img, col, kind);
+        g.restore();
+      }
     }
     g.save();
-    g.translate(x, y);
-    if (Math.abs((tr.scale || 1) - 1) > 0.002) g.scale(tr.scale, tr.scale);
+    g.translate(x, y + hover);
+    g.rotate(sway + lean);
+    const sc = tr.scale || 1;
+    g.scale(sc * (1 - breath * 0.015), sc * (1 + breath * 0.028));
     if (tr.rimAlpha > 0.02) {
-      g.save(); g.globalAlpha = Math.min(0.75, tr.rimAlpha * 0.65);
-      ellipse(g, 0, 0, r + 12, r + 12, tr.rimColor || col, 4);
+      g.save(); g.globalAlpha = Math.min(0.85, tr.rimAlpha * 0.65);
+      ellipse(g, 0, 0, r * 1.06, r * 1.18, tr.rimColor || col, 4.5);
       g.restore();
     }
-    specimen(g, 0, 0, r, img, col, kind); jadeFrame(g, 0, 0, r, col, actor.flash);
+    specimen(g, 0, 0, r, img, col, kind);
+    jadeFrame(g, 0, 0, r, tr.rimAlpha > 0.2 ? (tr.rimColor || col) : col, actor.flash, tr.rimAlpha);
     g.restore();
   }
 
@@ -1558,13 +1598,15 @@
     const hTr = vfx?.getActorTransform ? vfx.getActorTransform(session, 'hero') : { dx: 0, dy: 0, scale: 1, rimAlpha: 0, rimColor: '#e5bc63' };
     const eTr = vfx?.getActorTransform ? vfx.getActorTransform(session, 'enemy') : { dx: 0, dy: 0, scale: 1, rimAlpha: 0, rimColor: '#e5bc63' };
     const scale = Math.min(W / 780, H / 340), col = pathColor(e.path);
-    const hx = 195 + h.lunge * 46 + (hTr.dx || 0), ex = 585 - e.lunge * 46 + (eTr.dx || 0), hy = 211 + (hTr.dy || 0), ey = 210 + (eTr.dy || 0);
+    const hDash = Math.sin(bound(h.lunge) * Math.PI) * 112;
+    const eDash = Math.sin(bound(e.lunge) * Math.PI) * 112;
+    const hx = 195 + hDash + (hTr.dx || 0), ex = 585 - eDash + (eTr.dx || 0), hy = 202 + (hTr.dy || 0), ey = 202 + (eTr.dy || 0);
     const aura = h.overdriveTurns > 0 ? '#db6477' : h.corrosion >= 40 ? '#b693cd' : '#98bd9c';
     const heroImg = cache[session.stats.mutStage >= 3 ? 'hero_stage3' : session.stats.mutStage >= 1 ? 'hero_stage2' : 'hero_stage1'];
     const portrait = e.artKey ? cache[e.artKey] : null;
 
     g.save();
-    const landColor = background(g, canvas, e, cache);
+    const landColor = background(g, canvas, e, cache, t);
     g.translate((W - scale * 780) / 2, (H - scale * 340) / 2); g.scale(scale, scale); g.lineCap = 'round'; g.lineJoin = 'round';
     g.save();
     if (session.shake > .3) g.translate((Math.random() - .5) * session.shake, (Math.random() - .5) * session.shake);
@@ -1585,15 +1627,23 @@
 
     const orbs = [];
     session.guSlots.forEach((slot, i) => {
-      const a = t * .64 + i * TAU / Math.max(1, session.guSlots.length);
-      orbs.push({ x: hx + Math.cos(a) * 95, y: hy + Math.sin(a) * 50, front: Math.sin(a) > 0, r: 9, col: pathColor(slot.tpl.path), img: cache[slot.tpl.artKey], dim: slot.cdLeft > 0 || !S.canCommandGu(session.state, slot.inst).ok });
+      const a = t * .92 + i * TAU / Math.max(1, session.guSlots.length);
+      orbs.push({ x: hx + Math.cos(a) * 102, y: hy + Math.sin(a) * 52 + Math.sin(t * 3 + i) * 5, front: Math.sin(a) > 0, r: 10.5, col: pathColor(slot.tpl.path), img: cache[slot.tpl.artKey], dim: slot.cdLeft > 0 || !S.canCommandGu(session.state, slot.inst).ok });
     });
-    orbs.filter(o => !o.front).forEach(o => folioOrb(g, o.x, o.y, o.r, o.col, o.img, o.dim));
-    slantPortrait(g, hx, hy, 60, heroImg, aura, h, 1, 'human', hTr);
-    slantPortrait(g, ex, ey, e.isBoss ? 65 : 57, portrait, col, e, -1, e.isCultivator ? 'human' : 'fungus', eTr);
+    const drawGuTether = o => {
+      g.save();
+      g.globalAlpha = o.dim ? 0.2 : 0.45;
+      g.strokeStyle = o.col; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(hx, hy + 10);
+      g.quadraticCurveTo((hx + o.x) / 2, (hy + o.y) / 2 - 14 * Math.sin(t * 3), o.x, o.y);
+      g.stroke(); g.restore();
+    };
+    orbs.filter(o => !o.front).forEach(o => { drawGuTether(o); folioOrb(g, o.x, o.y, o.r, o.col, o.img, o.dim); });
+    slantPortrait(g, hx, hy, 70, heroImg, aura, h, 1, 'human', hTr, t);
+    slantPortrait(g, ex, ey, e.isBoss ? 75 : 68, portrait, col, e, -1, e.isCultivator ? 'human' : 'fungus', eTr, t);
     if (h.shield > 0) boneShield(g, hx, hy, t, h.thornTurns > 0);
     bossStage(g, e, ex, ey, t);
-    orbs.filter(o => o.front).forEach(o => folioOrb(g, o.x, o.y, o.r, o.col, o.img, o.dim));
+    orbs.filter(o => o.front).forEach(o => { drawGuTether(o); folioOrb(g, o.x, o.y, o.r, o.col, o.img, o.dim); });
 
     const cues = performances.get(session) || [];
     let latestBanner;

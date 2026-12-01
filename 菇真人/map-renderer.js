@@ -30,14 +30,21 @@
     return img && img.complete && img.naturalWidth > 0 ? img : null;
   }
 
-  function tokenPortrait(g, x, y, r, img, ringCol, isHero) {
+  function tokenPortrait(g, x, y, r, img, ringCol, isHero, t = 0, moving = false, dirX = 0) {
+    const bounce = moving ? -Math.abs(Math.sin(t * 14)) * 4.5 : Math.sin(t * 2.2 + x * 0.02) * 1.6;
+    const breath = 1 + Math.sin(t * 2.8 + x * 0.01) * 0.032;
+    const tilt = moving ? (dirX || 0) * 0.14 : Math.sin(t * 1.4 + y * 0.01) * 0.025;
     g.save(); g.translate(x, y);
-    oval(g, 0, r * .68, r * .92, r * .34, '#080c09a8');
-    if (isHero) wash(g, 0, 0, r * 1.75, r * 1.75, ringCol + '4a');
+    oval(g, 0, r * .72, r * (moving ? .82 : .94), r * .32, '#080c09b8');
+    if (isHero) wash(g, 0, bounce, r * 1.85, r * 1.85, ringCol + '55');
+    g.save();
+    g.translate(0, bounce);
+    g.rotate(tilt);
+    g.scale(breath, 2 - breath);
     g.beginPath(); g.arc(0, 0, r, 0, TAU); g.closePath();
     g.fillStyle = '#151a15'; g.fill();
     g.save(); g.clip();
-    const s = r * 2.08;
+    const s = r * 2.1;
     g.drawImage(img, -s / 2, -s / 2, s, s);
     g.restore();
     g.lineWidth = isHero ? 2.4 : 1.7;
@@ -46,6 +53,34 @@
     if (isHero) {
       g.lineWidth = 1.1; g.strokeStyle = ringCol;
       g.beginPath(); g.arc(0, 0, r + 3.2, 0, TAU); g.stroke();
+    }
+    g.restore();
+    if (isHero) {
+      for (let i = 0; i < 3; i++) {
+        const a = t * 2.1 + i * (TAU / 3);
+        const fx = Math.cos(a) * (r + 7.5), fy = bounce + Math.sin(a) * (r + 4.5) * 0.68;
+        oval(g, fx, fy, 1.9, 1.9, i === 0 ? GOLD : ringCol);
+      }
+    }
+    g.restore();
+  }
+
+  function skyFlocks(g, camera, W, H, z, t) {
+    g.save();
+    g.strokeStyle = '#1b201b'; g.lineWidth = 1.6; g.globalAlpha = 0.45;
+    for (let i = 0; i < 5; i++) {
+      const bx = ((i * 780 + t * (26 + i * 5)) % D.MAP_W);
+      const by = 220 + i * 410 + Math.sin(t * 0.5 + i) * 38;
+      if (Math.abs(bx - camera.x) > W / z || Math.abs(by - camera.y) > H / z) continue;
+      for (let b = 0; b < 3; b++) {
+        const ox = bx - b * 14, oy = by + (b === 1 ? -7 : b === 2 ? 8 : 0);
+        const flap = Math.sin(t * 9.5 + i * 2 + b * 1.1) * 4.5;
+        g.beginPath();
+        g.moveTo(ox - 6, oy + flap);
+        g.quadraticCurveTo(ox - 2, oy - 3, ox, oy);
+        g.quadraticCurveTo(ox + 2, oy - 3, ox + 6, oy + flap);
+        g.stroke();
+      }
     }
     g.restore();
   }
@@ -265,13 +300,20 @@
     const lmImg=getArt(LM_KEYS[l.type]);
     if(lmImg) {
       const sz=l.type==='boss'?86:70;
+      const shimmer=0.35+0.25*Math.sin(t*2.4+l.x*0.02);
+      if(lit) wash(g,0,-4,28+shimmer*12,20+shimmer*8,light+'44');
       g.save();
       g.globalCompositeOperation='screen';
       g.drawImage(lmImg,-sz/2,-sz*0.56,sz,sz);
       g.restore();
+      if(l.type==='expedition') {
+        g.save(); g.rotate(t*0.7);
+        oval(g,0,-2,24,18,null,light+'66',1.1);
+        g.restore();
+      }
       if(l.type==='boss') {
-        const pulse=1.8*Math.sin(t*2);
-        oval(g,0,0,28+pulse,20+pulse,null,light+'7a',1.2);
+        const pulse=2.2*Math.sin(t*2.4);
+        oval(g,0,0,28+pulse,20+pulse,null,light+'88',1.4);
       }
       return;
     }
@@ -544,7 +586,9 @@
       const col=D.PATHS[r.path]?.color || '#de5260';
       const rKey=r.artKey || (r.isCultivator ? 'wild_rogue_cultivator' : (WILD_BY_PATH[r.path] || 'wild_rot_toad'));
       const rImg=getArt(rKey);
-      if(rImg) tokenPortrait(g,r.x,r.y,16,rImg,col,false);
+      const rMoving=Math.hypot((r.tx||r.x)-r.x,(r.ty||r.y)-r.y)>4;
+      const rDir=Math.sign((r.vx||0)||((r.tx||r.x)-r.x));
+      if(rImg) tokenPortrait(g,r.x,r.y,16,rImg,col,false,t,rMoving,rDir);
       else local(r.x,r.y,()=>{oval(g,0,9,16,4,'#0c0e0b8f');if(r.isCultivator)figure(g,col,false);else beast(g,col,t*3+r.x*.01);});
       const selected=hover('roamer',r.uid);
       if(selected || Math.hypot(state.player.x-r.x,state.player.y-r.y)<190) label(r.x,r.y-19,-12,`${r.rank}转 ${r.name}`,col,selected?10:4);
@@ -562,13 +606,15 @@
     const p=state.player,stage=S.calcPlayerStats(state).mutStage || 0;
     const aura=stage>=3?'#db6679':stage>=1?'#b190d6':'#88c797';
     const heroArt=getArt(stage>=3?'hero_stage3':stage>=1?'hero_stage2':'hero_stage1');
+    const pMoving=Math.hypot((p.tx??p.x)-p.x,(p.ty??p.y)-p.y)>4;
+    const pDir=Math.sign((p.tx??p.x)-p.x);
     if(heroArt) {
       local(p.x,p.y,()=>{
-        const rad=22+Math.min(3,stage)*1.5+Math.sin(t*3)*1.4;
+        const rad=22+Math.min(3,stage)*1.5+Math.sin(t*3)*1.6;
         wash(g,0,1,rad*1.6,rad*1.4,aura+'52');oval(g,0,1,rad,rad*.92,null,aura,1.4);
         if(stage>=1) {g.save();g.setLineDash([3+stage,5]);g.lineDashOffset=-t*6;oval(g,0,1,rad+4,rad*.92+4,null,stage>=3?'#c3a4d7':aura+'99');g.restore();}
       });
-      tokenPortrait(g,p.x,p.y,18,heroArt,aura,true);
+      tokenPortrait(g,p.x,p.y,18,heroArt,aura,true,t,pMoving,pDir);
     } else {
       local(p.x,p.y,()=>{
         const rad=20+Math.min(3,stage)*1.5+Math.sin(t*3)*1.4;
@@ -577,6 +623,7 @@
         figure(g,aura,true);
       });
     }
+    skyFlocks(g,camera,W,H,z,t);
     g.restore();
     window.GzrVfx?.renderWorldAtmosphere?.(g,state,camera,t,canvas);
     g.save();g.scale(pixel,pixel);g.font='12px SimSun, Songti SC, serif';

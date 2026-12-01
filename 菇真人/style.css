@@ -70,7 +70,7 @@ button:disabled:not(.skill-btn) { opacity: .65; }
 .mini-bar { display: grid; grid-template-columns: auto clamp(26px,3.5vw,62px) auto; align-items: center; column-gap: 4px; font-size: 11px; color: var(--ink-dim); }
 .mini-bar em { font-style: normal; color: var(--ink); }
 .track,.chance-track { position: relative; height: 5px; background: #0e140e; box-shadow: 0 0 0 1px #b5ac891f; overflow: hidden; }
-.fill { height: 100%; transition: width .18s linear; }
+.fill { height: 100%; transition: width .38s cubic-bezier(.22,1,.36,1); }
 .fill-hp,.fill-enemy { background: linear-gradient(90deg,#793737,#d68a77); }
 .fill-corr { background: linear-gradient(90deg,#77576c,#c2809c); }
 .fill-exp { background: linear-gradient(90deg,#796941,#c5b278); }

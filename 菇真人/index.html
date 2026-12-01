@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#171b16" />
+  <title>菇真人 · 菌道苍生</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <svg class="ink-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="ink-gu" viewBox="0 0 48 48"><path d="M4 25Q10 9 25 7q12 0 19 14-7 4-20 5T4 25Zm3-1q13-1 18-14m-9 15q8-5 10-14m1 13q3-8 0-13m10 12q-1-7-8-13M21 27q2 8-4 14l7-3 6 3q-5-9-3-15m-6 11-9 5m14-5 10 5"/></symbol>
+        <symbol id="ink-vein" viewBox="0 0 48 48"><path d="M7 42Q21 31 26 8m-7 21L9 24l-3-7m8 9-2-12m10 9 12-6 5-9m-8 11 9-1M25 13l-6-7m-4 30 14-3 8 3m-9-3 5-7M11 38l-7-4"/><circle cx="27" cy="6" r="2"/><circle cx="39" cy="7" r="2"/><circle cx="11" cy="12" r="1.6"/></symbol>
+        <symbol id="ink-ding" viewBox="0 0 48 48"><path d="M10 19h28l-3 14q-11 6-22-1Zm1 1H5q-4-11 5-8l2 6m25 2h5q4-11-5-8l-2 6M9 16h30M16 34l-3 8 5-3 2-4m10-1 4 8 1-3-2-6M19 22q5 9 11 0m-8-10q-5-4 0-9m7 10q4-3 1-6"/></symbol>
+        <symbol id="ink-array" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="5"/><path d="m24 6 16 27H8Zm0 6v7m-4 9-9 5m18-5 9 5M6 24h5m26 0h5M24 37v5"/></symbol>
+        <symbol id="ink-knot" viewBox="0 0 48 48"><path d="m24 3 9 9-18 18-8-8 10-10 19 19-9 9L9 22m15-12 16 16-12 12M15 33l-5 10m12-8-2 10m14-13 5 10"/></symbol>
+        <symbol id="ink-book" viewBox="0 0 48 48"><path d="M5 9q10-3 19 3 11-6 19-3v28q-11-1-19 4-8-5-19-4Zm19 3v29M10 15l9 2m-9 5 9 2m-9 5 9 2m10-14 9-2m-9 9 9-2m-9 9 9-2"/></symbol>
+      </defs>
+    </svg>
+    <canvas id="worldCanvas" aria-label="五域菌土舆图"></canvas>
+    <header id="topHud" class="engraved" aria-label="菌修状态">
+      <div class="hud-left">
+        <button id="heroThumb" class="hero-thumb" aria-label="查看菌窍养用"><span class="thumb-glyph">菌</span></button>
+        <div class="hero-meta">
+          <div class="hero-title-row"><strong id="hudRank"></strong><span id="hudApt" class="pill pill-gold"></span><span id="hudRegion" class="region-name"></span></div>
+          <div class="bars-row">
+            <div class="mini-bar"><span>气血</span><div class="track"><div id="hudHpBar" class="fill fill-hp"></div></div><em id="hudHpText"></em></div>
+            <div class="mini-bar"><span>菌蚀</span><div class="track redline"><div id="hudCorrBar" class="fill fill-corr"></div></div><em id="hudCorrText"></em></div>
+            <div class="mini-bar"><span>修为</span><div class="track"><div id="hudExpBar" class="fill fill-exp"></div></div><em id="hudExpText"></em></div>
+          </div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="stat-chip"><span>灵石</span><strong id="hudStones"></strong></div>
+        <div class="stat-chip"><span>显性菌相</span><strong id="hudMut"></strong></div>
+        <div class="stat-chip"><span>正魔声名</span><strong id="hudAlign"></strong></div>
+        <div class="stat-chip"><span id="hudTide"></span><strong id="hudDay"></strong></div>
+        <div class="hud-controls" aria-label="世界控制">
+          <button id="btnDiff" title="切换难度">常规</button><button id="btnSpeed0" title="暂停世界">停</button><button id="btnSpeed1" title="常速">1×</button><button id="btnSpeed2" title="二倍速">2×</button><button id="btnSound" title="切换声音">声</button><button id="btnSaves" title="三槽菌录">档</button>
+        </div>
+      </div>
+    </header>
+    <aside id="onboardingBox" class="floating-card"><details open><summary>入道五劫 <span id="obProgress" class="folio-count"></span></summary><div id="obContent" class="note-body"></div></details></aside>
+    <aside id="miniLogBox" class="floating-card"><details open><summary>江湖札记</summary><div class="note-body"><div id="miniLogList"></div><div class="note-tools"><button id="btnCenter" class="tiny-btn" title="回到主角位置 [C]">回身</button><button id="btnFastTravel" class="tiny-btn">五域遁行</button></div></div></details></aside>
+    <nav id="bottomDock" aria-label="本草菌经">
+      <button class="dock-btn" data-tab="aperture"><svg aria-hidden="true"><use href="#ink-gu"/></svg><strong>菌窍养用</strong></button>
+      <button class="dock-btn" data-tab="pathogens"><svg aria-hidden="true"><use href="#ink-vein"/></svg><strong>病菌异变</strong></button>
+      <button class="dock-btn" data-tab="refine"><svg aria-hidden="true"><use href="#ink-ding"/></svg><strong>菌鼎炼菇</strong></button>
+      <button class="dock-btn" data-tab="killermove"><svg aria-hidden="true"><use href="#ink-array"/></svg><strong>杀招推演</strong></button>
+      <button class="dock-btn" data-tab="jianghu"><svg aria-hidden="true"><use href="#ink-knot"/></svg><strong>江湖恩怨</strong></button>
+      <button class="dock-btn" data-tab="codex"><svg aria-hidden="true"><use href="#ink-book"/></svg><strong>百菌图鉴</strong></button>
+    </nav>
+    <div id="toastStack" role="status" aria-live="polite"></div>
+    <section id="mainModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card modal-wide engraved"><header class="modal-head"><div><h2 id="modalTitle" tabindex="-1">菌窍</h2><p id="modalSub" class="modal-sub"></p></div><button id="modalClose" class="close-btn">合卷 <kbd>Esc</kbd></button></header><div id="modalBody" class="modal-body"></div></div>
+    </section>
+    <section id="battleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="battleTitle">
+      <div class="modal-card modal-battle engraved"><header class="modal-head battle-head"><h2 id="battleTitle" tabindex="-1">菌道生死斗</h2><div class="cluster"><button id="btnBattleAuto">手动操控</button><button id="btnBattleFlee" class="danger">遁走</button></div></header>
+        <div id="battleMechHint" class="mech-banner"></div>
+        <div class="battle-stage-wrap"><canvas id="battleCanvas" width="780" height="330" aria-label="实时决斗与敌方意图"></canvas>
+          <div class="battle-bars-grid"><section class="b-side"><div class="b-line"><span>我方气血</span><strong id="bHeroHp"></strong></div><div class="track"><div id="bHeroHpBar" class="fill fill-hp"></div></div><div class="b-line"><span>菌窍真元</span><strong id="bHeroEss"></strong></div><div class="track"><div id="bHeroEssBar" class="fill fill-ess"></div></div><div class="b-line"><span>菌蚀红线</span><strong id="bHeroCorr"></strong></div><div class="track redline"><div id="bHeroCorrBar" class="fill fill-corr"></div></div><div class="b-line armor"><span>骨菌护甲</span><strong id="bHeroArmor"></strong></div></section>
+          <section class="b-side"><div class="b-line"><span id="bEnemyName">敌方气血</span><strong id="bEnemyHp"></strong></div><div class="track"><div id="bEnemyHpBar" class="fill fill-enemy"></div></div><div class="b-line armor"><span>敌方护壳</span><strong id="bEnemyShield"></strong></div><div id="battleLogBox" class="battle-log-box" aria-label="战报"></div></section></div>
+        </div><div id="battleControls" class="battle-controls"></div><div id="battleResultBar" class="battle-result hidden"></div>
+      </div>
+    </section>
+    <section id="originModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="originHeading">
+      <div class="origin-scroll engraved">
+        <header class="origin-cover"><svg class="cover-etch" aria-hidden="true"><use href="#ink-gu"/></svg><img id="originPortrait" data-art="hero_stage1" alt="手执孢瓶的寒门菌修" /><div class="cover-shade"></div><div class="cover-title"><h1>菇真人</h1><div class="cover-col"><span class="cover-sub">菌道苍生</span><span class="seal">百病<br/>入道</span></div></div><p class="cover-verse">一窍藏万菌<br/><span>百病铸真身</span></p></header>
+        <div class="origin-leaves"><header class="origin-heading"><div class="rule-label"><span></span>开卷<span></span></div><h2 id="originHeading" tabindex="-1">身世抉择</h2><p>择一封命笺，定初入菌道之资。</p></header><div id="originGrid" class="origin-grid"></div></div>
+      </div>
+    </section>
+  </div>
+  <script src="data.js"></script>
+  <script src="art-renderer.js"></script>
+  <script src="systems.js"></script>
+  <script src="audio.js"></script>
+  <script src="battle-engine.js"></script>
+  <script src="world-sim.js"></script>
+  <script src="map-renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

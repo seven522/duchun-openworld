@@ -13,7 +13,7 @@
   const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
   const object = v => v !== null && (typeof v === 'object' || typeof v === 'function');
   const hasPath = p => typeof p === 'string' && Object.prototype.hasOwnProperty.call(colors, p);
-  const pose = () => ({ dx: 0, dy: 0, scale: 1, rot: 0, castFrame: 0, recoiling: false, rimAlpha: 0, rimColor: colors.meta });
+  const pose = () => ({ dx: 0, dy: 0, scale: 1, rot: 0, castFrame: 0, recoiling: false, rimAlpha: 0, rimColor: colors.meta, animName: null, animTime: 0, animWeight: 0 });
   const impactTimes = { rot: 0.36, blood: 0.31, bone: 0.35, thunder: 0.30, illusion: 0.38, meta: 0.34 };
   const accented = kind => kind === 'killer' || kind === 'reaction' || kind === 'interrupt';
   const smooth = v => { const t = clamp(v); return t * t * (3 - 2 * t); };
@@ -72,10 +72,10 @@
       if (cast.kind !== 'wave' && cast.kind !== 'backlash' && cast.age < cast.life) {
         const release = cast.release;
         if (previous < release && cast.age >= release && cast.age < cast.impact) {
-          root.GzrAudio?.spellPhase?.(cast.path, 'launch', accented(cast.kind));
+          root.GzrAudio?.spellPhase?.(cast.path, 'launch', accented(cast.kind), root.ShadowPlay?.uses(session));
         }
         if (previous < cast.impact && cast.age >= cast.impact) {
-          root.GzrAudio?.spellPhase?.(cast.path, 'impact', accented(cast.kind));
+          root.GzrAudio?.spellPhase?.(cast.path, 'impact', accented(cast.kind), root.ShadowPlay?.uses(session));
         }
       }
       if (previous < cast.impact && cast.age >= cast.impact && cast.kind !== 'wave' && cast.age < cast.life) {
@@ -126,10 +126,15 @@
           result.rot += direction * weight * 0.0017;
           result.scale += 0.025 * thrust * (1 - settle);
           glow = 0.48 * gather * (1 - settle);
+          result.animName = 'cast'; result.animTime = age; result.animWeight = clamp(Math.min(age * 14, (cast.life - age) * 7));
+        }
+        if (kind === 'wave') {
+          result.animName = 'wave'; result.animTime = age; result.animWeight = Math.sin(Math.PI * clamp(age / cast.life));
         }
       } else if (role === target && age >= impact) {
         const lag = age - impact;
         if (lag < 0.19) result.recoiling = true;
+        result.animName = 'hit'; result.animTime = lag; result.animWeight = clamp((cast.life - age) * 6);
         const decay = Math.exp(-lag * 9);
         const kick = (0.54 * Math.cos(24 * lag) + Math.sin(24 * lag)) * decay * power;
         result.dx += direction * 17 * kick;

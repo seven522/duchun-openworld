@@ -1,0 +1,30 @@
+shenhui.png
+size: 512,448
+filter: Linear,Linear
+pma: false
+rear_leg
+bounds: 2,2,118,163
+front_leg
+bounds: 124,2,96,159
+skirt
+bounds: 224,2,187,156
+neck
+bounds: 2,169,102,148
+mantle
+bounds: 108,169,120,145
+trunk
+bounds: 232,169,97,138
+rear_arm
+bounds: 333,169,80,127
+apron
+bounds: 2,321,108,122
+bottle
+bounds: 114,321,39,85
+upper_arm
+bounds: 157,321,96,70
+ribbon
+bounds: 257,321,86,35
+hand
+bounds: 347,321,53,34
+forearm
+bounds: 404,321,65,29

@@ -126,7 +126,7 @@
     byId('summary').textContent = session.turn + ' 回合 · 施术 ' + session.castCount + ' 次 · 剩余气血 ' + Math.ceil(session.hero.hp);
     byId('result').hidden = false;
     if (!records.open) byId('again').focus({ preventScroll: true });
-    if (won) audio?.win?.();
+    audio?.curtain?.(won);
   }
 
   function frame(now) {

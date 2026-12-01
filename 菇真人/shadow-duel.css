@@ -96,9 +96,9 @@ kbd { font:11px Georgia,serif; letter-spacing:.03em }
   .unit-line strong { font-size:16px }
   .unit-line span { font-size:10px }
   .round b { font-size:14px }
-  .scene { aspect-ratio:1.65 }
-  .scene canvas { position:absolute; width:139%; max-width:none; left:-19.5% }
-  .target { left:84%; width:30%; }
+  .scene { aspect-ratio:1.75 }
+  .scene canvas { position:absolute; width:131%; max-width:none; left:-15.5% }
+  .target { left:82.75%; width:28%; }
   .target span { font-size:10px }
   .stage-info { padding:7px 8px; font-size:11px }
   .command { padding:9px 8px }

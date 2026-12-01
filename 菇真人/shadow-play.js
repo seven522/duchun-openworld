@@ -66,6 +66,56 @@
     return { time: t, cast, hit: clamp(hit), defeated: defeat };
   }
 
+  // Absorb some light at the dyed edges; the mask keeps the fibre on the hide.
+  const players = new WeakMap();
+  let leather;
+  function puppet(g, draw, x, y, pose, kind) {
+    const bounds = kind === 'hero' ? [-104,-161,208,182] : [-169,-155,287,174];
+    const [left,top,width,height] = bounds;
+    const tr=g.getTransform(), density=Math.max(1,Math.min(4,Math.ceil(Math.hypot(tr.a,tr.b))));
+    let slots=players.get(g.canvas);
+    if (!slots) {slots={};players.set(g.canvas,slots);}
+    let layer=slots[kind];
+    if (!layer || layer.canvas.width!==width*density) {
+      const canvas=document.createElement('canvas');canvas.width=width*density;canvas.height=height*density;
+      layer={canvas,ctx:canvas.getContext('2d')};slots[kind]=layer;
+    }
+    const p=layer.ctx;
+    p.setTransform(density,0,0,density,-left*density,-top*density);
+    p.clearRect(left,top,width,height);
+    const hand=draw(p,0,0,pose);
+    if (!leather) {
+      const tile=document.createElement('canvas');tile.width=tile.height=96;
+      const tg=tile.getContext('2d'), pixels=tg.createImageData(96,96);
+      let seed=33911;
+      for(let i=0;i<pixels.data.length;i+=4) {
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const pale=seed%3===0;
+        pixels.data[i]=pale?253:49;pixels.data[i+1]=pale?202:33;pixels.data[i+2]=pale?122:26;
+        pixels.data[i+3]=8+((seed>>>22)%38);
+      }
+      tg.putImageData(pixels,0,0);leather=tile;
+    }
+    if (!layer.texture) layer.texture=p.createPattern(leather,'repeat');
+    p.save(); p.globalCompositeOperation='source-atop';p.fillStyle=layer.texture;p.fillRect(left,top,width,height);p.restore();
+    // The wrist rod fades toward the edge of the lit screen, behind the puppet.
+    const wristX=x+hand.x+(kind==='hero' ? -5 : 9), wristY=y+hand.y+4;
+    const rodEnd=x+(kind==='hero' ? -75 : 115);
+    const rod=g.createLinearGradient(wristX,wristY,rodEnd,y+63);
+    rod.addColorStop(0,'#53432f5e');rod.addColorStop(.70,'#53432f30');rod.addColorStop(1,'#53432f00');
+    g.save();g.strokeStyle=rod;g.lineWidth=.95;g.beginPath();g.moveTo(wristX,wristY);g.lineTo(rodEnd,y+63);g.stroke();g.restore();
+    g.save();
+    g.shadowColor='#43271f53';g.shadowBlur=1.6*density;g.shadowOffsetX=2.1*density;g.shadowOffsetY=1.6*density;
+    g.drawImage(layer.canvas,x+left,y+top,width,height);g.restore();
+    return {x:x+hand.x,y:y+hand.y};
+  }
+
+  function foothold(g,x,y,width,alpha) {
+    g.save();g.translate(x,y);g.scale(width,1);g.globalAlpha=alpha;
+    g.fillStyle='#7f6947';g.beginPath();g.moveTo(-1.04,.6);g.bezierCurveTo(-.45,-2.4,.15,-1.6,1,-.5);
+    g.bezierCurveTo(.67,.2,.35,.3,.15,1.1);g.bezierCurveTo(-.47,1.5,-.67,1,-1.04,.6);g.fill();g.restore();
+  }
+
   // Bent slivers cut with two converging edges taper to a hard printed point.
   function sliver(g, x, y, dx, dy, bend, width, color) {
     const d = Math.hypot(dx,dy) || 1, nx = -dy / d, ny = dx / d;
@@ -142,11 +192,15 @@
     g.save(); g.setTransform(canvas.width/780,0,0,canvas.height/340,0,0);
     window.ShadowStage.draw(g,motion?.matches ? 0 : t);
     const fall = session.done ? ease(clamp((t-session.finishedAt-.36)/.48)) : 0;
-    const heroPose=poseFor(casts,'hero',t,session.hero.hp===0 ? fall : 0);
-    const beastPose=poseFor(casts,'enemy',t+.19,session.enemy.hp===0 ? fall : 0);
+    const puppetTime=motion?.matches ? 0 : t;
+    const heroPose=poseFor(casts,'hero',puppetTime,session.hero.hp===0 ? fall : 0);
+    const beastPose=poseFor(casts,'enemy',puppetTime+.19,session.enemy.hp===0 ? fall : 0);
     g.save();
     if (!motion?.matches) g.translate(Math.sin(t*97)*session.shake*.35,Math.cos(t*67)*session.shake*.22);
-    const palms = {hero:window.ShadowHero.draw(g,190,257,heroPose),enemy:window.ShadowToad.draw(g,585,257,beastPose)};
+    foothold(g,187,258,44,.35);
+    const airborne = beastPose.cast > .27 && beastPose.cast < .75;
+    foothold(g,585,258,62,airborne ? .15 : .3);
+    const palms = {hero:puppet(g,window.ShadowHero.draw,190,257,heroPose,'hero'),enemy:puppet(g,window.ShadowToad.draw,585,257,beastPose,'enemy')};
     const targets={hero:{x:191,y:169},enemy:{x:573,y:191}};
     for(const cast of casts) {
       if (!handoffs.has(cast) && cast.age>=cast.release) handoffs.set(cast,{...palms[cast.source]});
@@ -154,6 +208,14 @@
     }
     g.restore();
     window.ShadowStage.drawFront?.(g,motion?.matches ? 0 : t);
+    if (!session.opts?.minimalHud && session.enemy.intent && !session.done) {
+      const intent = session.enemy.intent;
+      const label = '敌招　' + intent.name + (intent.interruptible ? ' · 可打断' : '');
+      g.save();g.font='600 13px KaiTi,SimSun,serif';
+      const w=g.measureText(label).width+25;
+      g.fillStyle=ink;g.fillRect(390-w/2,301,w,24);g.fillStyle=ivory;g.textAlign='center';g.fillText(label,390,318);
+      g.restore();
+    }
     const occupied = [0,0];
     for (const f of [...session.floats].reverse()) {
       const label = String(f.text).match(/[+-]\d+/)?.[0], side = f.x < 390 ? 0 : 1;
@@ -184,7 +246,8 @@
     window.ShadowStage.draw(g,time);
     const heroX = (w*.64-(w-780*s)*.46)/s;
     g.save();g.translate(heroX,287);g.scale(1.6,1.6);
-    window.ShadowHero.draw(g,0,0,{time,cast:-1,hit:0,defeated:0});g.restore();
+    foothold(g,0,.6,37,.32);
+    puppet(g,window.ShadowHero.draw,0,0,{time,cast:-1,hit:0,defeated:0},'hero');g.restore();
     window.ShadowStage.drawFront?.(g,time);g.restore();
   }
   function uses(session) {

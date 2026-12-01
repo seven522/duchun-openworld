@@ -18,6 +18,8 @@ JS_ORDER = [
     "shadow-toad.js",
     "shadow-play.js",
     "vfx-engine.js",
+    "spine-hero-data.js",
+    "spine-rig.js",
     "battle-engine.js",
     "world-sim.js",
     "map-renderer.js",
@@ -68,10 +70,13 @@ def build():
         html = html.replace(tag, f"<style>\n{read_text(ROOT / name)}\n</style>")
     bundle(html, OUT, JS_ORDER, assets)
 
-    duel_scripts = [name for name in JS_ORDER if name not in {"art-renderer.js", "map-renderer.js", "combat-spells.js", "app.js"}]
+    duel_scripts = [name for name in JS_ORDER if name not in {"art-renderer.js", "map-renderer.js", "combat-spells.js", "spine-hero-data.js", "spine-rig.js", "app.js"}]
     duel = read_text(ROOT / "mire-duel.html")
     duel = duel.replace('<link rel="stylesheet" href="shadow-duel.css" />', f"<style>\n{read_text(ROOT / 'shadow-duel.css')}\n</style>")
-    bundle(duel, ROOT.parent / "菇真人·山门试剑.html", [*duel_scripts, "mire-duel.js"], {})
+    shadow_edition = ROOT.parent / "菇真人·菌影戏.html"
+    bundle(duel, shadow_edition, [*duel_scripts, "mire-duel.js"], {})
+    # Keep the earlier desktop play link opening the current encounter.
+    (ROOT.parent / "菇真人·山门试剑.html").write_bytes(shadow_edition.read_bytes())
 
 
 if __name__ == "__main__":

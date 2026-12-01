@@ -78,7 +78,7 @@
   }
 
   const bursts = { launch: { start: -1, count: 0 }, impact: { start: -1, count: 0 } };
-  function spellPhase(path, phase, strong = false) {
+  function spellPhase(path, phase, strong = false, shadowPlay = false) {
     if (!enabled || ctx?.state !== "running" || !master) return;
     if (phase !== "launch" && phase !== "impact") return;
     const burst = bursts[phase];
@@ -94,6 +94,16 @@
     const brush = (freq, end, dur, vol, q, delay) =>
       rustle(freq, end, dur, amplitude * vol, q, delay);
     const hit = phase === "impact";
+    if (shadowPlay) {
+      // A pair of hardwood-block modes gives the snapped wrist a short, dry onset.
+      if (!hit) {
+        pluck(705, 611, .037, .055);
+        pluck(1820, 1510, .019, .026);
+      } else {
+        pluck(314, 262, .082, .072);
+        brush(2400, 840, .033, .068, 1.6, .005);
+      }
+    }
     if (path === "rot") {
       if (hit) {
         pluck(270, 115, 0.11, 0.075);
@@ -139,6 +149,11 @@
       return enabled;
     },
     spellPhase,
+    curtain: won => {
+      tone(won ? 188 : 120, .55, "sine", .10, won ? 176 : 97, 0, .004);
+      tone(won ? 411 : 287, .31, "sine", .045, won ? 395 : 259, .004, .004);
+      tone(won ? 562 : 348, .18, "sine", .025, won ? 553 : 330, .012, .003);
+    },
     click: () => tone(360, 0.05, "sine", 0.05, 280),
     queue: () => tone(520, 0.045, "sine", 0.045, 640),
     cast: () => {

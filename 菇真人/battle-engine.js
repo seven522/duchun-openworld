@@ -1518,17 +1518,18 @@
     }
   }
 
-  function slantPortrait(g, x, y, r, img, col, actor, direction, kind, vfxTr, t = 0, bodySheet, fall = 0) {
+  function slantPortrait(g, x, y, r, img, col, actor, direction, kind, vfxTr, t = 0, bodySheet, fall = 0, spineOpts = null) {
     const tr = vfxTr || {};
-    const sheetReady = loaded(bodySheet);
-    const cutout = sheetReady ? null : fighterImage(g, img, actor);
+    const spineReady = Boolean(spineOpts && spineOpts.sheet && loaded(spineOpts.sheet) && window.GzrSpine && window.GzrSpineHero);
+    const sheetReady = !spineReady && loaded(bodySheet);
+    const cutout = spineReady || sheetReady ? null : fighterImage(g, img, actor);
     const phase = direction > 0 ? 0.4 : 2.3;
     const breath = Math.sin(t * 2.25 + phase);
     const dash = Math.sin(bound(actor.lunge || 0) * Math.PI);
     const toadSheet = sheetReady && direction < 0;
     const leap = toadSheet && !tr.recoiling ? Math.sin(Math.PI * bound(((tr.castFrame || 0) - 2) / 3)) : 0;
     const jump = dash * (direction > 0 ? 5.5 : 8) + 12 * leap;
-    const height = r * (sheetReady ? 2.38 : 2.22);
+    const height = r * (spineReady || sheetReady ? 2.38 : 2.22);
     const floor = y - (tr.dy || 0) + 66;
     const air = Math.max(0, floor - (y + 66 - jump));
     mist(g, x, floor, r * (0.75 - 0.2 * bound(air / 32)), 7,
@@ -1539,7 +1540,7 @@
     // Pivot at the feet, allowing the chest to rise or recoil without sliding the contact point.
     g.rotate((tr.rot || 0) + direction * (dash * 0.073 + breath * 0.009 - fall * .33));
     const scale = tr.scale || 1;
-    const breathingScale = scale * (1 + breath * 0.008);
+    const breathingScale = spineReady ? scale : scale * (1 + breath * 0.008);
     g.scale(breathingScale, breathingScale);
     const flash = bound(actor.flash / 0.24 || 0);
     if (tr.rimAlpha > 0.02 || flash > 0.01) {
@@ -1547,7 +1548,20 @@
       g.shadowBlur = 1 + Math.max(flash, bound(tr.rimAlpha || 0)) * 8;
       if (flash) g.filter = 'brightness(' + (1 + 0.78 * flash) + ')';
     }
-    if (sheetReady) {
+    if (spineReady) {
+      window.GzrSpine.renderRig(g, {
+        skeleton: window.GzrSpineHero.skeleton,
+        atlasText: window.GzrSpineHero.atlasText,
+        atlasImage: spineOpts.sheet
+      }, {
+        x: 0, y: 0, dirX: direction, height,
+        skin: spineOpts.skin || 'default',
+        time: t,
+        overlayAnim: tr.animName || null,
+        overlayTime: tr.animTime || 0,
+        overlayWeight: tr.animWeight || 0
+      });
+    } else if (sheetReady) {
       const pose = Math.min(5, Math.max(0, Math.floor(tr.castFrame || 0)));
       const frame = toadSheet ? (tr.recoiling || fall > 0 ? 3 : [0, 1, 1, 2, 2, 0][pose]) : pose;
       const columns = toadSheet ? 2 : 3;
@@ -1737,8 +1751,10 @@
     };
     orbs.filter(o => !o.front).forEach(o => { drawGuTether(o); folioOrb(g, o.x, o.y, o.r, o.col, o.img, o.dim); });
     const fall = session.done && Number.isFinite(session.finishedAt) ? bound((t - session.finishedAt - .40) / .52) : 0;
+    const spineSheet = loaded(cache.shenhui_spine) ? cache.shenhui_spine : null;
+    const spineSkin = heroStage >= 3 ? 'stage3' : heroStage >= 2 ? 'stage2' : 'default';
     slantPortrait(g, ex, ey, e.isBoss ? 75 : courtyard ? 52 : 68, portrait, col, e, -1, e.isCultivator ? 'human' : 'fungus', eTr, t, enemyBody, e.hp <= 0 ? fall : 0);
-    slantPortrait(g, hx, hy, courtyard ? 53 : 70, heroImg, aura, h, 1, 'human', hTr, t, heroBody, h.hp <= 0 ? fall : 0);
+    slantPortrait(g, hx, hy, courtyard ? 53 : 70, heroImg, aura, h, 1, 'human', hTr, t, heroBody, h.hp <= 0 ? fall : 0, spineSheet ? { sheet: spineSheet, skin: spineSkin } : null);
     if (h.shield > 0) {
       g.save(); g.translate(hx, hy + (courtyard ? 5 : 0));
       if (courtyard) g.scale(.72, .72);
@@ -1762,7 +1778,7 @@
     }
     g.globalAlpha = 1;
     const hands = {};
-    if (heroBody) hands.hero = { x: hx + (courtyard ? 44 : 42), y: hy - (courtyard ? 12 : 23) };
+    if (spineSheet || heroBody) hands.hero = { x: hx + (courtyard ? 42 : 48), y: hy - (courtyard ? 16 : 24) };
     if (enemyBody) hands.enemy = { x: ex - 33, y: ey + 12 };
     vfx?.renderBattleFrontFx?.(g, session, hx, hy, ex, ey, t, hands);
     if (vfx?.renderSpringFloats) {

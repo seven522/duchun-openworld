@@ -26,7 +26,7 @@
     if (!key) return null;
     if (!IMG_CACHE[key]) {
       const img = new Image();
-      const ext = key.startsWith('hero_cast_stage') || key.startsWith('combat_spell_atlas') || ['duel_cultivator', 'duel_mire_toad', 'duel_spell_ink'].includes(key) ? 'png' : 'jpg';
+      const ext = key.startsWith('hero_cast_stage') || key.startsWith('combat_spell_atlas') || ['duel_cultivator', 'duel_mire_toad', 'duel_spell_ink', 'shenhui_spine'].includes(key) ? 'png' : 'jpg';
       img.onerror = () => {
         img.onerror = null;
         const fallback = window.GzrArtRenderer.getFallback(key);
@@ -58,7 +58,7 @@
   }, true);
   [
     'duel_cultivator', 'duel_mire_toad', 'duel_mire_court', 'duel_spell_ink',
-    'hero_cast_stage1', 'hero_cast_stage2', 'hero_cast_stage3', 'combat_spell_atlas', 'combat_spell_atlas_2',
+    'hero_cast_stage1', 'hero_cast_stage2', 'hero_cast_stage3', 'shenhui_spine', 'combat_spell_atlas', 'combat_spell_atlas_2', 'duel_spell_ink',
     'hero_stage1', 'hero_stage2', 'hero_stage3', 'npc_ji_qingshuang', 'npc_qinglan_warden', 'npc_mother_envoy',
     'boss_mire_hydra', 'boss_bone_treant', 'boss_blood_fiend', 'boss_volt_matriarch', 'boss_ancient_mother',
     'bg_rot_mire', 'bg_bone_pine', 'bg_blood_salt', 'bg_thunder_ridge', 'bg_mother_abyss', 'world_map_scroll',

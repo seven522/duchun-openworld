@@ -174,12 +174,27 @@ window.GzrCombat = (() => {
     'portrait_flower_wine_monk_v01.png',
     'portrait_npc_merchant_v01.png',
     'portrait_guyue_dongtu_v01.png',
+    'portrait_jia_fu_v01.png',
+    'portrait_gao_wan_v01.png',
+    'portrait_shen_cui_v01.png',
+    'portrait_guyue_mochen_v01.png',
+    'portrait_guyue_qingshu_v01.png',
+    'portrait_sky_crane_v01.png',
+    'portrait_guyue_manshi_v01.png',
+    'portrait_wang_da_v01.png',
+    'portrait_npc_rogue_gu_master_v01.png',
+    'portrait_npc_demonic_blood_cultist_v01.png',
+    'portrait_npc_northern_wolf_rider_v01.png',
+    'portrait_npc_western_caravan_guard_v01.png',
   ]);
 
   const BATTLE_UNIT_BY_ENEMY = new Map([
     ['wolf_pack', 'unit_wolf_king_full_v01.png'],
     ['wolf_king', 'unit_wolf_king_full_v01.png'],
     ['demonic_raider', 'unit_demonic_raider_full_v01.png'],
+    ['stone_monkey_pack', 'unit_jade_monkey_king_full_v01.png'],
+    ['jade_monkey_king', 'unit_jade_monkey_king_full_v01.png'],
+    ['wild_chainsaw', 'unit_chainsaw_centipede_full_v01.png'],
   ]);
 
   const COMBAT_ART_MODES = ['is-cutout', 'is-unit-rgba', 'is-opaque-fallback'];

@@ -155,7 +155,7 @@ window.GzrData = (() => {
       id: 'black_boar', name: '黑豕蛊', rank: 1, dao: 'strength', daoLabel: '力道',
       cost: 11, cd: 2.5, dmg: 72, foodKey: 'boar_meat', foodMode: 'flat4',
       vfx: 'crack', color: '#bfa678',
-      img: `${ART}/gu_specimens/gu_white_boar_v01.png`, pathImg: `${ART}/icons/icon_path_strength_v01.png`,
+      img: `${ART}/gu_specimens/gu_black_boar_v01.png`, pathImg: `${ART}/icons/icon_path_strength_v01.png`,
       desc: '一转力道刚猛奇蛊，与白豕蛊并催可叠双猪之力，亦是合炼三转【棕熊本力蛊】之母蛊。日常食野猪精肉。',
     },
     jade_skin: {
@@ -200,14 +200,14 @@ window.GzrData = (() => {
       id: 'shadow_wound', name: '影殇蛊', rank: 2, dao: 'dark', daoLabel: '暗道反噬',
       cost: 13, cd: 3.9, dmg: 78, shield: 76, apply: 'curse',
       vfx: 'soul', color: '#9ac6be',
-      img: `${ART}/gu_specimens/gu_guts_v01.png`, pathImg: `${ART}/icons/icon_path_soul_v01.png`,
+      img: `${ART}/gu_specimens/gu_shadow_wound_v01.png`, pathImg: `${ART}/icons/icon_path_soul_v01.png`,
       desc: '南疆暗道偏门二转奇蛊，以影链牵掣对手令其承受【反噬】，兼备护体暗障，乃幽毒尸魂流核心枢纽。',
     },
     love_parting: {
       id: 'love_parting', name: '爱别离', rank: 2, dao: 'poison', daoLabel: '毒道',
       cost: 13, cd: 2.8, dmg: 90, apply: 'poison',
       vfx: 'soul', color: '#8ab89a',
-      img: `${ART}/gu_specimens/gu_bone_spear_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`,
+      img: `${ART}/gu_specimens/gu_love_parting_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`,
       desc: '青茅毒手魔修王大所携二转毒道阴毒奇蛊，出手迅捷、高频挂【蛊毒】蚕食生机并压制敌方真元回复。',
     },
     blood_moon: {
@@ -245,14 +245,14 @@ window.GzrData = (() => {
       cost: 15, cd: 5.4, dmg: 48, shield: 118,
       foodKey: 'jade_eye', foodMode: 'flat4',
       vfx: 'jade', color: '#d6c69f',
-      img: `${ART}/gu_specimens/gu_all_out_effort_v01.png`, pathImg: `${ART}/icons/icon_path_strength_v01.png`,
+      img: `${ART}/gu_specimens/gu_canopy_v01.png`, pathImg: `${ART}/icons/icon_path_strength_v01.png`,
       desc: '由白玉蛊合炼水防寒材进阶之三转主力重防奇蛊，凝出厚重白玉虚甲硬抗锯齿金蜈与强敌绝杀，并可计入力道共鸣。',
     },
     hairy_zombie: {
       id: 'hairy_zombie', name: '毛僵蛊', rank: 3, dao: 'zombie', daoLabel: '尸道毒魂',
       cost: 16, cd: 3.9, dmg: 108, shield: 94, leech: 0.12, apply: 'curse',
       vfx: 'soul', color: '#c5b8a0',
-      img: `${ART}/gu_specimens/gu_flesh_bone_unity_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`,
+      img: `${ART}/gu_specimens/gu_hairy_zombie_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`,
       desc: '南疆僵道三转攻防奇蛊，尸煞护躯、噬血续命并附【反噬】，与影殇、爱别离共成幽毒尸魂三转核心。',
     },
     blood_skull: {
@@ -305,7 +305,7 @@ window.GzrData = (() => {
     },
     raw_iron_gu: {
       id: 'raw_iron_gu', name: '生铁蛊', price: 35, usable: true, foodKey: 'raw_iron_gu', foodDays: 6,
-      img: `${ART}/items/item_black_iron_ore_v01.png`,
+      img: `${ART}/items/item_raw_iron_gu_v01.png`,
       desc: '二转金道消耗疗伤蛊，喷吐黑雾铁气全免【锯齿金蜈】6 日开销，并修复激战折断的银齿。',
     },
     bamboo_wine: {
@@ -325,7 +325,7 @@ window.GzrData = (() => {
     },
     toad_mud: {
       id: 'toad_mud', name: '癞土蛤蟆', price: 360, usable: false, tradeGood: true,
-      img: `${ART}/items/item_immortal_essence_stone_v01.png`,
+      img: `${ART}/items/item_toad_mud_v01.png`,
       desc: '紫金奇石剖出之罕见二转土道奇蛊，食肥沃黄泥，为炼制宝气黄铜蟾必用主蛊；商行愿出高价收购。',
     },
     bronze_relic: {
@@ -645,8 +645,8 @@ window.GzrData = (() => {
       id: 'gao_wan', name: '高碗', title: '漠府凡人巅峰武者', rank: 1, tier: 1, audioTier: 1, isCultivator: false,
       stage: `${ART}/story_bgs/bg_bamboo_path_moonlight_v01.png`, stageName: '宿舍后巷 · 夜雨堵门',
       hp: 860, ess: 88, essRegen: 7.6,
-      img: `${ART}/portraits_npcs/portrait_npc_western_caravan_guard_v01.png`,
-      damagedImg: `${ART}/portraits_npcs/portrait_npc_western_caravan_guard_v01.png`,
+      img: `${ART}/portraits/portrait_gao_wan_v01.png`,
+      damagedImg: `${ART}/portraits/portrait_gao_wan_v01.png`,
       sceneCtx: {
         kind: 'secluded_duel',
         where: '宿舍夜巷 · 借族规私斗空档',
@@ -717,7 +717,7 @@ window.GzrData = (() => {
     },
     stone_monkey_pack: {
       id: 'stone_monkey_pack', name: '玉眼石猴群', title: '地下石林异兽群', rank: 1, tier: 1, audioTier: 2, isCultivator: false,
-      stage: `${ART}/story_bgs/bg_flower_wine_cavern_v01.png`, stageName: '花酒二层 · 地下石林',
+      stage: `${ART}/story_bgs/bg_underground_stone_forest_v01.png`, stageName: '花酒二层 · 地下石林',
       hp: 980, ess: 92, essRegen: 7.8,
       img: `${ART}/tokens/token_ancient_beast_v01.png`,
       damagedImg: `${ART}/tokens/token_ancient_beast_v01.png`,
@@ -731,8 +731,8 @@ window.GzrData = (() => {
       id: 'wang_da', name: '毒手魔修 · 王大', title: '二转复仇毒修', rank: 2, tier: 2, audioTier: 2, isCultivator: true, phase2: true,
       stage: `${ART}/story_bgs/bg_bamboo_path_moonlight_v01.png`, stageName: '青茅荒林 · 暗夜截杀',
       hp: 1820, ess: 118, essRegen: 8.8,
-      img: `${ART}/portraits_npcs/portrait_npc_demonic_blood_cultist_v01.png`,
-      damagedImg: `${ART}/portraits_npcs/portrait_npc_demonic_blood_cultist_v01.png`,
+      img: `${ART}/portraits/portrait_wang_da_v01.png`,
+      damagedImg: `${ART}/portraits/portrait_wang_da_v01.png`,
       damagedLine: '“灭我满门之仇，今日叫你尝尝【爱别离】噬心之痛！”',
       sceneCtx: {
         kind: 'secluded_villain',
@@ -743,8 +743,8 @@ window.GzrData = (() => {
         wantedKey: null,
       },
       skills: [
-        { name: '幽影毒针', cost: 12, dmg: 84, cd: 1.95, vfx: 'soul', dao: 'poison', color: '#7ea88c', guImg: `${ART}/gu_specimens/gu_bone_spear_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`, apply: 'poison' },
-        { name: '爱别离 · 剧毒绝刺', cost: 22, dmg: 235, cd: 2.2, charge: 2.35, shieldBreak: 1.55, vfx: 'soul', dao: 'poison', color: '#9cd1aa', guImg: `${ART}/gu_specimens/gu_bone_spear_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`, apply: 'poison' },
+        { name: '幽影毒针', cost: 12, dmg: 84, cd: 1.95, vfx: 'soul', dao: 'poison', color: '#7ea88c', guImg: `${ART}/gu_specimens/gu_love_parting_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`, apply: 'poison' },
+        { name: '爱别离 · 剧毒绝刺', cost: 22, dmg: 235, cd: 2.2, charge: 2.35, shieldBreak: 1.55, vfx: 'soul', dao: 'poison', color: '#9cd1aa', guImg: `${ART}/gu_specimens/gu_love_parting_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`, apply: 'poison' },
       ],
       stones: 135, merit: 30, lootItem: 'wild_herb', lootGu: 'love_parting',
     },
@@ -775,8 +775,8 @@ window.GzrData = (() => {
       id: 'guyue_manshi', name: '古月蛮石', title: '二转闹事恶客', rank: 2, tier: 2, audioTier: 1, isCultivator: true, phase2: true,
       stage: `${ART}/events/event_tavern_boar_clue_v01.png`, stageName: '青竹酒肆 · 冷眸震恶客',
       hp: 1740, ess: 114, essRegen: 8.6,
-      img: `${ART}/portraits/portrait_npc_rogue_gu_master_v01.png`,
-      damagedImg: `${ART}/portraits/portrait_npc_rogue_gu_master_v01.png`,
+      img: `${ART}/portraits/portrait_guyue_manshi_v01.png`,
+      damagedImg: `${ART}/portraits/portrait_guyue_manshi_v01.png`,
       damagedLine: '“那双眼睛……你这疯子跟白凝冰是一路怪物！”',
       sceneCtx: {
         kind: 'secluded_duel',
@@ -794,7 +794,7 @@ window.GzrData = (() => {
     },
     jade_monkey_king: {
       id: 'jade_monkey_king', name: '隐身玉眼石猴王', title: '二转百兽王', rank: 2, tier: 1, audioTier: 2, isCultivator: false, phase2: true,
-      stage: `${ART}/story_bgs/bg_flower_wine_cavern_v01.png`, stageName: '地下石林 · 中央巨柱',
+      stage: `${ART}/story_bgs/bg_underground_stone_forest_v01.png`, stageName: '地下石林 · 中央巨柱',
       hp: 2080, ess: 125, essRegen: 9.2,
       img: `${ART}/tokens/token_ancient_beast_v01.png`,
       damagedImg: `${ART}/tokens/token_ancient_beast_v01.png`,
@@ -822,9 +822,9 @@ window.GzrData = (() => {
         wantedKey: null,
       },
       skills: [
-        { name: '游僵煞爪', cost: 13, dmg: 96, cd: 1.95, vfx: 'soul', dao: 'zombie', color: '#9ab8a8', guImg: `${ART}/gu_specimens/gu_flesh_bone_unity_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`, apply: 'curse' },
-        { name: '影殇链接障', cost: 15, dmg: 0, shield: 175, cd: 2.3, vfx: 'jade', dao: 'dark', color: '#9ac6be', guImg: `${ART}/gu_specimens/gu_guts_v01.png`, pathImg: `${ART}/icons/icon_path_soul_v01.png` },
-        { name: '影殇死契爆', cost: 24, dmg: 260, cd: 2.2, charge: 2.35, shieldBreak: 1.6, vfx: 'soul', dao: 'dark', color: '#c2dbd4', guImg: `${ART}/gu_specimens/gu_guts_v01.png`, pathImg: `${ART}/icons/icon_path_soul_v01.png`, apply: 'curse' },
+        { name: '游僵煞爪', cost: 13, dmg: 96, cd: 1.95, vfx: 'soul', dao: 'zombie', color: '#9ab8a8', guImg: `${ART}/gu_specimens/gu_hairy_zombie_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`, apply: 'curse' },
+        { name: '影殇链接障', cost: 15, dmg: 0, shield: 175, cd: 2.3, vfx: 'jade', dao: 'dark', color: '#9ac6be', guImg: `${ART}/gu_specimens/gu_shadow_wound_v01.png`, pathImg: `${ART}/icons/icon_path_soul_v01.png` },
+        { name: '影殇死契爆', cost: 24, dmg: 260, cd: 2.2, charge: 2.35, shieldBreak: 1.6, vfx: 'soul', dao: 'dark', color: '#c2dbd4', guImg: `${ART}/gu_specimens/gu_shadow_wound_v01.png`, pathImg: `${ART}/icons/icon_path_soul_v01.png`, apply: 'curse' },
       ],
       stones: 155, merit: 30, lootItem: 'bone_jar', lootGu: 'shadow_wound',
     },
@@ -876,15 +876,15 @@ window.GzrData = (() => {
         wantedKey: null,
       },
       skills: [
-        { name: '爱别离毒针', cost: 14, dmg: 122, cd: 1.95, vfx: 'soul', dao: 'poison', color: '#9cc4bd', guImg: `${ART}/gu_specimens/gu_bone_spear_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`, apply: 'poison' },
-        { name: '毛僵尸煞障', cost: 16, dmg: 0, shield: 240, cd: 2.25, vfx: 'jade', dao: 'zombie', color: '#c8bfb0', guImg: `${ART}/gu_specimens/gu_flesh_bone_unity_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png` },
-        { name: '阴尸噬魂阵', cost: 26, dmg: 350, cd: 2.2, charge: 2.35, shieldBreak: 1.65, vfx: 'soul', dao: 'zombie', color: '#9cc4bd', cutInDesc: '阴尸毒煞骤聚 · Q 破招打断或 W 瞬盾', guImg: `${ART}/gu_specimens/gu_flesh_bone_unity_v01.png`, pathImg: `${ART}/icons/icon_path_soul_v01.png`, apply: 'curse' },
+        { name: '爱别离毒针', cost: 14, dmg: 122, cd: 1.95, vfx: 'soul', dao: 'poison', color: '#9cc4bd', guImg: `${ART}/gu_specimens/gu_love_parting_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png`, apply: 'poison' },
+        { name: '毛僵尸煞障', cost: 16, dmg: 0, shield: 240, cd: 2.25, vfx: 'jade', dao: 'zombie', color: '#c8bfb0', guImg: `${ART}/gu_specimens/gu_hairy_zombie_v01.png`, pathImg: `${ART}/icons/icon_path_bone_v01.png` },
+        { name: '阴尸噬魂阵', cost: 26, dmg: 350, cd: 2.2, charge: 2.35, shieldBreak: 1.65, vfx: 'soul', dao: 'zombie', color: '#9cc4bd', cutInDesc: '阴尸毒煞骤聚 · Q 破招打断或 W 瞬盾', guImg: `${ART}/gu_specimens/gu_hairy_zombie_v01.png`, pathImg: `${ART}/icons/icon_path_soul_v01.png`, apply: 'curse' },
       ],
       stones: 155, merit: 38, lootItem: 'bone_jar', lootGu: 'hairy_zombie',
     },
     wild_chainsaw: {
       id: 'wild_chainsaw', name: '野生三转 · 锯齿金蜈', title: '三转金道虫王', rank: 3, tier: 1, audioTier: 2, isCultivator: false, phase2: true,
-      stage: `${ART}/story_bgs/bg_flower_wine_cavern_v01.png`, stageName: '花酒三层 · 金蜈洞窟',
+      stage: `${ART}/story_bgs/bg_underground_stone_forest_v01.png`, stageName: '花酒三层 · 金蜈洞窟',
       hp: 3750, ess: 150, essRegen: 10.6,
       img: `${ART}/gu_specimens/gu_chainsaw_golden_centipede_v01.png`,
       damagedImg: `${ART}/gu_specimens/gu_chainsaw_golden_centipede_v01.png`,
@@ -982,7 +982,7 @@ window.GzrData = (() => {
       damagedLine: '“不肖逆孙！竟敢趁镇魔铁索锁身，觊觎老祖的【血颅蛊】？！”',
       skills: [
         { name: '刀翅血蝠噬', cost: 14, dmg: 148, cd: 1.85, vfx: 'blood', dao: 'blood', color: '#cf483b', guImg: `${ART}/gu_specimens/gu_blood_moon_v01.png`, pathImg: `${ART}/icons/icon_path_blood_v01.png`, apply: 'bleed' },
-        { name: '血鬼尸甲', cost: 16, dmg: 0, shield: 290, cd: 2.15, vfx: 'jade', dao: 'blood', color: '#a6342a', guImg: `${ART}/gu_specimens/gu_flesh_bone_unity_v01.png`, pathImg: `${ART}/icons/icon_path_blood_v01.png` },
+        { name: '血鬼尸甲', cost: 16, dmg: 0, shield: 290, cd: 2.15, vfx: 'jade', dao: 'blood', color: '#a6342a', guImg: `${ART}/gu_specimens/gu_hairy_zombie_v01.png`, pathImg: `${ART}/icons/icon_path_blood_v01.png` },
         { name: '血河狂蟒爆', cost: 28, dmg: 445, cd: 2.1, charge: 2.4, shieldBreak: 1.8, vfx: 'blood', dao: 'blood', color: '#d95547', cutIn: `${ART}/events/event_blood_skull_refinement_v01.png`, cutInDesc: '五转血煞破盾镇压 · Q 破招或 W 瞬盾硬抗', guImg: `${ART}/gu_specimens/gu_blood_skull_v01.png`, pathImg: `${ART}/icons/icon_path_blood_v01.png`, apply: 'bleed' },
       ],
       stones: 240, merit: 0, lootItem: 'blood_vial', lootGu: 'blood_skull',
@@ -990,7 +990,7 @@ window.GzrData = (() => {
     bai_ningbing: {
       id: 'bai_ningbing', name: '白凝冰', title: '三转巅峰 · 北冥冰魄', rank: 3, tier: 3, audioTier: 4,
       isCultivator: true, phase2: true, isFinalBoss: true,
-      stage: `${ART}/story_bgs/bg_blood_frost_peak_v01.png`, stageName: '三族大比 · 决战白相仙蛇',
+      stage: `${ART}/story_bgs/bg_three_clans_arena_v01.png`, stageName: '三族大比 · 决战白相仙蛇',
       hp: 5250, ess: 178, essRegen: 11.8,
       img: PORTRAIT_ASSETS.baiMale,
       damagedImg: PORTRAIT_ASSETS.baiFury,
@@ -1097,7 +1097,7 @@ window.GzrData = (() => {
     },
     clan_blood_key: {
       id: 'clan_blood_key', title: '宗祠禁阁 · 阴荒祖训残帛', tag: '先知暗线 · 祖训残帛',
-      img: `${ART}/events/event_aperture_awakening_v01.png`,
+      img: `${ART}/story_bgs/bg_guyue_ancestral_hall_v01.png`,
       body: '狼潮压境、警钟彻夜鸣响，古月宗祠外围守卫已被尽数抽调至摇摇欲坠的竹木寨墙。空荡幽暗的祠堂里长明灯被穿堂冷风吹得明灭不定，百余座漆黑冰冷的先祖木牌静静矗立在缭绕香烟之后。\n\n你绕到初代祖师牌位后方，指尖轻按一处被百年香灰掩盖的暗榫——石壁无声滑开寸许，一卷封存极深的暗金丝帛静静躺于其中，寥寥八字墨迹森冷刺骨：“古月阴荒，天下惊惶”，帛尾更绘着一道直指灵泉最深处的诡秘暗纹，脚下青砖隐隐传来沉闷脉动。',
       choices: [
         { title: '默记阴荒祖训与暗纹走向，不动声色合拢暗格', desc: '', seal: '窥秘', effect: { infamy: 8, bloodClue: 'key' }, verdict: '短短数句初代遗训与灵泉暗纹已尽数印入识海。古月氏百年前封存的隐秘，绝非寻常正道家族那么简单——早一步洞悉山腹暗流，危局将至时便多一分翻盘筹码。' },

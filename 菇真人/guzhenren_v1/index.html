@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>《蛊真人 · 卷一：青茅山血劫》五域蛊录</title>
-<link rel="stylesheet" href="styles.css?v=20261203m4" />
+<link rel="stylesheet" href="styles.css?v=20261203cg1" />
 </head>
 <body>
 
@@ -332,6 +332,7 @@
         <div class="th-current" id="th-current">
           <div class="th-speaker-badge" id="th-speaker-badge"></div>
           <p class="th-text" id="th-text"></p>
+          <button type="button" class="th-film-link hidden" id="th-renzu-film" data-renzu-film aria-haspopup="dialog">观人祖传 · 把心交给希望</button>
         </div>
         <div class="th-choices hidden" id="th-choices" role="group" aria-label="剧情抉择"></div>
         <div class="th-receipt">
@@ -345,6 +346,16 @@
       </div>
     </div>
   </div>
+</dialog>
+
+<dialog class="renzu-film" id="renzu-film" aria-labelledby="renzu-film-title">
+  <header>
+    <h2 id="renzu-film-title">人祖传 · 把心交给希望</h2>
+    <button type="button" class="th-backlog-close" id="renzu-film-close">收卷</button>
+  </header>
+  <video id="renzu-film-video" controls playsinline preload="none" tabindex="0" aria-labelledby="renzu-film-title"
+    poster="../sultan_art_pack/events/event_renzu_hope_v01.png" data-src="../sultan_art_pack/cinematics/renzu/renzu.mp4"></video>
+  <p id="renzu-film-error" role="status" hidden>影片未能载入。可收卷后重新打开。</p>
 </dialog>
 
 <!-- ======================== MODAL 5: 3-SLOT SAVE BOOK (密录存档簿) ======================== -->
@@ -384,6 +395,7 @@
         <button type="button" class="ws-tab" data-cx="endings" aria-pressed="false" aria-controls="codex-body">终局</button>
       </div>
       <div class="codex-header-actions">
+        <button type="button" class="ws-tab" data-renzu-film aria-haspopup="dialog" title="观人祖传 · 把心交给希望">观人祖传</button>
         <button type="button" class="ws-close" id="btn-close-codex">收卷</button>
       </div>
     </div>
@@ -698,10 +710,10 @@
 <!-- Toast Notification Stack -->
 <div class="toast-stack" id="toast-stack"></div>
 
-<script src="audio.js?v=20261203m4"></script>
-<script src="data.js?v=20261203m4"></script>
-<script src="story.js?v=20261203m4"></script>
-<script src="combat.js?v=20261203m4"></script>
-<script src="app.js?v=20261203m4"></script>
+<script src="audio.js?v=20261203art2"></script>
+<script src="data.js?v=20261203art2"></script>
+<script src="story.js?v=20261203cg1"></script>
+<script src="combat.js?v=20261203art2"></script>
+<script src="app.js?v=20261203cg2"></script>
 </body>
 </html>

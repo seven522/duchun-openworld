@@ -156,7 +156,7 @@
   function syncAudioContext() {
     if (!A || !A.setContext || !G) return;
     const isWanted = Boolean(G.wanted && (G.wanted.clan || G.wanted.tie));
-    const bloodFrost = Boolean((G.mainStep || 0) >= 12 || (G.unlockedFog && G.unlockedFog.bloodspring));
+    const bloodFrost = Boolean((G.mainStep || 0) >= 13 || (G.unlockedFog && G.unlockedFog.bloodspring));
     A.setContext({ loc: G.loc, wanted: isWanted, bloodFrost });
   }
 
@@ -409,26 +409,38 @@
     if (raw.flags.did_awakening && !raw.flags.refined_moonlight && raw.guBag.includes('moonlight')) {
       raw.flags.refined_moonlight = true;
     }
-    // Map old 10-step mainStep saves smoothly onto 14-step canon arc when saveVersion < 2
-    const maxStep = (S && Array.isArray(S.MAIN_STEPS)) ? S.MAIN_STEPS.length - 1 : 13;
+    // Map legacy 10-step (v1) & 14-step (v2) saves smoothly onto 15-step canon arc (v3)
+    const maxStep = (S && Array.isArray(S.MAIN_STEPS)) ? S.MAIN_STEPS.length - 1 : 14;
     if (typeof raw.mainStep !== 'number') {
-      if (raw.flags.ascended_class_a || raw.flags.spared_clan_blood) raw.mainStep = Math.min(13, maxStep);
-      else if (raw.unlockedFog.bloodspring) raw.mainStep = Math.min(12, maxStep);
-      else if (raw.flags.wolf_started) raw.mainStep = Math.min(10, maxStep);
-      else if (raw.flags.tie_resolved) raw.mainStep = Math.min(11, maxStep);
-      else if (raw.flags.caravan_resolved) raw.mainStep = Math.min(4, maxStep);
-      else if (raw.flags.got_flower_vault) raw.mainStep = Math.min(7, maxStep);
-      else if (raw.flags.did_family_inheritance) raw.mainStep = Math.min(5, maxStep);
+      if (raw.flags.ascended_class_a || raw.flags.spared_clan_blood) raw.mainStep = Math.min(14, maxStep);
+      else if (raw.unlockedFog.bloodspring) raw.mainStep = Math.min(13, maxStep);
+      else if (raw.flags.tie_resolved) raw.mainStep = Math.min(12, maxStep);
+      else if (raw.flags.wolf_started) raw.mainStep = Math.min(11, maxStep);
+      else if (raw.flags.got_flower_vault) raw.mainStep = Math.min(8, maxStep);
+      else if (raw.flags.did_family_inheritance) raw.mainStep = Math.min(6, maxStep);
+      else if (raw.flags.caravan_resolved) raw.mainStep = Math.min(5, maxStep);
+      else if (raw.flags.did_awakening && raw.flags.refined_moonlight) raw.mainStep = Math.min(2, maxStep);
       else if (raw.flags.did_awakening) raw.mainStep = 1;
       else raw.mainStep = 0;
-    } else if (!raw.saveVersion && maxStep >= 13) {
-      const oldToNew = [0, 1, 2, 4, 5, 7, 8, 10, 12, 13];
-      if (raw.mainStep >= 0 && raw.mainStep < oldToNew.length) {
-        raw.mainStep = oldToNew[raw.mainStep];
+    } else if (!raw.saveVersion && maxStep >= 14) {
+      const oldV1ToV3 = [0, 2, 3, 5, 6, 8, 9, 11, 13, 14];
+      if (raw.mainStep >= 0 && raw.mainStep < oldV1ToV3.length) {
+        raw.mainStep = oldV1ToV3[raw.mainStep];
+      }
+    } else if (raw.saveVersion === 2 && maxStep >= 14) {
+      if (raw.mainStep >= 1) {
+        raw.mainStep = Math.min(maxStep, raw.mainStep + 1);
+      } else if (raw.flags.did_awakening && !raw.flags.refined_moonlight) {
+        raw.mainStep = 1;
       }
     }
     raw.mainStep = Math.max(0, Math.min(raw.mainStep, maxStep));
-    raw.saveVersion = 2;
+    const curStepDef = (S && Array.isArray(S.MAIN_STEPS)) ? S.MAIN_STEPS[raw.mainStep] : null;
+    if (curStepDef && Array.isArray(curStepDef.unlockNodes)) {
+      if (curStepDef.unlockNodes.includes('stele')) raw.unlockedFog.stele = true;
+      if (curStepDef.unlockNodes.includes('bloodspring')) raw.unlockedFog.bloodspring = true;
+    }
+    raw.saveVersion = 3;
     return raw;
   }
 
@@ -529,15 +541,15 @@
     if (G.unlocks && G.unlocks.workshopFull) {
       set.add('caravan'); set.add('xiong');
     }
-    if ((G.mainStep || 0) >= 8 || G.flags.saw_bai_ten_extreme || G.flags.saw_bai_physique) set.add('bai');
-    if ((G.mainStep || 0) >= 9 || G.flags.wolf_started || G.flags.got_heavenly_lotus) set.add('wolfden');
-    if ((G.mainStep || 0) >= 9 || G.flags.tie_arrived || G.flags.tie_resolved) set.add('tiepost');
+    if ((G.mainStep || 0) >= 9 || G.flags.saw_bai_ten_extreme || G.flags.saw_bai_physique) set.add('bai');
+    if ((G.mainStep || 0) >= 10 || G.flags.wolf_started || G.flags.got_heavenly_lotus) set.add('wolfden');
+    if ((G.mainStep || 0) >= 10 || G.flags.tie_arrived || G.flags.tie_resolved) set.add('tiepost');
     return set;
   }
 
   function hasFlowerVault() {
     if (!G) return false;
-    return Boolean((G.flags && (G.flags.got_flower_vault || G.flags.opened_vault_layer2)) || (G.mainStep || 0) >= 5);
+    return Boolean((G.flags && (G.flags.got_flower_vault || G.flags.opened_vault_layer2)) || (G.mainStep || 0) >= 6);
   }
 
   function getWallCap() {
@@ -555,8 +567,8 @@
 
   function canTriggerHiddenBloodSkull() {
     if (!G || G.flags.ascended_class_a || G.flags.spared_clan_blood) return false;
-    const total = (S && Array.isArray(S.MAIN_STEPS)) ? S.MAIN_STEPS.length : 14;
-    const threshold = total >= 12 ? 12 : 8;
+    const total = (S && Array.isArray(S.MAIN_STEPS)) ? S.MAIN_STEPS.length : 15;
+    const threshold = total >= 15 ? 13 : (total >= 12 ? 12 : 8);
     return (G.mainStep || 0) >= threshold || Boolean(G.unlockedFog && G.unlockedFog.bloodspring);
   }
 
@@ -605,7 +617,7 @@
     const startGu = (ori.gu || ['cicada_dormant']).map(mapLegacyGuId).filter((id) => D.GU_DB[id]);
     startGu.forEach(recordGuSeen);
     G = {
-      saveVersion: 2,
+      saveVersion: 3,
       originId: ori.id,
       difficulty: selectedDifficulty,
       savedAt: Date.now(),
@@ -743,7 +755,7 @@
     if (G.defeated.wolf_king || G.defeated.bai_ningbing || G.defeated.bai_ningbing_mid) breakFate('fate_conquer');
 
     if (G.unlocks.workshopFull || G.rank >= 2) ensureFateDrawn('fate_refine', 10);
-    if ((G.mainStep || 0) >= 9 || G.flags.wolf_started || G.flags.got_heavenly_lotus) ensureFateDrawn('fate_conquer', 9);
+    if ((G.mainStep || 0) >= 10 || G.flags.wolf_started || G.flags.got_heavenly_lotus) ensureFateDrawn('fate_conquer', 9);
   }
 
   function processFateExpiries() {
@@ -1294,6 +1306,7 @@
     $('th-choices').replaceChildren();
     $('th-speaker-badge').hidden = true;
     $('th-current').className = 'th-current';
+    $('th-renzu-film').classList.add('hidden');
     $('th-seal').classList.remove('stamped');
     const next = $('th-next-btn');
     next.classList.remove('hidden');
@@ -1444,7 +1457,7 @@
     }
   }
 
-  // Ritual 1: Subdue Liquor Worm & Moonlight Gu with Spring Autumn Cicada aura (Act 1)
+  // Ritual 1: Act 1 Canon Order — Subdue Liquor Worm (5-rank Flower Wine backlash -> Cicada wakes!) -> Instant Moonlight Gu
   function mountRefineMoonlightRitual() {
     cleanupTheaterRitual();
     setTheaterPhase('ritual');
@@ -1452,21 +1465,22 @@
     const list = $('th-choices');
     list.replaceChildren();
 
-    const moonImg = (D.GU_DB.moonlight && D.GU_DB.moonlight.img) || `${D.ART}/gu_specimens/gu_moonlight_v02.png`;
     const liquorImg = (D.GU_DB.liquor && D.GU_DB.liquor.img) || `${D.ART}/gu_specimens/gu_liquor_worm_v01.png`;
+    const cicadaImg = (D.GU_DB.cicada_dormant && D.GU_DB.cicada_dormant.img) || `${D.ART}/gu_specimens/gu_spring_autumn_cicada_v01.png`;
+    const moonImg = (D.GU_DB.moonlight && D.GU_DB.moonlight.img) || `${D.ART}/gu_specimens/gu_moonlight_v02.png`;
 
     const panel = document.createElement('div');
     panel.className = 'th-ritual-panel';
     panel.innerHTML = `
-      <div class="th-ritual-head" id="rt-head">子夜炼蛊 · 凡资初试</div>
+      <div class="th-ritual-head" id="rt-head">子夜炼酒虫 · 五转残意反噬</div>
       <div class="th-ritual-vis" id="rt-vis">
         <span class="th-ritual-ring"></span>
-        <img id="rt-img" src="${moonImg}" alt="月光蛊" />
+        <img id="rt-img" src="${liquorImg}" alt="酒虫" />
       </div>
       <div class="th-ritual-bar"><div class="th-ritual-fill" id="rt-fill"></div></div>
-      <div class="th-ritual-meter" id="rt-meter">青铜真元 44% · 驯服 0%</div>
-      <p class="th-ritual-hint" id="rt-note">丙等四成四真元微薄，先点按注元冲刷野生月光蛊。</p>
-      <button type="button" class="th-ritual-btn" id="rt-act-btn">催动青铜真元 · 炼化</button>
+      <div class="th-ritual-meter" id="rt-meter">青铜真元 44% · 酒虫炼化 0%</div>
+      <p class="th-ritual-hint" id="rt-note">竹林所得白胖酒虫隐含五转花酒残意，先催动青铜真元试探冲刷。</p>
+      <button type="button" class="th-ritual-btn" id="rt-act-btn">催动青铜真元 · 炼化酒虫</button>
     `;
     list.appendChild(panel);
     list.classList.remove('hidden');
@@ -1479,7 +1493,8 @@
     const noteEl = panel.querySelector('#rt-note');
     const actBtn = panel.querySelector('#rt-act-btn');
 
-    let stage = 1; // 1: mortal clicks, 2: cicada hold moonlight, 3: cicada hold liquor worm, 4: done
+    // 1: mortal clicks on Liquor Worm (stalled at 1% by Rank-5 will), 2: Cicada wakes & subdues Liquor Worm, 3: 5-min Moonlight Gu, 4: done
+    let stage = 1;
     let essence = 44;
     let tame = 0;
     let strain = 0;
@@ -1490,11 +1505,12 @@
 
     function sync() {
       fillEl.style.width = `${Math.max(0, Math.min(100, tame))}%`;
-      if (stage === 1) meterEl.textContent = `青铜真元 ${Math.round(essence)}% · 月光蛊驯服 ${Math.round(tame)}%`;
-      else if (stage === 2) meterEl.textContent = `月光蛊驯服 ${Math.round(tame)}% · 窍壁承压 ${Math.round(strain)}%`;
-      else if (stage === 3) meterEl.textContent = `酒虫驯服 ${Math.round(tame)}% · 窍壁承压 ${Math.round(strain)}%`;
-      else meterEl.textContent = '本命月光蛊与酒虫俱已俯首认主';
+      if (stage === 1) meterEl.textContent = `青铜真元 ${Math.round(essence)}% · 酒虫炼化 ${Math.round(tame)}%`;
+      else if (stage === 2) meterEl.textContent = `春秋蝉威镇酒虫 ${Math.round(tame)}% · 一转窍壁承压 ${Math.round(strain)}%`;
+      else if (stage === 3) meterEl.textContent = `月光蛊秒炼 ${Math.round(tame)}% · 窍壁承压 ${Math.round(strain)}%`;
+      else meterEl.textContent = '酒虫与本命月光蛊俱已俯首认主';
       visEl.classList.toggle('active', holding || stage === 4);
+      visEl.classList.toggle('cicada-awake', stage === 2);
       actBtn.classList.toggle('holding', holding);
     }
 
@@ -1505,13 +1521,16 @@
         const dt = Math.min(0.08, (now - lastTs) / 1000);
         lastTs = now;
         if (holding) {
-          tame = Math.min(100, tame + 40 * dt);
-          strain = Math.min(104, strain + 50 * dt);
+          const gainRate = stage === 2 ? 42 : 58;
+          const strainRate = stage === 2 ? 50 : 38;
+          tame = Math.min(100, tame + gainRate * dt);
+          strain = Math.min(104, strain + strainRate * dt);
           if (strain >= 100) {
             holding = false;
             strain = 30;
-            tame = Math.max(20, tame - 12);
+            tame = Math.max(18, tame - 12);
             triggerStageFx('shake');
+            playAudio('alert');
             noteEl.textContent = '一转窍壁险些龟裂！松手泄压半息，再续六转蝉威！';
           } else if (tame >= 100) {
             holding = false;
@@ -1519,14 +1538,14 @@
             else finishDual();
             return;
           } else if (strain >= 76) {
-            noteEl.textContent = '窍壁嗡鸣发紧！趁未崩裂前松手缓气再按！';
+            noteEl.textContent = '窍壁嗡鸣发紧！趁未崩裂前松手缓气半息再按！';
           } else {
             noteEl.textContent = stage === 2
-              ? '六转春秋蝉息漫出半丝，野生月光蛊如蝼蚁逢龙，野意溃散！'
-              : '蝉威再起，白胖酒虫卷缩哀鸣，瞬间被压服入窍！';
+              ? '六转洪荒残息骤现！五转花酒残意如霜雪遇阳，节节溃散！'
+              : '趁六转余威未散，野生月光蛊战栗俯首，五分钟便欲认主！';
           }
         } else if (strain > 0) {
-          strain = Math.max(0, strain - 54 * dt);
+          strain = Math.max(0, strain - 56 * dt);
         }
         sync();
         rafId = requestAnimationFrame(tick);
@@ -1537,11 +1556,15 @@
 
     function enterStage2() {
       stage = 2;
+      tame = 1;
       strain = 0;
-      headEl.textContent = '空窍深处 · 泄蝉息慑月光蛊';
-      noteEl.textContent = '青铜真元将竭，长按泄出一丝六转春秋蝉息，须控压防窍壁爆裂（可按空格）！';
-      actBtn.textContent = '按住 · 泄出春秋蝉息';
+      imgEl.src = cicadaImg;
+      imgEl.alt = '春秋蝉';
+      headEl.textContent = '空窍骤醒 · 六转本命春秋蝉！';
+      noteEl.textContent = '原本以为春秋蝉早已消散，它竟沉睡在空窍最深处！长按泄出一丝六转洪荒残息震碎花酒意志，须控压防一转窍壁龟裂（可按空格）！';
+      actBtn.textContent = '按住 · 泄蝉息镇碎残意';
       playAudio('cicada');
+      triggerStageFx('flash');
       sync();
       scrollTheaterFlowBottom(actBtn);
       runHoldLoop();
@@ -1551,11 +1574,11 @@
       stage = 3;
       tame = 0;
       strain = 0;
-      imgEl.src = liquorImg;
-      imgEl.alt = '酒虫';
-      headEl.textContent = '顺手慑服 · 竹林白胖酒虫';
-      noteEl.textContent = '本命月光蛊已定！趁余威未散，再按住蝉息一举收服一转酒虫！';
-      actBtn.textContent = '按住 · 慑服酒虫入窍';
+      imgEl.src = moonImg;
+      imgEl.alt = '月光蛊';
+      headEl.textContent = '余威未散 · 五分钟秒炼月光蛊';
+      noteEl.textContent = '五转花酒残意彻底震碎，白胖酒虫俯首认主！趁六转蝉威未散，短促长按一举秒炼本命月光蛊！';
+      actBtn.textContent = '按住 · 秒炼本命月光蛊';
       playAudio('cicada');
       triggerStageFx('flash');
       sync();
@@ -1569,17 +1592,19 @@
       tame = 100;
       strain = 0;
       imgEl.src = moonImg;
-      headEl.textContent = '一夜双成 · 月光与酒虫认主';
-      noteEl.textContent = '弯月青芒浮于掌心，酒虫蜷入空窍青铜海——一夜炼成，胜过甲等天骄数日苦功！';
+      imgEl.alt = '月光蛊';
+      headEl.textContent = '一夜双成 · 酒虫与月光认主';
+      noteEl.textContent = '白胖酒虫蜷入空窍青铜海，掌心弯月青芒流转——初炼遇险反证春秋蝉尚在，一夜双成胜过甲等天骄数日苦功！';
       actBtn.textContent = '收蛊入窍 · 续卷 ▸';
       G.flags.refined_moonlight = true;
       G.flags.got_liquor_worm = true;
+      G.flags.discovered_cicada_awake = true;
+      if (!G.guBag.includes('liquor')) { G.guBag.push('liquor'); recordGuSeen('liquor'); TH.ritualPreGranted.add('liquor'); }
       if (!G.guBag.includes('moonlight')) { G.guBag.push('moonlight'); recordGuSeen('moonlight'); TH.ritualPreGranted.add('moonlight'); }
       if (!G.equippedGu.includes('moonlight')) G.equippedGu.unshift('moonlight');
-      if (!G.guBag.includes('liquor')) { G.guBag.push('liquor'); recordGuSeen('liquor'); TH.ritualPreGranted.add('liquor'); }
       const maxSlots = getRankDef().slots;
       if (!G.equippedGu.includes('liquor') && G.equippedGu.length < maxSlots) G.equippedGu.push('liquor');
-      addLog('子夜借春秋蝉威一夜炼成本命【月光蛊】与【酒虫】，空窍底蕴陡增！', 'fate');
+      addLog('子夜初炼酒虫遭五转花酒残意反噬，空窍深处六转【春秋蝉】骤醒镇魂，一夜双成【酒虫】与本命【月光蛊】！', 'fate');
       playAudio('breakthrough');
       triggerStageFx('flash');
       renderAll();
@@ -1595,11 +1620,18 @@
       e.stopPropagation();
       if (stage === 1) {
         clicks += 1;
-        essence = Math.max(8, essence - 14);
-        tame = Math.min(22, clicks * 9);
-        playAudio('page');
-        if (clicks >= 2) enterStage2();
-        else { noteEl.textContent = '真元已耗过半，月光蛊寒光桀骜不驯——丙等底子果然难继。'; sync(); }
+        essence = Math.max(6, essence - 18);
+        tame = 1; // Dead-stalled at 1% by Rank-5 Flower Wine residual will!
+        if (clicks >= 2) {
+          triggerStageFx('shake');
+          playAudio('alert');
+          enterStage2();
+        } else {
+          playAudio('page');
+          triggerStageFx('shake');
+          noteEl.textContent = '青铜真元骤耗！一股五转狂傲残意死死压住酒虫，炼化进度卡死在 1% 剧震反噬——再催一击！';
+          sync();
+        }
       } else if (stage === 4) {
         finishAndAdvanceRitual();
       }
@@ -1719,7 +1751,7 @@
     scrollTheaterFlowBottom(panel);
   }
 
-  // Ritual 3: Act 4 Bamboo Gentleman Gu Lie-Detector (hold Cicada aura inside green band)
+  // Ritual 3: Act 4 Bamboo Gentleman Gu Dual-Track Duel (3 Rounds of Interrogation Rhetoric × Cicada Aura Control)
   function mountBambooGentlemanRitual() {
     cleanupTheaterRitual();
     setTheaterPhase('ritual');
@@ -1728,94 +1760,364 @@
     list.replaceChildren();
 
     const cicadaImg = (D.GU_DB.cicada_dormant && D.GU_DB.cicada_dormant.img) || `${D.ART}/gu_specimens/gu_spring_autumn_cicada_v01.png`;
+    const ROUNDS = [
+      {
+        label: '第一问 · 酒虫来路',
+        question: '贾富眯眼冷问：「你一介丙等少年，这只稀罕酒虫究竟从何而来？」',
+        opts: [
+          {
+            text: '「正是昨日在商队赌石坊顺手买下的第六块紫金石里解出来的。」',
+            good: true, rate: 64, bandMin: 36, bandMax: 68, startPos: 24, jitter: 0,
+            hint: '先知布局天衣无缝！按住微泄一丝蝉息，稳住四转竹君子通体澄绿！',
+          },
+          {
+            text: '「前些日子在后山竹林里无意撞见的。」',
+            good: false, rate: 48, bandMin: 38, bandMax: 66, startPos: 10, jitter: 12,
+            hint: '托词露怯惹起贾富微疑！竹君子骤颤，快泄蝉息强稳碧绿带！',
+          },
+        ],
+      },
+      {
+        label: '第二问 · 贾金生失踪',
+        question: '贾富语气骤寒：「昨夜你与舍弟因酒虫起过争执，他究竟去了何处？！」',
+        opts: [
+          {
+            text: '「贾金生公子临别神色焦躁，口中念叨着什么家族分产、怕被兄长抢先……学生不懂商帮弯绕，不敢妄言。」',
+            good: true, flag: 'bamboo_diverted_jiagui', rate: 72, bandMin: 34, bandMax: 70, startPos: 26, jitter: 0,
+            hint: '精准戳中贾富忌惮【贾贵】的心病！趁其失神半息，稳泄蝉威压服竹君子！',
+          },
+          {
+            text: '「他离开酒棚后去了哪儿，关我什么事？」',
+            good: false, rate: 46, bandMin: 39, bandMax: 65, startPos: 8, jitter: 20,
+            hint: '硬顶四转巨商惹来凛冽杀意！游标剧晃，稳控蝉息死守碧绿带！',
+          },
+        ],
+      },
+      {
+        label: '第三问 · 四转逼问杀机',
+        question: '四转威压轰然落堂：「敢问古月小友，你可曾谋害舍弟贾金生性命？！」',
+        opts: [
+          {
+            text: '「学生不过刚晋一转中阶的学堂班头，怎可能悄无声息抹杀带满商蛊的二转公子？大当家若有疑，不妨让竹君子听个分明。」',
+            good: true, rate: 64, bandMin: 36, bandMax: 68, startPos: 24, jitter: 0,
+            hint: '一转修为铁证如山，却终究瞒天过海！稳住最后一息，令竹君子碧绿如初！',
+          },
+          {
+            text: '「我、我连二转护身蛊都打不破，怎么敢动贾家二公子……」',
+            good: false, rate: 46, bandMin: 40, bandMax: 64, startPos: 10, jitter: 16,
+            hint: '语声露怯令竹君子躁动欲黑！稳域收紧，屏息控稳蝉威莫逾界！',
+          },
+        ],
+      },
+    ];
+
     const panel = document.createElement('div');
-    panel.className = 'th-ritual-panel';
+    panel.className = 'th-ritual-panel is-bamboo-duel';
     panel.innerHTML = `
-      <div class="th-ritual-head" id="rt-head">公堂对质 · 竹君子测谎</div>
-      <div class="th-ritual-vis" id="rt-vis">
-        <span class="th-ritual-ring"></span>
-        <img src="${cicadaImg}" alt="春秋蝉" />
+      <div class="rt-qa-status">
+        <span class="rt-qa-progress" id="rt-qa-progress">第 1 / 3 问 · 酒虫来路</span>
+        <span class="rt-qa-susp" id="rt-qa-susp">贾富神色：平静</span>
       </div>
-      <div class="th-ritual-bar bamboo">
-        <div class="th-ritual-zone"></div>
-        <div class="th-ritual-needle" id="rt-needle" style="left:12%"></div>
+      <div class="th-ritual-head" id="rt-head">公堂对质 · 四转竹君子三问</div>
+      <div class="rt-qa-ask" id="rt-qa-ask">
+        <p class="rt-qa-prompt" id="rt-qa-prompt"></p>
+        <div class="rt-qa-opts" id="rt-qa-opts"></div>
       </div>
-      <div class="th-ritual-meter" id="rt-meter">竹身稳绿 0% · 泄息过轻显伪，过重惊动四转贾富</div>
-      <p class="th-ritual-hint" id="rt-note">长按微泄春秋蝉息，将游标稳在中央碧绿带内，压服竹君子不露破绽（可按空格）。</p>
-      <button type="button" class="th-ritual-btn" id="rt-act-btn">按住 · 微泄蝉息稳绿带</button>
+      <div class="rt-qa-hold hidden" id="rt-qa-hold">
+        <div class="th-ritual-vis" id="rt-vis">
+          <span class="th-ritual-ring"></span>
+          <img src="${cicadaImg}" alt="春秋蝉" />
+        </div>
+        <div class="th-ritual-bar bamboo">
+          <div class="th-ritual-zone" id="rt-zone"></div>
+          <div class="th-ritual-needle" id="rt-needle" style="left:22%"></div>
+        </div>
+        <div class="th-ritual-meter" id="rt-meter">竹身稳绿 0%</div>
+        <p class="th-ritual-hint" id="rt-note"></p>
+        <button type="button" class="th-ritual-btn" id="rt-act-btn">按住 · 微泄蝉息稳绿带</button>
+      </div>
+      <div class="rt-qa-crisis hidden" id="rt-qa-crisis">
+        <p class="rt-qa-prompt is-warn" id="rt-crisis-msg"></p>
+        <div class="rt-qa-opts" id="rt-crisis-opts">
+          <button type="button" class="rt-qa-opt" id="rt-crisis-recover"><span class="th-key-hint">1</span><span>咬牙收束心神，强稳此问（损耗 15 气血）</span></button>
+          <button type="button" class="rt-qa-opt is-danger" id="rt-crisis-defy"><span class="th-key-hint">2</span><span>索性掀翻公堂，硬突四转贾富！</span></button>
+        </div>
+      </div>
     `;
     list.appendChild(panel);
     list.classList.remove('hidden');
 
+    const progEl = panel.querySelector('#rt-qa-progress');
+    const suspEl = panel.querySelector('#rt-qa-susp');
+    const headEl = panel.querySelector('#rt-head');
+    const askBox = panel.querySelector('#rt-qa-ask');
+    const promptEl = panel.querySelector('#rt-qa-prompt');
+    const optsEl = panel.querySelector('#rt-qa-opts');
+    const holdBox = panel.querySelector('#rt-qa-hold');
     const visEl = panel.querySelector('#rt-vis');
+    const zoneEl = panel.querySelector('#rt-zone');
     const needleEl = panel.querySelector('#rt-needle');
     const meterEl = panel.querySelector('#rt-meter');
     const noteEl = panel.querySelector('#rt-note');
     const actBtn = panel.querySelector('#rt-act-btn');
+    const crisisBox = panel.querySelector('#rt-qa-crisis');
+    const crisisMsgEl = panel.querySelector('#rt-crisis-msg');
+    const recoverBtn = panel.querySelector('#rt-crisis-recover');
+    const defyBtn = panel.querySelector('#rt-crisis-defy');
 
-    let pos = 14;
-    let steady = 0; // target 100
-    let done = false;
+    let roundIdx = 0;
+    let subPhase = 'ask'; // 'ask' | 'hold' | 'crisis' | 'done'
+    let activeOpt = ROUNDS[0].opts[0];
+    let suspicion = 0;
+    let pos = 22;
+    let steady = 0;
     let holding = false;
+    let overWarnCd = 0;
+    let wobblePhase = 0;
     let rafId = null;
     let lastTs = performance.now();
 
-    function sync() {
-      needleEl.style.left = `${Math.max(2, Math.min(98, pos))}%`;
-      const inBand = pos >= 36 && pos <= 68;
-      visEl.classList.toggle('bamboo-ok', inBand || done);
-      visEl.classList.toggle('bamboo-warn', pos > 76 && !done);
-      actBtn.classList.toggle('holding', holding);
-      meterEl.textContent = done
-        ? '竹君子通体澄绿 · 贾富颔首放行'
-        : `竹身稳绿 ${Math.round(steady)}% · ${pos < 36 ? '蝉息偏弱' : (pos > 68 ? '仙威逼近阈值！松手！' : '恰在碧绿稳态')}`;
+    function stopLoop() {
+      holding = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     }
 
-    const tick = (now) => {
-      if (done || !TH.open) { rafId = null; return; }
-      const dt = Math.min(0.08, (now - lastTs) / 1000);
-      lastTs = now;
-      pos += (holding ? 54 : -44) * dt;
-      pos = Math.max(4, Math.min(96, pos));
-      if (pos >= 36 && pos <= 68) {
-        steady = Math.min(100, steady + 44 * dt);
-        noteEl.textContent = '竹君子被一丝六转仙威慑得动弹不得，通体保持碧绿如初！';
-      } else if (pos > 84) {
-        steady = Math.max(0, steady - 26 * dt);
-        noteEl.textContent = '蝉威泄得过重！再不松手，四转贾富必生感应！';
-      } else if (pos < 26) {
-        steady = Math.max(0, steady - 10 * dt);
-      }
-      if (steady >= 100) {
-        done = true;
-        holding = false;
-        G.flags.passed_bamboo_test = true;
-        playAudio('seal');
-        triggerStageFx('flash');
-        noteEl.textContent = '“并无虚言。”贾富收回澄绿竹君子，冷眼扫过公堂——你凭惊世城府瞒天过海！';
-        actBtn.textContent = '收息敛容 · 续卷 ▸';
-        actBtn.focus({ preventScroll: true });
-        scrollTheaterFlowBottom(actBtn);
-        sync();
-        return;
-      }
-      sync();
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
+    function syncHeader() {
+      const r = ROUNDS[Math.min(roundIdx, ROUNDS.length - 1)];
+      progEl.textContent = subPhase === 'done'
+        ? '三问已过 · 竹身澄绿'
+        : `第 ${roundIdx + 1} / ${ROUNDS.length} 问 · ${r.label.split(' · ')[1] || r.label}`;
+      const suspText = suspicion <= 0
+        ? '贾富神色：平静'
+        : (suspicion === 1 ? '贾富神色：微凝（疑 1/3）' : (suspicion === 2 ? '贾富神色：森寒（疑 2/3）' : '贾富杀机毕露！（疑 3/3）'));
+      suspEl.textContent = suspText;
+      suspEl.classList.toggle('is-warn', suspicion >= 1);
+      suspEl.classList.toggle('is-danger', suspicion >= 3);
+    }
 
-    const onDown = (e) => { e.stopPropagation(); if (!done) { holding = true; playAudio('cicada'); sync(); } };
-    const onUp = () => { if (holding) { holding = false; sync(); } };
-    const onClick = (e) => { e.stopPropagation(); if (done) finishAndAdvanceRitual(); };
+    function syncHold() {
+      const bMin = activeOpt.bandMin || 36;
+      const bMax = activeOpt.bandMax || 68;
+      zoneEl.style.left = `${bMin}%`;
+      zoneEl.style.width = `${bMax - bMin}%`;
+      needleEl.style.left = `${Math.max(2, Math.min(98, pos))}%`;
+      const inBand = pos >= bMin && pos <= bMax;
+      visEl.classList.toggle('bamboo-ok', inBand || subPhase === 'done');
+      visEl.classList.toggle('bamboo-warn', pos > bMax + 6 && subPhase === 'hold');
+      actBtn.classList.toggle('holding', holding);
+      meterEl.textContent = subPhase === 'done'
+        ? (suspicion === 0 ? '竹君子通体澄绿 · 贾富颔首放行（完美无瑕）' : '竹君子通体澄绿 · 贾富颔首放行')
+        : `竹身稳绿 ${Math.round(steady)}% · ${pos < bMin ? '蝉息偏弱' : (pos > bMax ? '仙威逼近阈值！松手！' : '恰在碧绿稳态')}`;
+      syncHeader();
+    }
+
+    function enterCrisis(reasonText) {
+      stopLoop();
+      subPhase = 'crisis';
+      askBox.classList.add('hidden');
+      holdBox.classList.add('hidden');
+      crisisBox.classList.remove('hidden');
+      headEl.textContent = '四转威压骤降 · 破绽临界！';
+      crisisMsgEl.textContent = reasonText || '竹君子骤现黑斑、贾富四转杀气轰然压落！立刻择路自救！';
+      syncHeader();
+      triggerStageFx('shake');
+      playAudio('alert');
+      recoverBtn.focus({ preventScroll: true });
+      scrollTheaterFlowBottom(crisisBox);
+    }
+
+    function startHoldRound() {
+      subPhase = 'hold';
+      pos = activeOpt.startPos || 22;
+      steady = 0;
+      overWarnCd = 0;
+      wobblePhase = 0;
+      askBox.classList.add('hidden');
+      crisisBox.classList.add('hidden');
+      holdBox.classList.remove('hidden');
+      headEl.textContent = `控蝉息镇竹君子 · 第 ${roundIdx + 1} 问`;
+      noteEl.textContent = activeOpt.hint;
+      actBtn.textContent = '按住 · 微泄蝉息稳绿带';
+      syncHold();
+      actBtn.focus({ preventScroll: true });
+      scrollTheaterFlowBottom(actBtn);
+
+      lastTs = performance.now();
+      const tick = (now) => {
+        if (subPhase !== 'hold' || !TH.open) { rafId = null; return; }
+        const dt = Math.min(0.08, (now - lastTs) / 1000);
+        lastTs = now;
+        if (overWarnCd > 0) overWarnCd = Math.max(0, overWarnCd - dt);
+        wobblePhase += dt * 8.5;
+        const drift = activeOpt.jitter ? Math.sin(wobblePhase) * activeOpt.jitter * dt : 0;
+        pos += (holding ? 56 : -44) * dt + drift;
+        pos = Math.max(4, Math.min(96, pos));
+
+        const bMin = activeOpt.bandMin || 36;
+        const bMax = activeOpt.bandMax || 68;
+        if (pos >= bMin && pos <= bMax) {
+          steady = Math.min(100, steady + (activeOpt.rate || 62) * dt);
+          noteEl.textContent = '竹君子被半丝六转仙威慑得动弹不得，通体碧绿澄明！';
+        } else if (pos > 84) {
+          steady = Math.max(0, steady - 24 * dt);
+          if (overWarnCd <= 0) {
+            overWarnCd = 0.85;
+            suspicion += 1;
+            pos = 54;
+            holding = false;
+            triggerStageFx('shake');
+            playAudio('alert');
+            noteEl.textContent = '蝉威过重！险些震死竹君子并惊动四转贾富！';
+            if (suspicion >= 3) {
+              enterCrisis('蝉威外泄惊动四转神识，竹君子剧烈震颤！再无退路，须即刻决断！');
+              return;
+            }
+          }
+        } else if (pos < bMin - 10) {
+          steady = Math.max(0, steady - 10 * dt);
+        }
+
+        if (steady >= 100) {
+          stopLoop();
+          playAudio('seal');
+          if (roundIdx + 1 < ROUNDS.length) {
+            roundIdx += 1;
+            renderAskRound();
+          } else {
+            finishBambooDuel();
+          }
+          return;
+        }
+        syncHold();
+        rafId = requestAnimationFrame(tick);
+      };
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function renderAskRound() {
+      stopLoop();
+      subPhase = 'ask';
+      const r = ROUNDS[roundIdx];
+      holdBox.classList.add('hidden');
+      crisisBox.classList.add('hidden');
+      askBox.classList.remove('hidden');
+      headEl.textContent = `公堂对质 · ${r.label}`;
+      promptEl.textContent = r.question;
+      optsEl.replaceChildren();
+      r.opts.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rt-qa-opt';
+        b.dataset.qai = String(idx);
+        b.innerHTML = `<span class="th-key-hint">${idx + 1}</span><span>${opt.text}</span>`;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (subPhase !== 'ask') return;
+          activeOpt = opt;
+          if (opt.flag) G.flags[opt.flag] = true;
+          if (!opt.good) {
+            suspicion += 1;
+            playAudio('alert');
+            triggerStageFx('shake');
+            if (suspicion >= 3) {
+              enterCrisis('连番措辞露怯，竹君子隐现黑气、贾富四转杀气轰然压堂！');
+              return;
+            }
+          } else {
+            playAudio('page');
+          }
+          startHoldRound();
+        });
+        optsEl.appendChild(b);
+      });
+      syncHeader();
+      const firstBtn = optsEl.querySelector('button');
+      if (firstBtn) firstBtn.focus({ preventScroll: true });
+      scrollTheaterFlowBottom(askBox);
+    }
+
+    function finishBambooDuel() {
+      stopLoop();
+      subPhase = 'done';
+      askBox.classList.add('hidden');
+      crisisBox.classList.add('hidden');
+      holdBox.classList.remove('hidden');
+      pos = 52;
+      steady = 100;
+      G.flags.passed_bamboo_test = true;
+      const isPerfect = suspicion === 0;
+      if (isPerfect) {
+        G.flags.bamboo_perfect = true;
+        if (!G.claimedSceneRewards) G.claimedSceneRewards = {};
+        if (!G.claimedSceneRewards.bamboo_perfect_bonus) {
+          G.claimedSceneRewards.bamboo_perfect_bonus = true;
+          G.merit += 15;
+          G.stones += 25;
+        }
+        headEl.textContent = '三问皆绿 · 瞒天过海';
+        noteEl.textContent = '“并无虚言。”贾富收回澄绿竹君子，反被你祸水东引牵扯心神——当堂三问零疑完美过关，暗得族功 +15、元石 +25！';
+        addLog('当堂三问瞒天过海，四转竹君子通体澄绿，贾富暗叹无可挑剔！（族功 +15 · 元石 +25）', 'fate');
+      } else {
+        headEl.textContent = '竹君子通体澄绿 · 贾富颔首放行';
+        noteEl.textContent = '虽几度险象环生惹起微疑，你终究以六转蝉息死死镇住竹君子——贾富冷哼收回测谎蛊，颔首放行！';
+        addLog('公堂三问惊险稳住四转【竹君子】，洗脱贾金生失踪嫌疑。', 'fate');
+      }
+      playAudio('breakthrough');
+      triggerStageFx('flash');
+      renderAll();
+      saveGame(true);
+      actBtn.textContent = '收息敛容 · 续卷 ▸';
+      syncHold();
+      actBtn.focus({ preventScroll: true });
+      scrollTheaterFlowBottom(actBtn);
+    }
+
+    recoverBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (subPhase !== 'crisis') return;
+      G.hp = Math.max(20, G.hp - 15);
+      suspicion = 2;
+      playAudio('cicada');
+      addLog('公堂危急关头咬破舌尖强敛心神（气血 -15），重稳春秋蝉息！', 'warn');
+      renderAll();
+      startHoldRound();
+    });
+
+    defyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (subPhase !== 'crisis') return;
+      stopLoop();
+      if (!G.checkpoint || !G.checkpoint.state) saveCheckpoint('公堂对质 · 竹君子三问');
+      TH.pendingWhatIf = 'whatif_defy_jiafu';
+      TH.pendingCombat = null;
+      closeTheater();
+    });
+
+    const onDown = (e) => { e.stopPropagation(); if (subPhase === 'hold') { holding = true; playAudio('cicada'); syncHold(); } };
+    const onUp = () => { if (holding) { holding = false; syncHold(); } };
+    const onClick = (e) => { e.stopPropagation(); if (subPhase === 'done') finishAndAdvanceRitual(); };
     const onKeyDown = (e) => {
       if (!TH.open || TH.phase !== 'ritual') return;
+      if (subPhase === 'ask' && (e.key === '1' || e.key === '2')) {
+        e.preventDefault(); e.stopPropagation();
+        const btn = optsEl.querySelector(`[data-qai="${Number(e.key) - 1}"]`);
+        if (btn) btn.click();
+        return;
+      }
+      if (subPhase === 'crisis' && (e.key === '1' || e.key === '2')) {
+        e.preventDefault(); e.stopPropagation();
+        if (e.key === '1') recoverBtn.click();
+        else defyBtn.click();
+        return;
+      }
       if (e.code === 'Space' || e.key === 'Enter') {
         e.preventDefault(); e.stopPropagation();
-        if (done && !e.repeat) finishAndAdvanceRitual();
-        else if (!done) { holding = true; sync(); }
+        if (subPhase === 'done' && !e.repeat) finishAndAdvanceRitual();
+        else if (subPhase === 'hold') { holding = true; syncHold(); }
       }
     };
-    const onKeyUp = (e) => { if ((e.code === 'Space' || e.key === 'Enter') && holding) { holding = false; sync(); } };
+    const onKeyUp = (e) => { if ((e.code === 'Space' || e.key === 'Enter') && holding) { holding = false; syncHold(); } };
 
     actBtn.addEventListener('pointerdown', onDown);
     actBtn.addEventListener('click', onClick);
@@ -1825,16 +2127,14 @@
     window.addEventListener('keyup', onKeyUp, true);
 
     TH.ritualCleanup = () => {
-      holding = false;
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      stopLoop();
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('keyup', onKeyUp, true);
     };
-    sync();
-    actBtn.focus({ preventScroll: true });
-    scrollTheaterFlowBottom(actBtn);
+
+    renderAskRound();
   }
 
   // Ritual 4: Act 13 Hurl First-Gen Ancestor + Blood Skull Wash Aperture 43% -> 90% Class A
@@ -2019,6 +2319,7 @@
     if (!beat) { renderTheaterFinalDecision(); return; }
     TH.replyQueue = [];
     setTheaterPhase(beat.microChoices ? 'micro_choice' : 'beat');
+    if (beat.cinematic === 'renzu') $('th-renzu-film').classList.remove('hidden');
     applyTheaterLens(beat, TH.scene.bg);
     triggerStageFx(beat.fx);
     const isTableau = beat.lens === 'tableau' || beat.lens === 'black';
@@ -2049,7 +2350,7 @@
   function renderTheaterFinalDecision() {
     if (!TH.open || TH.phase === 'final_choice' || TH.phase === 'after_beat' || TH.phase === 'verdict') return;
     cleanupTheaterRitual();
-    if (TH.scene && (TH.scene.id === 'act1_awakening_wine' || TH.scene.id === 'act1_prologue') && G && !G.flags.refined_moonlight) {
+    if (TH.scene && (TH.scene.id === 'act2_cicada_liquor' || TH.scene.id === 'act1_awakening_wine' || TH.scene.id === 'act1_prologue') && G && !G.flags.refined_moonlight) {
       G.flags.refined_moonlight = true;
     }
     stopTypewriter();
@@ -2322,8 +2623,13 @@
     if (ef.unlockSystem) triggerSystemUnlock(ef.unlockSystem);
     if (ef.breakFate) breakFate(ef.breakFate);
     if (typeof ef.advanceMainStep === 'number' && G.mainStep < ef.advanceMainStep) {
-      const maxStep = (S && Array.isArray(S.MAIN_STEPS)) ? S.MAIN_STEPS.length - 1 : 13;
+      const maxStep = (S && Array.isArray(S.MAIN_STEPS)) ? S.MAIN_STEPS.length - 1 : 14;
       G.mainStep = Math.min(maxStep, ef.advanceMainStep);
+      const nextStepDef = (S && Array.isArray(S.MAIN_STEPS)) ? S.MAIN_STEPS[G.mainStep] : null;
+      if (nextStepDef && Array.isArray(nextStepDef.unlockNodes)) {
+        if (nextStepDef.unlockNodes.includes('stele')) G.unlockedFog.stele = true;
+        if (nextStepDef.unlockNodes.includes('bloodspring')) G.unlockedFog.bloodspring = true;
+      }
     }
   }
 
@@ -2807,14 +3113,14 @@
       }
 
       // Story milestone unlocks triggered on defeating key opponents
-      if ((enemyId === 'clan_genius' || enemyId === 'mobei') && G.mainStep <= 1) {
-        G.mainStep = 2;
+      if ((enemyId === 'clan_genius' || enemyId === 'mobei') && G.mainStep <= 2) {
+        G.mainStep = 3;
         triggerSystemUnlock('aperture');
         addLog(`演武立威大胜【${edef.name}】！全学堂噤若寒蝉，你顺利开启【空窍温养与配蛊】！`, 'fate');
       }
       if (enemyId === 'wolf_king') {
         G.killed.wolf_king = true;
-        if (G.mainStep <= 10) {
+        if (G.mainStep <= 11) {
           G.unlockedFog.bloodspring = true;
           if (S && Array.isArray(S.MAIN_STEPS) && S.MAIN_STEPS.length <= 10 && G.mainStep <= 7) G.mainStep = 8;
         }
@@ -2852,7 +3158,7 @@
           else showEnding(endingKind);
           return;
         }
-        if (G.flags.fought_bai_third || (G.mainStep || 0) >= 12) {
+        if (G.flags.fought_bai_third || (G.mainStep || 0) >= 13) {
           G.unlockedFog.bloodspring = true;
           const nextMs = getCurrentMainStep();
           if (nextMs) {
@@ -3527,7 +3833,7 @@
     const modal = $('workshop-modal');
     const entering = !modal.classList.contains('open');
     if ((tab === 'refine' || tab === 'market') && !G.unlocks.workshopFull) {
-      toast('第三幕贾家商队到访后，开放炼蛊与商市。');
+      toast('第四章贾家商队到访后，开放炼蛊与商市。');
       tab = 'aperture';
     }
     if (entering) {
@@ -3575,7 +3881,7 @@
     const rk = getRankDef();
     const cap = getWallCap();
     const clueCnt = getBloodClueCount();
-    const revealBloodName = Boolean((G.mainStep || 0) >= 12 || G.flags.ascended_class_a || G.unlockedFog.bloodspring);
+    const revealBloodName = Boolean((G.mainStep || 0) >= 13 || G.flags.ascended_class_a || G.unlockedFog.bloodspring);
 
     if (wsTab === 'aperture') {
       const canBreak = G.rank < 4 && G.wall >= 100 && G.stones >= rk.breakCost;
@@ -4278,10 +4584,10 @@
             ].filter(Boolean),
           };
         }
-        if ((G.mainStep || 0) >= 9 && G.bloodClues && !G.bloodClues.key) {
+        if ((G.mainStep || 0) >= 10 && G.bloodClues && !G.bloodClues.key) {
           acts.push({ group: 'urgent', label: '青茅暗秘 · 潜入宗祠暗阁', sub: '宗祠秘钥', fn: () => openEvent('clan_blood_key') });
         }
-        if ((G.mainStep || 0) >= 10 && !G.flags.did_extort_mochen && !G.flags.did_wolf_medicine_extort && D.EVENTS.wolf_medicine_extort) {
+        if ((G.mainStep || 0) >= 11 && !G.flags.did_extort_mochen && !G.flags.did_wolf_medicine_extort && D.EVENTS.wolf_medicine_extort) {
           acts.push({ group: 'urgent', label: '狼潮暗算 · 敲诈漠脉伤药', sub: '原著支线', fn: () => openEvent('wolf_medicine_extort') });
         }
         if (G.unlocks.aperture && !G.flags.did_market_bully) {
@@ -4293,11 +4599,11 @@
         if (G.unlocks.aperture && !G.flags.did_midterm_bet) {
           acts.push({ group: 'urgent', label: (G.wanted && G.wanted.clan) ? '西街暗盘 · 缉拿赌局' : '学堂年中考核 · 暗设盘口', sub: (G.wanted && G.wanted.clan) ? '漠脉暗盘' : '学堂风波', fn: () => openEvent('academy_midterm_bet') });
         }
-        if ((G.mainStep || 0) >= 4 && !G.flags.did_clan_attitude) {
+        if ((G.mainStep || 0) >= 5 && !G.flags.did_clan_attitude) {
           const attSub = G.flags.ascended_class_a ? '血颅震慑' : ((G.wanted && G.wanted.clan) ? '暗巷偶遇' : '族人眼色');
           acts.push({ group: 'urgent', label: '古月族街 · 世态冷暖', sub: attSub, fn: () => openEvent('clan_attitude_shift') });
         }
-        if ((G.mainStep || 0) >= 4 && !G.flags.did_gu_feeding) {
+        if ((G.mainStep || 0) >= 5 && !G.flags.did_gu_feeding) {
           acts.push({ group: 'urgent', label: '古月药库 · 精材养蛊', sub: '药库新货', fn: () => openEvent('gu_feeding_harvest') });
         }
         if (G.unlocks.aperture && !(G.wanted && G.wanted.clan)) {
@@ -4305,6 +4611,9 @@
         }
         if (G.unlocks.workshopFull) {
           acts.push({ group: 'daily', label: '开启三足蛊鼎合炼奇蛊', sub: '炼蛊工坊', fn: () => openWorkshop('refine') });
+        }
+        if (G.unlocks.aperture && !(G.wanted && G.wanted.clan) && !G.defeated.clan_genius && !resMap.clan_genius && (!G.killed || !G.killed.clan_genius)) {
+          acts.push({ group: 'combat', label: '演武石坪 · 切磋少主古月漠北', sub: '1转斗法 · 族学演武', combat: true, fn: () => launchWorldCombat('clan_genius') });
         }
       } else if (lm.id === 'stele') {
         if (hasFlowerVault() && !G.flags.did_flower_mural) {
@@ -4387,7 +4696,7 @@
         if (G.unlocks.workshopFull && !G.flags.did_xiong_broker) {
           acts.push({ group: 'urgent', label: '熊家黑坊 · 鬼面掮客', sub: '正邪交易', fn: () => openEvent('xiong_broker_deal') });
         }
-        if ((G.mainStep || 0) >= 8 && !G.flags.did_corpse_rogue && D.EVENTS.corpse_rogue_hunt) {
+        if ((G.mainStep || 0) >= 9 && !G.flags.did_corpse_rogue && D.EVENTS.corpse_rogue_hunt) {
           acts.push({ group: 'urgent', label: '黑坊阴窖 · 游僵散人异动', sub: '魔修支线', fn: () => openEvent('corpse_rogue_hunt') });
         }
         acts.push({ group: 'daily', label: '黑坊暗室隐匿温养', sub: '+1日 · 耗 10 石房资 · 通缉可潜修', fn: meditateOneDay });
@@ -4399,7 +4708,7 @@
           acts.push({ group: 'combat', label: '闯阴窖死斗 · 阴尸散人', sub: '3转尸毒魔修', combat: true, fn: () => launchWorldCombat('corpse_elder') });
         }
       } else if (lm.id === 'bai') {
-        if (((G.mainStep || 0) >= 8 || G.flags.saw_bai_ten_extreme || G.flags.saw_bai_physique) && !G.flags.scouted_bai) {
+        if (((G.mainStep || 0) >= 9 || G.flags.saw_bai_ten_extreme || G.flags.saw_bai_physique) && !G.flags.scouted_bai) {
           acts.push({ group: 'urgent', label: '夜探白家前哨 · 窥探冰魄异象', sub: '暗探白家', fn: () => openEvent('bai_outpost_scout') });
         }
         if (G.unlocks.workshopFull && !G.flags.did_bai_gate_friction) {
@@ -4433,7 +4742,7 @@
             },
           });
         }
-        if (!G.flags.sparred_bai_early && !G.endingSeen && (G.mainStep || 0) >= 8 && (G.mainStep || 0) < 12) {
+        if (!G.flags.sparred_bai_early && !G.endingSeen && (G.mainStep || 0) >= 9 && (G.mainStep || 0) < 13) {
           acts.push({ group: 'combat', label: '试探北冥冰魄 · 白凝冰', sub: '3转高危试探 · 逼退夺冰莲', combat: true, fn: () => launchWorldCombat('bai_ningbing') });
         }
       } else if (lm.id === 'wolfden') {
@@ -4442,7 +4751,7 @@
           acts.push({ group: 'combat', label: '斩杀【雷冠头狼】', sub: '3转万兽王 · 唯一首杀', combat: true, fn: () => launchWorldCombat('wolf_king') });
         }
       } else if (lm.id === 'tiepost') {
-        if ((G.mainStep || 0) >= 10 && !G.flags.did_tiepost_smuggler) {
+        if ((G.mainStep || 0) >= 11 && !G.flags.did_tiepost_smuggler) {
           acts.push({ group: 'urgent', label: '古道石关 · 雾涧截货', sub: '关口暗流', fn: () => openEvent('tiepost_smuggler_net') });
         }
         acts.push({
@@ -4687,7 +4996,7 @@
       }
       apStatus.onclick = () => openWorkshop('aperture');
     }
-    $('wolf-threat-txt').textContent = (G.mainStep || 0) < 9 ? `第 ${G.day} 日` : (G.killed && G.killed.wolf_king ? '头狼已伏诛' : '狼潮压境');
+    $('wolf-threat-txt').textContent = (G.mainStep || 0) < 10 ? `第 ${G.day} 日` : (G.killed && G.killed.wolf_king ? '头狼已伏诛' : '狼潮压境');
 
     let stripHtml = '';
     for (let i = 0; i < 5; i++) {
@@ -4878,14 +5187,14 @@
     { key: 'fangyuan', name: '古月方源', role: '五百年重生魔头', rank: 6, alwaysOpen: true, img: `${D.ART}/portraits/portrait_fangyuan_v01.png`, desc: '以六转春秋蝉逆流五百年归来，冷峻算计、只问利弊，誓于五域求得永生。' },
     { key: 'fangzheng', name: '古月方正', role: '胞弟 · 甲等天骄', rank: 1, minStep: 1, img: `${D.ART}/portraits/portrait_fang_zheng_v01.png`, desc: '开窍大典测出甲等资质，集家族宠爱于一身，与方源理念截然相悖。' },
     { key: 'guyuebo', name: '古月博', role: '古月山寨族长', rank: 4, minStep: 1, img: `${D.ART}/portraits/portrait_guyue_bo_v01.png`, desc: '四转正道族长，城府深沉，在三寨鼎立与狼潮压境中力图保族存续。' },
-    { key: 'dongtu', name: '古月冻土', role: '舅父 · 执掌家产', rank: 2, minStep: 2, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.guyueDongtu : `${D.ART}/portraits/portrait_guyue_dongtu_v01.png`, desc: '古月山寨外戚掌事，刻薄寡恩、精于算计，早年侵吞方源父母遗留产业。' },
-    { key: 'jiajinsheng', name: '贾金生', role: '贾家二转商修', rank: 2, minStep: 3, img: `${D.ART}/portraits/portrait_jia_jinsheng_v01.png`, desc: '南疆贾氏商队少主，贪婪倨傲，因强买酒虫引出青茅山命案风云。' },
-    { key: 'flower_wine', name: '花酒行者', role: '五转魔道先辈', rank: 5, minStep: 6, img: `${D.ART}/portraits/portrait_flower_wine_monk_v01.png`, desc: '百年前重创古月四代族长的传奇魔修，临终布下秘碑遗藏【酒虫】与影璧残录。' },
-    { key: 'corpse_elder', name: '阴尸散人', role: '熊家暗坊三转魔修', rank: 3, minStep: 8, img: `${D.ART}/portraits/portrait_bone_elder_v01.png`, desc: '盘踞熊家黑坊深处的毒尸魔修，精通爱别离毒烟与游僵横练之术。' },
-    { key: 'bainingbing', name: '白凝冰', role: '北冥冰魄 · 十绝体', rank: 3, minStep: 8, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiMale : `${D.ART}/portraits/portrait_bai_ningbing_v01.png`, femaleImg: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiFemale : `${D.ART}/portraits_variants/portrait_bai_ningbing_female_v01.png`, desc: '白家寨绝世奇才，身负随时可能自爆冰封山河的十绝体，视生死如儿戏。' },
-    { key: 'tieruonan', name: '铁若男', role: '铁家神捕之女', rank: 3, minStep: 10, img: `${D.ART}/portraits/portrait_tie_ruonan_v01.png`, desc: '嫉恶如仇、明察秋毫，携铁家查案蛊深入青茅山追缉命案真凶。' },
-    { key: 'tiexueleng', name: '铁血冷', role: '南疆名捕 · 五转神捕', rank: 5, minStep: 11, img: `${D.ART}/portraits/portrait_duke_long_v01.png`, desc: '南疆闻名丧胆的铁家五转神捕，一双铁面镇压魔道数十载，亲赴青茅查案。' },
-    { key: 'firstgen', name: '古月一代老祖', role: '古月开创者 · 五转血鬼飞僵', rank: 5, minStep: 12, img: `${D.ART}/portraits/portrait_first_gen_guyue_v01.png`, desc: '古月山寨创族先祖，五转修为暗藏地底血海之中，布下百年大局以图破境重登巅峰。' },
+    { key: 'dongtu', name: '古月冻土', role: '舅父 · 执掌家产', rank: 2, minStep: 3, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.guyueDongtu : `${D.ART}/portraits/portrait_guyue_dongtu_v01.png`, desc: '古月山寨外戚掌事，刻薄寡恩、精于算计，早年侵吞方源父母遗留产业。' },
+    { key: 'jiajinsheng', name: '贾金生', role: '贾家二转商修', rank: 2, minStep: 4, img: `${D.ART}/portraits/portrait_jia_jinsheng_v01.png`, desc: '南疆贾氏商队少主，贪婪倨傲，因强买酒虫引出青茅山命案风云。' },
+    { key: 'flower_wine', name: '花酒行者', role: '五转魔道先辈', rank: 5, minStep: 7, img: `${D.ART}/portraits/portrait_flower_wine_monk_v01.png`, desc: '百年前重创古月四代族长的传奇魔修，临终布下秘碑遗藏【酒虫】与影璧残录。' },
+    { key: 'corpse_elder', name: '阴尸散人', role: '熊家暗坊三转魔修', rank: 3, minStep: 9, img: `${D.ART}/portraits/portrait_bone_elder_v01.png`, desc: '盘踞熊家黑坊深处的毒尸魔修，精通爱别离毒烟与游僵横练之术。' },
+    { key: 'bainingbing', name: '白凝冰', role: '北冥冰魄 · 十绝体', rank: 3, minStep: 9, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiMale : `${D.ART}/portraits/portrait_bai_ningbing_v01.png`, femaleImg: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiFemale : `${D.ART}/portraits_variants/portrait_bai_ningbing_female_v01.png`, desc: '白家寨绝世奇才，身负随时可能自爆冰封山河的十绝体，视生死如儿戏。' },
+    { key: 'tieruonan', name: '铁若男', role: '铁家神捕之女', rank: 3, minStep: 11, img: `${D.ART}/portraits/portrait_tie_ruonan_v01.png`, desc: '嫉恶如仇、明察秋毫，携铁家查案蛊深入青茅山追缉命案真凶。' },
+    { key: 'tiexueleng', name: '铁血冷', role: '南疆名捕 · 五转神捕', rank: 5, minStep: 12, img: `${D.ART}/portraits/portrait_duke_long_v01.png`, desc: '南疆闻名丧胆的铁家五转神捕，一双铁面镇压魔道数十载，亲赴青茅查案。' },
+    { key: 'firstgen', name: '古月一代老祖', role: '古月开创者 · 五转血鬼飞僵', rank: 5, minStep: 13, img: `${D.ART}/portraits/portrait_first_gen_guyue_v01.png`, desc: '古月山寨创族先祖，五转修为暗藏地底血海之中，布下百年大局以图破境重登巅峰。' },
   ];
 
   const CODEX_ENDINGS = [
@@ -4940,7 +5249,7 @@
           const showBaiFemale = c.key === 'bainingbing' && (clearedVol1 || Boolean(G && (G.endingSeen || G.flags.bai_turned_female)));
           const portraitSrc = showBaiFemale && c.femaleImg ? c.femaleImg : c.img;
           const desc = showBaiFemale
-            ? `${c.desc} 卷一末章受阳蛊逆转阴阳，化作绝美银发女身与方源踏出青茅。`
+            ? `${c.desc} 卷一末章服阴蛊逆转阴阳、方源扣阳蛊作制，化作绝美银发女身与方源踏出青茅。`
             : c.desc;
           return `<div class="codex-card">
             <div class="cx-art"><img src="${portraitSrc}" alt="" /></div>
@@ -5454,6 +5763,35 @@
   });
 
   // Fullscreen Story Theater Interactions (QA-016 + UX B2/B3)
+  const renzuFilm = $('renzu-film');
+  const renzuVideo = $('renzu-film-video');
+  const filmError = $('renzu-film-error');
+  document.querySelectorAll('[data-renzu-film]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (TH.open) finishTypewriterNow();
+      filmError.hidden = true;
+      renzuFilm.showModal();
+      A?.setEnabled(false);
+      renzuVideo.muted = META.settings.sfx === 'off';
+      renzuVideo.volume = Math.min(1, Math.max(0, Number(META.settings.sfxVol) || 0));
+      renzuVideo.src = renzuVideo.dataset.src;
+      renzuVideo.focus({ preventScroll: true });
+      renzuVideo.play().catch((err) => {
+        if (renzuFilm.open && err.name !== 'AbortError' && err.name !== 'NotAllowedError') filmError.hidden = false;
+      });
+    });
+  });
+  $('renzu-film-close').addEventListener('click', () => renzuFilm.close());
+  renzuVideo.addEventListener('error', () => { if (renzuFilm.open) filmError.hidden = false; });
+  renzuVideo.addEventListener('ended', () => { if (renzuFilm.open) renzuFilm.close(); });
+  renzuFilm.addEventListener('close', () => {
+    if (renzuFilm.open) return;
+    renzuVideo.pause();
+    renzuVideo.removeAttribute('src');
+    renzuVideo.load();
+    applySettings();
+  });
+
   function restoreTheaterStageFocus() {
     if (!TH.open) return;
     const firstChoice = !$('th-choices').classList.contains('hidden')
@@ -5543,7 +5881,7 @@
 
   // Theater Keyboard Shortcuts (1-4 choices, L backlog, Esc close menu/drawers, Space/Enter advance)
   window.addEventListener('keydown', (e) => {
-    if (!TH.open || e.defaultPrevented) return;
+    if (!TH.open || renzuFilm.open || e.defaultPrevented) return;
     const backlogOpen = $('th-backlog').open;
     const prefsOpen = Boolean($('th-prefs') && $('th-prefs').open);
     if (e.key === 'Escape') {

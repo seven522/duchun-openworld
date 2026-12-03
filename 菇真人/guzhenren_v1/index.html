@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《蛊真人 · 卷一：青茅山血劫》五域蛊录</title>
+<link rel="stylesheet" href="styles.css?v=20261203m4" />
+</head>
+<body>
+
+<!-- ======================== FULLSCREEN MAIN TITLE MENU & ORIGIN HALL ======================== -->
+<section id="title-screen" class="title-screen">
+  <img class="title-bg" src="../sultan_art_pack/scenes/scene_title_cover_v01.png" alt="《蛊真人》主标题封面" />
+  <canvas id="title-fx-canvas" class="title-fx-canvas"></canvas>
+  <div class="title-scrim"></div>
+
+  <!-- VIEW A: MAIN GAME MENU -->
+  <div class="title-menu-layout" id="title-menu-view">
+    <div class="title-left-col">
+      <div class="title-crest">
+        <span class="crest-seal" aria-hidden="true">蛊</span>
+        <span class="title-kicker">卷一 · 青茅山</span>
+      </div>
+      <h1 class="title-logo">蛊 真 人</h1>
+      <img class="title-divider" src="../sultan_art_pack/ui/ui_divider_gold_ornament_v01.png" alt="" />
+
+      <nav class="title-nav" aria-label="主菜单">
+        <button type="button" class="menu-item hidden" id="btn-continue-game">续写前尘 <small id="btn-continue-sub"></small></button>
+        <button type="button" class="menu-item primary" id="btn-new-game">启封新局</button>
+        <button type="button" class="menu-item" id="btn-open-saves">密录档案</button>
+        <button type="button" class="menu-item" id="btn-open-codex">五域图鉴</button>
+        <button type="button" class="menu-item" id="btn-open-settings">卷轴设置</button>
+      </nav>
+    </div>
+
+    <p class="vertical-poem" aria-hidden="true">命海沉浮客独行</p>
+    <button type="button" class="title-meta-plaque" id="title-meta-plaque" title="查看奇蛊与终局图鉴">
+      <span>奇蛊 <b id="meta-gu-count">1/20</b></span><span aria-hidden="true">·</span><span>终局 <b id="meta-end-count">0/4</b></span>
+    </button>
+  </div>
+
+  <!-- VIEW B: MINIMALIST FRAMELESS ORIGIN HALL (TWIN OF TITLE MENU) -->
+  <section class="origin-hall hidden" id="origin-picker" aria-labelledby="origin-heading">
+    <button type="button" class="origin-back" id="btn-origin-back"><span aria-hidden="true">←</span> 主菜单</button>
+    <div class="origin-stage" id="origin-stage" aria-hidden="true">
+      <img class="origin-portrait" id="origin-portrait" alt="" />
+    </div>
+    <div class="origin-left-col">
+      <header>
+        <p class="origin-chapter">卷一 · 青茅山</p>
+        <h2 class="origin-logo" id="origin-heading">选择出身</h2>
+        <img class="origin-divider" src="../sultan_art_pack/ui/ui_divider_gold_ornament_v01.png" alt="" />
+      </header>
+      <div class="origin-nav" id="origin-grid" role="radiogroup" aria-labelledby="origin-heading"></div>
+      <div class="origin-glance" id="origin-glance" role="group" aria-label="命格与初始蛊">
+        <button type="button" class="origin-apt-trigger" id="origin-apt-trigger" aria-haspopup="dialog" aria-controls="origin-folio" aria-label="丙等四成四，查看命格详情" title="查看命格详情">丙等四成四</button>
+        <span class="origin-gu-list" id="origin-gu-list"></span>
+      </div>
+      <div class="origin-confirm">
+        <button type="button" class="origin-start" id="btn-confirm-origin">
+          <span class="origin-start-mark" aria-hidden="true">启</span><span id="origin-start-label">入局</span>
+        </button>
+        <div class="origin-difficulty" id="diff-toggle" role="group" aria-label="开局难度">
+          <button type="button" class="origin-diff-btn active" data-diff="normal" aria-pressed="true" title="标准敌方气血">正统</button>
+          <span class="origin-diff-sep" aria-hidden="true">／</span>
+          <button type="button" class="origin-diff-btn" data-diff="hard" aria-pressed="false" title="敌方气血提高 25%">修罗</button>
+        </div>
+      </div>
+    </div>
+    <svg class="origin-ink-filter" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="origin-lift-specimen" color-interpolation-filters="sRGB">
+          <!-- Lift the two ink specimens from their shared warm paper stock. -->
+          <feColorMatrix type="matrix" values="1.15 0 0 0 .06  0 1.15 0 0 .06  0 0 1.15 0 .04  -2 -3 -1 0 4.58" />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+      </defs>
+    </svg>
+    <dialog class="origin-folio" id="origin-folio" aria-labelledby="origin-folio-title" aria-describedby="origin-folio-subtitle">
+      <div class="origin-folio-page">
+        <button type="button" class="origin-folio-close" id="origin-folio-close" autofocus>收笺</button>
+        <p class="origin-folio-subtitle" id="origin-folio-subtitle"></p>
+        <h3 class="origin-folio-title" id="origin-folio-title"></h3>
+        <img class="origin-folio-image" id="origin-folio-image" alt="" hidden />
+        <div class="origin-folio-body" id="origin-folio-body"></div>
+      </div>
+    </dialog>
+  </section>
+</section>
+
+<!-- Global Ink-Specimen Filter (Lifts warm paper ground on dark ink panels & modals) -->
+<svg class="ws-ink-filter" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="ws-specimen-ink" color-interpolation-filters="sRGB">
+      <!-- The specimen plates share a warm paper ground. Retain the ink and mineral colours. -->
+      <feColorMatrix type="matrix" values="1.08 0 0 0 .07
+        0 1.08 0 0 .06
+        0 0 1.08 0 .04
+        -1.15 -2.75 -.35 3.30 0"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- ======================== MAIN GAME TABLETOP ======================== -->
+<div id="game-root" class="game-root hidden">
+  <!-- Frameless Floating Top Ink Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-seal" aria-hidden="true">蛊</span>
+      <h1>青茅山血劫</h1>
+    </div>
+
+    <div class="hud-strip" role="group" aria-label="游历状态">
+      <details class="hud-reading" name="hud-reading">
+        <summary class="hud-chip"><img src="../sultan_art_pack/ui/ui_icon_hourglass_cicada_v01.png" alt="光阴" /><span id="hud-day">第1日</span></summary>
+        <div class="hud-note"><span id="hud-day-detail"></span><button class="pill hidden" id="hud-day-btn" title="休整一天，恢复气血并推进事件">推进一日</button></div>
+      </details>
+      <details class="hud-reading" name="hud-reading">
+        <summary class="hud-chip"><img src="../sultan_art_pack/icons/icon_stat_hp_v01.png" alt="气血" /><span id="hud-hp">320/320</span></summary>
+        <div class="hud-note" id="hud-hp-detail"></div>
+      </details>
+      <details class="hud-reading" name="hud-reading">
+        <summary class="hud-chip"><img src="../sultan_art_pack/ui/ui_primeval_stones_v01.png" alt="元石" /><span id="hud-stones">110石</span></summary>
+        <div class="hud-note" id="hud-stones-detail"></div>
+      </details>
+      <details class="hud-reading" name="hud-reading">
+        <summary class="hud-chip"><img src="../sultan_art_pack/ui/ui_icon_reputation_scale_v01.png" alt="声望" /><span id="hud-rep">恶名12</span></summary>
+        <div class="hud-note" id="hud-rep-detail"></div>
+      </details>
+      <button class="hud-chip action-primary hidden" id="btn-open-workshop" title="空窍工坊">
+        <img src="../sultan_art_pack/ui/ui_icon_gu_box_v01.png" alt="" /><span id="hud-gu">空窍工坊</span>
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="topbar-link" type="button" id="btn-open-chronicle" aria-haspopup="dialog" title="展开青茅密录">密录</button>
+      <button class="scroll-menu-trigger" type="button" id="btn-scroll-menu" aria-haspopup="dialog" aria-controls="scroll-menu-modal" aria-expanded="false" title="卷轴菜单（Esc）">卷轴</button>
+    </div>
+  </header>
+
+  <!-- Full-Bleed Song-Ink Overland Sandtable + Floating Overlays -->
+  <div class="main-grid">
+    <section class="map-column">
+      <!-- Minimal Top-Left Floating Main Chapter Slip -->
+      <div class="quest-banner" id="quest-banner" aria-label="主线追踪">
+        <span class="act-pill" id="act-badge">序章</span>
+        <div class="desk-disclosure quest-help">
+          <button class="quest-help-button" type="button" aria-label="查看当前主线指引" aria-expanded="false" aria-controls="act-objective"><strong class="quest-title" id="quest-title"></strong></button>
+          <div class="desk-note quest-hint" id="act-objective" hidden></div>
+        </div>
+        <div class="quest-pips" id="quest-pips" aria-hidden="true"></div>
+        <button class="quest-go-btn" type="button" id="btn-go-main-quest">寻踪</button>
+      </div>
+
+      <!-- Full-Viewport Interactive Qingmao Ancient Cartography -->
+      <div class="map-frame" id="map-viewport">
+        <div class="map-world" id="map-world">
+          <img class="map-bg" src="../sultan_art_pack/maps/map_southern_border_v01.png" alt="南疆青茅山古舆图" />
+          <svg class="map-routes" id="map-routes-svg" viewBox="0 0 1400 1400"></svg>
+          <div id="map-landmarks-layer"></div>
+          <div id="map-pins-layer"></div>
+          <div id="map-tokens-layer"></div>
+          <div id="map-fog-layer"></div>
+        </div>
+
+        <button class="map-compass-btn" type="button" id="map-compass-reset" title="点击司南罗盘复位舆图视野">
+          <img src="../sultan_art_pack/ui/ui_compass_five_domains_v01.png" alt="司南罗盘" />
+        </button>
+        <div class="map-zoom-controls" role="group" aria-label="舆图缩放">
+          <button class="map-ctrl-btn" type="button" id="zoom-in" title="放大舆图" aria-label="放大舆图">+</button>
+          <button class="map-ctrl-btn" type="button" id="zoom-out" title="缩小舆图" aria-label="缩小舆图">−</button>
+          <button class="map-ctrl-btn" type="button" id="zoom-reset" title="居中复位" aria-label="居中复位">中</button>
+        </div>
+      </div>
+
+      <!-- Active Fate Cards Floating Bottom Strip (Hidden completely until unlocked) -->
+      <div class="fate-tray" id="fate-tray">
+        <div class="fate-locked-strip" id="fate-locked-strip">
+          <span>宿命牌 · 尚未启封</span>
+        </div>
+        <div id="fate-unlocked-wrap" class="hidden">
+          <div class="fate-tray-head">
+            <strong>宿命牌</strong>
+            <span id="fate-broken-count"></span>
+          </div>
+          <div class="fate-sockets-row" id="fate-sockets-row"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Single Floating Right Song-Edition Double-Hairline Ink Folio -->
+    <aside class="right-column" aria-label="据点与空窍概览">
+      <span class="folio-rule top" aria-hidden="true"></span>
+      <span class="folio-rule bottom" aria-hidden="true"></span>
+
+      <!-- Selected Landmark / Token Action Card -->
+      <div class="wood-panel" id="node-inspector">
+        <div class="insp-hero">
+          <div class="insp-thumb" id="insp-thumb" aria-hidden="true"></div>
+          <div class="insp-identity">
+            <h2 id="insp-name">古月山寨</h2>
+            <span class="tag-badge" id="insp-tag">正道祖地</span>
+          </div>
+        </div>
+        <!-- Sole Primary Main Story Lacquer Action -->
+        <div class="insp-primary" id="insp-primary"></div>
+        <details class="extra-actions-box" id="insp-lore-box">
+          <summary>据点纪要</summary>
+          <p class="insp-desc" id="insp-desc"></p>
+        </details>
+        <details class="extra-actions-box" id="insp-extra-box">
+          <summary id="insp-extra-summary">自由筹谋</summary>
+          <div class="insp-actions" id="insp-actions"></div>
+        </details>
+      </div>
+
+      <!-- Integrated Minimal Dark-Ink Aperture Strip (Unlocks after Act 1!) -->
+      <div class="wood-panel hidden" id="mini-aperture-panel">
+        <div class="mini-ap-head">
+          <button class="mini-ap-trigger" type="button" id="btn-quick-aperture" title="进入空窍工坊温养配蛊">
+            <span class="mini-ap-title">空窍 · <em id="mini-rank-label">一转青铜</em></span>
+            <span class="mini-ap-meta"><strong id="mini-wall-txt">25% / 72%</strong> · <span id="mini-apt-txt">丙等</span></span>
+          </button>
+        </div>
+        <div class="mini-bar" id="mini-bar"><div class="mini-bar-fill" id="mini-wall-fill" style="width:25%"></div></div>
+        <div class="mini-ap-status hidden" id="mini-ap-status"></div>
+        <div class="mini-gu-strip" id="mini-gu-strip"></div>
+      </div>
+
+      <!-- Hidden Live Chronicle Mirror (Full chronicle opens via top-right 密录 drawer) -->
+      <div class="wood-panel log-panel" aria-hidden="true">
+        <div class="panel-head">
+          <h2>青茅密录</h2>
+          <span class="hint" id="wolf-threat-txt">序章初启</span>
+        </div>
+        <div class="world-log" id="world-log"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<dialog class="chronicle-drawer" id="chronicle-drawer" aria-labelledby="chronicle-title">
+  <header class="chronicle-head">
+    <h2 id="chronicle-title">青茅密录</h2>
+    <button class="chronicle-close" type="button" id="btn-close-chronicle" autofocus>收卷</button>
+  </header>
+  <div class="chronicle-entries" id="chronicle-entries"></div>
+</dialog>
+
+<!-- ======================== FULLSCREEN STORY THEATER (100vw x 100vh 演义剧场) ======================== -->
+<dialog class="theater-fullscreen" id="theater-modal" aria-labelledby="th-title">
+  <div class="th-stage" id="th-stage" tabindex="-1">
+    <img class="th-bg" id="th-bg" src="../sultan_art_pack/events/event_aperture_awakening_v01.png" alt="剧情场景" />
+    <div class="th-scrim"></div>
+
+    <h2 class="th-chapter" id="th-title">序章 · 春秋蝉鸣</h2>
+    <div class="th-tools" id="th-tools">
+      <button type="button" class="th-menu-toggle" id="th-menu-toggle" aria-expanded="false" aria-controls="th-menu-actions">卷轴 <span aria-hidden="true">▾</span></button>
+      <div class="th-menu-actions" id="th-menu-actions" role="group" aria-label="剧情操作" hidden>
+        <button type="button" id="th-log-btn" aria-haspopup="dialog" aria-controls="th-backlog">对白回顾</button>
+        <button type="button" id="th-prefs-btn" aria-haspopup="dialog" aria-controls="th-prefs">阅读设置</button>
+        <button type="button" id="th-skip-btn">直达抉择</button>
+      </div>
+    </div>
+
+    <!-- Stage wings keep each actor on their own side when the other exits. -->
+    <div class="th-cast-layer">
+      <div class="th-actor left hidden" id="th-actor-left">
+        <div class="th-portrait"><img id="th-left-img" alt="" /></div>
+      </div>
+      <div class="th-actor right hidden" id="th-actor-right">
+        <div class="th-portrait"><img id="th-right-img" alt="" /></div>
+      </div>
+    </div>
+
+    <!-- Dialogue Backlog Drawer -->
+    <dialog class="th-backlog hidden" id="th-backlog" aria-labelledby="th-backlog-title">
+      <div class="th-backlog-head">
+        <h3 id="th-backlog-title">对白回顾</h3>
+        <button type="button" class="th-backlog-close" id="th-backlog-close">收卷</button>
+      </div>
+      <div class="th-backlog-list" id="th-backlog-list" tabindex="0" aria-label="本幕已读对白"></div>
+    </dialog>
+
+    <!-- In-Theater Reading Preferences Drawer (Synced with 卷轴设置) -->
+    <dialog class="th-backlog th-prefs hidden" id="th-prefs" aria-labelledby="th-prefs-title">
+      <div class="th-backlog-head">
+        <h3 id="th-prefs-title">阅读设置</h3>
+        <button type="button" class="th-backlog-close" id="th-prefs-close">收卷</button>
+      </div>
+      <div class="th-prefs-body">
+        <div class="th-pref-row">
+          <strong>剧场字号</strong>
+          <div class="seg-group" data-pref-group="thFontScale" role="group" aria-label="剧场字号">
+            <button type="button" class="ws-tab" data-val="0.92">雅致</button>
+            <button type="button" class="ws-tab active" data-val="1">适中</button>
+            <button type="button" class="ws-tab" data-val="1.14">舒朗</button>
+          </div>
+        </div>
+        <div class="th-pref-row">
+          <strong>剧场字色</strong>
+          <div class="seg-group" data-pref-group="thTextColor" role="group" aria-label="剧场字色">
+            <button type="button" class="ws-tab active" data-val="ivory">素白</button>
+            <button type="button" class="ws-tab" data-val="paper">宣纸</button>
+            <button type="button" class="ws-tab" data-val="mist">月青</button>
+          </div>
+        </div>
+        <div class="th-pref-row">
+          <strong>书页墨幕</strong>
+          <div class="seg-group" data-pref-group="thVeilScale" role="group" aria-label="书页墨幕">
+            <button type="button" class="ws-tab" data-val="0.62">轻透</button>
+            <button type="button" class="ws-tab active" data-val="1">适中</button>
+            <button type="button" class="ws-tab" data-val="1.32">沉墨</button>
+          </div>
+        </div>
+        <div class="th-pref-row">
+          <strong>环境声景</strong>
+          <div class="seg-group" data-pref-group="thAmbMute" role="group" aria-label="剧场环境声景">
+            <button type="button" class="ws-tab active" data-val="off">开启</button>
+            <button type="button" class="ws-tab" data-val="on">仅静读</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Centered Song-Edition Double-Hairline Folio Book Reading Surface -->
+    <div class="th-box" id="th-box">
+      <span class="th-folio-rule top" aria-hidden="true"></span>
+      <span class="th-folio-rule bottom" aria-hidden="true"></span>
+      <div class="th-box-inner" id="th-box-inner">
+        <div class="th-history" id="th-history" aria-label="本幕前文"></div>
+        <div class="th-current" id="th-current">
+          <div class="th-speaker-badge" id="th-speaker-badge"></div>
+          <p class="th-text" id="th-text"></p>
+        </div>
+        <div class="th-choices hidden" id="th-choices" role="group" aria-label="剧情抉择"></div>
+        <div class="th-receipt">
+          <div class="th-seal-stamp" id="th-seal">
+            <img id="th-seal-img" src="../sultan_art_pack/ui/ui_cinnabar_seal_v01.png" alt="" />
+            <span id="th-seal-txt"></span>
+          </div>
+          <p id="th-verdict" class="th-verdict"></p>
+        </div>
+        <button class="th-advance" type="button" id="th-next-btn" aria-label="继续剧情">续卷 ▸</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ======================== MODAL 5: 3-SLOT SAVE BOOK (密录存档簿) ======================== -->
+<div class="modal-backdrop" id="scroll-menu-modal" role="dialog" aria-modal="true" aria-labelledby="scroll-menu-title">
+  <section class="scroll-menu-sheet">
+    <h2 id="scroll-menu-title">卷轴菜单</h2>
+    <nav class="scroll-commands" aria-label="局内卷轴">
+      <button id="btn-resume-game">继续游历</button>
+      <button id="btn-save-now" aria-haspopup="dialog">密录档案</button>
+      <button id="btn-ingame-codex" aria-haspopup="dialog">五域图鉴</button>
+      <button id="btn-ingame-settings" aria-haspopup="dialog">卷轴设置</button>
+      <button id="btn-return-title">返回主菜单</button>
+    </nav>
+  </section>
+</div>
+<div class="modal-backdrop" id="savebook-modal" role="dialog" aria-modal="true" aria-labelledby="savebook-title">
+  <div class="workshop-dialog archive-dialog">
+    <div class="ws-head">
+      <div>
+        <h2 id="savebook-title">青茅密录</h2>
+        <p id="savebook-hint"></p>
+      </div>
+      <button type="button" class="ws-close" id="btn-close-savebook">收卷</button>
+    </div>
+    <div class="save-slots-grid" id="save-slots-grid"></div>
+  </div>
+</div>
+
+<!-- ======================== MODAL 6: IN-GAME CODEX & GALLERY (五域蛊录图鉴) ======================== -->
+<div class="modal-backdrop" id="codex-modal" role="dialog" aria-modal="true" aria-label="五域图鉴">
+  <div class="workshop-dialog archive-dialog">
+    <div class="ws-head">
+      <div class="ws-tabs" id="codex-tabs" role="group" aria-label="图鉴分卷">
+        <button type="button" class="ws-tab active" data-cx="chars" aria-pressed="true" aria-controls="codex-body">人物</button>
+        <button type="button" class="ws-tab" data-cx="gu" aria-pressed="false" aria-controls="codex-body">奇蛊</button>
+        <button type="button" class="ws-tab" data-cx="fates" aria-pressed="false" aria-controls="codex-body">宿命</button>
+        <button type="button" class="ws-tab" data-cx="endings" aria-pressed="false" aria-controls="codex-body">终局</button>
+      </div>
+      <div class="codex-header-actions">
+        <button type="button" class="ws-close" id="btn-close-codex">收卷</button>
+      </div>
+    </div>
+    <div class="ws-body" id="codex-body"></div>
+  </div>
+</div>
+
+<!-- ======================== MODAL 7: SETTINGS (卷轴设置) ======================== -->
+<div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="workshop-dialog archive-dialog">
+    <div class="ws-head">
+      <h2 id="settings-title">卷轴设置</h2>
+      <button type="button" class="ws-close" id="btn-close-settings">收卷</button>
+    </div>
+    <div class="settings-list">
+      <div class="setting-row">
+        <strong id="set-type-label">对白显字</strong>
+        <div class="seg-group" id="set-type-speed" role="group" aria-labelledby="set-type-label">
+          <button type="button" class="ws-tab" data-val="slow">雅致</button>
+          <button type="button" class="ws-tab active" data-val="fast">流畅</button>
+          <button type="button" class="ws-tab" data-val="instant">瞬显</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <strong id="set-th-font-label">剧场字号</strong>
+        <div class="seg-group" id="set-th-font" data-pref-group="thFontScale" role="group" aria-labelledby="set-th-font-label">
+          <button type="button" class="ws-tab" data-val="0.92">雅致</button>
+          <button type="button" class="ws-tab active" data-val="1">适中</button>
+          <button type="button" class="ws-tab" data-val="1.14">舒朗</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <strong id="set-th-color-label">剧场字色</strong>
+        <div class="seg-group" id="set-th-color" data-pref-group="thTextColor" role="group" aria-labelledby="set-th-color-label">
+          <button type="button" class="ws-tab active" data-val="ivory">素白</button>
+          <button type="button" class="ws-tab" data-val="paper">宣纸</button>
+          <button type="button" class="ws-tab" data-val="mist">月青</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <strong id="set-th-veil-label">书页墨幕</strong>
+        <div class="seg-group" id="set-th-veil" data-pref-group="thVeilScale" role="group" aria-labelledby="set-th-veil-label">
+          <button type="button" class="ws-tab" data-val="0.62">轻透</button>
+          <button type="button" class="ws-tab active" data-val="1">适中</button>
+          <button type="button" class="ws-tab" data-val="1.32">沉墨</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <strong id="set-speed-label">斗法初始倍速</strong>
+        <div class="seg-group" id="set-cb-speed" role="group" aria-labelledby="set-speed-label">
+          <button type="button" class="ws-tab active" data-val="1">原速</button>
+          <button type="button" class="ws-tab" data-val="2">二倍</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <strong id="set-sfx-label">斗法与机关音效</strong>
+        <div class="seg-group" id="set-sfx" role="group" aria-labelledby="set-sfx-label">
+          <button type="button" class="ws-tab active" data-val="on">开启</button>
+          <button type="button" class="ws-tab" data-val="off">静音</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <strong id="set-amb-vol-label">山雾与古琴</strong>
+        <div class="audio-slider-wrap">
+          <input type="range" class="ink-range" id="set-amb-vol" min="0" max="100" step="2" value="88" aria-labelledby="set-amb-vol-label" />
+          <span class="audio-vol-val" id="set-amb-vol-val">88%</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <strong id="set-sfx-vol-label">斗法与机关</strong>
+        <div class="audio-slider-wrap">
+          <input type="range" class="ink-range" id="set-sfx-vol" min="0" max="100" step="2" value="78" aria-labelledby="set-sfx-vol-label" />
+          <span class="audio-vol-val" id="set-sfx-vol-val">78%</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <strong id="set-typetick-label">宣纸落笔微声</strong>
+        <div class="seg-group" id="set-type-tick" role="group" aria-labelledby="set-typetick-label">
+          <button type="button" class="ws-tab active" data-val="on">开启</button>
+          <button type="button" class="ws-tab" data-val="off">关闭</button>
+        </div>
+      </div>
+      <div class="setting-row danger-row">
+        <div>
+          <strong>抹除本地记录</strong>
+          <p>存档、图鉴与设置将一并清空，无法撤销。</p>
+        </div>
+        <button type="button" class="ws-action danger" id="btn-wipe-all">清空数据</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== MODAL 1: ANCIENT DOSSIER EVENT ======================== -->
+<div class="modal-backdrop" id="event-modal" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+  <article class="dossier-sheet">
+    <header class="dossier-header">
+      <h2 id="ev-title">事件标题</h2>
+      <span class="dossier-tag" id="ev-tag">卷宗密报</span>
+    </header>
+    <div class="dossier-spread">
+      <div class="dossier-art-wrap">
+        <img id="ev-img" src="../sultan_art_pack/events/event_renzu_hope_v01.png" alt="事件插画" />
+        <div class="seal-stamp" id="ev-seal" aria-hidden="true">
+          <img id="ev-seal-img" src="../sultan_art_pack/ui/ui_cinnabar_seal_v01.png" alt="" />
+          <span id="ev-seal-txt">魔道</span>
+        </div>
+      </div>
+      <div class="dossier-reading">
+        <div class="dossier-ctx hidden" id="ev-ctx"></div>
+        <p class="dossier-body" id="ev-body"></p>
+        <div class="dossier-choices" id="ev-choices" role="group" aria-label="事件抉择"></div>
+      </div>
+    </div>
+    <footer class="dossier-footer">
+      <div class="dossier-verdict" id="ev-verdict" role="status"></div>
+      <button type="button" class="dossier-finish hidden" id="ev-close-btn">收卷继续</button>
+    </footer>
+  </article>
+</div>
+
+<!-- ======================== MODAL 2: APERTURE, REFINEMENT & INVENTORY ======================== -->
+<div class="modal-backdrop" id="workshop-modal" role="dialog" aria-modal="true" aria-label="空窍工坊">
+  <div class="workshop-dialog">
+    <div class="ws-head">
+      <div class="ws-tabs" role="group" aria-label="工坊分卷">
+        <button type="button" class="ws-tab active" data-ws="aperture" aria-controls="ws-body">空窍</button>
+        <button type="button" class="ws-tab hidden" data-ws="refine" aria-controls="ws-body">炼蛊</button>
+        <button type="button" class="ws-tab hidden" data-ws="market" aria-controls="ws-body">商市</button>
+        <button type="button" class="ws-tab" data-ws="bag" aria-controls="ws-body">行囊</button>
+      </div>
+      <div class="ws-head-actions">
+        <span id="ws-stones"></span>
+        <button type="button" class="ws-close" id="btn-close-workshop">收卷</button>
+      </div>
+    </div>
+    <div class="ws-body" id="ws-body"></div>
+  </div>
+</div>
+
+<!-- ======================== 斗法台 ======================== -->
+<div class="modal-backdrop" id="combat-modal" role="dialog" aria-modal="true" aria-labelledby="cb-heading">
+  <div class="combat-dialog">
+    <div class="cb-stage" id="cb-stage">
+      <img class="stage-bg" id="cb-stage-bg" src="../sultan_art_pack/story_bgs/bg_academy_martial_courtyard_v01.png" alt="" />
+      <div class="stage-vignette" aria-hidden="true"></div>
+
+      <header class="cb-top-hud">
+        <div class="cb-title">
+          <h2 id="cb-heading">斗法</h2>
+          <span class="cb-badge" id="cb-stage-badge">古月山寨 · 演武石坪</span>
+          <span id="cb-sub" hidden></span>
+        </div>
+        <div class="enemy-telegraph" id="cb-telegraph" role="group" aria-label="敌方出招预告">
+          <div class="tele-title">
+            <span id="cb-tele-name">敌方蓄势</span>
+            <span id="cb-tele-cd"></span>
+          </div>
+          <div class="tele-bar-track"><div class="tele-bar-fill" id="cb-tele-fill"></div></div>
+        </div>
+        <nav class="cb-ctrls" aria-label="斗法控制">
+          <div class="cb-speed" role="group" aria-label="斗法速度">
+            <button type="button" class="active" data-cbspd="1" aria-pressed="true">1×</button>
+            <button type="button" data-cbspd="2" aria-pressed="false">2×</button>
+          </div>
+          <button type="button" id="cb-auto" class="active" aria-pressed="true">自动</button>
+          <button type="button" id="cb-pause" aria-pressed="false">暂停</button>
+          <button type="button" id="cb-flee">遁走</button>
+        </nav>
+      </header>
+
+      <div class="reaction-banner" id="cb-reaction" role="status">
+        <div class="r-name" id="cb-react-name"></div>
+        <div class="r-sub" id="cb-react-sub"></div>
+      </div>
+
+      <div class="fighters-layer">
+        <div class="fighter-pod left">
+          <div class="status-rack" id="cb-hero-statuses"></div>
+          <div class="avatar-wrap is-cutout" id="cb-hero-wrap">
+            <img class="card-shield-ring" src="../sultan_art_pack/vfx/vfx_shield_jade_barrier_v01.png" alt="" />
+            <div class="card-art-slot">
+              <img id="cb-hero-img" src="../sultan_art_pack/portraits_cutout/portrait_fangyuan_v01.png" alt="" />
+            </div>
+            <img class="card-frame-overlay" id="cb-hero-frame" alt="" hidden />
+            <img class="card-shatter-overlay" src="../sultan_art_pack/vfx/vfx_card_shatter_overlay_v01.png" alt="" />
+            <div class="cast-callout" id="cb-hero-callout">
+              <img class="gu-mini" id="cb-hero-call-gu" src="../sultan_art_pack/gu_specimens/gu_moonlight_v02.png" alt="" />
+              <img class="path-mini" id="cb-hero-call-path" src="../sultan_art_pack/icons/icon_path_sword_v01.png" alt="" />
+              <span class="c-txt" id="cb-hero-call-txt">月光蛊</span>
+            </div>
+          </div>
+          <div class="stat-plate" aria-label="我方气血与真元">
+            <div class="plate-head">
+              <strong class="plate-name" id="cb-hero-name">古月方源</strong>
+              <span class="plate-title" id="cb-hero-title">一转青铜</span>
+            </div>
+            <div class="bar-row">
+              <span>气血</span><span class="bar-num" id="cb-hero-hp-t"></span>
+              <div class="bar-track">
+                <div class="bar-fill hp" id="cb-hero-hp"></div>
+                <div class="bar-fill shield-ov" id="cb-hero-sh"></div>
+              </div>
+            </div>
+            <div class="bar-row">
+              <span>真元</span><span class="bar-num" id="cb-hero-ess-t"></span>
+              <div class="bar-track"><div class="bar-fill ess" id="cb-hero-ess"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fighter-pod right">
+          <div class="status-rack" id="cb-enemy-statuses"></div>
+          <div class="avatar-wrap is-cutout" id="cb-enemy-wrap">
+            <img class="card-shield-ring" src="../sultan_art_pack/vfx/vfx_shield_jade_barrier_v01.png" alt="" />
+            <div class="card-art-slot">
+              <img id="cb-enemy-img" src="../sultan_art_pack/portraits_cutout/portrait_bai_ningbing_v01.png" alt="" />
+            </div>
+            <img class="card-frame-overlay" id="cb-enemy-frame" alt="" hidden />
+            <img class="card-shatter-overlay" src="../sultan_art_pack/vfx/vfx_card_shatter_overlay_v01.png" alt="" />
+            <div class="cast-callout" id="cb-enemy-callout">
+              <img class="gu-mini" id="cb-enemy-call-gu" src="../sultan_art_pack/gu_specimens/gu_jade_skin_v01.png" alt="" />
+              <img class="path-mini" id="cb-enemy-call-path" src="../sultan_art_pack/icons/icon_path_ice_v01.png" alt="" />
+              <span class="c-txt" id="cb-enemy-call-txt">霜刃斩</span>
+            </div>
+          </div>
+          <div class="stat-plate" aria-label="敌方气血与真元">
+            <div class="plate-head">
+              <strong class="plate-name" id="cb-enemy-name">白凝冰</strong>
+              <span class="plate-title" id="cb-enemy-title">北冥冰魄</span>
+            </div>
+            <div class="bar-row">
+              <span>气血</span><span class="bar-num" id="cb-enemy-hp-t"></span>
+              <div class="bar-track">
+                <div class="bar-fill hp" id="cb-enemy-hp"></div>
+                <div class="bar-fill shield-ov" id="cb-enemy-sh"></div>
+              </div>
+            </div>
+            <div class="bar-row">
+              <span>真元</span><span class="bar-num" id="cb-enemy-ess-t"></span>
+              <div class="bar-track"><div class="bar-fill ess" id="cb-enemy-ess"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="cb-vfx-canvas" aria-hidden="true"></canvas>
+
+      <div class="cutin-overlay" id="cb-cutin">
+        <div class="cutin-strip">
+          <img id="cb-cutin-img" src="../sultan_art_pack/killer_moves/km_five_finger_fist_heart_sword_v01.png" alt="" />
+          <div class="cutin-label">
+            <div>
+              <div class="km-who" id="cb-cutin-who"></div>
+              <div class="km-name" id="cb-cutin-name"></div>
+            </div>
+            <div class="km-desc" id="cb-cutin-desc"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cb-deck">
+      <div class="aperture-mini-box">
+        <div class="aperture-mini-ring">
+          <canvas id="cb-sea-canvas" width="150" height="150" aria-hidden="true"></canvas>
+          <img src="../sultan_art_pack/ui/ui_aperture_vessel_v01.png" alt="" />
+          <div class="aperture-pct"><span>真元</span><b id="cb-ap-pct">100%</b></div>
+        </div>
+        <button type="button" class="crush-btn" id="cb-crush-btn" aria-keyshortcuts="E">
+          <kbd>E</kbd><span>捏元石</span><small id="cb-crush-txt">2/2</small>
+        </button>
+      </div>
+      <div class="cb-slots-wrap">
+        <div class="rot-slots" id="cb-rot-slots" role="group" aria-label="五蛊轮转，按数字键一至五催动"></div>
+        <div class="cb-mini-log" id="cb-mini-log" role="status">斗法开始</div>
+      </div>
+      <div class="tactics-box" role="group" aria-label="斗法指令">
+        <button type="button" class="tac-btn" id="cb-interrupt" aria-keyshortcuts="Q" title="打断敌方蓄力">
+          <kbd>Q</kbd><span>破招</span><small id="cb-int-cd">就绪</small>
+        </button>
+        <button type="button" class="tac-btn" id="cb-shield" aria-keyshortcuts="W" title="消耗 14 点真元，立即护身">
+          <kbd>W</kbd><span>瞬盾</span><small id="cb-sh-cd">就绪</small>
+        </button>
+        <button type="button" class="tac-btn" id="cb-km" aria-keyshortcuts="R" disabled>
+          <kbd>R</kbd><span id="cb-km-label">杀招</span><small id="cb-km-pct">0%</small>
+          <span class="km-gauge-bar" aria-hidden="true"><span class="km-gauge-fill" id="cb-km-fill"></span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== MODAL 4: CHAPTER 1 ENDING CG ======================== -->
+<div class="modal-backdrop" id="ending-modal" role="dialog" aria-modal="true" aria-labelledby="end-title">
+  <article class="ending-card">
+    <div class="ending-art"><img id="end-img" src="../sultan_art_pack/scenes/scene_ending_demonic_overlord_v01.png" alt="结局大画" /></div>
+    <div class="ending-body">
+      <div class="ending-kicker" id="end-kicker">卷一 · 青茅山终局</div>
+      <h2 id="end-title">魔头破茧 · 远遁商家城</h2>
+      <p id="end-desc"></p>
+      <div class="ending-stats" id="end-stats"></div>
+      <div class="ending-actions">
+        <button type="button" class="ending-rollback hidden" id="btn-end-rollback">春秋蝉微鸣 · 回溯正史</button>
+        <button type="button" class="ending-keep" id="btn-end-keep" hidden>继续游历</button>
+        <button type="button" class="ending-restart" id="btn-end-cicada">催动春秋蝉 · 重启一局</button>
+      </div>
+    </div>
+  </article>
+</div>
+
+<!-- Toast Notification Stack -->
+<div class="toast-stack" id="toast-stack"></div>
+
+<script src="audio.js?v=20261203m4"></script>
+<script src="data.js?v=20261203m4"></script>
+<script src="story.js?v=20261203m4"></script>
+<script src="combat.js?v=20261203m4"></script>
+<script src="app.js?v=20261203m4"></script>
+</body>
+</html>

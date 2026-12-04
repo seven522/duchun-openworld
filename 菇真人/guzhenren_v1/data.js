@@ -134,7 +134,7 @@ window.GzrData = (() => {
       cost: 10, cd: 2.2, dmg: 58, foodKey: 'zhixin_grass', foodMode: 'half',
       vfx: 'moon', color: '#7bc6cf',
       img: `${ART}/gu_specimens/gu_moonlight_v02.png`, pathImg: `${ART}/icons/icon_path_sword_v01.png`,
-      desc: '古月氏学堂初授一转月道攻伐蛊，借春秋蝉残息五分钟炼化；疾射寒青月刃，耗元低、轮转迅捷。食月兰花瓣，配【知心草】可令日耗减半。',
+      desc: '古月氏学堂初授一转月道攻伐蛊，借春秋蝉残息瞬息炼化；疾射寒青月刃，耗元低、轮转迅捷。食月兰花瓣，配【知心草】可令日耗减半。',
     },
     liquor: {
       id: 'liquor', name: '酒虫', rank: 1, dao: 'food', daoLabel: '食道',
@@ -574,28 +574,28 @@ window.GzrData = (() => {
       desc: '暗朱灯笼掩映下的地下销赃暗坊，南疆散修与流亡尸道怪客常在此出没，可购暗材亦可黑吃黑。',
     },
     {
-      id: 'stele', name: '花酒传承秘碑', tag: '魔道传承', x: 930, y: 430, fogKey: 'stele',
+      id: 'stele', name: '花酒传承秘碑', tag: '魔道传承', x: 930, y: 475, fogKey: 'stele',
       img: `${ART}/landmarks/map_landmark_inheritance_stele_v01.png`,
       fogDesc: '古月后山瀑布石缝深处偶闻异响，似藏尘封旧迹。',
       desc: '隐匿于古月后山瀑布石缝中的古老石窟，斑驳影壁与地下甬道间，埋藏着五转魔道先辈花酒行者的遗藏。',
     },
     {
-      id: 'bai', name: '白家寨前哨', tag: '正道强敌', x: 340, y: 450,
+      id: 'bai', name: '白家寨前哨', tag: '正道强敌', x: 390, y: 505,
       img: `${ART}/landmarks/map_landmark_bai_village_v01.png`,
       desc: '青茅山北麓寒青石瓦大寨，白家冰道奇才【白凝冰】常驻巡山，霜意森寒。',
     },
     {
-      id: 'wolfden', name: '狼潮血窟', tag: '凶险兽巢', x: 1090, y: 950,
+      id: 'wolfden', name: '狼潮血窟', tag: '凶险兽巢', x: 980, y: 930,
       img: `${ART}/landmarks/map_landmark_wolf_den_v01.png`,
       desc: '青墨毒岩深处的豪电狼群巢穴，猎狼可得【豪电狼眼】，深处潜伏着万兽王【雷冠头狼】。',
     },
     {
-      id: 'tiepost', name: '古道关口 · 铁家线', tag: '关口要冲', x: 1170, y: 560,
+      id: 'tiepost', name: '古道关口 · 铁家线', tag: '关口要冲', x: 995, y: 580,
       img: `${ART}/landmarks/map_landmark_southern_shang_city_v01.png`,
       desc: '南疆古道入青茅山咽喉要道，峭壁夹峙；外山大族使节与缉凶神捕入山，皆必经此关。',
     },
     {
-      id: 'bloodspring', name: '地底血泉秘窟', tag: '古寨禁地', x: 240, y: 1090, fogKey: 'bloodspring',
+      id: 'bloodspring', name: '地底血泉秘窟', tag: '古寨禁地', x: 300, y: 1025, fogKey: 'bloodspring',
       img: `${ART}/landmarks/map_landmark_southern_yitian_v01.png`,
       fogDesc: '青茅地脉最深处隐有沉闷震动，烟云重锁，常人难窥其详。',
       desc: '青茅山腹最深处的千年灵泉禁地，幽暗血水与刺骨寒意交织，似埋藏着古月祖寨百年前最深的秘辛。',
@@ -642,9 +642,9 @@ window.GzrData = (() => {
       stones: 48, merit: 18, lootItem: 'bamboo_wine',
     },
     gao_wan: {
-      id: 'gao_wan', name: '高碗', title: '漠府凡人巅峰武者', rank: 1, tier: 1, audioTier: 1, isCultivator: false,
+      id: 'gao_wan', name: '高碗', title: '漠府凡人巅峰武者', rank: 1, tier: 1, audioTier: 1, isCultivator: false, enemyKind: 'mortal',
       stage: `${ART}/story_bgs/bg_bamboo_path_moonlight_v01.png`, stageName: '宿舍后巷 · 夜雨堵门',
-      hp: 860, ess: 88, essRegen: 7.6,
+      hp: 720, ess: 88, essRegen: 7.4,
       img: `${ART}/portraits/portrait_gao_wan_v01.png`,
       damagedImg: `${ART}/portraits/portrait_gao_wan_v01.png`,
       sceneCtx: {
@@ -656,8 +656,8 @@ window.GzrData = (() => {
         wantedKey: null,
       },
       skills: [
-        { name: '重拳崩肘', cost: 10, dmg: 60, cd: 2.0, vfx: 'crack', dao: 'strength', color: '#c8a974', guImg: `${ART}/gu_specimens/gu_white_boar_v01.png`, pathImg: `${ART}/icons/icon_path_strength_v01.png` },
-        { name: '贴山靠杀拳', cost: 18, dmg: 162, cd: 2.2, charge: 2.3, shieldBreak: 1.4, vfx: 'crack', dao: 'strength', color: '#d87d48', guImg: `${ART}/gu_specimens/gu_white_boar_v01.png`, pathImg: `${ART}/icons/icon_path_strength_v01.png` },
+        { name: '重拳崩肘', cost: 10, dmg: 48, cd: 2.1, vfx: 'crack', dao: 'strength', color: '#c8a974', guImg: `${ART}/icons/icon_martial_fist_v01.png`, pathImg: `${ART}/icons/icon_path_strength_v01.png` },
+        { name: '贴山靠杀拳', cost: 18, dmg: 132, cd: 2.3, charge: 2.6, shieldBreak: 1.35, vfx: 'crack', dao: 'strength', color: '#d87d48', guImg: `${ART}/icons/icon_martial_fist_v01.png`, pathImg: `${ART}/icons/icon_path_strength_v01.png` },
       ],
       stones: 55, merit: 0, lootItem: 'zhixin_grass',
     },
@@ -704,7 +704,7 @@ window.GzrData = (() => {
       stones: 125, merit: 0, lootItem: 'blood_vial',
     },
     hunter_wanger: {
-      id: 'hunter_wanger', name: '猎手王二 · 野猪群', title: '山林恶猎与暴彘', rank: 1, tier: 1, audioTier: 1, isCultivator: false,
+      id: 'hunter_wanger', name: '猎手王二 · 野猪群', title: '山林恶猎与暴彘', rank: 1, tier: 1, audioTier: 1, isCultivator: false, enemyKind: 'mortal',
       stage: `${ART}/story_bgs/bg_bamboo_path_moonlight_v01.png`, stageName: '青茅后山 · 荒野猪林',
       hp: 920, ess: 88, essRegen: 7.6,
       img: `${ART}/portraits/portrait_npc_rogue_gu_master_v01.png`,
@@ -902,7 +902,7 @@ window.GzrData = (() => {
       hp: 4000, ess: 158, essRegen: 11.0,
       img: `${ART}/tokens/token_wolf_tide_v01.png`,
       damagedImg: `${ART}/tokens/token_wolf_tide_v01.png`,
-      damagedLine: '“嗷呜——！！雷冠头狼额前电冠炸裂紫芒，万狼齐啸！”',
+      damagedLine: '（电冠炸裂紫芒，万狼齐啸震动山谷）',
       skills: [
         { name: '狂雷爪击', cost: 14, dmg: 138, cd: 1.85, vfx: 'thunder', dao: 'thunder', color: '#e5b857', guImg: `${ART}/gu_specimens/gu_thunder_wings_v01.png`, pathImg: `${ART}/icons/icon_path_enslavement_v01.png`, apply: 'bleed' },
         { name: '电冠狂扑', cost: 17, dmg: 162, cd: 2.05, vfx: 'blood', dao: 'strength', color: '#cf483b', guImg: `${ART}/gu_specimens/gu_white_boar_v01.png`, pathImg: `${ART}/icons/icon_path_strength_v01.png` },
@@ -938,7 +938,7 @@ window.GzrData = (() => {
       hp: 4050, ess: 158, essRegen: 11.0,
       img: PORTRAIT_ASSETS.baiMale,
       damagedImg: PORTRAIT_ASSETS.baiFury,
-      damagedLine: '“痛快！古月方源，区区三转初阶竟能与我战至如此地步！”',
+      damagedLine: '“有点意思。古月方源，区区三转初阶竟能撑到这一步。”',
       skills: [
         { name: '冰刃斜斩', cost: 14, dmg: 136, cd: 1.85, vfx: 'ice', dao: 'ice', color: '#9cd2db', guImg: `${ART}/gu_specimens/gu_jade_skin_v01.png`, pathImg: `${ART}/icons/icon_path_ice_v01.png`, apply: 'freeze' },
         { name: '冰肌寒甲', cost: 16, dmg: 0, shield: 260, cd: 2.15, vfx: 'jade', dao: 'ice', color: '#9cd2db', guImg: `${ART}/gu_specimens/gu_jade_skin_v01.png`, pathImg: `${ART}/icons/icon_path_ice_v01.png` },
@@ -979,7 +979,7 @@ window.GzrData = (() => {
       hp: 4750, ess: 175, essRegen: 11.6,
       img: `${ART}/portraits/portrait_first_gen_guyue_v01.png`,
       damagedImg: `${ART}/portraits/portrait_first_gen_guyue_v01.png`,
-      damagedLine: '“不肖逆孙！竟敢趁镇魔铁索锁身，觊觎老祖的【血颅蛊】？！”',
+      damagedLine: '“不肖逆孙，趁镇魔铁索锁身，还敢觊觎老祖的血颅蛊？”',
       skills: [
         { name: '刀翅血蝠噬', cost: 14, dmg: 148, cd: 1.85, vfx: 'blood', dao: 'blood', color: '#cf483b', guImg: `${ART}/gu_specimens/gu_blood_moon_v01.png`, pathImg: `${ART}/icons/icon_path_blood_v01.png`, apply: 'bleed' },
         { name: '血鬼尸甲', cost: 16, dmg: 0, shield: 290, cd: 2.15, vfx: 'jade', dao: 'blood', color: '#a6342a', guImg: `${ART}/gu_specimens/gu_hairy_zombie_v01.png`, pathImg: `${ART}/icons/icon_path_blood_v01.png` },
@@ -994,7 +994,7 @@ window.GzrData = (() => {
       hp: 5250, ess: 178, essRegen: 11.8,
       img: PORTRAIT_ASSETS.baiMale,
       damagedImg: PORTRAIT_ASSETS.baiFury,
-      damagedLine: '“哈哈哈哈！如此生死搏杀才够精彩！白相仙蛇，给我冻裂青茅山！”',
+      damagedLine: '“这才像话。生死搏杀才够尽兴，白相仙蛇，冻裂这青茅山吧。”',
       skills: [
         { name: '白相寒霜刃', cost: 14, dmg: 156, cd: 1.8, vfx: 'ice', dao: 'ice', color: '#9cd2db', guImg: `${ART}/gu_specimens/gu_jade_skin_v01.png`, pathImg: `${ART}/icons/icon_path_ice_v01.png`, apply: 'freeze' },
         { name: '冰肌玉骨障', cost: 16, dmg: 0, shield: 300, cd: 2.1, vfx: 'jade', dao: 'ice', color: '#9cd2db', guImg: `${ART}/gu_specimens/gu_jade_skin_v01.png`, pathImg: `${ART}/icons/icon_path_ice_v01.png` },
@@ -1025,151 +1025,151 @@ window.GzrData = (() => {
     market_bully_clash: {
       id: 'market_bully_clash', title: '青茅西街 · 当街强抢', tag: '市井风波 · 官势恶少',
       img: `${ART}/events/event_tavern_boar_clue_v01.png`,
-      body: '青茅山寨西街市集人声鼎沸，青石板缝里飘着干药草与烤山芋的焦香。忽有一阵凄厉哭喊撕破喧闹——一名锦袍玉带、满身酒气的青年蛊师抬脚踹翻竹药篓，刚采的月兰嫩草洒满泥水，他伸手死死拽住惊惶挣扎的药农少女，靴尖碾着扑来苦求的老药农手背狂笑：“老狗，本少看上你家闺女和这筐月兰草，是赏你们凡人贱命三分脸面！我爹可是古月药堂执事家老，整条西街谁敢管我古月霸的闲事？！”\n\n四周数十名凡人商贩与低阶散修脸色发白、敢怒不敢言，纷纷退开半步垂下眼帘。你端着粗瓷茶碗立在街角茶棚阴影下，指尖轻叩碗沿，将长街百态尽收眼底——出手除害、冷眼夺利，抑或当街惹上药堂官势，全在一念之间。',
+      body: '青茅西街人声嘈杂，石板缝里飘着晒药草与烤山芋的气味。一声哭喊陡然压过叫卖声。\n\n锦袍青年一脚踹翻竹药篓，月兰嫩草滚进泥水。他拽着药农少女手腕，靴底踩在老汉手背上大笑：“看上你家闺女和这筐草，是赏你们凡人贱命脸面！我爹是古月药堂执事家老，西街谁敢管我古月霸？”\n\n四周商贩和散修纷纷低头退开半步。你端着粗瓷茶碗立在茶棚影里，指节轻轻一叩碗沿。',
       choices: [
-        { title: '拔蛊踏前，当街教训这个跋扈恶少', desc: '', seal: '出头', combat: 'market_bully', verdict: '人群骤然死寂！古月霸怒极反笑，一脚踢开药篓催动蛊虫迎面扑来——整条西街凡人商旅与低阶蛊师的目光，尽数落在你与这名官宦恶少的街斗之上！' },
-        { title: '冷眼旁观不揽是非，趁乱拾走散落药材', desc: '', seal: '漠然', effect: { addItem: 'wild_herb', stones: 25, infamy: 6, flag: 'did_market_bully' }, verdict: '凡人蝼蚁的哀嚎与尊严与你何干？你面不改色搁下茶碗，顺手抄起滚进阴影里的几株阴苔毒灵芝与药篓跌出的散碎元石，头也不回地隐入西街人流。' },
+        { title: '拔蛊踏前，当街教训恶少', desc: '', seal: '出头', combat: 'market_bully', verdict: '人群散开一圈。古月霸冷笑踢开药篓，催动蛊虫迎面扑来，长街目光齐齐落到你身上。' },
+        { title: '袖手旁观，顺手捡走散药', desc: '', seal: '漠然', effect: { addItem: 'wild_herb', stones: 25, infamy: 6, flag: 'did_market_bully' }, verdict: '凡人的哭喊与你无干。你搁下茶碗，顺手捡起滚进暗处的灵芝与几块散碎元石，没入人流。' },
       ],
     },
     academy_midterm_bet: {
-      id: 'academy_midterm_bet', title: '学堂考核前夜 · 暗设盘口', tag: '原著支线 · 学堂风波',
+      id: 'academy_midterm_bet', title: '学堂考核前夜 · 暗设盘口', tag: '学堂风波 · 暗设盘口',
       img: `${ART}/story_bgs/bg_guyue_rainy_inner_room_v01.png`,
-      body: '考核前夜，冷雨斜斜掠过族学廊檐。演武坪外偏院里烛火低垂，几个素日跟在古月漠北身后的纨绔子弟正围着湿木案几低声起哄，私下摆开了赌局盘口——案头堆着一摞摞莹白元石，几乎全押甲等天骄古月方正稳坐头名，而你这个开窍仅四成四的丙等下资能否闯出风头，赔率竟被戏谑着抬到了一赔五。\n\n“哈哈，丙等下资能凑齐真元撑完两轮就烧高香了，谁押他谁脑子进水！”你倚在竹栏阴影外静静听着院中哄笑，唇角微不可察地挑起一分。这帮温室雏鸟至今还拿“资质高下”丈量生死强弱，根本未曾见识过五百年血海淬出的实战狠辣。',
+      body: '考核前夜，冷雨掠过族学廊檐。演武坪外偏院烛火低垂，几个古月漠北的跟班围着湿木案摆起了暗盘。案上元石几乎全压在甲等方正头上，你这个丙等四成四能出头的赔率，被起哄抬到了一赔五。\n\n“丙等下资撑完两轮就烧高香了，谁押他谁犯傻。”你倚在竹栏影里听着哄笑，嘴角微勾。这群温室雏鸟，至今还拿资质高下算生死。',
       choices: [
-        { title: '暗押自己杀出重围，实战横扫盘口', desc: '', seal: '破盘', effect: { stones: 85, merit: 25, flag: 'did_midterm_bet' }, verdict: '次日演武场上青月寒光与狠辣拳脚连克强手！散场后你冷眼从几名脸色惨白如纸的漠北跟班手里收走满袋赔付元石，满院死寂，连半句质疑都无人敢吐。' },
-        { title: '两头做局哄抬赔率，趁势洗劫私房', desc: '', seal: '老千', effect: { stones: 115, infamy: 8, flag: 'did_midterm_bet' }, verdict: '前两轮你刻意藏拙卖破绽、诱得那帮阔少红着眼连番加注压上全部月例，末轮却雷霆翻盘一局通吃！正道规矩最讲愿赌服输，他们纵使咬碎槽牙也只能打落门牙往肚里咽。' },
-        { title: '冷眼弃盘，借考核间隙潜修冲窍', desc: '', seal: '潜修', effect: { wall: 14, infamy: -6, flag: 'did_midterm_bet' }, verdict: '少年争强好胜的喧闹皆是过眼云烟。你未理会这局蝇头小利，反借全学堂人心浮躁、无人留意的空当闭门温养，空窍真元在静默中又凝实了厚厚一层。' },
+        { title: '暗押自己，上场横扫盘口', desc: '', seal: '破盘', effect: { stones: 85, merit: 25, flag: 'did_midterm_bet' }, verdict: '次日演武场上，你拳脚配青月刃连克强手。散场后从几名脸色发白的跟班手里拎走整袋赔付元石，满院鸦雀无声。' },
+        { title: '藏拙抬赔，末轮通吃私房', desc: '', seal: '老千', effect: { stones: 115, infamy: 8, flag: 'did_midterm_bet' }, verdict: '前两轮你故意露破绽，诱得阔少们红着眼加注压上全部月例，末轮利落翻盘通吃。愿赌服输，他们只能往肚里咽。' },
+        { title: '弃盘不理，闭门温养空窍', desc: '', seal: '潜修', effect: { wall: 14, infamy: -6, flag: 'did_midterm_bet' }, verdict: '少年争胜不过浮云。你趁全学堂心思浮动，静室闭门吐纳，空窍真元又厚实了一分。' },
       ],
     },
     gu_feeding_harvest: {
-      id: 'gu_feeding_harvest', title: '古月药库 · 养蛊精料', tag: '原著养蛊 · 药库新货',
+      id: 'gu_feeding_harvest', title: '古月药库 · 养蛊精料', tag: '药库新货 · 群蛊饲材',
       img: `${ART}/events/event_tavern_boar_clue_v01.png`,
-      body: '“养蛊、用蛊、炼蛊”，乃是南疆蛊师立身三要。月光蛊每日早晚须食月兰花瓣，配一株知心草方可省半；酒虫唯嗜百年青竹陈酿糟，白豕蛊偏爱野猪精肉，玉皮蛊则需以碎玉珠饲喂——若长久只靠粗劣食料勉强吊命，群蛊纵然不死，威能与轮转亦终归迟滞。\n\n暮色四合时，古月药库刚卸下一批自深山采来的月兰知心草、陈酿糟与新鲜野猪肉，湿漉漉的杉木箱码在库房偏院里尚未尽数入册，清冽草香混着酒韵隔着竹墙飘入夜风之中。',
+      body: '养蛊、用蛊、炼蛊，是南疆蛊师立身三要。月光蛊食月兰花瓣与知心草，酒虫嗜青竹陈酿糟，白豕蛊吃野猪精肉，玉皮蛊磨碎玉珠。暮色落定，古月药库偏院刚卸下一批未及入册的新货，杉木箱湿漉漉码在竹墙下，草香混着酒气透进夜风。',
       choices: [
-        { title: '购入知心草与陈酿糟，细细饲喂空窍群蛊', desc: '', reqStones: 30, seal: '养蛊', effect: { stones: -30, feedBuff: 0.10, addItem: 'zhixin_grass', addItem2: 'bamboo_mash', wall: 10, fullHeal: true, flag: 'did_gu_feeding' }, verdict: '你挑出成色最上乘的知心草与青竹陈酿糟带回静室。夜色中，空窍群蛊饱食精料绽出前所未有的灵光，真元愈发凝练，还余下两份精纯食料留作后备。' },
-        { title: '子夜潜入药库，顺手盗走库藏炼材与食料', desc: '', seal: '窃材', effect: { addItem: 'calm_incense', addItem2: 'boar_meat', infamy: 10, flag: 'did_gu_feeding' }, verdict: '子夜换岗那半柱香间隙，你如一缕青烟掠过药库高窗，避开巡逻蛊师只取走稳蛊香与鲜肉食料便悄然撤离，青砖上连半枚湿泥鞋印都未曾留下。' },
+        { title: '买下精料，饱饲空窍群蛊', desc: '', reqStones: 30, seal: '养蛊', effect: { stones: -30, feedBuff: 0.10, addItem: 'zhixin_grass', addItem2: 'bamboo_mash', wall: 10, fullHeal: true, flag: 'did_gu_feeding' }, verdict: '你挑出上乘知心草与青竹陈酿糟带回静室。群蛊饱食灵光大盛，还余下两份精料留作后备。' },
+        { title: '子夜潜库，偷取炼材食料', desc: '', seal: '窃材', effect: { addItem: 'calm_incense', addItem2: 'boar_meat', infamy: 10, flag: 'did_gu_feeding' }, verdict: '换岗那半柱香空当，你翻过药库高窗，只取稳蛊香与鲜肉食料便抽身退走，青砖上未留半个湿脚印。' },
       ],
     },
     flower_mural_study: {
-      id: 'flower_mural_study', title: '花酒暗窟 · 研读残壁手记', tag: '先知参悟 · 秘窟残壁',
+      id: 'flower_mural_study', title: '花酒暗窟 · 研读残壁手记', tag: '秘窟残壁 · 炼道手记',
       img: `${ART}/story_bgs/bg_flower_wine_cavern_v01.png`,
-      body: '夜深人静，你执火折重返潮湿幽深的花酒二层石窟。摇曳昏黄的火光贴近冰冷青苔石壁，五转魔头花酒行者临死前以指骨刻下的数十行残缺炼道批注缓缓显现——字迹狂放癫狂，铁画银钩里透着化不开的怨气，落在你这位前世炼蛊宗师眼里，却处处暗合白玉、四味酒虫与隐鳞等合炼诀窍。\n\n石案阴影角落还残留着几道极隐蔽的石榫接缝，指节轻叩之下隐隐传出中空回响，似是当年仓促封存硬材时遗留的暗格。',
+      body: '夜深人静，你执火折重返花酒二层石窟。火苗舔着青苔石壁，花酒行者临死以指骨刻下的数十行炼道批注浮现出来。字迹狂放怨毒，落在老练的炼蛊宗师眼里，却处处暗合白玉、四味酒虫与隐鳞的合炼门道。\n\n石案阴影角还有几道极细的石榫缝，指节轻叩传出空响，像是当年仓促封存硬材的暗格。',
       choices: [
-        { title: '默记五转炼道批注，顺手采走窟壁灵芝', desc: '', seal: '悟道', effect: { wall: 16, addItem: 'wild_herb', stones: 35, flag: 'did_flower_mural' }, verdict: '百年前五转魔道先辈的血泪体悟与你五百年阅历互相印证，刹那间豁然贯通！空窍真元随之剧烈共鸣冲刷窍壁，顺手采下的窟壁阴苔灵芝与石缝元石亦尽归囊中。' },
-        { title: '撬开石案暗槽，专搜残余炼蛊硬材', desc: '', seal: '掘金', effect: { addItem: 'iron_ore', addItem2: 'calm_incense', flag: 'did_flower_mural' }, verdict: '寒刃顺着石缝精准一撬，锈蚀机括咔哒弹开！尘封百年的油纸包里整整齐齐码着玄铁沉矿与稳蛊安神香，正是冲击高转合炼最稀缺的硬通货。' },
+        { title: '默记残壁批注，采走灵芝', desc: '', seal: '悟道', effect: { wall: 16, addItem: 'wild_herb', stones: 35, flag: 'did_flower_mural' }, verdict: '百年魔道先辈的血泪批注与旧日阅历互相印证，你心念豁通，空窍真元随之冲刷窍壁，顺手摘走窟壁灵芝与石缝元石。' },
+        { title: '撬开石案暗格，专取硬材', desc: '', seal: '掘金', effect: { addItem: 'iron_ore', addItem2: 'calm_incense', flag: 'did_flower_mural' }, verdict: '寒刃顺缝一撬，锈蚀机括咔哒弹开。尘封油纸包里整整齐齐码着玄铁沉矿与稳蛊安神香，正是高转合炼紧俏的硬货。' },
       ],
     },
     caravan_night_recipe: {
-      id: 'caravan_night_recipe', title: '商队夜市 · 识破废纸古材', tag: '炼蛊宗师 · 夜市散摊',
+      id: 'caravan_night_recipe', title: '商队夜市 · 识破废纸古材', tag: '夜市散摊 · 废石识宝',
       img: `${ART}/story_bgs/bg_caravan_camp_night_v01.png`,
-      body: '灯火阑珊的贾家蛤蟆商队外围，收摊前的杂货散摊渐渐冷清。一名满脸风霜的南疆游商正缩着脖子整理货担，脚边随意丢着一捆沾满油泥的焦黄残纸与几块黑黢黢、不起眼的沉重怪石，吆喝着当废铁矿渣贱卖换酒钱。\n\n你蹲下身指腹轻摩石棱，心底顿时一动——这哪是什么寻常废矿，分明是南疆深脉罕见的【玄铁沉矿】，而油纸夹层暗格里，更混藏着合炼三转【血月蛊】【棕熊本力蛊】的紧俏精材！偏巧不远处两名白家锦衣子弟正摇着折扇踱步过来。',
+      body: '贾家商队外围灯火渐稀，收摊前的杂货摊冷清下来。一名风霜游商缩着脖子收拾货担，脚边堆着一捆油泥残纸和几块黑沉怪石，当废铁矿渣贱卖换酒钱。\n\n你蹲下身指腹一摩石棱。这哪是废矿，分明是南疆深脉罕见的玄铁沉矿；油纸夹层里还藏着合炼血月蛊与棕熊本力蛊的精材。\n\n不远处，两名白家锦衣子弟正摇着折扇踱步过来。',
       choices: [
-        { title: '不动声色，整捆买断这堆废料', desc: '', reqStones: 40, seal: '捡漏', effect: { stones: -40, addItem: 'iron_ore', addItem2: 'calm_incense', addItem3: 'blood_vial', flag: 'did_caravan_recipe' }, verdict: '游商掂着四十块元石暗笑你年轻不懂行买了堆破烂，却不知你转身入巷拆开油纸，玄铁沉矿、稳蛊香与血玉精血瓶三件三转奇材赫然静卧其中！' },
-        { title: '借假鉴宝话术，高价转手坑给白家子弟', desc: '', seal: '倒手', effect: { stones: 95, infamy: 8, flag: 'did_caravan_recipe' }, verdict: '你三言两语抛出半真半假的南疆矿脉古典，把一块普通黑铁碴吹成秘藏玄金，引得路过的白家阔少如获至宝高价抢盘。待其兴冲冲离去，你袖中早已落袋近百块沉甸甸的元石。' },
+        { title: '不动声色，整捆买断废料', desc: '', reqStones: 40, seal: '捡漏', effect: { stones: -40, addItem: 'iron_ore', addItem2: 'calm_incense', addItem3: 'blood_vial', flag: 'did_caravan_recipe' }, verdict: '游商掂着四十块元石暗笑你买了堆破烂。你转身入巷拆开油纸，玄铁沉矿、稳蛊香与血玉精血瓶静静躺在里头。' },
+        { title: '编个古矿名头，高价坑给白家', desc: '', seal: '倒手', effect: { stones: 95, infamy: 8, flag: 'did_caravan_recipe' }, verdict: '你三言两语把普通黑铁碴吹成秘藏玄金，引得路过的白家阔少抢着高价接盘。人刚走远，近百元石已落进你袖袋。' },
       ],
     },
     xiong_pit_wager: {
       id: 'xiong_pit_wager', title: '熊家黑坊 · 暗庄斗蛊坛', tag: '黑市博弈 · 地下斗坛',
       img: `${ART}/events/event_black_market_scheme_v01.png`,
-      body: '穿过潮湿逼仄的地下石阶，熊家黑坊最深处的斗蛊坛人声鼎沸、劣质旱烟与血腥气呛得人眉心发紧。生锈铁笼之中，两只二转力道蛊虫正撞得甲壳火星四溅；黑庄管事满脸横肉高声吆喝着悬殊赔率，袖口却极隐蔽地往那只体型偏小的冷门劣虫身上弹了一缕几乎无色的缓散痹毒。\n\n你倚在油腻暗柱旁冷眼一瞥，嘴角浮起一丝冷嘲——蠢货庄家认错了药性！这味寒痹毒三息之后非但不会麻痹筋骨，反会彻底激起力道兽虫的狂性，待会儿被咬断头颅的，只会是庄家力捧的热门蛊！',
+      body: '穿过潮湿石阶，熊家黑坊最深处的斗蛊坛里旱烟混着血腥味呛鼻。锈铁笼中两只二转力道蛊撞得甲壳火星四溅，横肉管事扯着嗓子喊悬殊赔率，袖口却朝那只体小的冷门劣虫弹去一缕无色寒痹毒。\n\n你倚在油腻暗柱旁冷笑。蠢货庄家认错了药性，这味寒痹毒三息后非但不麻筋骨，反会激出兽虫狂性。待会儿被咬断头的，只会是庄家捧的热门蛊。',
       choices: [
-        { title: '反押冷门爆冷，静待黑庄赔付', desc: '', seal: '洞烛', effect: { stones: 105, addItem: 'bone_jar', flag: 'did_xiong_wager' }, verdict: '果不出三息！那只冷门劣虫复眼骤红、发狂扑碎了热门蛊的厚重胸甲！满场哗然怒骂之中，黑庄管事脸色铁青如炭，却慑于黑坊赌约规矩，只得乖乖赔出百余元石与一罐阴尸煞露。' },
-        { title: '趁散场混乱黑吃黑，直接截杀庄家', desc: '', seal: '黑手', effect: { addItem: 'bronze_relic', infamy: 14, flag: 'did_xiong_wager' }, verdict: '赌局散场、暗巷无人，你冷不防自石阶阴影暴起一击毙敌、利落抹去血迹。摸尸搜出的竟是一枚连黑庄管事都舍不得动用的珍稀【青铜舍利蛊】！' },
+        { title: '反押冷门劣虫，坐等爆冷', desc: '', seal: '洞烛', effect: { stones: 105, addItem: 'bone_jar', flag: 'did_xiong_wager' }, verdict: '果不出三息，冷门劣虫复眼发红，扑上去咬碎热门蛊胸甲。满场骂声里，黑庄管事脸色铁青，只能按规矩赔出百余元石与一罐阴尸煞露。' },
+        { title: '散场截杀庄家，黑吃黑', desc: '', seal: '黑手', effect: { addItem: 'bronze_relic', infamy: 14, flag: 'did_xiong_wager' }, verdict: '散场后暗巷无人，你自石阶阴影暴起一击毙命，抹净血迹。摸尸搜出的竟是一枚连庄家都舍不得动的青铜舍利蛊。' },
       ],
     },
     bai_outpost_scout: {
-      id: 'bai_outpost_scout', title: '白家前哨 · 窥探十绝冰气', tag: '先知探营 · 暗探白家',
+      id: 'bai_outpost_scout', title: '白家前哨 · 窥探十绝冰气', tag: '夜探白家 · 冰气异兆',
       img: `${ART}/story_bgs/bg_bamboo_path_moonlight_v01.png`,
-      body: '寒夜无月，霜风割面。自野外混战显露端倪之后，你敛去浑身气息潜至白家寨北麓竹楼外，只见楼前明暗哨卫比往日森严了数倍，几名白家三转家老进出廊庑时眉心深锁、惶恐难掩——忽有一阵刺骨幽蓝的寒雾从后院窗棂缝隙悄然逸出，檐下十余株碗口粗的青竹瞬息咔嚓脆响，眨眼间尽数冻成晶莹欲裂的冰柱。\n\n五百年先知瞬间印证了一切：白凝冰的北冥冰魄十绝体，已彻底滑向失控临界！寒雾吞吐的刹那，他每次催动冰魄真元起手时的半息滞涩节律，正毫无保留地暴露在寒夜霜风之中。',
+      body: '寒夜无月，霜风割面。你敛息潜至白家寨北麓竹楼外，只见明暗哨卫比往日多出数倍，几名白家三转家老进出廊庑时神色惶恐。一阵幽蓝寒雾从后院窗缝溢出来，檐下十余株碗口粗的青竹咔嚓脆响，转眼冻成冰柱。\n\n北冥冰魄体已经滑向失控临界。寒雾吐纳之间，白凝冰每次催动冰魄真元起手时的半息滞涩，正赤裸裸露在霜风里。',
       choices: [
-        { title: '冒寒贴近，记下冰魄起手破绽并采冰莲', desc: '', seal: '破绽', effect: { addItem: 'ice_lotus', flags: ['scouted_bai', 'bai_saw_flaw'] }, verdict: '顶着几乎冻裂皮肉的森寒霜潮，你死死刻下北冥冰魄起手运元的半息死角，顺手采走墙根寒气孕育的【寒玉冰莲】——再与白凝冰正面交锋，他的起手杀招休想轻易伤你！' },
-        { title: '暗放假信，挑拨白熊两寨猎队火并', desc: '', seal: '离间', effect: { stones: 95, addItem: 'blood_vial', infamy: 10, flags: ['scouted_bai', 'bai_provoked_war'] }, verdict: '两封字迹仿得天衣无缝的挑衅密信悄然掷入竹林，不出半个时辰白熊两寨巡逻队便在山涧大打出手。你端坐高枝看罢好戏，从容摸走战场散落的元石与精血瓶。' },
+        { title: '冒寒记下起手死角，采走冰莲', desc: '', seal: '破绽', effect: { addItem: 'ice_lotus', flags: ['scouted_bai', 'bai_saw_flaw'] }, verdict: '你顶着几乎冻裂皮肉的寒气，把北冥冰魄起手运元的半息死角刻进心里，顺手摘走墙根寒玉冰莲。' },
+        { title: '暗投假信，挑起白熊两寨火并', desc: '', seal: '离间', effect: { stones: 95, addItem: 'blood_vial', infamy: 10, flags: ['scouted_bai', 'bai_provoked_war'] }, verdict: '两封字迹仿得逼真的挑衅密信掷入竹林，不出半个时辰白熊巡逻队便在山涧动起手来。你坐看收尾，从容捡走散落元石与精血瓶。' },
       ],
     },
     xiong_blood_secret: {
-      id: 'xiong_blood_secret', title: '青茅暗秘 · 残破地脉卷', tag: '先知暗线 · 地脉异卷',
+      id: 'xiong_blood_secret', title: '青茅暗秘 · 残破地脉卷', tag: '青茅暗秘 · 地脉残卷',
       img: `${ART}/events/event_black_market_scheme_v01.png`,
-      body: '在熊家黑坊最偏僻阴暗的古旧书摊角落，油灯如豆。你凭五百年阅历一眼认出一页夹在发霉杂书里、无人识货的焦黄古卷——边角早已被蠹虫啃得残缺不全，入手却犹自透着一丝与青茅灵泉相似的奇异温热。\n\n残卷上用极古老的南疆密文，零碎勾勒着古月山腹百年地脉异温与一处深埋地底的隐秘阵眼脉络，唯独卷尾最关键的落款与核心图样早已被利刃生生刮去，只留一片令人不安的焦黑空白。',
+      body: '熊家黑坊最偏僻的旧书摊角落里，油灯如豆。你从一摞霉书里抽出一页焦黄古卷，边角已被蠹虫啃残，捏在手里却透着一股与青茅灵泉相似的温热。上面用古南疆密文零碎勾着古月山腹的百年地脉异温与地下阵眼，卷尾落款和核心图样却被人一刀刮成焦黑空白。',
       choices: [
-        { title: '买断焦黄地脉残卷，当场焚去余页', desc: '', reqStones: 45, seal: '秘录', effect: { stones: -45, infamy: 6, addItem: 'blood_vial', bloodClue: 'record' }, verdict: '你不动声色付清元石收走残卷与旁侧精血瓶，转身拐入无人暗巷将残页焚成飞灰——这桩深埋青茅山腹的百年隐秘，世上多一人知晓便多一分变数。' },
-        { title: '默记地脉走向，顺手在暗巷截杀摊主', desc: '', seal: '黑手', effect: { stones: 35, infamy: 14, bloodClue: 'record' }, verdict: '密文与地脉异温节点已一字不差刻进脑海。暗巷寒光一闪，摊主甚至没来得及喊出半声便瘫软倒地——唯有死人，永远不会走漏半点风声。' },
+        { title: '买断残卷精血，转身焚毁', desc: '', reqStones: 45, seal: '秘录', effect: { stones: -45, infamy: 6, addItem: 'blood_vial', bloodClue: 'record' }, verdict: '你付清元石带走残卷与精血瓶，拐入无人暗巷一把火烧成灰。山腹底下的隐秘，多一人知道便多一分变数。' },
+        { title: '默记脉络走向，暗巷灭口', desc: '', seal: '黑手', effect: { stones: 35, infamy: 14, bloodClue: 'record' }, verdict: '密文与地脉节点已一字不差记牢。暗巷寒光一闪，摊主未及出声便软倒在地，唯有死人守得住口风。' },
       ],
     },
     clan_blood_key: {
-      id: 'clan_blood_key', title: '宗祠禁阁 · 阴荒祖训残帛', tag: '先知暗线 · 祖训残帛',
+      id: 'clan_blood_key', title: '宗祠禁阁 · 阴荒祖训残帛', tag: '宗祠禁阁 · 阴荒残帛',
       img: `${ART}/story_bgs/bg_guyue_ancestral_hall_v01.png`,
-      body: '狼潮压境、警钟彻夜鸣响，古月宗祠外围守卫已被尽数抽调至摇摇欲坠的竹木寨墙。空荡幽暗的祠堂里长明灯被穿堂冷风吹得明灭不定，百余座漆黑冰冷的先祖木牌静静矗立在缭绕香烟之后。\n\n你绕到初代祖师牌位后方，指尖轻按一处被百年香灰掩盖的暗榫——石壁无声滑开寸许，一卷封存极深的暗金丝帛静静躺于其中，寥寥八字墨迹森冷刺骨：“古月阴荒，天下惊惶”，帛尾更绘着一道直指灵泉最深处的诡秘暗纹，脚下青砖隐隐传来沉闷脉动。',
+      body: '狼潮压境，警钟彻夜不停，古月宗祠守卫全被抽上了寨墙。穿堂风吹得长明灯明灭不定，百余座漆黑先祖木牌静立在香烟之后。\n\n你绕到初代祖师牌位后，指尖按下一处积满香灰的暗榫。石壁无声滑开寸许，里头卧着一卷暗金丝帛，八字墨迹冰冷：“古月阴荒，天下惊惶。”\n\n帛尾一道诡秘暗纹直指灵泉深处，脚下青砖隐隐传来沉闷脉动。',
       choices: [
-        { title: '默记阴荒祖训与暗纹走向，不动声色合拢暗格', desc: '', seal: '窥秘', effect: { infamy: 8, bloodClue: 'key' }, verdict: '短短数句初代遗训与灵泉暗纹已尽数印入识海。古月氏百年前封存的隐秘，绝非寻常正道家族那么简单——早一步洞悉山腹暗流，危局将至时便多一分翻盘筹码。' },
-        { title: '此地凶险莫测，不留痕迹悄然退出宗祠', desc: '', seal: '克制', effect: { infamy: -6 }, verdict: '你凝视暗格中的暗金丝帛片刻，终究缓缓推回石榫。青茅山暗流深不见底，与其盲目探火，不如先蓄足自身实打实的修为与战力。' },
+        { title: '默记祖训暗纹，合拢暗格', desc: '', seal: '窥秘', effect: { infamy: 8, bloodClue: 'key' }, verdict: '初代遗训与灵泉暗纹已印入识海。古月氏百年前封存的旧账绝非寻常正道家事，早一步摸清底细，变局来时才好落子。' },
+        { title: '推回石榫，不留痕迹退出', desc: '', seal: '克制', effect: { infamy: -6 }, verdict: '你盯着暗金丝帛片刻，缓缓推回石榫。青茅山暗流太深，与其急着探火，不如先夯实自身修为。' },
       ],
     },
     clan_attitude_shift: {
       id: 'clan_attitude_shift', title: '古月族街 · 世态冷暖', tag: '寨内众生 · 族人眼色',
       img: `${ART}/story_bgs/bg_academy_martial_courtyard_v01.png`,
-      body: '午后薄雾笼罩古月族街，青竹茶棚里坐着几名议论战备与例俸的旁系族兄，以及舅父古月冻土手下的几名管事。见你步入茶巷，几人先是一怔，随即神色各异地压低了声气——青茅山寨最势利、也最灵敏的从来不是巡山暗哨，而是这群察言观色的族中人情。\n\n茶碗轻碰，言语间既有试探你如今底细的虚情客套，也夹着几房管事互相倾轧、暗吞战备元石的细碎漏风。',
+      body: '午后薄雾罩着古月族街，青竹茶棚里坐着几名议论例俸的旁系族兄和古月冻土手下的管事。见你走过竹帘，几人神色各异地压低了声音。青茅山最灵敏的从来不是巡山暗哨，而是这群察言观色的嘴脸，茶碗磕碰之间，既透着试探你底细的客套，也漏出几房暗吞战备元石的风声。',
       choices: [
-        { title: '顺势端起架子敲打几句，收下众人递来的礼敬', desc: '', seal: '立势', effect: { stones: 65, merit: 22, flag: 'did_clan_attitude' }, verdict: '你神色冷淡、只轻描淡写点出几句修为与商路，那群平日最会见风使舵的族人顿时连连赔笑奉上孝敬元石，并替你在族堂记上一笔体面人情。' },
-        { title: '不动声色套出各房私吞战备的暗账把柄', desc: '', seal: '挟制', effect: { stones: 95, addItem: 'calm_incense', infamy: 10, flag: 'did_clan_attitude' }, verdict: '几句似真似假的试探，便叫一名心虚的药库管事露了马脚。散席后他在暗巷里颤巍巍塞来近百元石与一匣稳蛊香，只求你烂在肚子里。' },
-        { title: '冷眼拂袖而去，懒与这群凡俗族人虚耗光阴', desc: '', seal: '孤行', effect: { wall: 15, infamy: -4, flag: 'did_clan_attitude' }, verdict: '昔日轻贱与今日奉承，本质皆是弱者依附强者的低劣把戏。你一字未留转身离去，反在清静心境中让空窍真元愈发澄澈凝实。' },
+        { title: '端起架子敲打，收下礼敬', desc: '', seal: '立势', effect: { stones: 65, merit: 22, flag: 'did_clan_attitude' }, verdict: '你只淡淡提了提修为与商路，那群见风使舵的族人立刻赔笑奉上孝敬元石，还在族堂给你记了一笔体面人情。' },
+        { title: '套出私吞暗账，暗巷敲诈', desc: '', seal: '挟制', effect: { stones: 95, addItem: 'calm_incense', infamy: 10, flag: 'did_clan_attitude' }, verdict: '几句半真半假的试探便叫药库管事露了马脚。散席后他在暗巷塞来近百元石与稳蛊香，只求你烂在肚里。' },
+        { title: '拂袖离去，懒理凡俗奉承', desc: '', seal: '孤行', effect: { wall: 15, infamy: -4, flag: 'did_clan_attitude' }, verdict: '昔日轻贱与今日奉承，骨子里都是弱者攀附的把戏。你一字未留抽身而去，心境清静，真元又凝实一层。' },
       ],
     },
     street_gratitude_whisper: {
-      id: 'street_gratitude_whisper', title: '青茅西街 · 药农暗报', tag: '市井回响 · 民望暗助',
+      id: 'street_gratitude_whisper', title: '青茅西街 · 药农暗报', tag: '市井回响 · 药农暗报',
       img: `${ART}/events/event_tavern_boar_clue_v01.png`,
-      body: '暮雨初歇，你行经西街僻静药巷时，一道佝偻身影悄然从竹门后探出——竟是当日在市集险些遭古月霸凌辱的老药农与他的女儿！老汉紧张地四下张望两眼，忙把你让进堆满干草的狭小后院，颤抖着双手捧出一只油纸包与半张歪歪扭扭炭笔画就的巷道草图。\n\n“恩公莫怪老汉多事……自打您那日替咱们出头，药堂执事家的狗腿子便总在西街打转。这是俺闺女冒雨上后山悬崖采来的野灵芝，还有小老儿偷偷记下的执法暗哨换岗空当与药堂执事私卖族药的账头——凡人报不了大恩，只盼能替恩公挡一分灾！”',
+      body: '暮雨初歇，西街僻静药巷里探出一道佝偻身影，正是当日险遭古月霸欺凌的老药农父女。\n\n老汉四下张望两眼，忙把你让进堆满干草的后院，抖着手捧出油纸包和半张炭笔巷道图。\n\n“恩公莫怪多事。药堂执事家的狗腿子近来总在西街打转。这是闺女冒雨采的野灵芝，还有小老儿记下的暗哨换岗空当和药堂私卖账头，只盼替恩公挡一分灾。”',
       choices: [
-        { title: '收下灵芝与暗哨图，顺手掷下几块碎石安抚凡人', desc: '', reqStones: 15, seal: '施恩', effect: { stones: -15, addItem: 'wild_herb', wall: 12, praise: 1, fullHeal: true, flag: 'did_street_gratitude' }, verdict: '几块微不足道的碎石，换得父女二人感激涕零、愿作你在西街最忠实的耳目。你服下鲜药调息，气血尽复，市井口碑在底层街坊间悄然传开。' },
-        { title: '循着老汉记下的私药账头，夜里直接反敲药堂执事一笔', desc: '', seal: '反噬', effect: { stones: 110, addItem: 'blood_vial', infamy: 12, flag: 'did_street_gratitude' }, verdict: '凡人送上门的把柄不用白不用！子夜一封匿名密信钉在药堂执事门框上，次日黎明前，那老家伙便乖乖托人把封口重金与血玉瓶送到了指定暗桩。' },
-        { title: '只取药草调息，冷声告诫他们速离是非之地', desc: '', seal: '清冷', effect: { addItem: 'wild_herb', wall: 10, infamy: -6, flag: 'did_street_gratitude' }, verdict: '你面无表情收走药草，只留下一句“山寨将乱，早作打算”便隐入雨雾。并非心存慈悲，只是不愿让一双毫无修为的凡人坏了自己行踪。' },
+        { title: '收下灵芝草图，掷石安抚', desc: '', reqStones: 15, seal: '施恩', effect: { stones: -15, addItem: 'wild_herb', wall: 12, praise: 1, fullHeal: true, flag: 'did_street_gratitude' }, verdict: '几块微末碎石，换得父女二人甘心作你西街耳目。服药调息后气血尽复，你在底层街坊间也有了几分好名声。' },
+        { title: '凭私药账头，夜敲药堂执事', desc: '', seal: '反噬', effect: { stones: 110, addItem: 'blood_vial', infamy: 12, flag: 'did_street_gratitude' }, verdict: '送上门的把柄不用白不用。子夜匿名信钉上门框，天未亮那老家伙便托人把重金和血玉瓶送到了暗桩。' },
+        { title: '只取草药，冷声劝其速离', desc: '', seal: '清冷', effect: { addItem: 'wild_herb', wall: 10, infamy: -6, flag: 'did_street_gratitude' }, verdict: '你面无表情收起灵芝，只抛下一句“山寨将乱，早作打算”便没入雨雾，免得一双凡人坏你行踪。' },
       ],
     },
     bai_gate_friction: {
-      id: 'bai_gate_friction', title: '白家寨门 · 截矿争锋', tag: '三寨冲突 · 白家前哨',
+      id: 'bai_gate_friction', title: '白家寨门 · 截矿争锋', tag: '三寨冲突 · 石桥截矿',
       img: `${ART}/story_bgs/bg_bamboo_path_moonlight_v01.png`,
-      body: '青茅北麓寒雾缭绕，白家寨外石桥口一片喧嚷。一队身披青白短甲的白家巡逻蛊师正横枪拦住几辆满载黑沉矿石的骡车，为首那名白家执事冷笑着踢翻车辕：“青茅山北坡矿脉本就该归我白家管辖！古月氏那帮缩头乌龟守着残泉拾人牙慧，如今连过路铁矿都想分一杯羹？连车带矿，统统扣回白家寨！”\n\n押车的几名古月外门杂役与凡人矿工被寒霜蛊气压得面如土色，不敢动弹。你负手立在桥畔竹林高坡上，将三寨剑拔弩张的火药味尽收眼底。',
+      body: '青茅北麓寒雾翻涌，白家寨外石桥口一片喧嚷。一队白家巡逻蛊师横枪拦住几辆满载黑矿的骡车，为首执事踢翻车辕冷笑：“北坡矿脉本归我白家，古月氏守着残泉拾人牙慧，也配分铁矿？连车带矿，统统扣回寨去。”\n\n古月杂役和凡人矿工被寒气压得不敢动弹。你负手立在桥畔竹坡上，把三寨箭在弦上的火药味尽收眼底。',
       choices: [
-        { title: '亮明身份逼退白家执事，趁势截留最精纯的玄铁矿', desc: '', seal: '争锋', effect: { addItem: 'iron_ore', stones: 45, merit: 32, flag: 'did_bai_gate_friction' }, verdict: '你缓步踏上石桥、冷声援引三寨分界旧约，白家执事忌惮此刻提前挑起三寨全面火并，咬牙怒哼撤退；押车杂役感恩戴德呈上矿税，你则顺手挑走了品相最好的玄铁沉矿。' },
-        { title: '暗中弹石惊马放火，趁白家守卫大乱摸走押队血材', desc: '', seal: '搅局', effect: { addItem: 'blood_vial', stones: 85, infamy: 12, flag: 'did_bai_gate_friction' }, verdict: '石桥骤然大乱，受惊骡马撞翻寒霜阵脚，白家与古月杂役顿时推搡成一团！你趁着滚滚烟尘如鬼魅般掠过车尾，顺走白家执事随身血玉瓶与整袋矿银扬长而去。' },
-        { title: '冷眼观摩白家结阵套路，顺道暗助凡人矿工绕道脱身', desc: '', seal: '观势', effect: { wall: 12, addItem: 'calm_incense', praise: 1, flag: 'did_bai_gate_friction' }, verdict: '你不沾半点三寨意气之争，只冷静记下白家寒霜巡队的结阵破绽，顺手替惊魂未定的矿工指了条溪谷退路，换得老矿头悄悄奉上的一匣防瘴安神香。' },
+        { title: '亮明身份逼退，截留玄铁矿', desc: '', seal: '争锋', effect: { addItem: 'iron_ore', stones: 45, merit: 32, flag: 'did_bai_gate_friction' }, verdict: '你踏上石桥冷声援引三寨旧约，白家执事忌惮此刻全面开战，只得咬牙撤退。杂役千恩万谢呈上矿税，你顺手挑走品相最好的玄铁沉矿。' },
+        { title: '弹石惊马放火，趁乱摸血材', desc: '', seal: '搅局', effect: { addItem: 'blood_vial', stones: 85, infamy: 12, flag: 'did_bai_gate_friction' }, verdict: '受惊骡马撞散寒霜阵脚，两拨人推搡成一团。你借烟尘掠过车尾，顺走白家执事随身血玉瓶与整袋矿银。' },
+        { title: '暗记结阵破绽，指路救矿工', desc: '', seal: '观势', effect: { wall: 12, addItem: 'calm_incense', praise: 1, flag: 'did_bai_gate_friction' }, verdict: '你不沾意气之争，只冷静记下白家巡队结阵死角，顺手给矿工指了溪谷退路，换得老矿头悄悄奉上一匣防瘴安神香。' },
       ],
     },
     xiong_broker_deal: {
-      id: 'xiong_broker_deal', title: '熊家黑坊 · 鬼面掮客', tag: '黑市交易 · 正邪掮客',
+      id: 'xiong_broker_deal', title: '熊家黑坊 · 鬼面掮客', tag: '黑市交易 · 鬼面掮客',
       img: `${ART}/events/event_black_market_scheme_v01.png`,
-      body: '熊家黑坊最隐蔽的地下暗阁里暗朱灯笼低垂，一名戴着半截青铜鬼面的枯瘦掮客独坐红木案后。案上并排摆着一只渗出阴寒尸气的黑漆长匣，以及两封贴着古月与白家私印的暗账密函。\n\n鬼面下传出沙哑轻笑：“青茅山三寨的火药桶早就堆满啦，正道讲究遮羞布，魔道讲究活命粮。客官眼毒步稳，绝非寻常散修——今夜这桩烫手买卖，不知客官是要买炼蛊硬货，还是要做笔无本的情报生意？”',
+      body: '熊家黑坊地下暗阁低悬暗朱灯笼，一名戴半截青铜鬼面的枯瘦掮客独坐案后。案上并排摆着一只渗寒气的黑漆长匣，以及两封贴着古月与白家私印的暗账密函。\n\n鬼面下传出沙哑轻笑：“三寨的火药桶早堆满了，正道讲遮羞布，魔道讲活命粮。客官步稳眼毒，今夜是买炼蛊硬货，还是做笔无本的情报买卖？”',
       choices: [
-        { title: '付清元石，整匣买断这批烫手尸血暗材', desc: '', reqStones: 55, seal: '买断', effect: { stones: -55, addItem: 'bone_jar', addItem2: 'blood_vial', addItem3: 'ancient_recipe', flag: 'did_xiong_broker' }, verdict: '鬼面掮客干脆利落收石交匣。回到暗处掀开漆盖，阴尸煞露罐、血玉精血瓶与一卷残破古蛊方齐齐映入眼帘——这笔买卖赚得盆满钵满！' },
-        { title: '抛出古月与白家巡防虚实，换取黑市重酬与安神香', desc: '', seal: '倒卖', effect: { stones: 105, addItem: 'calm_incense', infamy: 14, flag: 'did_xiong_broker' }, verdict: '几条随口抛出的三寨巡防换岗虚实，瞬间令鬼面掮客眼底发亮。对他而言这是走私大赚的命脉，对你而言不过是毫无留恋的廉价筹码。' },
-        { title: '佯作正道暗探冷点其销赃死穴，反诈一笔封口重礼', desc: '', seal: '诈财', effect: { stones: 70, addItem: 'clan_tally', merit: 25, flag: 'did_xiong_broker' }, verdict: '你冷笑着报出黑坊昨夜接赃的几笔正道失物，鬼面掮客以为撞上了外山暗探，惊疑之下立刻奉上元石与一枚来路干净的青铜虎符息事宁人！' },
+        { title: '付石买断整匣尸血暗材', desc: '', reqStones: 55, seal: '买断', effect: { stones: -55, addItem: 'bone_jar', addItem2: 'blood_vial', addItem3: 'ancient_recipe', flag: 'did_xiong_broker' }, verdict: '掮客利落收石交匣。回到暗处掀开漆盖，阴尸煞露罐、血玉精血瓶与残破古蛊方齐齐卧在里面，赚得十足。' },
+        { title: '抛出三寨巡防虚实换重酬', desc: '', seal: '倒卖', effect: { stones: 105, addItem: 'calm_incense', infamy: 14, flag: 'did_xiong_broker' }, verdict: '随口几条巡防换岗虚实便叫鬼面掮客眉开眼笑。对他这是走私命脉，对你不过是毫无留恋的贱货。' },
+        { title: '佯作暗探点破销赃，反诈重礼', desc: '', seal: '诈财', effect: { stones: 70, addItem: 'clan_tally', merit: 25, flag: 'did_xiong_broker' }, verdict: '你冷笑着报出黑坊昨夜接赃的几笔正道失物，掮客疑心撞上外山暗探，立刻奉上元石与一枚来路干净的青铜虎符息事宁人。' },
       ],
     },
     tiepost_smuggler_net: {
-      id: 'tiepost_smuggler_net', title: '古道石关 · 雾涧截货', tag: '关口暗流 · 铁家封山',
+      id: 'tiepost_smuggler_net', title: '古道石关 · 雾涧截货', tag: '关口暗流 · 雾涧截货',
       img: `${ART}/story_bgs/bg_mountain_pass_checkpoint_v01.png`,
-      body: '五转神捕铁血冷携铁若男进驻青茅古道后，石关昼夜盘查森严，山外运入的盐铁与珍稀炼材骤然断绝。黄昏浓雾压境时，一队企图绕过石关偷运禁材的熊家走私客与散修被铁家暗哨察觉，玄铁弩箭破空呼啸，慌乱中几口贴着商帮封条的铁木箱轰然翻滚进山涧乱草丛。\n\n浓雾翻涌，崖上是步步紧逼的铁家精锐哨兵，崖底是走投无路的走私散修与无人看管的跌落奇材——乱局之中，正是最肥的猎场。',
+      body: '铁血冷携铁若男进驻古道后，石关昼夜封锁，山外盐铁与珍材断绝。黄昏浓雾起时，一队熊家走私客与散修企图绕关偷运禁材，被铁家暗哨撞破。玄铁弩箭破空齐射，几口商帮封条铁木箱滚落进山涧草丛。\n\n崖上是步步紧逼的铁家精锐，崖底是亡命散修与无人看管的奇材。乱局之下，正是肥场。',
       choices: [
-        { title: '趁双方交火混乱，潜入雾涧独吞跌落铁箱珍材', desc: '', seal: '截货', effect: { addItem: 'iron_ore', addItem2: 'ice_lotus', infamy: 12, flag: 'did_tiepost_smuggler' }, verdict: '趁着铁家弩箭压制走私客的十余息空当，你如黑影般掠入浓雾涧底，利落劈开封条卷走玄铁沉矿与一株寒玉冰莲，转瞬消失在山林深处！' },
-        { title: '向石关放箭指明走私客藏身处，借铁家之手领赏洗白', desc: '', seal: '借刀', effect: { stones: 80, merit: 35, infamy: -14, flag: 'did_tiepost_smuggler' }, verdict: '一道冷箭精准惊动铁家暗哨，走私散修瞬间被铁链擒拿。守关铁卫见你助官缉私，依南疆正道规矩拨下赏石并替你在卷宗里记上一笔清白功绩。' },
-        { title: '替走私散修指一条隐蔽绕关兽径，收取带路重酬', desc: '', seal: '放行', effect: { stones: 90, addItem: 'bamboo_wine', praise: 1, flag: 'did_tiepost_smuggler' }, verdict: '几名走私散修得以带着大半货箱逃出生天，临别千恩万谢奉上重金与一葫芦南疆陈酿，连带着青茅外寨散修圈里都传起了你的隐秘名声。' },
+        { title: '趁乱潜入雾涧，独吞奇材', desc: '', seal: '截货', effect: { addItem: 'iron_ore', addItem2: 'ice_lotus', infamy: 12, flag: 'did_tiepost_smuggler' }, verdict: '趁铁家弩箭压制走私客那十余息，你滑入浓雾涧底，劈开封条卷走玄铁沉矿与一株寒玉冰莲，转身隐入山林。' },
+        { title: '放箭指明藏身处，领赏洗白', desc: '', seal: '借刀', effect: { stones: 80, merit: 35, infamy: -14, flag: 'did_tiepost_smuggler' }, verdict: '冷箭惊动铁家暗哨，走私散修很快被铁链锁走。守关铁卫见你助官缉私，照例拨下赏石并替你在卷宗记了一笔清白功绩。' },
+        { title: '指点绕关兽径，收取带路费', desc: '', seal: '放行', effect: { stones: 90, addItem: 'bamboo_wine', praise: 1, flag: 'did_tiepost_smuggler' }, verdict: '走私散修带着大半货箱逃出生天，临别奉上重金与一葫芦南疆陈酿，青茅外寨散修圈里也渐渐传开了你的名头。' },
       ],
     },
     corpse_rogue_hunt: {
       id: 'corpse_rogue_hunt', title: '熊家暗阁 · 阴尸散人', tag: '黑市强敌 · 流亡尸修',
       img: `${ART}/events/event_black_market_scheme_v01.png`,
-      body: '熊家黑坊最深处的潮湿石室门帘半掩，浓烈尸臭混着冷草药气扑面而来。案前一名披着破烂灰袍的三转尸道流亡散修正在拨弄数只渗出黑雾的瓷罐，腰间悬着一只嘶嘶作响的毛僵蛊与剧毒囊袋——此人乃被南疆数家正道联合悬赏的【阴尸散人】，近来借狼潮混乱潜入黑坊兜售毒煞。\n\n他察觉门外脚步，阴恻恻回过头，浑浊眼珠死死盯住你腰间空窍气息：“桀桀，好鲜嫩的真元……送上门的药引，老夫就不客气了！”',
+      body: '熊家黑坊最深处的潮湿石室门帘半掩，浓烈尸臭混着冷药味扑面而来。案前灰袍尸修腰悬嘶嘶作响的毛僵蛊与剧毒囊袋，正是南疆几家正道悬赏的阴尸散人。他闻步回头，浑浊眼珠盯住你空窍气息：“桀桀，好鲜嫩的真元，送上门的药引老夫就不客气了。”',
       choices: [
-        { title: '迎步踏入石室，正面格杀这名流亡尸修夺蛊', desc: '', seal: '截杀', combat: 'corpse_elder', verdict: '寒风骤起，石室铁门轰然闭合！阴尸散人怪笑一声催动毛僵尸煞扑面而来，幽暗地下室瞬间沦为生死斗法场！' },
-        { title: '冷笑退后半步，以三十元石换取其手头毒煞暗材', desc: '', reqStones: 30, seal: '交易', effect: { stones: -30, addItem: 'bone_jar', flag: 'did_corpse_rogue' }, verdict: '阴尸散人掂了掂沉甸甸的元石，阴笑着抛来一罐封存完好的阴尸煞露。魔道中人只认利益，不愿白白火并亦合情理。' },
+        { title: '踏入石室，正面格杀夺蛊', desc: '', seal: '截杀', combat: 'corpse_elder', verdict: '石室铁门反手扣死，阴尸散人怪笑一声催动毛僵尸煞扑来，地下暗室立成斗法死地。' },
+        { title: '退后半步，花石换毒煞暗材', desc: '', reqStones: 30, seal: '交易', effect: { stones: -30, addItem: 'bone_jar', flag: 'did_corpse_rogue' }, verdict: '阴尸散人掂掂元石，阴笑着抛来一罐阴尸煞露。魔道只认利益，不愿白耗气力也在情理之中。' },
       ],
     },
     wolf_medicine_extort: {
-      id: 'wolf_medicine_extort', title: '漠府登门 · 敲诈古月漠尘', tag: '原著筹谋 · 家老博弈',
+      id: 'wolf_medicine_extort', title: '漠府登门 · 敲诈古月漠尘', tag: '家老博弈 · 漠府旧账',
       img: `${ART}/story_bgs/bg_guyue_rainy_inner_room_v01.png`,
-      body: '大狼潮余烟未散，铁家神捕车驾又已抵山，古月山寨内忧外患。你披着新晋三转家老黑袍，神色平淡地踏进漠脉主院——堂上坐着的正是古月漠北的亲爷爷、漠脉实权三转老家老【古月漠尘】。\n\n你未动一兵一卒，只将战时家老律条、漠脉往年克扣族产的旧账与几句不轻不重的暗示轻轻搁在紫檀茶案上。古月漠尘枯瘦手背青筋暴跳、眼底杀机翻涌，却偏偏忌惮你三转家老的合法身份与眼下铁家在山的微妙局势，不得不忍痛开库议价！',
+      body: '大狼潮余烟未散，铁家神捕车驾又已抵山，古月山寨内忧外患。你披着新晋三转家老黑袍，神色平静地踏进漠脉主院。\n\n堂上坐着的正是古月漠北亲爷爷、漠脉实权老家老古月漠尘。\n\n你未动一兵一卒，只将战时家老律条、漠脉往年克扣族产的旧账轻轻搁上紫檀茶案。古月漠尘枯瘦手背青筋直跳，却忌惮你三转家老身份与山中铁家眼线，不得不忍痛开库议价。',
       choices: [
-        { title: '寸步不让，硬榨重金元石与两只疗蛊【生铁蛊】', desc: '', seal: '狠榨', effect: { stones: 180, addItem: 'raw_iron_gu', addItem2: 'raw_iron_gu', infamy: 8, flag: 'did_extort_mochen' }, verdict: '古月漠尘咬碎钢牙，铁青着脸令人捧出沉甸甸的元石钱箱与两只煤球般的二转【生铁蛊】——既充盈了催动元泉宝莲的巨资，更彻底备齐了修复锯齿金蜈断齿的专药！' },
-        { title: '留三分余地，取百二十石、生铁蛊与安神香', desc: '', seal: '分寸', effect: { stones: 120, addItem: 'raw_iron_gu', addItem2: 'calm_incense', merit: 15, flag: 'did_extort_mochen' }, verdict: '你点到即止收下百二十块元石、生铁蛊与稳蛊安神香。古月漠尘虽满心怨毒，面上却也挑不出半点违背族规的错处，魔头在光明中行走的筹码又厚重一分。' },
+        { title: '寸步不让，硬榨重金与生铁蛊', desc: '', seal: '狠榨', effect: { stones: 180, addItem: 'raw_iron_gu', addItem2: 'raw_iron_gu', infamy: 8, flag: 'did_extort_mochen' }, verdict: '古月漠尘咬紧牙关，令人捧出元石钱箱与两只煤球般的生铁蛊。催动宝莲的元石有了着落，修复锯齿金蜈断齿的专药也一并到手。' },
+        { title: '留三分余地，取石取蛊取香', desc: '', seal: '分寸', effect: { stones: 120, addItem: 'raw_iron_gu', addItem2: 'calm_incense', merit: 15, flag: 'did_extort_mochen' }, verdict: '你点到即止，收下百二十元石、生铁蛊与安神香。古月漠尘满腹怨毒，面上却挑不出半点逾规的错处。' },
       ],
     },
   };
@@ -1447,55 +1447,57 @@ window.GzrData = (() => {
       if (flags.ascended_class_a || (G.rank || 1) >= 3) {
         ev.title = '古月族街 · 煞威慑族';
         ev.tag = '三转家老 · 族人震恐';
-        ev.body = '狼潮压境、山寨风雨飘摇，昔日喧闹的古月族街早已人心惶惶。两名曾轻慢过你的漠脉管事与舅父古月冻土手下的帮闲在街角撞见步履从容的你——刹那间，三转家老隐隐外泄的凛冽寒威压得几人呼吸窒滞、双膝发软，再不见半分往日骄横。\n\n一名管事颤抖着捧出私藏的战备钱袋，声音发劈地挤出笑脸：“方、方源大人息怒……过去小人有眼无珠，这些元石与秘藏全当孝敬，只求大人大劫来时高抬贵手！”';
-        ev.choices[0].title = '冷眼收下众人惊惶奉上的保命财帛';
-        ev.choices[0].verdict = '昔日高高在上的族老走狗，此刻在绝对实力面前卑微如尘。你面不改色收走厚重钱袋与族功账牌，半句虚言也未多赐。';
+        ev.body = '狼潮压境，古月族街人心惶惶。两名曾轻慢你的漠脉管事和古月冻土手下的帮闲在街角撞见你，三转家老外泄的凛冽威压立刻压得几人腿软气短，往日骄横荡然无存。\n\n一名管事抖着手捧出私藏的战备钱袋，赔笑道：“方源大人息怒，过去小人有眼无珠，这些元石和秘藏全作孝敬，只求大劫来时高抬贵手。”';
+        ev.choices[0].title = '冷眼收下保命财帛';
+        ev.choices[0].verdict = '昔日趾高气昂的族老走狗，在实力面前卑微如尘。你收走厚重钱袋与族功账牌，半句虚言也未多赐。';
       } else if (clanWanted || killed.clan_genius || killed.market_bully) {
         ev.title = '暗巷偶遇 · 闻风丧胆';
         ev.tag = '通缉流亡 · 漠脉胆寒';
-        ev.body = '暮雾低垂的竹巷拐角，两名昔日在族学里跟在古月漠北身后冷嘲热讽的纨绔子弟刚喝完花酒走出来，迎面撞上压低斗笠的你。借着昏黄灯笼看清你帽檐下那双冷酷眸子的刹那，两人酒意瞬间吓醒，脸色惨白如鬼——谁不知你是个连当众见血、遭执法堂通缉都毫发无损的狠人？\n\n两人嘴唇哆嗦着连“抓通缉犯”四个字都不敢喊出口，反倒吓得连连后退，生怕你顺手灭口。';
-        ev.choices[0].title = '冷笑逼近半步，顺手收走两人身上的封口买命钱';
-        ev.choices[0].verdict = '那两名阔少抖着手把钱袋与腰牌一股脑塞进你怀里，连滚带爬逃进夜雾——比起虚无缥缈的族规，还是脖子上的脑袋更紧要。';
-        ev.choices[1].title = '逼问各房执法巡逻暗哨与私吞账目，借机敲诈一笔';
-        ev.choices[1].verdict = '死亡威压之下，二人竹筒倒豆子般吐出药库管事私吞战备的暗账与巡捕盲区，连带奉上一匣稳蛊安神香换得活路。';
+        ev.body = '暮雾低垂的竹巷拐角，两名曾跟在古月漠北身后的纨绔子弟刚喝完花酒出来，迎面撞上压低斗笠的你。借灯笼看清你帽檐下冷漠面容，两人酒意顿醒，脸白如纸。谁不知你是个当众见血、背着执法堂通缉还毫发无损的狠人？\n\n两人嘴唇哆嗦，连“抓通缉犯”四个字都不敢喊，只顾连连后退。';
+        ev.choices[0].title = '逼近半步，收走买命钱';
+        ev.choices[0].verdict = '两名阔少抖着手把钱袋和腰牌全塞进你怀里，连滚带爬逃进夜雾。比起族规，还是脖子上的脑袋要紧。';
+        ev.choices[1].title = '逼问巡哨暗账，顺手敲诈';
+        ev.choices[1].verdict = '性命威胁下，二人竹筒倒豆子般吐出药库私吞暗账与巡捕盲区，连带奉上一匣稳蛊安神香换活路。';
       } else if (defeated.clan_genius || (G.rank || 1) >= 2) {
         ev.title = '古月族街 · 趋炎附势';
         ev.tag = '立威分家 · 世态骤变';
-        ev.body = '午后薄雾笼罩古月族街，青竹茶棚里坐着几名昔日对你嗤之以鼻的旁系族兄与舅父古月冻土手下的管事。见你步入茶巷，几人想到你在学堂演武坪震慑同辈、修为节节攀升的凶名，立刻一改昔日轻贱嘴脸，慌忙起身拱手陪笑让座奉茶。\n\n言谈间百般奉承你“深藏不露、绝非池中之物”，话里话外却又暗暗打探你的元石门路，顺带漏出了各房互相倾轧、私吞战备物资的几笔暗账。';
+        ev.body = '午后薄雾罩着古月族街，青竹茶棚里坐着几名昔日对你嗤之以鼻的旁系族兄和古月冻土手下管事。见你步入茶巷，几人想到你在演武坪震慑同辈的凶名，立刻换了副嘴脸，起身拱手赔笑让座奉茶。\n\n言谈间百般奉承，话里话外又试探你的元石门路，顺带漏出各房互相倾轧、私吞战备物资的几笔暗账。';
       } else {
         ev.title = '古月族街 · 轻贱漏风';
         ev.tag = '隐忍藏锋 · 族人轻慢';
-        ev.body = '午后薄雾笼罩古月族街，青竹茶棚里几名旁系族兄与舅父古月冻土家的管事正摇着茶碗高谈阔论。瞥见你孤身步过竹帘，几人压根没把你这个开窍仅四成四、隐忍低调的丙等少年放在眼里，嗤笑两声便自顾自继续吹嘘起来。\n\n正因把你视作无害庸才，这群蠢货毫无防备，三言两语间便把各房私下克扣例俸、暗吞战备元石的肮脏勾当漏了个七七八八。';
+        ev.body = '午后薄雾罩着古月族街，青竹茶棚里几名旁系族兄与古月冻土家管事正摇着茶碗高谈阔论。瞥见你孤身走过竹帘，几人没把丙等四成四的少年放在眼里，嗤笑两声继续吹嘘。\n\n正因把你当成无害庸才，这群蠢货毫无防备，三言两语就把各房克扣例俸、暗吞战备元石的勾当漏了个七七八八。';
       }
     } else if (eventId === 'street_gratitude_whisper') {
       if (clanWanted) {
         ev.title = '西街地窖 · 凡人暗助';
         ev.tag = '通缉避风 · 民望回响';
-        ev.body = '暮雨如织，街口不时掠过举着松脂火把的古月执法巡逻队。你刚拐进西街僻静药巷，一道佝偻身影便迅速拉开半扇木门把你迎进堆满药草的狭小地窖——竟是当日在市集险些遭古月霸凌辱的老药农父女！\n\n老汉顾不上擦去满头冷汗，双手捧出一包鲜采野灵芝与炭笔画就的暗哨换岗图，压低嗓门道：“恩公遭了通缉，西街老百姓心里都明白您是为除恶惹的官司！执法队刚往东巷查去了，这包灵芝和药堂执事私卖族药的账头您快拿去，算小老儿父女报答救命之恩！”';
+        ev.body = '暮雨如织，街口不时掠过举着火把的古月执法巡逻队。你拐进西街僻静药巷，老药农父女急忙拉开半扇木门，把你迎进堆满药草的狭小地窖。\n\n老汉擦了把冷汗，捧出鲜采野灵芝与炭笔暗哨换岗图，压低嗓门道：“恩公遭了通缉，西街百姓都知道您是为除恶惹的官司。执法队刚往东巷去，这灵芝和药堂私卖账头您快拿去。”';
       } else if (killed.market_bully) {
-        ev.body = '暮雨初歇，你行经西街僻静药巷时，当日在市集险些遭古月霸凌辱的老药农父女悄然自竹门后迎出，将你请进后院双手奉上一只油纸包与炭笔草图。\n\n老汉眼眶泛红、声音压得极低：“恩公那日当街斩了古月霸，满街凡人私下里无不拍手称快！只是药堂执事发了疯似的暗中记仇——这是闺女冒雨采来的深山野灵芝，还有小老儿偷偷记下的药堂执事私卖族药账头，只盼能替恩公添一分凭仗！”';
+        ev.body = '暮雨初歇，西街僻静药巷里老药农父女自竹门迎出，把你请进后院，双手捧出油纸包与炭笔草图。\n\n老汉眼眶泛红、声音压得极低：“恩公当日当街斩了古月霸，满街凡人私下无不拍手称快，只怕药堂执事暗中记仇。这是闺女冒雨采的野灵芝，还有药堂私卖族药账头，只盼替恩公添一分凭仗。”';
       }
     } else if (eventId === 'academy_midterm_bet' && clanWanted) {
       ev.title = '西街暗盘 · 缉拿赌局';
       ev.tag = '通缉风波 · 漠脉暗盘';
-      ev.body = '秋雨斜掠西街偏院，几名曾跟在古月漠北身后的纨绔子弟正围着油灯低声起哄，竟拿你身负古月执法堂通缉一事私下摆开了暗盘——案头堆满元石，全押你这个丙等通缉犯撑不过五日便会被执法队锁拿归案，押你安然脱身反客为主的赔率高得离谱。\n\n你压低斗笠倚在竹墙暗影外冷笑一声。这帮温室雏鸟不知死活，正好替你凑一笔流亡军资！';
-      ev.choices[0].title = '乔装借散修之手反押自己脱身，数日后如期收割盘口';
-      ev.choices[0].verdict = '几日后你照旧在山野间来去自如，执法队扑了个空！匿名散修替你冷笑着收走满袋赔付元石，几个漠脉阔少赔得脸色发绿却连苦主都找不着。';
-      ev.choices[1].title = '放出假行踪哄抬抓捕赔率，趁夜洗劫暗盘钱箱';
-      ev.choices[1].verdict = '你刻意漏出几条假脚印诱得阔少们红着眼倾囊加注，次夜却如鬼魅般潜入偏院一锅端走全部赌资，留下一院鸡飞狗跳！';
+      ev.body = '秋雨斜掠西街偏院，几名曾跟在古月漠北身后的纨绔子弟围着油灯起哄，竟拿你背着古月执法堂通缉一事摆起了暗盘。案上元石全押你撑不过五日便会落网，押你安然脱身的赔率高得离谱。\n\n你压低斗笠倚在竹墙暗影外冷笑。这帮雏鸟不知死活，正好替你凑一笔流亡军资。';
+      ev.choices[0].title = '借散修反押脱身，收割盘口';
+      ev.choices[0].verdict = '几日后你照旧在山野来去自如，执法队扑了个空。匿名散修替你拎走满袋赔付元石，几个漠脉阔少赔得脸色发绿却找不着苦主。';
+      ev.choices[1].title = '假迹抬赔，趁夜端走钱箱';
+      ev.choices[1].verdict = '你漏出几条假脚印诱得阔少们红着眼倾囊加注，次夜潜入偏院一锅端走全部赌资，留下一院鸡飞狗跳。';
     } else if (eventId === 'gu_feeding_harvest' && clanWanted) {
-      ev.body = '“养蛊、用蛊、炼蛊”，乃是南疆蛊师立身三要。月光蛊须食月兰花瓣与知心草，酒虫唯嗜百年青竹陈酿糟——若长久靠粗劣食料勉强吊命，群蛊威能终归迟滞。\n\n今夜古月药库刚卸下一批深山知心草与陈酿原浆，虽因你身负通缉、药库正门盘查森严无法公开采买，但偏院高墙之下守备松懈，亦有黑市药贩愿收元石暗中代为截购。';
-      ev.choices[0].title = '托黑市药贩暗中截购知心草与陈酿糟，细细饲喂空窍群蛊';
-    } else if (eventId === 'bai_gate_friction' && (flags.tie_framed_bai || flags.jia_framed_bai)) {
-      ev.body = '青茅北麓寒雾缭绕，白家寨外石桥口剑拔弩张！近来因你暗中把铁家神捕与商队失踪脏水引向白家，白家高层正焦头烂额、怒火中烧——此刻一队白家精锐巡逻蛊师干脆拿古月氏撒气，横枪扣住几辆满载黑沉矿石的骡车，为首执事冷喝着要将整支矿队连车带矿强行吞下！\n\n押车的古月杂役与凡人矿工瑟瑟发抖。你负手立在桥畔竹林高坡上，冷眼看着自己亲手点起的这把三寨烈火。';
+      ev.body = '养蛊、用蛊、炼蛊，是南疆蛊师立身三要。今夜古月药库刚卸下一批深山知心草与陈酿原浆，虽因身负通缉无法走正门采买，但偏院高墙守备松懈，也有黑市药贩愿收元石暗中代购。';
+      ev.choices[0].title = '托黑市药贩截购饲蛊精料';
+    } else if (eventId === 'bai_gate_friction' && flags.jia_framed_bai) {
+      ev.body = (G.mainStep || 0) >= 11
+        ? '青茅北麓寒雾翻涌，白家寨外石桥口剑拔弩张。因你把商队失踪的寒霜疑迹引向白家，又逢铁家神捕进山追查，白家高层焦头烂额，巡逻蛊师干脆拿古月氏撒气，横枪扣住几辆黑矿骡车，执事喝令连车带矿统统扣下。\n\n古月杂役与矿工不敢动弹。你负手立在桥畔竹坡上，冷眼看着自己点起的这把三寨火。'
+        : '青茅北麓寒雾翻涌，白家寨外石桥口剑拔弩张。因你把贾金生失踪的寒霜疑迹引向白家，白家高层焦头烂额，巡逻蛊师干脆拿古月氏撒气，横枪扣住几辆黑矿骡车，执事喝令连车带矿统统扣下。\n\n古月杂役与矿工不敢动弹。你负手立在桥畔竹坡上，冷眼看着自己点起的这把三寨火。';
     } else if (eventId === 'xiong_broker_deal' && (clanWanted || tieWanted)) {
-      ev.body = '熊家黑坊最隐蔽的地下暗阁里暗朱灯笼低垂，一名戴着青铜鬼面的枯瘦掮客独坐红木案后，案上摆着渗出阴寒尸气的黑漆匣与两封三寨密函。\n\n鬼面下传出沙哑轻笑，一眼点破你斗笠下的底细：“嘿嘿，背着通缉令还敢独闯黑坊的狠角色，最懂什么叫‘钱留不住命、硬货才保命’。青茅三寨的火药桶快炸了——客官今夜打算买暗材，还是拿三寨虚实换笔横财？”';
+      ev.body = '熊家黑坊地下暗阁低悬暗朱灯笼，戴青铜鬼面的枯瘦掮客独坐案后，案上摆着渗寒气的黑漆匣与两封三寨密函。\n\n鬼面下传出沙哑轻笑，一眼点破你的底细：“背着通缉令还敢独闯黑坊的狠角色，最懂钱留不住命、硬货才保命。三寨火药桶快炸了，客官今夜买暗材，还是拿虚实换横财？”';
     } else if (eventId === 'tiepost_smuggler_net' && (flags.tie_gravely_wounded || tieWanted)) {
       ev.body = flags.tie_gravely_wounded
-        ? '铁若男在古道石关遭你重创撤离后，接管关口的铁家缉凶卫杀气更盛、昼夜封山搜查！黄昏浓雾压境时，一队企图绕关偷运禁材的熊家走私客撞上铁卫暗哨，玄铁弩箭呼啸破空，几口贴着封条的铁木箱轰然翻滚进山涧乱草丛。\n\n崖上是杀意森寒的铁家精锐，崖底是无人看管的跌落奇材与亡命散修——乱局之中，正是最肥的猎场。'
-        : '铁家缉凶令传遍古道之后，石关盘查森严滴水不漏。黄昏浓雾压境时，一队绕关偷运禁材的熊家走私客被追捕你的铁家暗哨意外撞破，玄铁弩箭骤雨般倾泻，几口贴着商帮封条的铁木箱轰然滚入山涧草丛。\n\n借着浓雾遮蔽与铁卫分神的良机，这批无人看管的南疆奇材尽在咫尺。';
+        ? '铁若男在石关遭你重创撤离后，接管关口的铁家缉凶卫杀气更盛，昼夜封山搜查。黄昏浓雾起时，一队熊家走私客撞上暗哨，玄铁弩箭齐发，几口封条铁木箱滚进山涧草丛。\n\n崖上是步步紧逼的铁家精锐，崖底是无人看管的奇材与亡命散修。乱局之下，正是肥场。'
+        : '铁家缉凶令传遍古道，石关盘查滴水不漏。黄昏浓雾起时，一队绕关偷运禁材的熊家走私客被追捕你的暗哨意外撞破，玄铁弩箭倾泻而下，几口封条铁木箱滚入山涧草丛。\n\n借浓雾遮蔽与铁卫分神的空当，这批南疆奇材尽在咫尺。';
     } else if (eventId === 'wolf_medicine_extort' && (flags.mobei_crippled || killed.clan_genius)) {
-      ev.body = '大狼潮余烟未散，铁家神捕又已抵山，漠脉人心惶惶。你披着三转家老黑袍踏入漠府正堂，堂上老家老【古月漠尘】一见你面，想到爱孙古月漠北昔日折在你手里的旧账，枯手猛地捏碎了紫檀茶盏！\n\n然而此刻你已是三转家老，又手握漠脉战时违纪的实锤把柄。古月漠尘死死瞪着你冷漠无波的双眼，终究不敢在铁家眼皮底下撕破脸皮，只得屈辱地加码开库破财消灾！';
+      ev.body = '大狼潮余烟未散，铁家神捕又已抵山，漠脉人心惶惶。你披着三转家老黑袍踏入漠府正堂，老家老古月漠尘一见你面，想起爱孙古月漠北折在你手里的旧账，枯手捏碎了紫檀茶盏。\n\n可此刻你已是三转家老，又握着漠脉战时违纪的实锤。古月漠尘死死瞪着你，终究不敢在铁家眼皮底下撕破脸，只得加码开库破财消灾。';
       ev.choices[0].effect.stones = 230;
       ev.choices[1].effect.stones = 160;
     }

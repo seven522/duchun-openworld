@@ -67,6 +67,7 @@
       guSeen: ['cicada_dormant'],
       endingsSeen: [],
       whatIfSeen: [],
+      seenRenzuIntro: false,
       settings: {
         typeSpeed: 'fast',
         cbSpeed: 1,
@@ -78,6 +79,7 @@
         thFontScale: '1',
         thTextColor: 'ivory',
         thVeilScale: '1',
+        transPace: 'normal',
       },
     };
     try {
@@ -90,6 +92,7 @@
         guSeen: seen.length ? seen : def.guSeen,
         endingsSeen: Array.isArray(raw.endingsSeen) ? [...new Set(raw.endingsSeen)] : [],
         whatIfSeen: Array.isArray(raw.whatIfSeen) ? [...new Set(raw.whatIfSeen)] : [],
+        seenRenzuIntro: Boolean(raw.seenRenzuIntro),
         settings: { ...def.settings, ...(raw.settings || {}) },
       };
     } catch (_) { return def; }
@@ -137,6 +140,12 @@
     ending_demonic: 'blood_pulse',
     ending_righteous: 'seal',
     ending_shatter: 'break',
+    fx_slap: 'stone_crack',
+    fx_choke_pulse: 'blood_pulse',
+    fx_slash: 'cast',
+    fx_heavy_hit: 'hit',
+    night_bell: 'whisper',
+    ink_wipe: 'page',
   };
   const AUDIO_MOOD_ALIAS = {
     world: 'map',
@@ -145,7 +154,8 @@
   };
   function playAudio(kind, opts) {
     if (!A || !A.play || !kind) return;
-    const mapped = AUDIO_CUE_ALIAS[kind] || kind;
+    const hasNative = Boolean(typeof A.hasCue === 'function' && A.hasCue(kind));
+    const mapped = hasNative ? kind : (AUDIO_CUE_ALIAS[kind] || kind);
     A.play(mapped, opts);
   }
   function setAudioMood(mood, opts) {
@@ -256,6 +266,10 @@
     fullText: '',
     shownLen: 0,
     typeTimer: null,
+    typeTarget: null,
+    typeContainer: null,
+    typeNodes: [],
+    typeHeadNode: null,
     afterType: null,
     onClose: null,
     pendingCombat: null,
@@ -269,6 +283,9 @@
     activeBeat: null,
     ritualCleanup: null,
     ritualPreGranted: new Set(),
+    timeCardActive: false,
+    timeCardState: null,
+    prevLoc: null,
   };
   applySettings();
 
@@ -487,20 +504,32 @@
   }
 
   function rollbackCheckpoint() {
-    if (!G || !G.checkpoint || !G.checkpoint.state) {
+    let rawState = (G && G.checkpoint && G.checkpoint.state) ? G.checkpoint.state : null;
+    let label = (G && G.checkpoint && G.checkpoint.label) || '';
+    if (!rawState) {
+      const liveAuto = readSlot(SLOT_DEFS[0]);
+      if (liveAuto && liveAuto.hp > 0) {
+        rawState = liveAuto;
+        label = '战前密录';
+      }
+    }
+    if (!rawState) {
       toast('春秋蝉息微弱，未找到可回溯的前序节点。');
       return false;
     }
-    const restored = migrateSave(JSON.parse(JSON.stringify(G.checkpoint.state)));
-    const keepWhatIf = [...new Set([...(G.whatIfSeen || []), ...(META.whatIfSeen || [])])];
+    const restored = migrateSave(JSON.parse(JSON.stringify(rawState)));
+    const keepWhatIf = [...new Set([...((G && G.whatIfSeen) || []), ...(META.whatIfSeen || [])])];
     restored.whatIfSeen = keepWhatIf;
     restored.endingSeen = false;
+    if (!restored.hp || restored.hp <= 0) restored.hp = Math.max(40, Math.round((restored.maxHp || 320) * 0.5));
     G = restored;
     selectedNodeId = G.loc || 'guyue';
+    resetEndRestartArm(false);
     $('ending-modal').classList.remove('open');
     playAudio('cicada');
-    addLog('春秋蝉微鸣逆流半息，光阴重返岔路之前。', 'fate');
-    toast('春秋蝉微鸣 · 已回溯至正史抉择之前');
+    const note = label ? `春秋蝉微鸣逆流半息，光阴重返【${label}】之前。` : '春秋蝉微鸣逆流半息，光阴重返岔路之前。';
+    addLog(note, 'fate');
+    toast(label ? `春秋蝉微鸣 · 已回溯至【${label}】之前` : '春秋蝉微鸣 · 已回溯至岔路之前');
     syncAudioContext();
     setAudioMood('map');
     renderAll();
@@ -542,8 +571,8 @@
       set.add('caravan'); set.add('xiong');
     }
     if ((G.mainStep || 0) >= 9 || G.flags.saw_bai_ten_extreme || G.flags.saw_bai_physique) set.add('bai');
-    if ((G.mainStep || 0) >= 10 || G.flags.wolf_started || G.flags.got_heavenly_lotus) set.add('wolfden');
-    if ((G.mainStep || 0) >= 10 || G.flags.tie_arrived || G.flags.tie_resolved) set.add('tiepost');
+    if ((G.mainStep || 0) >= 10 || G.flags.got_heavenly_lotus) set.add('wolfden');
+    if ((G.mainStep || 0) >= 10 || G.flags.tie_resolved) set.add('tiepost');
     return set;
   }
 
@@ -566,7 +595,7 @@
   }
 
   function canTriggerHiddenBloodSkull() {
-    if (!G || G.flags.ascended_class_a || G.flags.spared_clan_blood) return false;
+    if (!G || G.flags.ascended_class_a) return false;
     const total = (S && Array.isArray(S.MAIN_STEPS)) ? S.MAIN_STEPS.length : 15;
     const threshold = total >= 15 ? 13 : (total >= 12 ? 12 : 8);
     return (G.mainStep || 0) >= threshold || Boolean(G.unlockedFog && G.unlockedFog.bloodspring);
@@ -755,7 +784,7 @@
     if (G.defeated.wolf_king || G.defeated.bai_ningbing || G.defeated.bai_ningbing_mid) breakFate('fate_conquer');
 
     if (G.unlocks.workshopFull || G.rank >= 2) ensureFateDrawn('fate_refine', 10);
-    if ((G.mainStep || 0) >= 10 || G.flags.wolf_started || G.flags.got_heavenly_lotus) ensureFateDrawn('fate_conquer', 9);
+    if ((G.mainStep || 0) >= 10 || G.flags.got_heavenly_lotus) ensureFateDrawn('fate_conquer', 9);
   }
 
   function processFateExpiries() {
@@ -821,9 +850,12 @@
   }
 
   function advanceDay(reason = '光阴流转', opts = {}) {
+    const oldDay = G.day;
     const totalDays = Math.max(1, Number(opts.days) || 1);
     const skipHeal = Boolean(opts.skipHeal);
     let totalHeal = 0;
+    let gotStipend = false;
+    let hitHunger = false;
 
     for (let step = 0; step < totalDays; step += 1) {
       G.day += 1;
@@ -855,6 +887,7 @@
         } else if (G.infamy < 45) {
           const stip = 20 + G.rank * 15;
           G.stones += stip;
+          gotStipend = true;
           playAudio('coins');
           addLog(`第 ${G.day} 日 · 领取古月家族例俸 +${stip} 元石`, 'good');
         } else {
@@ -882,6 +915,7 @@
             }
           } else {
             G.guHungry = true;
+            hitHunger = true;
             G.hungerDays = (G.hungerDays || 0) + 1;
             if (G.hungerDays >= 3) {
               const bite = Math.max(18, Math.round(G.maxHp * 0.08));
@@ -904,17 +938,27 @@
       processFateExpiries();
     }
 
-    playAudio('page');
+    const willTriggerInterlude = Boolean(G.day >= 8 && G.unlocks.fates && !G.flags.seen_rules && !TH.open && S.SCENES && S.SCENES.interlude_rules);
+    const showDayVeil = !TH.open && !opts.suppressDayVeil && !willTriggerInterlude;
+    playAudio(showDayVeil ? 'night_bell' : 'page');
     checkAutoFates();
     syncAudioContext();
     renderAll();
     saveGame(true);
 
     // Optional mid-game 《人祖传》 interlude once sandbox is open
-    if (G.day >= 8 && G.unlocks.fates && !G.flags.seen_rules && !TH.open && S.SCENES && S.SCENES.interlude_rules) {
+    if (willTriggerInterlude) {
       G.flags.seen_rules = true;
       openTheater('interlude_rules');
       return;
+    }
+    if (showDayVeil) {
+      playMapDayTransition(oldDay, G.day, reason, {
+        totalDays,
+        gotStipend,
+        hitHunger,
+        durationMs: opts.dayVeilMs,
+      });
     }
     if (reason === '温养空窍') toast(`温养至第 ${G.day} 日 · 窍壁 ${G.wall}%`);
     else if (skipHeal) toast(`${reason} · 已至第 ${G.day} 日`);
@@ -1158,44 +1202,180 @@
     return '';
   }
 
+  const TW_CLOSE_Q = /[”’」』）》】"']/;
+  const TW_OPEN_OR_SP = /[“‘「『（【《\s]/;
+  const TW_SHORT_P = /[，、；：,;:]/;
+  const TW_LONG_P = /[。！？!?]/;
+  const TW_DRAG_P = /[…—]/;
+
+  function calcTypewriterDelay(ch, nextCh, prevCh, base, factor) {
+    if (ch === '\n') return base + Math.round(160 * factor);
+    if (TW_OPEN_OR_SP.test(ch)) return Math.round(base * 0.5);
+    if (TW_SHORT_P.test(ch)) return base + Math.round(105 * factor);
+    if (TW_LONG_P.test(ch)) {
+      if (nextCh && TW_CLOSE_Q.test(nextCh)) return base;
+      return base + Math.round(210 * factor);
+    }
+    if (TW_CLOSE_Q.test(ch) && prevCh && TW_LONG_P.test(prevCh)) {
+      return base + Math.round(210 * factor);
+    }
+    if (TW_DRAG_P.test(ch)) return base + Math.round(115 * factor);
+    return base;
+  }
+
+  function isTypewriterSilentChar(ch) {
+    return ch === '\n' || TW_OPEN_OR_SP.test(ch) || TW_SHORT_P.test(ch)
+      || TW_LONG_P.test(ch) || TW_DRAG_P.test(ch) || TW_CLOSE_Q.test(ch);
+  }
+
   function stopTypewriter() {
-    if (TH.typeTimer) { clearInterval(TH.typeTimer); TH.typeTimer = null; }
+    if (TH.typeTimer) { clearTimeout(TH.typeTimer); TH.typeTimer = null; }
+    if (TH.typeHeadNode) {
+      TH.typeHeadNode.classList.remove('is-head');
+      TH.typeHeadNode = null;
+    }
+    $('th-box')?.classList.remove('is-typing');
+    TH.typeContainer?.classList.remove('is-typing');
+    TH.typeTarget?.classList.remove('is-typing');
+    if (TH.typeTarget && TH.typeNodes.length > 0) {
+      TH.typeTarget.textContent = TH.fullText;
+    }
+    TH.typeNodes = [];
     TH.afterType = null;
   }
 
   function completeTheaterText() {
+    const targetEl = TH.typeTarget || $('th-text');
     const onComplete = TH.afterType;
     stopTypewriter();
     TH.shownLen = TH.fullText.length;
-    $('th-text').textContent = TH.fullText;
+    if (targetEl) targetEl.textContent = TH.fullText;
+    TH.typeTarget = null;
+    TH.typeContainer = null;
     if (onComplete) onComplete();
   }
 
-  function startTypewriter(text, isInner = false, onComplete = null) {
+  function followTypewriterViewport(node) {
+    if (!node) return;
+    const inner = $('th-box-inner');
+    if (!inner || typeof node.getBoundingClientRect !== 'function') return;
+    const innerRect = inner.getBoundingClientRect();
+    const nodeRect = node.getBoundingClientRect();
+    if (!innerRect.height || !nodeRect.height) return;
+    const relBottom = nodeRect.bottom - innerRect.top + inner.scrollTop;
+    const limit = inner.scrollTop + inner.clientHeight - 28;
+    if (relBottom > limit) {
+      const nextTop = Math.min(inner.scrollHeight - inner.clientHeight, relBottom - inner.clientHeight + 36);
+      if (nextTop > inner.scrollTop) inner.scrollTop = nextTop;
+      if (typeof inner._syncScrollFade === 'function') inner._syncScrollFade();
+    }
+  }
+
+  function alignTheaterScrollOnStart(targetEl) {
+    const inner = $('th-box-inner');
+    if (!inner) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const cur = $('th-current');
+      if (targetEl === $('th-text') && cur && cur.offsetHeight > inner.clientHeight - 12) {
+        inner.scrollTop = Math.max(0, cur.offsetTop - 6);
+        if (typeof inner._syncScrollFade === 'function') inner._syncScrollFade();
+      } else {
+        scrollTheaterFlowBottom();
+      }
+    }));
+  }
+
+  function startTypewriter(text, isInner = false, onComplete = null, opts = {}) {
     stopTypewriter();
-    TH.fullText = text;
+    const raw = String(text || '');
+    const targetEl = opts.targetEl || $('th-text');
+    const containerEl = opts.containerEl || targetEl;
+    TH.fullText = raw;
     TH.shownLen = 0;
+    TH.typeTarget = targetEl;
+    TH.typeContainer = containerEl;
     TH.afterType = onComplete;
-    const el = $('th-text');
-    el.className = 'th-text' + (isInner ? ' inner-style' : '');
+
+    if (targetEl === $('th-text')) {
+      targetEl.className = 'th-text' + (isInner ? ' inner-style' : '');
+    }
+
     const mode = META.settings.typeSpeed || 'fast';
-    if (mode === 'instant') {
+    const reduced = Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (mode === 'instant' || reduced || !raw || !targetEl) {
       completeTheaterText();
       return;
     }
-    const step = mode === 'slow' ? 1 : 2;
-    const delay = mode === 'slow' ? 32 : 16;
-    el.textContent = '';
-    TH.typeTimer = setInterval(() => {
-      TH.shownLen = Math.min(TH.fullText.length, TH.shownLen + step);
-      el.textContent = TH.fullText.slice(0, TH.shownLen);
-      const now = performance.now();
-      if (META.settings.typeTick !== 'off' && now - lastTypeTickMs >= 74) {
-        lastTypeTickMs = now;
-        playAudio('type_tick');
+
+    const chars = Array.from(raw);
+    const frag = document.createDocumentFragment();
+    const nodes = new Array(chars.length);
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch === '\n') {
+        frag.appendChild(document.createTextNode('\n'));
+        nodes[i] = null;
+      } else {
+        const sp = document.createElement('span');
+        sp.className = 'tw-ch';
+        sp.textContent = ch;
+        frag.appendChild(sp);
+        nodes[i] = sp;
       }
-      if (TH.shownLen >= TH.fullText.length) completeTheaterText();
-    }, delay);
+    }
+    targetEl.replaceChildren(frag);
+    TH.typeNodes = nodes;
+
+    $('th-box')?.classList.add('is-typing');
+    containerEl?.classList.add('is-typing');
+    if (targetEl !== containerEl) targetEl.classList.add('is-typing');
+
+    alignTheaterScrollOnStart(targetEl);
+
+    const base = mode === 'slow' ? 46 : 28;
+    const factor = mode === 'slow' ? 1.25 : 1;
+    const tickGap = mode === 'slow' ? 88 : 68;
+    let idx = 0;
+
+    const stepChar = () => {
+      if (idx >= chars.length) {
+        completeTheaterText();
+        return;
+      }
+      const ch = chars[idx];
+      const prevCh = idx > 0 ? chars[idx - 1] : '';
+      const nextCh = idx + 1 < chars.length ? chars[idx + 1] : '';
+      const node = nodes[idx];
+      idx += 1;
+      TH.shownLen = idx;
+
+      if (node) {
+        node.classList.add('is-shown');
+        if (TH.typeHeadNode && TH.typeHeadNode !== node) {
+          TH.typeHeadNode.classList.remove('is-head');
+        }
+        node.classList.add('is-head');
+        TH.typeHeadNode = node;
+        followTypewriterViewport(node);
+      }
+
+      if (!isTypewriterSilentChar(ch)) {
+        const now = performance.now();
+        if (META.settings.typeTick !== 'off' && now - lastTypeTickMs >= tickGap) {
+          lastTypeTickMs = now;
+          playAudio('type_tick');
+        }
+      }
+
+      if (idx >= chars.length) {
+        TH.typeTimer = setTimeout(completeTheaterText, Math.max(base, 90));
+        return;
+      }
+      const wait = calcTypewriterDelay(ch, nextCh, prevCh, base, factor);
+      TH.typeTimer = setTimeout(stepChar, wait);
+    };
+
+    TH.typeTimer = setTimeout(stepChar, Math.round(base * 0.45));
   }
 
   function pushBacklog(who, text) {
@@ -1237,14 +1417,626 @@
     portrait.alt = actor.name || '';
   }
 
-  function triggerStageFx(fx) {
-    const st = $('th-stage');
-    st.classList.remove('fx-shake', 'fx-flash');
-    if (!fx) return;
-    void st.offsetWidth;
-    if (fx === 'shake') { st.classList.add('fx-shake'); playAudio('fx_shake'); }
-    if (fx === 'flash') { st.classList.add('fx-flash'); playAudio('fx_flash'); }
+  /* 剧场水墨冲击资源表（Codex 新贴图落盘并通过美术质检后将 slapSweep/fistShock 填为路径即可零改逻辑切换，未落盘前零 404 安全兜底） */
+  const TH_VFX_ASSETS = {
+    moonSlash: `${D.ART}/vfx/vfx_moonblade_slash_v01.png`,
+    shatterCrack: `${D.ART}/vfx/vfx_refine_backlash_crack_v01.png`,
+    slapSweep: `${D.ART}/vfx/vfx_ink_slap_sweep_v01.png`,
+    fistShock: `${D.ART}/vfx/vfx_fist_shockwave_v01.png`,
+  };
+  const TH_RESERVED_TABLEAU_CG = {
+    sunsetCliff: `${D.ART}/events/event_sunset_cliff_standoff_v01.png`,
+    cicadaMidnight: `${D.ART}/events/event_cicada_awakening_midnight_v01.png`,
+    gaowanMoonblade: `${D.ART}/events/event_gaowan_alley_moonblade_v01.png`,
+    yearendShatterJade: `${D.ART}/events/event_yearend_shatter_jade_v01.png`,
+    bloodSkullRefinement: `${D.ART}/events/event_blood_skull_refinement_v01.png`,
+  };
+  const TH_STAGE_FX_CLASSES = [
+    'fx-shake', 'fx-flash', 'fx-shake-x', 'fx-shake-diag', 'fx-shake-heavy', 'fx-shake-subtle',
+    'fx-bg-press', 'fx-bg-zoom',
+  ];
+  const TH_ACTOR_FX_CLASSES = [
+    'fx-actor-lunge-r', 'fx-actor-lunge-backhand', 'fx-actor-recoil-r', 'fx-actor-slump-r',
+    'fx-actor-approach-r', 'fx-actor-tremble', 'fx-actor-slash-r', 'fx-actor-heavy-rush',
+    'fx-actor-knockback',
+  ];
+  let thFxTimers = [];
+
+  function scheduleThFx(delayMs, fn) {
+    const id = setTimeout(() => {
+      thFxTimers = thFxTimers.filter((t) => t !== id);
+      if (TH.open) fn();
+    }, delayMs);
+    thFxTimers.push(id);
+    return id;
   }
+
+  function clearStageFx() {
+    thFxTimers.forEach((id) => clearTimeout(id));
+    thFxTimers = [];
+    const st = $('th-stage');
+    if (st) st.classList.remove(...TH_STAGE_FX_CLASSES);
+    ['th-actor-left', 'th-actor-right'].forEach((id) => {
+      const el = $(id);
+      if (el) el.classList.remove(...TH_ACTOR_FX_CLASSES);
+    });
+    const layer = $('th-fx-layer');
+    if (layer) layer.replaceChildren();
+  }
+
+  function restartClass(el, cls, clearOthers = null) {
+    if (!el) return;
+    if (clearOthers) el.classList.remove(...clearOthers);
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function appendThFxNode(cls, innerHtml = '', removeAfterMs = 0) {
+    const layer = $('th-fx-layer');
+    if (!layer) return null;
+    const el = document.createElement('div');
+    el.className = cls;
+    if (innerHtml) el.innerHTML = innerHtml;
+    layer.appendChild(el);
+    if (removeAfterMs > 0) {
+      scheduleThFx(removeAfterMs, () => { if (el.parentNode) el.remove(); });
+    }
+    return el;
+  }
+
+  function buildSlapInkVisual() {
+    if (TH_VFX_ASSETS.slapSweep) {
+      return `<img src="${TH_VFX_ASSETS.slapSweep}" alt="" />`;
+    }
+    return `<svg viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 218 C118 170, 232 98, 392 42 C328 84, 224 148, 86 226 Z" fill="#16110e" fill-opacity="0.88"/>
+      <path d="M36 202 C132 152, 248 88, 404 34 C336 74, 230 132, 92 208 Z" fill="#b84232" fill-opacity="0.72"/>
+      <path d="M62 184 C154 134, 266 78, 396 36 C324 72, 222 122, 108 188 Z" fill="#f3e6cb" fill-opacity="0.92"/>
+      <path d="M18 176 C106 132, 212 80, 336 32" stroke="#18120f" stroke-width="5" stroke-linecap="round" stroke-opacity="0.76"/>
+      <path d="M92 232 C186 184, 286 126, 392 78" stroke="#d5b173" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.72"/>
+    </svg>`;
+  }
+
+  function triggerStageFx(fx) {
+    clearStageFx();
+    const st = $('th-stage');
+    if (!st || !fx) return;
+    const leftActor = $('th-actor-left');
+    const rightActor = $('th-actor-right');
+    const leftVisible = leftActor && !leftActor.classList.contains('hidden');
+    const rightVisible = rightActor && !rightActor.classList.contains('hidden');
+    void st.offsetWidth;
+
+    if (fx === 'shake') {
+      st.classList.add('fx-shake');
+      playAudio('fx_shake');
+      return;
+    }
+    if (fx === 'flash') {
+      st.classList.add('fx-flash');
+      playAudio('fx_flash');
+      return;
+    }
+
+    if (fx === 'slap_double') {
+      /* 0ms 正手耳光 */
+      if (leftVisible) restartClass(leftActor, 'fx-actor-lunge-r', TH_ACTOR_FX_CLASSES);
+      appendThFxNode('th-fx-slap', buildSlapInkVisual(), 340);
+      appendThFxNode('th-fx-flash-snap', '', 140);
+      restartClass(st, 'fx-shake-x', ['fx-shake', 'fx-shake-x', 'fx-shake-diag', 'fx-shake-heavy']);
+      if (rightVisible) restartClass(rightActor, 'fx-actor-recoil-r', TH_ACTOR_FX_CLASSES);
+      playAudio('fx_slap');
+
+      /* 540ms 反手耳光 */
+      scheduleThFx(540, () => {
+        if (leftVisible) restartClass(leftActor, 'fx-actor-lunge-backhand', TH_ACTOR_FX_CLASSES);
+        appendThFxNode('th-fx-slap is-backhand', buildSlapInkVisual(), 340);
+        appendThFxNode('th-fx-flash-snap', '', 140);
+        restartClass(st, 'fx-shake-x', ['fx-shake', 'fx-shake-x', 'fx-shake-diag', 'fx-shake-heavy']);
+        if (rightVisible) restartClass(rightActor, 'fx-actor-slump-r', TH_ACTOR_FX_CLASSES);
+        playAudio('fx_slap');
+      });
+      return;
+    }
+
+    if (fx === 'choke_press') {
+      st.classList.add('fx-bg-press');
+      appendThFxNode('th-vignette-press');
+      if (leftVisible) restartClass(leftActor, 'fx-actor-approach-r', TH_ACTOR_FX_CLASSES);
+      if (rightVisible) restartClass(rightActor, 'fx-actor-tremble', TH_ACTOR_FX_CLASSES);
+      playAudio('fx_choke_pulse');
+      return;
+    }
+
+    if (fx === 'slash_moon') {
+      if (leftVisible) restartClass(leftActor, 'fx-actor-slash-r', TH_ACTOR_FX_CLASSES);
+      appendThFxNode('th-fx-moon-slash', `<img src="${TH_VFX_ASSETS.moonSlash}" alt="" />`, 420);
+      appendThFxNode('th-fx-flash-cold', '', 180);
+      restartClass(st, 'fx-shake-diag', ['fx-shake', 'fx-shake-x', 'fx-shake-diag', 'fx-shake-heavy']);
+      if (rightVisible) restartClass(rightActor, 'fx-actor-recoil-r', TH_ACTOR_FX_CLASSES);
+      playAudio('fx_slash', { dao: 'moon', vfx: 'moon' });
+      return;
+    }
+
+    if (fx === 'heavy_hit') {
+      const shockSrc = TH_VFX_ASSETS.fistShock || TH_VFX_ASSETS.shatterCrack;
+      if (leftVisible) restartClass(leftActor, 'fx-actor-heavy-rush', TH_ACTOR_FX_CLASSES);
+      appendThFxNode('th-fx-shockwave', `<img src="${shockSrc}" alt="" />`, 420);
+      appendThFxNode('th-fx-flash-snap', '', 150);
+      restartClass(st, 'fx-shake-heavy', ['fx-shake', 'fx-shake-x', 'fx-shake-diag', 'fx-shake-heavy']);
+      if (rightVisible) restartClass(rightActor, 'fx-actor-knockback', TH_ACTOR_FX_CLASSES);
+      playAudio('fx_heavy_hit', { dao: 'strength', big: true });
+      playAudio('fx_shake');
+      return;
+    }
+
+    if (fx === 'pressure_zoom') {
+      st.classList.add('fx-bg-zoom');
+      restartClass(st, 'fx-shake-subtle', ['fx-shake', 'fx-shake-subtle']);
+      appendThFxNode('th-vignette-pressure');
+      playAudio('fx_choke_pulse');
+      return;
+    }
+
+    if (fx === 'shatter_flash') {
+      appendThFxNode('th-fx-shatter-crack', `<img src="${TH_VFX_ASSETS.shatterCrack}" alt="" />`, 620);
+      appendThFxNode('th-fx-flash-shatter', '', 540);
+      restartClass(st, 'fx-shake-heavy', ['fx-shake', 'fx-shake-x', 'fx-shake-diag', 'fx-shake-heavy']);
+      playAudio('fx_flash');
+      playAudio('fx_shake');
+    }
+  }
+  window.GzrTheaterFx = {
+    trigger: triggerStageFx,
+    clear: clearStageFx,
+    assets: TH_VFX_ASSETS,
+    reservedCg: TH_RESERVED_TABLEAU_CG,
+  };
+
+  /* ==================== 3-LAYER SONG-INK TIME & TRAVEL TRANSITIONS ==================== */
+  const TIME_TRANS_ASSETS = {
+    inkMist: `${D.ART}/ui/ui_ink_mist_curtain_v01.png`,
+    sundial: `${D.ART}/ui/ui_sundial_moon_medallion_v01.png`,
+    rainPassage: `${D.ART}/events/event_time_passage_rain_v01.png`,
+  };
+  let thTimeCardSeq = 0;
+  let mapDayState = { seq: 0, timers: [] };
+  let mapTravelState = { seq: 0, timers: [], rafId: null };
+
+  function isMinimalTransPace() {
+    return Boolean(META && META.settings && META.settings.transPace === 'minimal');
+  }
+
+  function inferTimeCardMode(card) {
+    if (card && (card.mode === 'night' || card.mode === 'days' || card.mode === 'season')) {
+      return card.mode;
+    }
+    const span = String((card && card.span) || '');
+    if (/夜|更|子时|丑时|寅时|拂晓|晨/.test(span)) return 'night';
+    if (/月|季|春|夏|秋|冬|载|年/.test(span)) return 'season';
+    return 'days';
+  }
+
+  function clearTheaterTimeCard() {
+    thTimeCardSeq += 1;
+    if (TH.timeCardState && Array.isArray(TH.timeCardState.timers)) {
+      TH.timeCardState.timers.forEach((id) => clearTimeout(id));
+      TH.timeCardState.timers = [];
+    }
+    TH.timeCardActive = false;
+    TH.timeCardState = null;
+    const curtain = $('th-time-curtain');
+    if (curtain) {
+      curtain.classList.add('hidden');
+      curtain.classList.remove('is-active', 'is-exiting', 'is-skipping', 'is-minimal', 'is-night');
+      curtain.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function showTheaterTimeCard(card, onMidpointSwap, onDone) {
+    clearTheaterTimeCard();
+    const curtain = $('th-time-curtain');
+    if (!card || typeof card !== 'object' || !curtain) {
+      if (onMidpointSwap) onMidpointSwap();
+      if (onDone) onDone();
+      return false;
+    }
+
+    const minimal = isMinimalTransPace();
+    const mode = inferTimeCardMode(card);
+    const span = sanitizeDisplayText(card.span || '光阴流转');
+    const place = sanitizeDisplayText(card.place || '');
+    const note = sanitizeDisplayText(card.note || '');
+    const sfx = card.sfx || (mode === 'night' ? 'night_bell' : 'ink_wipe');
+    const rotDeg = mode === 'night' ? '18deg' : (mode === 'season' ? '90deg' : '48deg');
+    const totalMs = minimal ? 520 : 1350;
+    const enterMs = minimal ? 110 : 240;
+    const holdEndMs = minimal ? 360 : 980;
+
+    const spanEl = $('th-tc-span');
+    const placeEl = $('th-tc-place');
+    const noteEl = $('th-tc-note');
+    if (spanEl) spanEl.textContent = span;
+    if (placeEl) {
+      placeEl.textContent = place;
+      placeEl.classList.toggle('hidden', !place);
+    }
+    if (noteEl) {
+      noteEl.textContent = note;
+      noteEl.classList.toggle('hidden', !note);
+    }
+
+    curtain.style.setProperty('--tc-rot', rotDeg);
+    curtain.style.setProperty('--tc-total-ms', `${totalMs}ms`);
+    curtain.style.setProperty('--tc-hold-ms', `${Math.max(220, holdEndMs - 140)}ms`);
+    curtain.classList.remove('hidden', 'is-active', 'is-exiting', 'is-skipping', 'is-minimal', 'is-night');
+    if (mode === 'night') curtain.classList.add('is-night');
+    if (minimal) curtain.classList.add('is-minimal');
+    curtain.setAttribute('aria-hidden', 'false');
+    void curtain.offsetWidth;
+    curtain.classList.add('is-active');
+
+    playAudio(sfx);
+
+    const seq = ++thTimeCardSeq;
+    const state = {
+      seq,
+      timers: [],
+      swapped: false,
+      finished: false,
+      skipping: false,
+      mode,
+      minimal,
+      totalMs,
+      runSwapOnce() {
+        if (state.swapped || state.seq !== thTimeCardSeq) return;
+        state.swapped = true;
+        if (onMidpointSwap) onMidpointSwap();
+      },
+      runDoneOnce() {
+        if (state.finished || state.seq !== thTimeCardSeq) return;
+        state.finished = true;
+        TH.timeCardActive = false;
+        if (onDone) onDone();
+      },
+    };
+    TH.timeCardActive = true;
+    TH.timeCardState = state;
+
+    const pushTimer = (delay, fn) => {
+      const id = setTimeout(() => {
+        state.timers = state.timers.filter((t) => t !== id);
+        if (state.seq !== thTimeCardSeq) return;
+        fn();
+      }, delay);
+      state.timers.push(id);
+      return id;
+    };
+
+    pushTimer(enterMs, () => {
+      state.runSwapOnce();
+    });
+    pushTimer(holdEndMs, () => {
+      curtain.classList.add('is-exiting');
+    });
+    pushTimer(totalMs, () => {
+      state.runSwapOnce();
+      curtain.classList.add('hidden');
+      curtain.classList.remove('is-active', 'is-exiting', 'is-skipping');
+      curtain.setAttribute('aria-hidden', 'true');
+      if (TH.timeCardState === state) TH.timeCardState = null;
+      state.runDoneOnce();
+    });
+    return true;
+  }
+
+  function skipTheaterTimeCard() {
+    if (!TH.timeCardActive || !TH.timeCardState) return false;
+    const state = TH.timeCardState;
+    if (state.skipping) return false;
+    state.skipping = true;
+    state.timers.forEach((id) => clearTimeout(id));
+    state.timers = [];
+
+    // Ensure bg/flow swap and line start immediately so subsequent clicks are never eaten
+    state.runSwapOnce();
+    state.runDoneOnce();
+
+    const curtain = $('th-time-curtain');
+    if (curtain) {
+      curtain.classList.remove('is-exiting');
+      curtain.classList.add('is-skipping');
+      const seq = state.seq;
+      const hideId = setTimeout(() => {
+        if (seq !== thTimeCardSeq) return;
+        curtain.classList.add('hidden');
+        curtain.classList.remove('is-active', 'is-exiting', 'is-skipping');
+        curtain.setAttribute('aria-hidden', 'true');
+        if (TH.timeCardState === state) TH.timeCardState = null;
+      }, 160);
+      state.timers.push(hideId);
+    } else if (TH.timeCardState === state) {
+      TH.timeCardState = null;
+    }
+    return true;
+  }
+
+  function clearMapDayTransition() {
+    mapDayState.seq += 1;
+    mapDayState.timers.forEach((id) => clearTimeout(id));
+    mapDayState.timers = [];
+    const veil = $('map-day-veil');
+    if (veil) veil.classList.remove('is-active');
+    $('hud-day')?.classList.remove('is-day-flip');
+    $('hud-stones')?.closest?.('details.hud-reading')?.classList.remove('is-day-stipend');
+    $('hud-hp')?.closest?.('details.hud-reading')?.classList.remove('is-day-hunger');
+    $('mini-aperture-panel')?.classList.remove('is-day-hunger');
+  }
+
+  function playMapDayTransition(oldDay, newDay, reason = '光阴流转', opts = {}) {
+    clearMapDayTransition();
+    const veil = $('map-day-veil');
+    if (!veil) return 0;
+
+    const seq = ++mapDayState.seq;
+    const minimal = isMinimalTransPace();
+    const fromD = Number.isFinite(Number(oldDay)) ? Number(oldDay) : Math.max(1, (G ? G.day : 1) - 1);
+    const toD = Number.isFinite(Number(newDay)) ? Number(newDay) : (G ? G.day : fromD + 1);
+    const totalDays = Math.max(1, Number(opts.totalDays) || Math.max(1, toD - fromD));
+    const durationMs = Number(opts.durationMs) || (minimal ? 360 : (totalDays > 1 ? 1150 : 850));
+
+    veil.style.setProperty('--day-veil-ms', `${durationMs}ms`);
+    veil.style.setProperty('--day-dial-rot', totalDays > 1 ? '84deg' : '42deg');
+
+    const textEl = $('map-day-text');
+    const cleanReason = sanitizeDisplayText(reason || '光阴流转');
+    const pushTimer = (delay, fn) => {
+      const id = setTimeout(() => {
+        mapDayState.timers = mapDayState.timers.filter((t) => t !== id);
+        if (mapDayState.seq !== seq) return;
+        fn();
+      }, delay);
+      mapDayState.timers.push(id);
+      return id;
+    };
+
+    if (textEl) {
+      if (totalDays > 1) {
+        const steps = Math.min(totalDays, minimal ? 3 : 8);
+        const rollSpan = Math.round(durationMs * 0.44);
+        textEl.textContent = `第 ${fromD} 日 … 第 ${fromD} 日（越 ${totalDays} 日）`;
+        for (let i = 1; i <= steps; i += 1) {
+          const val = i === steps ? toD : Math.min(toD, fromD + Math.round((totalDays * i) / steps));
+          pushTimer(Math.round((rollSpan * i) / steps), () => {
+            textEl.textContent = `第 ${fromD} 日 … 第 ${val} 日（越 ${totalDays} 日）`;
+          });
+        }
+      } else {
+        textEl.textContent = `第 ${fromD} 日 → 第 ${toD} 日 · ${cleanReason}`;
+      }
+    }
+
+    void veil.offsetWidth;
+    veil.classList.add('is-active');
+
+    const dayReadout = $('hud-day');
+    if (dayReadout) {
+      restartClass(dayReadout, 'is-day-flip');
+      pushTimer(300, () => dayReadout.classList.remove('is-day-flip'));
+    }
+    if (opts.gotStipend) {
+      const stonesWrap = $('hud-stones')?.closest?.('details.hud-reading');
+      if (stonesWrap) {
+        restartClass(stonesWrap, 'is-day-stipend');
+        pushTimer(640, () => stonesWrap.classList.remove('is-day-stipend'));
+      }
+    }
+    if (opts.hitHunger) {
+      const hpWrap = $('hud-hp')?.closest?.('details.hud-reading');
+      const miniAp = $('mini-aperture-panel');
+      if (hpWrap) {
+        restartClass(hpWrap, 'is-day-hunger');
+        pushTimer(640, () => hpWrap.classList.remove('is-day-hunger'));
+      }
+      if (miniAp && !miniAp.classList.contains('hidden')) {
+        restartClass(miniAp, 'is-day-hunger');
+        pushTimer(640, () => miniAp.classList.remove('is-day-hunger'));
+      }
+    }
+
+    pushTimer(durationMs + 40, () => {
+      veil.classList.remove('is-active');
+    });
+    return durationMs;
+  }
+
+  function cancelMapPan() {
+    $('map-world')?.classList.remove('is-panning');
+  }
+
+  function clearMapTravelTransition() {
+    mapTravelState.seq += 1;
+    mapTravelState.timers.forEach((id) => clearTimeout(id));
+    mapTravelState.timers = [];
+    if (mapTravelState.rafId) {
+      cancelAnimationFrame(mapTravelState.rafId);
+      mapTravelState.rafId = null;
+    }
+    cancelMapPan();
+    const svg = $('map-travel-svg');
+    if (svg) {
+      svg.classList.remove('is-fading');
+      svg.replaceChildren();
+    }
+    const heroEl = document.querySelector('#map-tokens-layer [data-token="hero_self"]');
+    if (heroEl) heroEl.classList.remove('is-traveling');
+  }
+
+  function getHeroTokenPosForNode(nodeId) {
+    const lm = D.LANDMARKS.find((l) => l.id === nodeId) || D.LANDMARKS[0];
+    const unlockedSet = G ? getUnlockedNodeSet() : new Set();
+    const overlapWest = (nodeId === 'tiepost' && unlockedSet.has('tiepost')) || (nodeId === 'wolfden' && unlockedSet.has('wolfden'));
+    return { x: lm.x - 94, y: overlapWest ? lm.y - 60 : lm.y + 4 };
+  }
+
+  function playMapTravelTransition(fromNodeId, toNodeId, opts = {}) {
+    clearMapTravelTransition();
+    const fromLm = D.LANDMARKS.find((l) => l.id === fromNodeId);
+    const toLm = D.LANDMARKS.find((l) => l.id === toNodeId);
+    if (!fromLm || !toLm || fromNodeId === toNodeId) {
+      if (toLm) focusMapOn(toLm.x, toLm.y, opts.scale || 0.92);
+      return false;
+    }
+
+    const seq = ++mapTravelState.seq;
+    const minimal = isMinimalTransPace();
+    const holdMs = typeof opts.holdMs === 'number' ? opts.holdMs : (minimal ? 40 : 140);
+    const panMs = typeof opts.panMs === 'number' ? opts.panMs : (minimal ? 350 : 680);
+    const drawMs = Math.max(180, Math.round(panMs * 0.91));
+    const fadeDelayMs = minimal ? 180 : 450;
+
+    const fromHero = getHeroTokenPosForNode(fromNodeId);
+    const toHero = getHeroTokenPosForNode(toNodeId);
+    const mx = Math.round((fromLm.x + toLm.x) / 2 + (toLm.y - fromLm.y) * 0.14);
+    const my = Math.round((fromLm.y + toLm.y) / 2 - (toLm.x - fromLm.x) * 0.14);
+    const hmx = Math.round((fromHero.x + toHero.x) / 2 + (toHero.y - fromHero.y) * 0.14);
+    const hmy = Math.round((fromHero.y + toHero.y) / 2 - (toHero.x - fromHero.x) * 0.14);
+
+    if (opts.frameFromFirst) {
+      cancelMapPan();
+      focusMapOn(fromLm.x, fromLm.y, opts.scale || 0.92);
+    }
+
+    const setHeroAt = (pt, traveling) => {
+      const heroEl = document.querySelector('#map-tokens-layer [data-token="hero_self"]');
+      if (!heroEl) return;
+      heroEl.classList.toggle('is-traveling', Boolean(traveling));
+      heroEl.style.left = `${Math.round(pt.x)}px`;
+      heroEl.style.top = `${Math.round(pt.y)}px`;
+    };
+    setHeroAt(fromHero, true);
+
+    const pushTimer = (delay, fn) => {
+      const id = setTimeout(() => {
+        mapTravelState.timers = mapTravelState.timers.filter((t) => t !== id);
+        if (mapTravelState.seq !== seq) return;
+        fn();
+      }, delay);
+      mapTravelState.timers.push(id);
+      return id;
+    };
+
+    pushTimer(holdMs, () => {
+      const svg = $('map-travel-svg');
+      const d = `M ${fromLm.x} ${fromLm.y} Q ${mx} ${my} ${toLm.x} ${toLm.y}`;
+      const approxLen = Math.max(96, Math.round(Math.hypot(toLm.x - fromLm.x, toLm.y - fromLm.y) * 1.18));
+      if (svg) {
+        const maskId = `map-travel-mask-${seq}`;
+        svg.classList.remove('is-fading');
+        svg.innerHTML = `<defs><mask id="${maskId}"><path class="map-travel-draw" d="${d}" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${approxLen}" stroke-dashoffset="${approxLen}" style="--travel-draw-ms:${drawMs}ms" /></mask></defs>`
+          + `<path class="map-travel-ink map-travel-draw" d="${d}" stroke-dasharray="${approxLen}" stroke-dashoffset="${approxLen}" style="--travel-draw-ms:${drawMs}ms" />`
+          + `<path class="map-travel-gold" d="${d}" mask="url(#${maskId})" />`;
+        const inkPath = svg.querySelector('.map-travel-ink');
+        if (inkPath && typeof inkPath.getTotalLength === 'function') {
+          try {
+            const exactLen = Math.ceil(inkPath.getTotalLength());
+            if (exactLen > 0) {
+              svg.querySelectorAll('.map-travel-draw').forEach((p) => {
+                p.setAttribute('stroke-dasharray', String(exactLen));
+                p.setAttribute('stroke-dashoffset', String(exactLen));
+              });
+            }
+          } catch (_) {}
+        }
+      }
+
+      playAudio('ink_wipe');
+
+      const world = $('map-world');
+      if (world) {
+        world.style.setProperty('--map-pan-ms', `${panMs}ms`);
+        world.classList.add('is-panning');
+        void world.offsetWidth;
+      }
+      focusMapOn(toLm.x, toLm.y, opts.scale || 0.92);
+
+      const t0 = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+      const stepHero = (now) => {
+        if (mapTravelState.seq !== seq) return;
+        const elapsed = Math.max(0, (now || Date.now()) - t0);
+        const u = Math.min(1, elapsed / Math.max(1, panMs));
+        const e = 1 - Math.pow(1 - u, 3);
+        const inv = 1 - e;
+        const hx = inv * inv * fromHero.x + 2 * inv * e * hmx + e * e * toHero.x;
+        const hy = inv * inv * fromHero.y + 2 * inv * e * hmy + e * e * toHero.y;
+        setHeroAt({ x: hx, y: hy }, u < 1);
+        if (u < 1) {
+          mapTravelState.rafId = requestAnimationFrame(stepHero);
+        } else {
+          mapTravelState.rafId = null;
+        }
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        mapTravelState.rafId = requestAnimationFrame(stepHero);
+      }
+    });
+
+    pushTimer(holdMs + panMs, () => {
+      if (mapTravelState.rafId) {
+        cancelAnimationFrame(mapTravelState.rafId);
+        mapTravelState.rafId = null;
+      }
+      cancelMapPan();
+      setHeroAt(toHero, false);
+
+      const svg = $('map-travel-svg');
+      if (svg) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const makeRing = (cls) => {
+          const c = document.createElementNS(ns, 'circle');
+          c.setAttribute('cx', String(toLm.x));
+          c.setAttribute('cy', String(toLm.y));
+          c.setAttribute('r', '18');
+          c.setAttribute('class', cls);
+          return c;
+        };
+        svg.appendChild(makeRing('map-travel-ripple'));
+        svg.appendChild(makeRing('map-travel-ripple-inner'));
+      }
+
+      if (G && selectedNodeId === toNodeId) {
+        renderInspector();
+        restartClass($('node-inspector'), 'is-folio-refresh');
+      }
+    });
+
+    pushTimer(holdMs + panMs + fadeDelayMs, () => {
+      const svg = $('map-travel-svg');
+      if (svg) svg.classList.add('is-fading');
+    });
+
+    pushTimer(holdMs + panMs + fadeDelayMs + 380, () => {
+      const svg = $('map-travel-svg');
+      if (svg) {
+        svg.classList.remove('is-fading');
+        svg.replaceChildren();
+      }
+    });
+
+    return true;
+  }
+
+  window.GzrTimeFx = {
+    showTimeCard: showTheaterTimeCard,
+    skipTimeCard: skipTheaterTimeCard,
+    clearTimeCard: clearTheaterTimeCard,
+    playDayVeil: playMapDayTransition,
+    clearDayVeil: clearMapDayTransition,
+    playTravel: playMapTravelTransition,
+    clearTravel: clearMapTravelTransition,
+    assets: TIME_TRANS_ASSETS,
+  };
 
   function scrollTheaterFlowBottom(focusTarget = null) {
     const inner = $('th-box-inner');
@@ -1337,7 +2129,6 @@
       if (onComplete) onComplete();
       scrollTheaterFlowBottom();
     });
-    scrollTheaterFlowBottom();
   }
 
   function focusTheaterAction(action) {
@@ -1424,17 +2215,43 @@
     }
   }
 
-  function applyTheaterLens(beat, fallbackBg) {
+  function applyTheaterLens(beat, fallbackBg, preserveFlow = false) {
     const bgEl = $('th-bg');
+    const stageEl = $('th-stage');
     if (!bgEl) return;
     const isBlack = Boolean(beat && (beat.lens === 'black' || beat.bg === null));
+    const lens = isBlack ? 'black' : (beat && beat.lens === 'tableau' ? 'tableau' : 'stage');
+    if (stageEl) stageEl.dataset.lens = lens;
+
+    const src = isBlack ? '' : ((beat && beat.bg) || fallbackBg || (TH.scene && TH.scene.bg) || '');
+    const prevBg = TH.currentBg || '';
+    const bgChanged = prevBg !== '' && src !== prevBg;
+    if (!preserveFlow && (bgChanged || (prevBg !== '' && (lens === 'tableau' || lens === 'black')))) {
+      TH.flowBeats = [];
+      TH.activeBeat = null;
+    }
+    TH.currentBg = isBlack ? '__black__' : src;
+
     if (isBlack) {
       bgEl.style.opacity = '0';
       return;
     }
-    bgEl.style.opacity = '';
-    const src = (beat && beat.bg) || fallbackBg || (TH.scene && TH.scene.bg);
-    if (src && bgEl.getAttribute('src') !== src) bgEl.src = src;
+    if (src && bgEl.getAttribute('src') !== src) {
+      const revealBg = () => {
+        if (bgEl.getAttribute('src') !== src) return;
+        requestAnimationFrame(() => { bgEl.style.opacity = ''; });
+      };
+      bgEl.style.transition = 'none';
+      bgEl.style.opacity = '0.16';
+      bgEl.onload = revealBg;
+      bgEl.onerror = revealBg;
+      bgEl.src = src;
+      void bgEl.offsetWidth;
+      bgEl.style.transition = '';
+      if (bgEl.complete && bgEl.naturalWidth > 0) revealBg();
+    } else {
+      bgEl.style.opacity = '';
+    }
   }
 
   function finishAndAdvanceRitual() {
@@ -1478,6 +2295,10 @@
         <img id="rt-img" src="${liquorImg}" alt="酒虫" />
       </div>
       <div class="th-ritual-bar"><div class="th-ritual-fill" id="rt-fill"></div></div>
+      <div class="th-ritual-strain-wrap" id="rt-strain-wrap" hidden>
+        <div class="th-ritual-strain-head" id="rt-strain-head"><span>一转窍壁承压</span><span id="rt-strain-pct">0%</span></div>
+        <div class="th-ritual-strain-bar"><div class="th-ritual-strain-fill" id="rt-strain-fill"></div></div>
+      </div>
       <div class="th-ritual-meter" id="rt-meter">青铜真元 44% · 酒虫炼化 0%</div>
       <p class="th-ritual-hint" id="rt-note">竹林所得白胖酒虫隐含五转花酒残意，先催动青铜真元试探冲刷。</p>
       <button type="button" class="th-ritual-btn" id="rt-act-btn">催动青铜真元 · 炼化酒虫</button>
@@ -1489,6 +2310,10 @@
     const visEl = panel.querySelector('#rt-vis');
     const imgEl = panel.querySelector('#rt-img');
     const fillEl = panel.querySelector('#rt-fill');
+    const strainWrap = panel.querySelector('#rt-strain-wrap');
+    const strainHead = panel.querySelector('#rt-strain-head');
+    const strainPctEl = panel.querySelector('#rt-strain-pct');
+    const strainFill = panel.querySelector('#rt-strain-fill');
     const meterEl = panel.querySelector('#rt-meter');
     const noteEl = panel.querySelector('#rt-note');
     const actBtn = panel.querySelector('#rt-act-btn');
@@ -1500,14 +2325,24 @@
     let strain = 0;
     let clicks = 0;
     let holding = false;
+    let requireKeyRelease = false;
     let rafId = null;
     let lastTs = 0;
 
     function sync() {
       fillEl.style.width = `${Math.max(0, Math.min(100, tame))}%`;
+      const showStrain = stage === 2 || stage === 3;
+      if (strainWrap) strainWrap.hidden = !showStrain;
+      const clampedStrain = Math.max(0, Math.min(100, strain));
+      if (strainFill) {
+        strainFill.style.width = `${clampedStrain}%`;
+        strainFill.classList.toggle('is-hot', clampedStrain >= 70);
+      }
+      if (strainHead) strainHead.classList.toggle('is-hot', clampedStrain >= 70);
+      if (strainPctEl) strainPctEl.textContent = `${Math.round(clampedStrain)}%`;
       if (stage === 1) meterEl.textContent = `青铜真元 ${Math.round(essence)}% · 酒虫炼化 ${Math.round(tame)}%`;
-      else if (stage === 2) meterEl.textContent = `春秋蝉威镇酒虫 ${Math.round(tame)}% · 一转窍壁承压 ${Math.round(strain)}%`;
-      else if (stage === 3) meterEl.textContent = `月光蛊秒炼 ${Math.round(tame)}% · 窍壁承压 ${Math.round(strain)}%`;
+      else if (stage === 2) meterEl.textContent = `春秋蝉威镇酒虫 ${Math.round(tame)}% · 一转窍壁承压 ${Math.round(clampedStrain)}%`;
+      else if (stage === 3) meterEl.textContent = `本命月光认主 ${Math.round(tame)}% · 窍壁承压 ${Math.round(clampedStrain)}%`;
       else meterEl.textContent = '酒虫与本命月光蛊俱已俯首认主';
       visEl.classList.toggle('active', holding || stage === 4);
       visEl.classList.toggle('cicada-awake', stage === 2);
@@ -1527,6 +2362,7 @@
           strain = Math.min(104, strain + strainRate * dt);
           if (strain >= 100) {
             holding = false;
+            requireKeyRelease = true;
             strain = 30;
             tame = Math.max(18, tame - 12);
             triggerStageFx('shake');
@@ -1534,6 +2370,7 @@
             noteEl.textContent = '一转窍壁险些龟裂！松手泄压半息，再续六转蝉威！';
           } else if (tame >= 100) {
             holding = false;
+            requireKeyRelease = true;
             if (stage === 2) enterStage3();
             else finishDual();
             return;
@@ -1542,7 +2379,7 @@
           } else {
             noteEl.textContent = stage === 2
               ? '六转洪荒残息骤现！五转花酒残意如霜雪遇阳，节节溃散！'
-              : '趁六转余威未散，野生月光蛊战栗俯首，五分钟便欲认主！';
+              : '趁六转余威未散，野生月光蛊战栗俯首，片刻间便欲认主！';
           }
         } else if (strain > 0) {
           strain = Math.max(0, strain - 56 * dt);
@@ -1556,6 +2393,8 @@
 
     function enterStage2() {
       stage = 2;
+      holding = false;
+      requireKeyRelease = true;
       tame = 1;
       strain = 0;
       imgEl.src = cicadaImg;
@@ -1572,13 +2411,15 @@
 
     function enterStage3() {
       stage = 3;
+      holding = false;
+      requireKeyRelease = true;
       tame = 0;
       strain = 0;
       imgEl.src = moonImg;
       imgEl.alt = '月光蛊';
-      headEl.textContent = '余威未散 · 五分钟秒炼月光蛊';
-      noteEl.textContent = '五转花酒残意彻底震碎，白胖酒虫俯首认主！趁六转蝉威未散，短促长按一举秒炼本命月光蛊！';
-      actBtn.textContent = '按住 · 秒炼本命月光蛊';
+      headEl.textContent = '余威未散 · 瞬息炼化月光蛊';
+      noteEl.textContent = '五转花酒残意彻底震碎，白胖酒虫俯首认主！趁六转蝉威未散，短促长按一举瞬息炼化本命月光蛊！';
+      actBtn.textContent = '按住 · 瞬息炼化月光蛊';
       playAudio('cicada');
       triggerStageFx('flash');
       sync();
@@ -1588,6 +2429,8 @@
 
     function finishDual() {
       stage = 4;
+      holding = false;
+      requireKeyRelease = true;
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
       tame = 100;
       strain = 0;
@@ -1614,8 +2457,15 @@
       scrollTheaterFlowBottom(actBtn);
     }
 
-    const onDown = (e) => { e.stopPropagation(); if (stage === 2 || stage === 3) { holding = true; sync(); } };
-    const onUp = () => { if (holding) { holding = false; sync(); } };
+    const onDown = (e) => {
+      e.stopPropagation();
+      requireKeyRelease = false;
+      if (stage === 2 || stage === 3) { holding = true; sync(); }
+    };
+    const onUp = () => {
+      requireKeyRelease = false;
+      if (holding) { holding = false; sync(); }
+    };
     const onClick = (e) => {
       e.stopPropagation();
       if (stage === 1) {
@@ -1638,14 +2488,22 @@
     };
     const onKeyDown = (e) => {
       if (!TH.open || TH.phase !== 'ritual') return;
+      if ($('th-backlog')?.open || $('th-prefs')?.open || $('renzu-film')?.open || !$('th-menu-actions').hidden) return;
       if (e.code === 'Space' || e.key === 'Enter') {
         e.preventDefault(); e.stopPropagation();
+        if (requireKeyRelease && e.repeat) return;
+        if (!e.repeat) requireKeyRelease = false;
         if (stage === 1 && !e.repeat) onClick(e);
-        else if (stage === 2 || stage === 3) { holding = true; sync(); }
+        else if ((stage === 2 || stage === 3) && !requireKeyRelease) { holding = true; sync(); }
         else if (stage === 4 && !e.repeat) onClick(e);
       }
     };
-    const onKeyUp = (e) => { if ((e.code === 'Space' || e.key === 'Enter') && holding) { holding = false; sync(); } };
+    const onKeyUp = (e) => {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        requireKeyRelease = false;
+        if (holding) { holding = false; sync(); }
+      }
+    };
 
     actBtn.addEventListener('pointerdown', onDown);
     actBtn.addEventListener('click', onClick);
@@ -1676,6 +2534,7 @@
     list.replaceChildren();
 
     const labels = ['紫金甲石', '紫金乙石', '紫金丙石', '紫金丁石', '紫金戊石'];
+    const stoneHints = ['石皮青褐', '纹裂微涩', '触手沉实', '隐有微温', '砂粒粗哑'];
     const targetIdx = 3; // 4th stone carries the faint pulse of Toad Mud
     let solved = false;
     let cuts = 0;
@@ -1685,7 +2544,7 @@
     panel.innerHTML = `
       <div class="th-ritual-head" id="rt-head">赌石截胡 · 五块紫金石</div>
       <div class="th-ritual-stones" id="rt-stones">
-        ${labels.map((lb, idx) => `<button type="button" class="rt-stone-btn" data-si="${idx}"><span>${lb}</span><small>${idx === targetIdx ? '石脉微温' : '皮色沉晦'}</small></button>`).join('')}
+        ${labels.map((lb, idx) => `<button type="button" class="rt-stone-btn" data-si="${idx}"><span class="th-key-hint">${idx + 1}</span><span>${lb}</span><small>${stoneHints[idx] || '皮色沉晦'}</small></button>`).join('')}
       </div>
       <p class="th-ritual-hint" id="rt-note">贾金生已看中这五块紫金原石。凭五百年先知眼力，切开暗含灵虫脉动的那块！</p>
       <button type="button" class="th-ritual-btn hidden" id="rt-act-btn">售蛤蟆取五百石 · 带走第六石 ▸</button>
@@ -1736,10 +2595,12 @@
     });
     const onKeyDown = (e) => {
       if (!TH.open || TH.phase !== 'ritual') return;
+      if ($('th-backlog')?.open || $('th-prefs')?.open || $('renzu-film')?.open || !$('th-menu-actions').hidden) return;
       if (solved && (e.code === 'Space' || e.key === 'Enter')) {
+        if (e.repeat) return;
         e.preventDefault(); e.stopPropagation();
         finishAndAdvanceRitual();
-      } else if (!solved && /^[1-5]$/.test(e.key)) {
+      } else if (!solved && /^[1-5]$/.test(e.key) && !e.repeat) {
         e.preventDefault(); e.stopPropagation();
         const b = btns[Number(e.key) - 1];
         if (b && !b.disabled) b.click();
@@ -1747,7 +2608,7 @@
     };
     window.addEventListener('keydown', onKeyDown, true);
     TH.ritualCleanup = () => window.removeEventListener('keydown', onKeyDown, true);
-    btns[targetIdx].focus({ preventScroll: true });
+    btns[0].focus({ preventScroll: true });
     scrollTheaterFlowBottom(panel);
   }
 
@@ -1760,6 +2621,7 @@
     list.replaceChildren();
 
     const cicadaImg = (D.GU_DB.cicada_dormant && D.GU_DB.cicada_dormant.img) || `${D.ART}/gu_specimens/gu_spring_autumn_cicada_v01.png`;
+    const bambooImg = `${D.ART}/gu_specimens/gu_bamboo_gentleman_v01.png`;
     const ROUNDS = [
       {
         label: '第一问 · 酒虫来路',
@@ -1820,13 +2682,27 @@
       </div>
       <div class="th-ritual-head" id="rt-head">公堂对质 · 四转竹君子三问</div>
       <div class="rt-qa-ask" id="rt-qa-ask">
-        <p class="rt-qa-prompt" id="rt-qa-prompt"></p>
+        <div class="rt-qa-lead">
+          <div class="rt-bamboo-badge" id="rt-ask-bamboo" title="四转至诚测谎奇蛊 · 竹君子">
+            <img src="${bambooImg}" alt="四转竹君子" />
+          </div>
+          <p class="rt-qa-prompt" id="rt-qa-prompt"></p>
+        </div>
         <div class="rt-qa-opts" id="rt-qa-opts"></div>
       </div>
       <div class="rt-qa-hold hidden" id="rt-qa-hold">
-        <div class="th-ritual-vis" id="rt-vis">
-          <span class="th-ritual-ring"></span>
-          <img src="${cicadaImg}" alt="春秋蝉" />
+        <div class="th-ritual-vis is-bamboo-pair" id="rt-vis">
+          <div class="rt-pair-node is-cicada">
+            <span class="th-ritual-ring"></span>
+            <img src="${cicadaImg}" alt="六转春秋蝉" />
+            <small>春秋蝉</small>
+          </div>
+          <span class="rt-pair-bridge" aria-hidden="true"></span>
+          <div class="rt-pair-node is-bamboo">
+            <span class="th-ritual-ring"></span>
+            <img src="${bambooImg}" alt="四转竹君子" />
+            <small>竹君子</small>
+          </div>
         </div>
         <div class="th-ritual-bar bamboo">
           <div class="th-ritual-zone" id="rt-zone"></div>
@@ -1839,7 +2715,7 @@
       <div class="rt-qa-crisis hidden" id="rt-qa-crisis">
         <p class="rt-qa-prompt is-warn" id="rt-crisis-msg"></p>
         <div class="rt-qa-opts" id="rt-crisis-opts">
-          <button type="button" class="rt-qa-opt" id="rt-crisis-recover"><span class="th-key-hint">1</span><span>咬牙收束心神，强稳此问（损耗 15 气血）</span></button>
+          <button type="button" class="rt-qa-opt" id="rt-crisis-recover"><span class="th-key-hint">1</span><span>咬牙咬破舌尖强敛心神，稳住此问</span></button>
           <button type="button" class="rt-qa-opt is-danger" id="rt-crisis-defy"><span class="th-key-hint">2</span><span>索性掀翻公堂，硬突四转贾富！</span></button>
         </div>
       </div>
@@ -1851,6 +2727,7 @@
     const suspEl = panel.querySelector('#rt-qa-susp');
     const headEl = panel.querySelector('#rt-head');
     const askBox = panel.querySelector('#rt-qa-ask');
+    const askBambooEl = panel.querySelector('#rt-ask-bamboo');
     const promptEl = panel.querySelector('#rt-qa-prompt');
     const optsEl = panel.querySelector('#rt-qa-opts');
     const holdBox = panel.querySelector('#rt-qa-hold');
@@ -1893,6 +2770,10 @@
       suspEl.textContent = suspText;
       suspEl.classList.toggle('is-warn', suspicion >= 1);
       suspEl.classList.toggle('is-danger', suspicion >= 3);
+      if (askBambooEl) {
+        askBambooEl.classList.toggle('is-warn', suspicion >= 1);
+        askBambooEl.classList.toggle('is-danger', suspicion >= 2);
+      }
     }
 
     function syncHold() {
@@ -1902,6 +2783,7 @@
       zoneEl.style.width = `${bMax - bMin}%`;
       needleEl.style.left = `${Math.max(2, Math.min(98, pos))}%`;
       const inBand = pos >= bMin && pos <= bMax;
+      visEl.classList.toggle('holding', holding && subPhase === 'hold');
       visEl.classList.toggle('bamboo-ok', inBand || subPhase === 'done');
       visEl.classList.toggle('bamboo-warn', pos > bMax + 6 && subPhase === 'hold');
       actBtn.classList.toggle('holding', holding);
@@ -2056,7 +2938,7 @@
           G.stones += 25;
         }
         headEl.textContent = '三问皆绿 · 瞒天过海';
-        noteEl.textContent = '“并无虚言。”贾富收回澄绿竹君子，反被你祸水东引牵扯心神——当堂三问零疑完美过关，暗得族功 +15、元石 +25！';
+        noteEl.textContent = '“并无虚言。”贾富收回澄绿竹君子，反被你祸水东引牵扯心神——当堂三问滴水不漏，满堂暗自侧目。';
         addLog('当堂三问瞒天过海，四转竹君子通体澄绿，贾富暗叹无可挑剔！（族功 +15 · 元石 +25）', 'fate');
       } else {
         headEl.textContent = '竹君子通体澄绿 · 贾富颔首放行';
@@ -2099,13 +2981,16 @@
     const onClick = (e) => { e.stopPropagation(); if (subPhase === 'done') finishAndAdvanceRitual(); };
     const onKeyDown = (e) => {
       if (!TH.open || TH.phase !== 'ritual') return;
+      if ($('th-backlog')?.open || $('th-prefs')?.open || $('renzu-film')?.open || !$('th-menu-actions').hidden) return;
       if (subPhase === 'ask' && (e.key === '1' || e.key === '2')) {
+        if (e.repeat) return;
         e.preventDefault(); e.stopPropagation();
         const btn = optsEl.querySelector(`[data-qai="${Number(e.key) - 1}"]`);
         if (btn) btn.click();
         return;
       }
       if (subPhase === 'crisis' && (e.key === '1' || e.key === '2')) {
+        if (e.repeat) return;
         e.preventDefault(); e.stopPropagation();
         if (e.key === '1') recoverBtn.click();
         else defyBtn.click();
@@ -2175,6 +3060,7 @@
     let stage = 1; // 1: throw ancestor (0->100), 2: blood skull wash (43%->90%), 3: done
     let val = 0;
     let holding = false;
+    let requireKeyRelease = false;
     let rafId = null;
     let lastTs = performance.now();
 
@@ -2195,11 +3081,12 @@
     function enterStage2() {
       stage = 2;
       holding = false;
+      requireKeyRelease = true;
       val = 43;
       imgEl.src = skullImg;
       imgEl.alt = '血颅蛊';
       headEl.textContent = '四转血颅蛊 · 血泉洗窍冲甲等';
-      noteEl.textContent = '老祖残躯抛入冰潮！血颅蛊落入手中——长按催动血幕浇灌空窍，冲破丙等枷锁！';
+      noteEl.textContent = '老祖残躯抛入冰潮！血颅蛊落入手中——松手后再次长按催动血幕浇灌空窍，冲破丙等枷锁！';
       actBtn.textContent = '按住 · 催动血颅洗窍';
       playAudio('blood_pulse');
       triggerStageFx('shake');
@@ -2210,6 +3097,7 @@
     function finishWash() {
       stage = 3;
       holding = false;
+      requireKeyRelease = true;
       val = 90;
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
       headEl.textContent = '血光冲壁 · 甲等九成近在咫尺';
@@ -2240,18 +3128,33 @@
     };
     rafId = requestAnimationFrame(tick);
 
-    const onDown = (e) => { e.stopPropagation(); if (stage < 3) { holding = true; sync(); } };
-    const onUp = () => { if (holding) { holding = false; sync(); } };
+    const onDown = (e) => {
+      e.stopPropagation();
+      requireKeyRelease = false;
+      if (stage < 3) { holding = true; sync(); }
+    };
+    const onUp = () => {
+      requireKeyRelease = false;
+      if (holding) { holding = false; sync(); }
+    };
     const onClick = (e) => { e.stopPropagation(); if (stage === 3) finishAndAdvanceRitual(); };
     const onKeyDown = (e) => {
       if (!TH.open || TH.phase !== 'ritual') return;
+      if ($('th-backlog')?.open || $('th-prefs')?.open || $('renzu-film')?.open || !$('th-menu-actions').hidden) return;
       if (e.code === 'Space' || e.key === 'Enter') {
         e.preventDefault(); e.stopPropagation();
+        if (requireKeyRelease && e.repeat) return;
+        if (!e.repeat) requireKeyRelease = false;
         if (stage === 3 && !e.repeat) finishAndAdvanceRitual();
-        else if (stage < 3) { holding = true; sync(); }
+        else if (stage < 3 && !requireKeyRelease) { holding = true; sync(); }
       }
     };
-    const onKeyUp = (e) => { if ((e.code === 'Space' || e.key === 'Enter') && holding) { holding = false; sync(); } };
+    const onKeyUp = (e) => {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        requireKeyRelease = false;
+        if (holding) { holding = false; sync(); }
+      }
+    };
 
     actBtn.addEventListener('pointerdown', onDown);
     actBtn.addEventListener('click', onClick);
@@ -2274,9 +3177,9 @@
   }
 
   function playQueuedTheaterBeat(nextBeat, phase, fallbackBeat) {
+    clearStageFx();
+    clearTheaterTimeCard();
     setTheaterPhase(phase);
-    applyTheaterLens(nextBeat, fallbackBeat && fallbackBeat.bg);
-    triggerStageFx(nextBeat.fx);
     const isTableau = nextBeat.lens === 'tableau' || nextBeat.lens === 'black';
     const visualBeat = {
       left: isTableau ? null : (nextBeat.left !== undefined ? nextBeat.left : (fallbackBeat ? fallbackBeat.left : null)),
@@ -2284,8 +3187,30 @@
       sfx: nextBeat.sfx,
       mood: nextBeat.mood,
     };
-    renderSpokenLine(visualBeat, nextBeat.speaker, nextBeat.speakerName, nextBeat.text);
-    $('th-next-btn').focus({ preventScroll: true });
+    const commitVisuals = () => {
+      applyTheaterLens(nextBeat, fallbackBeat && fallbackBeat.bg);
+    };
+    const startLine = () => {
+      if (!TH.open) return;
+      renderSpokenLine(visualBeat, nextBeat.speaker, nextBeat.speakerName, nextBeat.text);
+      triggerStageFx(nextBeat.fx);
+      $('th-next-btn').focus({ preventScroll: true });
+    };
+    if (nextBeat && nextBeat.timeCard) {
+      stopTypewriter();
+      showTheaterTimeCard(nextBeat.timeCard, () => {
+        if (!TH.open) return;
+        TH.flowBeats = [];
+        TH.activeBeat = null;
+        $('th-history')?.replaceChildren();
+        commitVisuals();
+        applyTheaterActor('left', visualBeat.left, false);
+        applyTheaterActor('right', visualBeat.right, false);
+      }, startLine);
+      return;
+    }
+    commitVisuals();
+    startLine();
   }
 
   function showTheaterVerdict() {
@@ -2296,7 +3221,9 @@
     renderTheaterFlowHistory(2);
     setTheaterPhase('verdict');
     pushBacklog(choice.seal, choice.verdict);
-    renderVerdictWithDelta($('th-verdict'), choice.verdict, '');
+    const verdictEl = $('th-verdict');
+    renderVerdictWithDelta(verdictEl, choice.verdict, '');
+    const verdictSpan = verdictEl ? verdictEl.firstElementChild : null;
     $('th-seal-txt').textContent = choice.seal;
     $('th-seal').classList.add('stamped');
     playAudio('seal');
@@ -2310,18 +3237,29 @@
           : (TH.scene && (TH.scene.id === 'epilogue_qingmao_fall' || TH.scene.id === 'act14_ice_seal_river' || TH.scene.id === 'act14_yin_yang_escape') ? '揭晓卷一终局' : '收卷归图')));
     next.removeAttribute('aria-label');
     next.focus({ preventScroll: true });
-    scrollTheaterFlowBottom(next);
+    if (verdictSpan && choice.verdict) {
+      startTypewriter(folioText(choice.verdict), false, () => {
+        if (verdictEl) verdictEl.classList.remove('is-typing');
+        scrollTheaterFlowBottom(next);
+      }, { targetEl: verdictSpan, containerEl: verdictEl });
+    } else {
+      scrollTheaterFlowBottom(next);
+    }
   }
 
   function renderTheaterBeat() {
     cleanupTheaterRitual();
+    clearTheaterTimeCard();
     const beat = TH.scene.beats[TH.beatIdx];
     if (!beat) { renderTheaterFinalDecision(); return; }
     TH.replyQueue = [];
     setTheaterPhase(beat.microChoices ? 'micro_choice' : 'beat');
-    if (beat.cinematic === 'renzu') $('th-renzu-film').classList.remove('hidden');
-    applyTheaterLens(beat, TH.scene.bg);
-    triggerStageFx(beat.fx);
+    const isRenzuBeat = beat.cinematic === 'renzu';
+    if (isRenzuBeat && !META.seenRenzuIntro) {
+      META.seenRenzuIntro = true;
+      saveMeta();
+    }
+    clearStageFx();
     const isTableau = beat.lens === 'tableau' || beat.lens === 'black';
     const visualBeat = isTableau ? { left: null, right: null, sfx: beat.sfx, mood: beat.mood } : beat;
     const microRewardKey = `${TH.scene.id}_b${TH.beatIdx}`;
@@ -2344,11 +3282,45 @@
           playQueuedTheaterBeat(first, 'micro_reply', beat);
         });
       }));
-    renderSpokenLine(visualBeat, beat.speaker, beat.speakerName, beat.text, afterLine);
+    const onLineDone = isRenzuBeat
+      ? () => {
+        const filmBtn = $('th-renzu-film');
+        if (filmBtn) {
+          filmBtn.classList.remove('hidden');
+          scrollTheaterFlowBottom(filmBtn);
+        }
+        if (afterLine) afterLine();
+      }
+      : afterLine;
+
+    const startLine = () => {
+      if (!TH.open) return;
+      renderSpokenLine(visualBeat, beat.speaker, beat.speakerName, beat.text, onLineDone);
+      triggerStageFx(beat.fx);
+    };
+
+    if (beat.timeCard) {
+      stopTypewriter();
+      showTheaterTimeCard(beat.timeCard, () => {
+        if (!TH.open) return;
+        TH.flowBeats = [];
+        TH.activeBeat = null;
+        $('th-history')?.replaceChildren();
+        applyTheaterLens(beat, TH.scene.bg);
+        applyTheaterActor('left', visualBeat.left, false);
+        applyTheaterActor('right', visualBeat.right, false);
+      }, startLine);
+      return;
+    }
+
+    applyTheaterLens(beat, TH.scene.bg);
+    startLine();
   }
 
   function renderTheaterFinalDecision() {
     if (!TH.open || TH.phase === 'final_choice' || TH.phase === 'after_beat' || TH.phase === 'verdict') return;
+    clearStageFx();
+    clearTheaterTimeCard();
     cleanupTheaterRitual();
     if (TH.scene && (TH.scene.id === 'act2_cicada_liquor' || TH.scene.id === 'act1_awakening_wine' || TH.scene.id === 'act1_prologue') && G && !G.flags.refined_moonlight) {
       G.flags.refined_moonlight = true;
@@ -2360,15 +3332,16 @@
     setTheaterPhase('final_choice');
     const lastBeat = TH.scene.beats.at(-1);
     if (lastBeat) {
-      applyTheaterLens(lastBeat, TH.scene.bg);
+      applyTheaterLens(lastBeat, TH.scene.bg, true);
       const isTableau = lastBeat.lens === 'tableau' || lastBeat.lens === 'black';
       applyTheaterActor('left', isTableau ? null : lastBeat.left, false);
       applyTheaterActor('right', isTableau ? null : lastBeat.right, false);
     }
     $('th-current').className = 'th-current is-narrator';
     $('th-text').className = 'th-text';
-    $('th-text').textContent = TH.scene.finalPrompt;
-    TH.activeBeat = TH.scene.finalPrompt ? { speaker: 'narrator', name: '', text: TH.scene.finalPrompt } : null;
+    const finalPrompt = TH.scene.finalPrompt || '';
+    TH.activeBeat = finalPrompt ? { speaker: 'narrator', name: '', text: finalPrompt } : null;
+    startTypewriter(finalPrompt, false);
     $('th-skip-btn').classList.add('hidden');
     // Save checkpoint if any final choice branches into a What-If ending
     if ((TH.scene.choices || []).some((ch) => ch.whatIfEnd)) {
@@ -2438,8 +3411,9 @@
 
   function advanceTheater() {
     if (!TH.open || TH.phase === 'ritual') return;
-    if (TH.phase === 'verdict') { closeTheater(); return; }
+    if (TH.timeCardActive) { skipTheaterTimeCard(); return; }
     if (finishTypewriterNow()) return;
+    if (TH.phase === 'verdict') { closeTheater(); return; }
     if (TH.phase === 'micro_reply' && TH.replyQueue.length > 0) {
       const next = TH.replyQueue.shift();
       playQueuedTheaterBeat(next, 'micro_reply', TH.scene.beats[TH.beatIdx]);
@@ -2462,6 +3436,8 @@
   }
 
   function closeTheater() {
+    clearStageFx();
+    clearTheaterTimeCard();
     cleanupTheaterRitual();
     stopTypewriter();
     TH.open = false;
@@ -2474,9 +3450,12 @@
     const combatId = TH.pendingCombat;
     const whatIfId = TH.pendingWhatIf;
     const cb = TH.onClose;
+    const prevLoc = TH.prevLoc || (G ? G.loc : null);
+    const prevSnap = hudSnapshotBeforeTheater;
     TH.pendingCombat = null;
     TH.pendingWhatIf = null;
     TH.onClose = null;
+    TH.prevLoc = null;
 
     if (whatIfId) {
       renderAll();
@@ -2493,7 +3472,7 @@
       G.flags.vol1_ending = endingKind;
       G.endingSeen = true;
       renderAll();
-      applyHudDiffGlint(hudSnapshotBeforeTheater);
+      applyHudDiffGlint(prevSnap);
       hudSnapshotBeforeTheater = null;
       saveGame(true);
       showEnding(endingKind);
@@ -2501,16 +3480,63 @@
     }
 
     const nextMs = getCurrentMainStep();
+    const dayDelta = (prevSnap && G) ? Math.max(0, (G.day || 0) - (prevSnap.day || 0)) : 0;
     if (nextMs && !combatId) {
-      selectedNodeId = nextMs.nodeId;
-      G.loc = nextMs.nodeId;
+      const targetLoc = nextMs.nodeId;
+      const locChanged = Boolean(prevLoc && targetLoc && targetLoc !== prevLoc);
+      selectedNodeId = targetLoc;
+      G.loc = targetLoc;
       renderAll();
-      const lm = D.LANDMARKS.find((l) => l.id === nextMs.nodeId);
-      if (lm) focusMapOn(lm.x, lm.y);
+      if (locChanged) {
+        const minimal = isMinimalTransPace();
+        if (dayDelta > 0) {
+          const fromLm = D.LANDMARKS.find((l) => l.id === prevLoc);
+          if (fromLm) {
+            cancelMapPan();
+            focusMapOn(fromLm.x, fromLm.y);
+          }
+          const heroEl = document.querySelector('#map-tokens-layer [data-token="hero_self"]');
+          if (heroEl) {
+            const startPt = getHeroTokenPosForNode(prevLoc);
+            heroEl.classList.add('is-traveling');
+            heroEl.style.left = `${Math.round(startPt.x)}px`;
+            heroEl.style.top = `${Math.round(startPt.y)}px`;
+          }
+          const duskMs = minimal ? 260 : 600;
+          playAudio('night_bell');
+          playMapDayTransition(prevSnap.day, G.day, '岁序迁流', {
+            totalDays: dayDelta,
+            durationMs: duskMs,
+          });
+          const chainSeq = mapDayState.seq;
+          const chainId = setTimeout(() => {
+            if (TH.open || mapDayState.seq !== chainSeq) return;
+            playMapTravelTransition(prevLoc, targetLoc, {
+              frameFromFirst: true,
+              holdMs: minimal ? 30 : 80,
+              panMs: minimal ? 300 : 700,
+            });
+          }, duskMs);
+          mapDayState.timers.push(chainId);
+        } else {
+          playMapTravelTransition(prevLoc, targetLoc, {
+            frameFromFirst: true,
+            holdMs: minimal ? 40 : 140,
+            panMs: minimal ? 350 : 680,
+          });
+        }
+      } else {
+        const lm = D.LANDMARKS.find((l) => l.id === nextMs.nodeId);
+        if (lm) focusMapOn(lm.x, lm.y);
+        if (dayDelta > 0) {
+          playAudio('night_bell');
+          playMapDayTransition(prevSnap.day, G.day, '岁序迁流', { totalDays: dayDelta });
+        }
+      }
     } else {
       renderAll();
     }
-    applyHudDiffGlint(hudSnapshotBeforeTheater);
+    applyHudDiffGlint(prevSnap);
     hudSnapshotBeforeTheater = null;
     if (combatId) {
       launchWorldCombat(combatId);
@@ -2523,7 +3549,11 @@
   function openTheater(sceneId, onCloseCb = null) {
     const sc = S && S.resolveScene ? S.resolveScene(sceneId, G) : (S && S.SCENES ? S.SCENES[sceneId] : null);
     if (!sc) return;
+    clearTheaterTimeCard();
+    clearMapDayTransition();
+    clearMapTravelTransition();
     hudSnapshotBeforeTheater = captureHudSnapshot();
+    TH.prevLoc = G ? G.loc : null;
     TH.open = true;
     TH.scene = sc;
     TH.beatIdx = 0;
@@ -2538,6 +3568,7 @@
     TH.backlog = [];
     TH.flowBeats = [];
     TH.activeBeat = null;
+    TH.currentBg = '';
     TH.ritualPreGranted = new Set();
     if ($('th-history')) $('th-history').replaceChildren();
 
@@ -2757,7 +3788,7 @@
       const cant = G.stones < 160;
       const choices = [
         {
-          t: '拍下五石剖出癞土蛤蟆，当场 500 石高价售予贾金生（净赚 +340）',
+          t: '拍下五石剖出癞土蛤蟆，当场高价售予贾金生',
           cd: cant ? '需 160 元石 · 不足' : '耗 160 元石 · 耗 1 日',
           disabled: cant,
           fn: () => {
@@ -2770,7 +3801,7 @@
           },
         },
         {
-          t: '拍下五石自留【癞土蛤蟆】（商货可随时 360 石变现）',
+          t: '拍下五石自留【癞土蛤蟆】入囊待沽',
           cd: cant ? '需 160 元石 · 不足' : '耗 160 元石 · 耗 1 日',
           disabled: cant,
           fn: () => {
@@ -2997,7 +4028,7 @@
     recordWhatIfSeen(whatIfId);
     playAudio('break');
     $('end-img').src = info.bg || info.img || `${D.ART}/scenes/scene_ending_aperture_shatter_v01.png`;
-    $('end-kicker').textContent = folioText(info.badge || info.kicker || '偏锋短结局');
+    $('end-kicker').textContent = folioText(info.badge || info.kicker || '偏锋命轨');
     $('end-title').textContent = folioText(info.title || '歧路折戟');
     const descEl = $('end-desc');
     const mainText = folioText(info.text || info.desc || info.body || '');
@@ -3013,8 +4044,15 @@
     `;
     $('btn-end-keep').hidden = true;
     const rb = $('btn-end-rollback');
-    if (rb) rb.hidden = !(G && G.checkpoint && G.checkpoint.state);
+    const showRb = Boolean(G && G.checkpoint && G.checkpoint.state);
+    if (rb) {
+      rb.textContent = '春秋蝉微鸣 · 逆流回溯';
+      rb.classList.remove('hidden');
+      rb.hidden = !showRb;
+    }
+    resetEndRestartArm(showRb);
     showNarrativeFolio('ending-modal');
+    if (rb && showRb) rb.focus({ preventScroll: true });
   }
 
   /* ==================== COMBAT BRIDGE & POST-BATTLE 3-TIER VERDICT ==================== */
@@ -3022,7 +4060,9 @@
     const enemyId = mapLegacyEnemyId(rawEnemyId);
     const edefCheck = D.ENEMIES[enemyId];
     if (!edefCheck) return;
-    if (edefCheck.tier === 3 || edefCheck.whatIfEnd) saveCheckpoint(`战前 · ${edefCheck.name}`);
+    // QA-024: Always snapshot pre-battle checkpoint & live auto-save before ANY combat so defeat can retry cleanly
+    saveCheckpoint(`战前 · ${edefCheck.name}`);
+    saveGame(true);
 
     const prevMainStep = G.mainStep || 0;
     const pendingStory = (G.pendingStoryCombatEffect && G.pendingStoryCombatEffect.enemyId === enemyId)
@@ -3120,9 +4160,9 @@
       }
       if (enemyId === 'wolf_king') {
         G.killed.wolf_king = true;
-        if (G.mainStep <= 11) {
+        if (S && Array.isArray(S.MAIN_STEPS) && S.MAIN_STEPS.length <= 10 && G.mainStep <= 7) {
           G.unlockedFog.bloodspring = true;
-          if (S && Array.isArray(S.MAIN_STEPS) && S.MAIN_STEPS.length <= 10 && G.mainStep <= 7) G.mainStep = 8;
+          G.mainStep = 8;
         }
         if (G.wanted && G.wanted.clan) {
           G.wanted.clan = false;
@@ -3208,8 +4248,9 @@
       } else {
         G.stones += baseStones;
         playAudio('coins');
-        addLog(`斩杀荒兽【${edef.name}】，缴获 +${baseStones} 元石${edef.merit ? `、+${edef.merit} 族功` : ''}！`, 'good');
-        toast(`斩杀 ${edef.name} · +${baseStones} 元石`);
+        const isMortal = edef.enemyKind === 'mortal';
+        addLog(`${isMortal ? '击毙' : '斩杀荒兽'}【${edef.name}】，缴获 +${baseStones} 元石${edef.merit ? `、+${edef.merit} 族功` : ''}！`, 'good');
+        toast(`${isMortal ? '击毙' : '斩杀'} ${edef.name} · +${baseStones} 元石`);
         if ((G.mainStep || 0) > prevMainStep) {
           const nextMs = getCurrentMainStep();
           if (nextMs) {
@@ -3623,8 +4664,30 @@
           },
         },
       ];
+    } else if (edef.id === 'jia_jinsheng') {
+      // QA-036: Chapter 4 canon death & cremation cleanup — never offer contradictory spare branch
+      bodyText = `${edef.name}在瀑布秘洞中彻底伏诛，${lootName}已尽入囊中。山缝幽深四下绝密，你须趁贾富尚未察觉前处置尸骸与现场痕迹。`;
+      choices = [
+        {
+          t: '搜尽财货后以火油彻底焚尸扬灰，不留半点把柄', s: '焚迹', voidS: false, kills: true,
+          fn: () => {
+            const st = baseStones + 55;
+            G.stones += st; G.wall = Math.min(getWallCap(), G.wall + 10); G.infamy += 14;
+            return { text: '无人秘洞正合魔道行事！你剖窍搜尽财货、汲取一丝感悟，随即焚尽尸骨并引溪水冲净血迹。', delta: `元石 +${st} · 窍壁 +10% · 恶名 +14` };
+          },
+        },
+        {
+          t: '焚尸灭迹并在洞口暗留寒霜伪痕，引祸水指向白家', s: '嫁祸', voidS: true, kills: true,
+          fn: () => {
+            const st = Math.round(baseStones * 0.85);
+            G.stones += st; G.infamy = Math.max(0, G.infamy - 10);
+            G.flags.jia_framed_bai = true;
+            return { text: '尸骸化灰之际，你顺手在洞口石壁刻下几道仿白家寒霜裂痕与衣角——纵有追查，祸水也会先涌向白家寨！', delta: `元石 +${st} · 恶名 -10` };
+          },
+        },
+      ];
     } else {
-      // secluded_noble (Jia Jin Sheng / Gao Wan / Wang Da etc.)
+      // secluded_noble (other secluded encounters)
       bodyText = `${edef.name}空窍重创、无力倒在荒僻山径泥地里，${lootName}已收入囊中。四下无人目击，山风吹散血气。`;
       choices = [
         {
@@ -3639,7 +4702,6 @@
           t: '夺尽随身元石，打晕抛入山涧暂留其命', s: '放生', voidS: false,
           fn: () => {
             G.stones += baseStones; G.infamy += 4; G.merit += 15;
-            if (edef.id === 'jia_jinsheng') G.flags.jia_spared = true;
             return { text: '利字当头却未惹死仇。你收走元石转身离去，留他自己在冷夜里挨到天亮。', delta: `元石 +${baseStones} · 族功 +15 · 恶名 +4` };
           },
         },
@@ -3648,7 +4710,6 @@
           fn: () => {
             const st = Math.round(baseStones * 0.78);
             G.stones += st; G.infamy = Math.max(0, G.infamy - 10);
-            if (edef.id === 'jia_jinsheng') G.flags.jia_framed_bai = true;
             return { text: '你在现场刻意布下几道寒冰划痕与外寨衣角，日后追查也只会先怀疑旁人！', delta: `元石 +${st} · 恶名 -10` };
           },
         },
@@ -3715,6 +4776,17 @@
   }
 
   /* ==================== ENDING CG MODAL ==================== */
+  let endRestartArmTimer = null;
+  function resetEndRestartArm(isSecondary) {
+    if (endRestartArmTimer) { clearTimeout(endRestartArmTimer); endRestartArmTimer = null; }
+    const btn = $('btn-end-cicada');
+    if (!btn) return;
+    btn.classList.remove('is-armed');
+    if (typeof isSecondary === 'boolean') btn.classList.toggle('is-secondary', isSecondary);
+    const sec = btn.classList.contains('is-secondary');
+    btn.textContent = sec ? '放弃本局 · 重启' : '催动春秋蝉 · 重启一局';
+  }
+
   function showEnding(kind) {
     const MAP = {
       eternal: {
@@ -3735,9 +4807,9 @@
       },
       righteous: {
         img: `${D.ART}/scenes/scene_ending_righteous_patriarch_v01.png`,
-        kicker: '卷一 · 权谋结局（幕后执棋）',
-        title: '正道魁首 · 执棋青茅三寨',
-        desc: '你以极高族功与精妙权谋稳住残局，暗中尽揽三寨遗财与商脉。世人传颂你的名号，唯有你自己知道——这不过是通往更高境界的垫脚棋局。',
+        kicker: '卷一 · 权谋结局（借势脱身）',
+        title: '权谋远遁 · 借势破局出青茅',
+        desc: '你一路披着正道人皮以极高族功与精妙权谋借势布局、暗中敛尽三寨遗财。纵使青茅三寨终归化作万里冰骸，你仍借算计全身而退、踏出山门——世人皆叹乱局难测，唯有你自己知道，这不过是通往五域棋盘的第一步落子。',
         canKeep: true,
         audio: 'seal',
       },
@@ -3780,8 +4852,17 @@
     `;
     $('btn-end-keep').hidden = !info.canKeep;
     const rb = $('btn-end-rollback');
-    if (rb) rb.hidden = !(kind === 'shatter' && G && G.checkpoint && G.checkpoint.state);
+    const liveFallback = readSlot(SLOT_DEFS[0]);
+    const hasRetryState = Boolean((G && G.checkpoint && G.checkpoint.state) || (liveFallback && liveFallback.hp > 0));
+    const showRb = Boolean(kind === 'shatter' && hasRetryState);
+    if (rb) {
+      rb.textContent = '春秋蝉微鸣 · 回溯战前';
+      rb.classList.remove('hidden');
+      rb.hidden = !showRb;
+    }
+    resetEndRestartArm(showRb);
     showNarrativeFolio('ending-modal');
+    if (rb && showRb) rb.focus({ preventScroll: true });
   }
 
   /* ==================== WORKSHOP MODAL (PROGRESSIVE TABS & SYSTEM 2.0) ==================== */
@@ -3881,10 +4962,22 @@
     const rk = getRankDef();
     const cap = getWallCap();
     const clueCnt = getBloodClueCount();
-    const revealBloodName = Boolean((G.mainStep || 0) >= 13 || G.flags.ascended_class_a || G.unlockedFog.bloodspring);
+    const revealBloodName = Boolean(G.flags.saw_blood_lake || (G.mainStep || 0) >= 13 || G.flags.ascended_class_a);
 
     if (wsTab === 'aperture') {
       const canBreak = G.rank < 4 && G.wall >= 100 && G.stones >= rk.breakCost;
+      let breakTip = '';
+      if (G.rank >= 4) {
+        breakTip = '已达当前版本最高四转';
+      } else if (canBreak) {
+        breakTip = '窍壁圆满、元石充足，可即刻冲窍破转';
+      } else if (G.wall >= cap && cap < 100) {
+        breakTip = `窍壁受限于 ${cap}% 资质上限，须凭酒虫或对应舍利蛊破限`;
+      } else if (G.wall < 100) {
+        breakTip = `冲窍破转条件：窍壁须温养至 100%（当前 ${G.wall}%）且备 ${rk.breakCost} 元石`;
+      } else {
+        breakTip = `窍壁已圆满，尚缺 ${rk.breakCost - G.stones} 元石方可冲窍破转`;
+      }
       const aptDef = D.APTITUDES[G.apt] || D.APTITUDES.C;
       const allSyns = D.resolveAllSynergies ? D.resolveAllSynergies(G.equippedGu, G.rank) : [];
       const syn = D.resolveSynergy ? D.resolveSynergy(G.equippedGu, G.rank, G.preferredSynergy) : null;
@@ -3929,13 +5022,17 @@
             ${G.apt === 'C' && clueCnt > 0 ? `<p class="ws-clue">${revealBloodName ? `先知暗线 · 血泉秘辛 ${clueCnt}/3` : `青茅暗秘 · 血脉疑云 ${clueCnt}/3`}</p>` : ''}
             <div class="ws-actions">
               <button type="button" class="ws-action" id="ws-btn-med">温养 <small>(+1日)</small></button>
-              <button type="button" class="ws-action" id="ws-btn-break" ${canBreak ? '' : 'disabled'}>冲窍破转 <small>${rk.breakCost}石</small></button>
+              <button type="button" class="ws-action" id="ws-btn-break" title="${breakTip}" aria-describedby="ws-action-hint" ${canBreak ? '' : 'disabled'}>冲窍破转 <small>${rk.breakCost}石</small></button>
               ${G.guHungry && upkeep > 0 ? `<button type="button" class="ws-action" id="ws-btn-feed" ${G.stones >= feedCost ? '' : 'disabled'}>补饲 <small>${feedCost}石</small></button>` : ''}
             </div>
+            ${G.rank < 4 ? `<p class="ws-break-hint${canBreak ? ' is-ready' : ''}" id="ws-action-hint">${breakTip}</p>` : ''}
           </section>
           <section class="ws-roster" aria-label="蛊虫战槽">
             <div class="ws-roster-head">
-              <strong>战槽已配 ${G.equippedGu.length} / ${rk.slots}</strong>
+              <div class="ws-roster-title-group">
+                <strong>战槽已配 ${G.equippedGu.length} / ${rk.slots}</strong>
+                <span class="ws-roster-tip">单击检视 · 双击或点底栏装卸</span>
+              </div>
               <button type="button" class="ws-syn-tag ${syn ? 'active' : ''} ${canSwitchSyn ? 'can-switch' : ''}" id="ws-syn-tag" aria-describedby="ws-gu-detail">${syn ? `共鸣 · ${syn.name}「${syn.km.shortName}」${canSwitchSyn ? '（点切主修）' : ''}` : '同道双蛊可激前世残招'}</button>
             </div>
             <div class="ws-gu-grid">
@@ -3944,8 +5041,9 @@
                 const tooHigh = !gu.dormant && gu.rank >= G.rank + 2;
                 const injDays = (G.guInjured && G.guInjured[gid]) || 0;
                 const status = gu.dormant ? '休眠' : tooHigh ? '越阶' : eqIdx >= 0 ? `槽${'壹贰叁肆伍'[eqIdx] || eqIdx + 1}` : '未装配';
-                return `<button type="button" class="ws-gu-card ${eqIdx >= 0 ? 'equipped' : ''} ${tooHigh || gu.dormant ? 'locked' : ''} ${gu.dormant ? 'dormant' : ''} ${injDays > 0 ? 'injured' : ''}" data-gid="${gid}" ${tooHigh || gu.dormant ? '' : `aria-pressed="${eqIdx >= 0}"`} aria-describedby="ws-gu-detail">
-                    <span class="ws-gu-art"><img class="g" src="${gu.img}" alt="" /><img class="p" src="${gu.pathImg}" alt="" /></span>
+                const isInsp = (wsDetailGu || G.equippedGu[0] || G.guBag[0]) === gid;
+                return `<button type="button" class="ws-gu-card ${eqIdx >= 0 ? 'equipped' : ''} ${isInsp ? 'inspected' : ''} ${tooHigh || gu.dormant ? 'locked' : ''} ${gu.dormant ? 'dormant' : ''} ${injDays > 0 ? 'injured' : ''}" data-gid="${gid}" aria-describedby="ws-gu-detail">
+                    <span class="ws-gu-art">${injDays > 0 ? `<span class="ws-gu-injured-tag">受创${injDays}日</span>` : ''}<img class="g" src="${gu.img}" alt="" /><img class="p" src="${gu.pathImg}" alt="" /></span>
                     <strong class="ws-gu-name">${gu.name}</strong>
                     <span class="ws-gu-caption">${gu.dormant
                       ? `<small class="ws-gu-meta">${wsRankName(gu.rank)}仙蛊</small> · <span class="ws-gu-status">${status}</span>`
@@ -3973,21 +5071,70 @@
       }
 
       const detail = $('ws-gu-detail');
-      const defaultGu = () => wsDetailGu || G.equippedGu[0] || G.guBag[0];
+      const roster = body.querySelector('.ws-roster');
+      const grid = body.querySelector('.ws-gu-grid');
+      const defaultGu = () => (wsDetailGu && G.guBag.includes(wsDetailGu)) ? wsDetailGu : (G.equippedGu[0] || G.guBag[0]);
+      const toggleEquipGu = (gid) => {
+        const gu = apertureGu(gid);
+        if (!gu) return;
+        if (gu.dormant) { toast(`${gu.name}逆流光阴后元气耗尽，沉睡空窍，凡人境无法催动。`); return; }
+        if (gu.rank >= G.rank + 2) { toast(`${gu.name}为${wsRankName(gu.rank)}蛊，当前真元无法驾驭。`); return; }
+        const idx = G.equippedGu.indexOf(gid);
+        if (idx >= 0) {
+          if (G.equippedGu.length <= 1) { toast('战槽须留一蛊。'); return; }
+          G.equippedGu.splice(idx, 1);
+          toast(`已将【${gu.name}】卸出战槽`);
+        } else {
+          if (G.equippedGu.length >= rk.slots) G.equippedGu.shift();
+          G.equippedGu.push(gid);
+          const slotCn = '壹贰叁肆伍'[G.equippedGu.length - 1] || G.equippedGu.length;
+          toast(`已将【${gu.name}】装入槽${slotCn}`);
+        }
+        playAudio('click');
+        renderAll(); renderWorkshopBody(); saveGame(true);
+      };
       const showDetail = (gid) => {
         const gu = apertureGu(gid);
         if (!gu) { detail.textContent = '空窍中尚无蛊虫。'; return; }
         const injDays = (G.guInjured && G.guInjured[gid]) || 0;
+        const eqIdx = G.equippedGu.indexOf(gid);
+        const tooHigh = !gu.dormant && gu.rank >= G.rank + 2;
         const foodNote = gu.foodKey && D.FOOD_SPECS && D.FOOD_SPECS[gu.foodKey] ? ` · 食料：${D.FOOD_SPECS[gu.foodKey].name}` : '';
-        detail.replaceChildren(document.createTextNode(`${gu.desc}${foodNote}`));
+        const nameEl = document.createElement('strong');
+        nameEl.textContent = `【${gu.name}】`;
+        detail.replaceChildren(nameEl, document.createTextNode(`${gu.desc}${foodNote}`));
+        const actRow = document.createElement('div');
+        actRow.className = 'ws-detail-actions';
+        if (!gu.dormant && !tooHigh) {
+          const eqBtn = document.createElement('button');
+          eqBtn.type = 'button';
+          eqBtn.className = `ws-eq-btn ws-slot-toggle-btn ${eqIdx >= 0 ? 'is-unequip' : ''}`;
+          const slotsFull = G.equippedGu.length >= rk.slots;
+          if (eqIdx >= 0) {
+            eqBtn.disabled = G.equippedGu.length <= 1;
+            eqBtn.textContent = eqBtn.disabled ? '卸出战槽（须留一蛊）' : '卸出战槽';
+            if (eqBtn.disabled) eqBtn.title = '战槽至少须保留一只可催动蛊虫';
+          } else {
+            eqBtn.textContent = slotsFull ? '装入战槽（替换槽壹）' : '装入战槽';
+          }
+          eqBtn.addEventListener('click', (ev) => { ev.stopPropagation(); wsDetailGu = gid; toggleEquipGu(gid); });
+          actRow.append(eqBtn);
+        } else {
+          const lockNote = document.createElement('span');
+          lockNote.className = 'ws-roster-tip';
+          lockNote.textContent = gu.dormant ? '沉睡空窍 · 凡人境不可入战槽' : `需先突破至${wsRankName(Math.max(1, gu.rank - 1))}方可入战槽`;
+          actRow.append(lockNote);
+        }
         if (injDays > 0) {
-          detail.append(document.createTextNode(` 【炸炉受创余 ${injDays} 日 · 威能 -25%】`));
+          const injSpan = document.createElement('span');
+          injSpan.textContent = `炸炉受创余 ${injDays} 日 · 威能 -25%`;
           const healBtn = document.createElement('button');
           healBtn.type = 'button';
           healBtn.className = 'ws-heal-btn';
           healBtn.textContent = '20石即时疗复';
           healBtn.disabled = G.stones < 20;
-          healBtn.addEventListener('click', () => {
+          healBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
             if (G.stones < 20) return;
             G.stones -= 20;
             delete G.guInjured[gid];
@@ -3996,8 +5143,9 @@
             addLog(`耗 20 元石温养疗复受创母蛊【${gu.name}】。`, 'good');
             renderAll(); renderWorkshopBody(); saveGame(true);
           });
-          detail.append(healBtn);
+          actRow.append(injSpan, healBtn);
         }
+        if (actRow.childNodes.length > 0) detail.append(actRow);
       };
       const showSynDetail = () => {
         if (syn) {
@@ -4027,28 +5175,18 @@
         });
         synBtn.addEventListener('pointerleave', () => showDetail(defaultGu()));
       }
-      const grid = body.querySelector('.ws-gu-grid');
-      grid.addEventListener('pointerleave', () => showDetail(grid.contains(document.activeElement) ? document.activeElement.dataset.gid : defaultGu()));
-      grid.addEventListener('focusout', (e) => { if (!grid.contains(e.relatedTarget)) showDetail(defaultGu()); });
+      // QA-029: Single-click ONLY selects & inspects Gu (never silently unequips); explicit button or dblclick toggles equip!
       grid.querySelectorAll('[data-gid]').forEach((card) => {
-        const gid = card.dataset.gid, gu = apertureGu(gid);
-        card.addEventListener('pointerenter', () => showDetail(gid));
-        card.addEventListener('focus', () => showDetail(gid));
+        const gid = card.dataset.gid;
         card.addEventListener('click', () => {
           wsDetailGu = gid;
+          grid.querySelectorAll('[data-gid]').forEach((c) => c.classList.toggle('inspected', c.dataset.gid === gid));
           showDetail(gid);
-          if (gu.dormant) { toast(`${gu.name}逆流光阴后元气耗尽，沉睡空窍，凡人境无法催动。`); return; }
-          if (gu.rank >= G.rank + 2) { toast(`${gu.name}为${wsRankName(gu.rank)}蛊，当前真元无法驾驭。`); return; }
-          const idx = G.equippedGu.indexOf(gid);
-          if (idx >= 0) {
-            if (G.equippedGu.length <= 1) { toast('战槽须留一蛊。'); return; }
-            G.equippedGu.splice(idx, 1);
-          } else {
-            if (G.equippedGu.length >= rk.slots) G.equippedGu.shift();
-            G.equippedGu.push(gid);
-          }
           playAudio('click');
-          renderAll(); renderWorkshopBody(); saveGame(true);
+        });
+        card.addEventListener('dblclick', () => {
+          wsDetailGu = gid;
+          toggleEquipGu(gid);
         });
       });
 
@@ -4085,8 +5223,7 @@
           <div class="recipe-list ws-scrolls">
             ${D.IMMORTAL_RECIPES.map((im) => {
               const bloodRevealed = Boolean(
-                G.flags.saw_blood_lake || G.flags.blood_skull_ascended || G.flags.first_gen_slain
-                || G.flags.ascended_class_a || (G.defeated && G.defeated.first_gen_guyue)
+                G.flags.saw_blood_lake || G.flags.ascended_class_a || (G.defeated && G.defeated.first_gen_guyue)
               );
               const lotusRevealed = Boolean(
                 G.flags.has_heavenly_lotus || G.flags.got_heavenly_lotus || G.guBag.includes('heavenly_lotus')
@@ -4410,24 +5547,37 @@
     const vp = $('map-viewport');
     if (!vp || !vp.clientWidth) return;
     const minScale = getMinMapScale();
-    const eastBoost = wx > 1000 && vp.clientWidth > 1050 ? minScale * 1.24 : minScale;
-    mapCam.scale = Math.min(1.85, Math.max(scale, eastBoost));
-    const folioW = vp.clientWidth > 1050 ? 356 : 0;
-    const centerX = (vp.clientWidth - folioW) / 2;
-    const centerY = vp.clientHeight * 0.55;
+    const isShortDesk = vp.clientWidth > 1050 && vp.clientHeight <= 760;
+    const isEdge = wx > 940 || wx < 430 || wy < 510 || wy > 940;
+    const safeBoost = vp.clientWidth > 1050
+      ? (isShortDesk ? (isEdge ? minScale * 1.14 : minScale * 1.08) : (isEdge ? minScale * 1.18 : minScale * 1.12))
+      : minScale;
+    mapCam.scale = Math.min(1.85, Math.max(scale, safeBoost));
+    const rightCol = document.querySelector('.right-column');
+    const rightInset = isShortDesk ? 20 : Math.min(44, Math.max(20, vp.clientWidth * 0.026));
+    const rightColW = rightCol && rightCol.offsetWidth ? rightCol.offsetWidth : (isShortDesk ? 304 : 338);
+    const leftPad = vp.clientWidth > 1050 ? 48 : 20;
+    const rightPad = vp.clientWidth > 1050 ? (rightColW + rightInset + 16) : 20;
+    const topPad = isShortDesk ? 70 : 76;
+    const bottomPad = isShortDesk ? 64 : 72;
+    const centerX = leftPad + (vp.clientWidth - leftPad - rightPad) / 2;
+    const centerY = topPad + (vp.clientHeight - topPad - bottomPad) * (isShortDesk ? 0.58 : 0.52);
     mapCam.x = centerX - wx * mapCam.scale;
     mapCam.y = centerY - wy * mapCam.scale;
     applyCam();
   }
 
   function centerMap() {
+    cancelMapPan();
+    const vp = $('map-viewport');
+    const isShortDesk = Boolean(vp && vp.clientWidth > 1050 && vp.clientHeight <= 760);
+    const targetScale = getMinMapScale() * (isShortDesk ? 1.08 : 1.12);
     const ms = getCurrentMainStep();
     const lm = ms && D.LANDMARKS.find((l) => l.id === ms.nodeId);
-    if (lm) focusMapOn(lm.x, lm.y, getMinMapScale());
+    if (lm) focusMapOn(lm.x, lm.y, targetScale);
     else {
-      const vp = $('map-viewport');
       if (!vp) return;
-      mapCam.scale = getMinMapScale();
+      mapCam.scale = targetScale;
       mapCam.x = Math.round((vp.clientWidth - 1400 * mapCam.scale) / 2);
       mapCam.y = Math.round((vp.clientHeight - 1400 * mapCam.scale) / 2);
       applyCam();
@@ -4437,6 +5587,7 @@
   function moveToNode(nodeId, isUnopened = false) {
     const prevLoc = G.loc;
     selectedNodeId = nodeId;
+    const movedAcross = !isUnopened && Boolean(prevLoc && prevLoc !== nodeId);
     if (!isUnopened) {
       G.loc = nodeId;
       if (prevLoc !== nodeId) {
@@ -4446,7 +5597,14 @@
     }
     renderMap();
     renderInspector();
-    if (!isUnopened && prevLoc !== nodeId) {
+    if (movedAcross) {
+      const minimal = isMinimalTransPace();
+      playMapTravelTransition(prevLoc, nodeId, {
+        frameFromFirst: false,
+        holdMs: minimal ? 30 : 90,
+        panMs: minimal ? 320 : 640,
+        scale: mapCam.scale || 0.92,
+      });
       maybeTriggerCheckpointAmbush(nodeId);
     }
   }
@@ -4501,12 +5659,13 @@
     const heroLoc = byId[G.loc] || byId.guyue;
     const ori = getOrigin();
     const rk = getRankDef();
+    const heroOverlapWest = (G.loc === 'tiepost' && unlockedSet.has('tiepost')) || (G.loc === 'wolfden' && unlockedSet.has('wolfden'));
     const worldTokens = [
-      { id: 'hero_self', name: G.heroName, title: rk.short, rank: G.rank, img: ori.img, x: heroLoc.x - 88, y: heroLoc.y + 18, clickNode: G.loc, show: true },
-      { id: 'tk_caravan', name: '贾家商队', title: '行商营地', rank: 1, img: `${D.ART}/tokens/token_caravan_v01.png`, x: 486, y: 810, clickNode: 'caravan', show: unlockedSet.has('caravan') },
-      { id: 'tk_bnb', name: '白凝冰', title: '北冥冰魄', rank: 3, img: D.ENEMIES.bai_ningbing.img, x: 455, y: 490, clickNode: 'bai', show: unlockedSet.has('bai') },
-      { id: 'tk_tie', name: G.flags.tie_gravely_wounded ? '铁家缉凶卫' : '铁若男', title: G.flags.tie_gravely_wounded ? '封关缉拿' : '铁家神捕', rank: 3, img: G.flags.tie_gravely_wounded ? D.ENEMIES.tie_pursuer.img : D.ENEMIES.tie_ruonan.img, x: 1060, y: 605, clickNode: 'tiepost', show: unlockedSet.has('tiepost') },
-      { id: 'tk_wolf', name: '青茅狼潮', title: '兽潮血窟', rank: 3, img: `${D.ART}/tokens/token_wolf_tide_v01.png`, x: 960, y: 1010, clickNode: 'wolfden', show: unlockedSet.has('wolfden') },
+      { id: 'hero_self', name: G.heroName, title: rk.short, rank: G.rank, img: ori.img, x: heroLoc.x - 94, y: heroOverlapWest ? heroLoc.y - 60 : heroLoc.y + 4, clickNode: G.loc, show: true },
+      { id: 'tk_caravan', name: '贾家商队', title: '行商营地', rank: 1, img: `${D.ART}/tokens/token_caravan_v01.png`, x: byId.caravan.x + 98, y: byId.caravan.y - 4, clickNode: 'caravan', show: unlockedSet.has('caravan') },
+      { id: 'tk_bnb', name: '白凝冰', title: '北冥冰魄', rank: 3, img: D.ENEMIES.bai_ningbing.img, x: byId.bai.x + 94, y: byId.bai.y - 4, clickNode: 'bai', show: unlockedSet.has('bai') },
+      { id: 'tk_tie', name: G.flags.tie_gravely_wounded ? '铁家缉凶卫' : '铁若男', title: G.flags.tie_gravely_wounded ? '封关缉拿' : '铁家神捕', rank: 3, img: G.flags.tie_gravely_wounded ? D.ENEMIES.tie_pursuer.img : D.ENEMIES.tie_ruonan.img, x: byId.tiepost.x - 96, y: byId.tiepost.y - 4, clickNode: 'tiepost', show: unlockedSet.has('tiepost') },
+      { id: 'tk_wolf', name: '青茅狼潮', title: '兽潮血窟', rank: 3, img: `${D.ART}/tokens/token_wolf_tide_v01.png`, x: byId.wolfden.x - 96, y: byId.wolfden.y - 4, clickNode: 'wolfden', show: unlockedSet.has('wolfden') },
     ];
     const tkLayer = $('map-tokens-layer');
     tkLayer.innerHTML = '';
@@ -4576,18 +5735,38 @@
     if (!fogLocked && !storyVeiled) {
       if (lm.id === 'guyue') {
         if (G.wanted && G.wanted.clan) {
+          const xiongOpen = unlockedSet.has('xiong');
+          if (!xiongOpen) {
+            acts.push({
+              group: 'urgent',
+              bribeAction: true,
+              label: '暗赂执法堂暗线消去通缉',
+              sub: '耗 85 元石 · 暗中销案',
+              fn: () => {
+                if (G.stones < 85) { toast('元石不足 85 块！'); return; }
+                G.stones -= 85; G.wanted.clan = false; G.infamy = Math.max(0, G.infamy - 10);
+                playAudio('seal');
+                addLog('暗中重金打点古月执法堂暗线，山寨通缉令已悄然撤销。', 'good');
+                toast('已撤销【古月执法堂通缉】');
+                renderAll(); saveGame(true);
+              },
+            });
+          }
           blockedNotice = {
-            text: '古月执法堂正四处缉拿你，族堂静室已封锁盘查。可转往山外密窟或熊家黑坊温养与销案。',
+            text: xiongOpen
+              ? '古月执法堂正四处缉拿你，族堂静室已封锁盘查。可转往山外密窟或熊家黑坊温养与销案。'
+              : '古月执法堂正四处缉拿你，族堂静室已封锁盘查。可先于下方急务暗赂暗线销案，或转往山外密窟暂避温养。',
             links: [
+              !xiongOpen ? { label: '定位销案门路', node: '__bribe__' } : null,
               G.unlockedFog && G.unlockedFog.stele ? { label: '赴花酒密窟', node: 'stele' } : null,
-              unlockedSet.has('xiong') ? { label: '赴熊家黑坊', node: 'xiong' } : null,
+              xiongOpen ? { label: '赴熊家黑坊', node: 'xiong' } : null,
             ].filter(Boolean),
           };
         }
         if ((G.mainStep || 0) >= 10 && G.bloodClues && !G.bloodClues.key) {
           acts.push({ group: 'urgent', label: '青茅暗秘 · 潜入宗祠暗阁', sub: '宗祠秘钥', fn: () => openEvent('clan_blood_key') });
         }
-        if ((G.mainStep || 0) >= 11 && !G.flags.did_extort_mochen && !G.flags.did_wolf_medicine_extort && D.EVENTS.wolf_medicine_extort) {
+        if ((G.mainStep || 0) >= 11 && !G.flags.did_extort_mochen && !G.flags.extorted_mochen_iron && D.EVENTS.wolf_medicine_extort) {
           acts.push({ group: 'urgent', label: '狼潮暗算 · 敲诈漠脉伤药', sub: '原著支线', fn: () => openEvent('wolf_medicine_extort') });
         }
         if (G.unlocks.aperture && !G.flags.did_market_bully) {
@@ -4613,7 +5792,7 @@
           acts.push({ group: 'daily', label: '开启三足蛊鼎合炼奇蛊', sub: '炼蛊工坊', fn: () => openWorkshop('refine') });
         }
         if (G.unlocks.aperture && !(G.wanted && G.wanted.clan) && !G.defeated.clan_genius && !resMap.clan_genius && (!G.killed || !G.killed.clan_genius)) {
-          acts.push({ group: 'combat', label: '演武石坪 · 切磋少主古月漠北', sub: '1转斗法 · 族学演武', combat: true, fn: () => launchWorldCombat('clan_genius') });
+          acts.push({ group: 'combat', label: '演武石坪 · 切磋古月漠北', sub: '1转斗法 · 族学演武', combat: true, fn: () => launchWorldCombat('clan_genius') });
         }
       } else if (lm.id === 'stele') {
         if (hasFlowerVault() && !G.flags.did_flower_mural) {
@@ -4653,7 +5832,7 @@
           acts.push({ group: 'daily', label: '商队赌石坊 · 剖石见蛊', sub: G.flags.did_canon_toad_gamble ? `余 ${Math.max(0, 6 - (G.gambleTotal || 0))}/6 次` : '紫金五石先知局', fn: openStoneGambling });
           acts.push({ group: 'daily', label: '进入商队行市买卖蛊材', sub: '商队行市', fn: () => openWorkshop('market') });
         }
-        if (G.flags.caravan_resolved && !G.defeated.jia_jinsheng && !resMap.jia_jinsheng && !G.flags.jia_jailed && (!G.killed || !G.killed.jia_jinsheng)) {
+        if (G.flags.caravan_resolved && !G.defeated.jia_jinsheng && !resMap.jia_jinsheng && (!G.killed || !G.killed.jia_jinsheng)) {
           acts.push({ group: 'combat', label: '暗巷伏杀二转商修 · 贾金生', sub: '2转斗法', combat: true, fn: () => launchWorldCombat('jia_jinsheng') });
         }
       } else if (lm.id === 'xiong') {
@@ -4797,9 +5976,23 @@
         strip.querySelectorAll('[data-divert]').forEach((db) => {
           db.addEventListener('click', () => {
             const dest = db.dataset.divert;
+            if (dest === '__bribe__') {
+              extraBox.open = true;
+              const bribeBtn = wrap.querySelector('[data-bribe-action="1"]');
+              if (bribeBtn) {
+                bribeBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                bribeBtn.focus({ preventScroll: true });
+                pulseKeyFeedback(bribeBtn, false);
+              }
+              return;
+            }
             const targetLm = D.LANDMARKS.find((l) => l.id === dest);
             moveToNode(dest, false);
             if (targetLm) focusMapOn(targetLm.x, targetLm.y, 0.92);
+            const nextBox = $('insp-extra-box');
+            if (nextBox && !nextBox.classList.contains('hidden')) nextBox.open = true;
+            const rc = document.querySelector('.right-column');
+            if (rc && typeof rc._syncScrollFade === 'function') requestAnimationFrame(rc._syncScrollFade);
           });
         });
         wrap.append(strip);
@@ -4809,17 +6002,22 @@
         { key: 'daily', title: '日常行止', urgent: false },
         { key: 'combat', title: '试剑斗法', urgent: false },
       ];
+      const nonEmptyGroups = GROUP_META.filter((gm) => acts.some((a) => (a.group || 'daily') === gm.key)).length;
+      const showGroupHeads = nonEmptyGroups >= 2 || acts.length >= 4;
       GROUP_META.forEach((gm) => {
         const list = acts.filter((a) => (a.group || 'daily') === gm.key);
         if (!list.length) return;
-        const head = document.createElement('div');
-        head.className = `insp-group-head${gm.urgent ? ' is-urgent' : ''}`;
-        head.textContent = gm.title;
-        wrap.append(head);
+        if (showGroupHeads) {
+          const head = document.createElement('div');
+          head.className = `insp-group-head${gm.urgent ? ' is-urgent' : ''}`;
+          head.textContent = gm.title;
+          wrap.append(head);
+        }
         list.forEach((a) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `act-btn ${a.combat ? 'combat' : ''}`;
+          if (a.bribeAction) btn.dataset.bribeAction = '1';
           btn.innerHTML = `<span>${a.label}</span><small>${a.sub}</small>`;
           btn.addEventListener('click', a.fn);
           wrap.append(btn);
@@ -4969,46 +6167,92 @@
     $('mini-rank-label').textContent = rk.short;
     $('mini-wall-txt').textContent = `${G.wall}% / ${cap}%`;
     $('mini-apt-txt').textContent = D.APTITUDES[G.apt].name.split(' · ')[0];
-    $('mini-wall-fill').style.width = `${G.wall}%`;
+    const wallFill = $('mini-wall-fill');
+    if (wallFill) {
+      wallFill.style.width = `${G.wall}%`;
+      wallFill.classList.toggle('is-capped', G.wall >= cap && cap < 100);
+      wallFill.classList.toggle('is-ready', G.wall >= 100 && G.rank < 4);
+    }
     // UX C3: Aperture ceiling notch + status pass-through
     const miniBar = $('mini-bar');
-    if (miniBar) miniBar.style.setProperty('--wall-cap', `${cap}%`);
+    if (miniBar) {
+      miniBar.style.setProperty('--wall-cap', `${cap}%`);
+      miniBar.dataset.cap = cap < 100 ? 'capped' : 'open';
+    }
     const apStatus = $('mini-ap-status');
     if (apStatus) {
-      apStatus.classList.remove('is-warn', 'is-ready');
+      apStatus.classList.remove('hidden', 'is-warn', 'is-ready');
+      apStatus.onclick = null;
+      const rows = [];
       if (G.guHungry) {
-        apStatus.textContent = `群蛊饥乏第 ${hDays} 日 · 点入工坊补饲 ▸`;
-        apStatus.classList.add('is-warn');
-        apStatus.hidden = false;
-      } else if (G.wall >= 100 && G.rank < 4) {
-        apStatus.textContent = G.stones >= rk.breakCost
-          ? `窍壁圆满 · 可入工坊冲窍破转（${rk.breakCost}石）▸`
-          : `窍壁圆满 · 破转尚需 ${rk.breakCost} 石 ▸`;
-        apStatus.classList.add('is-ready');
-        apStatus.hidden = false;
-      } else if (G.wall >= cap && cap < 100) {
-        apStatus.textContent = `窍壁触及 ${cap}% 上限 · 需酒虫或舍利破限 ▸`;
-        apStatus.classList.add('is-warn');
-        apStatus.hidden = false;
-      } else {
-        apStatus.textContent = '';
-        apStatus.hidden = true;
+        rows.push({
+          tone: 'warn',
+          text: `群蛊饥乏第 ${hDays} 日（战力 ${hDays >= 3 ? '-35%' : (hDays === 2 ? '-24%' : '-12%')}）`,
+          cta: '入坊补饲',
+          tab: 'aperture',
+        });
       }
-      apStatus.onclick = () => openWorkshop('aperture');
+      if (G.wall >= 100 && G.rank < 4) {
+        rows.push({
+          tone: 'gold',
+          text: G.stones >= rk.breakCost
+            ? `窍壁圆满 · 可冲窍破转（${rk.breakCost}石）`
+            : `窍壁圆满 · 破转尚需 ${rk.breakCost} 石`,
+          cta: '入坊破转',
+          tab: 'aperture',
+        });
+      } else if (G.wall >= cap && cap < 100) {
+        const relicId = G.rank === 1 ? 'bronze_relic' : (G.rank === 2 ? 'iron_relic' : '');
+        const hasRelic = Boolean(relicId && G.items && (G.items[relicId] || 0) > 0);
+        rows.push({
+          tone: 'warn',
+          text: hasRelic
+            ? `窍壁触及 ${cap}% 上限 · 行囊有舍利可用`
+            : `窍壁触及 ${cap}% 上限 · 需酒虫或舍利破限`,
+          cta: hasRelic ? '赴行囊吞服' : '查空窍',
+          tab: hasRelic ? 'bag' : 'aperture',
+        });
+      }
+      const shown = rows.slice(0, 2);
+      if (!shown.length) {
+        apStatus.replaceChildren();
+        apStatus.hidden = true;
+      } else {
+        apStatus.replaceChildren(...shown.map((r) => {
+          const row = document.createElement('div');
+          row.className = `mas-row ${r.tone}`;
+          const msg = document.createElement('span');
+          const dot = document.createElement('span');
+          dot.className = 'mas-dot';
+          dot.setAttribute('aria-hidden', 'true');
+          msg.append(dot, document.createTextNode(r.text));
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mas-link';
+          btn.textContent = r.cta;
+          btn.addEventListener('click', () => openWorkshop(r.tab));
+          row.append(msg, btn);
+          return row;
+        }));
+        apStatus.hidden = false;
+      }
     }
     $('wolf-threat-txt').textContent = (G.mainStep || 0) < 10 ? `第 ${G.day} 日` : (G.killed && G.killed.wolf_king ? '头狼已伏诛' : '狼潮压境');
 
+    const guStrip = $('mini-gu-strip');
+    if (guStrip) guStrip.classList.toggle('is-hungry', Boolean(G.guHungry));
     let stripHtml = '';
     for (let i = 0; i < 5; i++) {
       const gid = G.equippedGu[i];
       if (gid && D.GU_DB[gid]) {
         stripHtml += `<button type="button" class="mini-gu-cell" title="${D.GU_DB[gid].name}" aria-label="调整${D.GU_DB[gid].name}"><img src="${D.GU_DB[gid].img}" alt="" /></button>`;
       } else {
-        stripHtml += `<div class="mini-gu-cell empty">${i < rk.slots ? '空槽' : '锁'}</div>`;
+        const isOpenSlot = i < rk.slots;
+        stripHtml += `<div class="mini-gu-cell empty" data-slot-state="${isOpenSlot ? 'open' : 'locked'}" aria-label="${isOpenSlot ? '空战槽' : '未解锁战槽'}"></div>`;
       }
     }
-    $('mini-gu-strip').innerHTML = stripHtml;
-    $('mini-gu-strip').querySelectorAll('.mini-gu-cell').forEach((el) => el.addEventListener('click', () => openWorkshop('aperture')));
+    guStrip.innerHTML = stripHtml;
+    guStrip.querySelectorAll('.mini-gu-cell').forEach((el) => el.addEventListener('click', () => openWorkshop('aperture')));
 
     renderQuestBanner();
     renderMap();
@@ -5191,18 +6435,18 @@
     { key: 'jiajinsheng', name: '贾金生', role: '贾家二转商修', rank: 2, minStep: 4, img: `${D.ART}/portraits/portrait_jia_jinsheng_v01.png`, desc: '南疆贾氏商队少主，贪婪倨傲，因强买酒虫引出青茅山命案风云。' },
     { key: 'flower_wine', name: '花酒行者', role: '五转魔道先辈', rank: 5, minStep: 7, img: `${D.ART}/portraits/portrait_flower_wine_monk_v01.png`, desc: '百年前重创古月四代族长的传奇魔修，临终布下秘碑遗藏【酒虫】与影璧残录。' },
     { key: 'corpse_elder', name: '阴尸散人', role: '熊家暗坊三转魔修', rank: 3, minStep: 9, img: `${D.ART}/portraits/portrait_bone_elder_v01.png`, desc: '盘踞熊家黑坊深处的毒尸魔修，精通爱别离毒烟与游僵横练之术。' },
-    { key: 'bainingbing', name: '白凝冰', role: '北冥冰魄 · 十绝体', rank: 3, minStep: 9, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiMale : `${D.ART}/portraits/portrait_bai_ningbing_v01.png`, femaleImg: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiFemale : `${D.ART}/portraits_variants/portrait_bai_ningbing_female_v01.png`, desc: '白家寨绝世奇才，身负随时可能自爆冰封山河的十绝体，视生死如儿戏。' },
-    { key: 'tieruonan', name: '铁若男', role: '铁家神捕之女', rank: 3, minStep: 11, img: `${D.ART}/portraits/portrait_tie_ruonan_v01.png`, desc: '嫉恶如仇、明察秋毫，携铁家查案蛊深入青茅山追缉命案真凶。' },
-    { key: 'tiexueleng', name: '铁血冷', role: '南疆名捕 · 五转神捕', rank: 5, minStep: 12, img: `${D.ART}/portraits/portrait_duke_long_v01.png`, desc: '南疆闻名丧胆的铁家五转神捕，一双铁面镇压魔道数十载，亲赴青茅查案。' },
+    { key: 'bainingbing', name: '白凝冰', role: '北冥冰魄 · 十绝体', rank: 3, minStep: 10, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiMale : `${D.ART}/portraits/portrait_bai_ningbing_v01.png`, femaleImg: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiFemale : `${D.ART}/portraits_variants/portrait_bai_ningbing_female_v01.png`, desc: '白家寨绝世奇才，身负随时可能自爆冰封山河的十绝体，视生死如儿戏。' },
+    { key: 'tieruonan', name: '铁若男', role: '铁家神捕之女', rank: 3, minStep: 12, img: `${D.ART}/portraits/portrait_tie_ruonan_v01.png`, desc: '嫉恶如仇、明察秋毫，携铁家查案蛊深入青茅山追缉命案真凶。' },
+    { key: 'tiexueleng', name: '铁血冷', role: '南疆第一神捕 · 五转', rank: 5, minStep: 13, img: `${D.ART}/portraits/portrait_tie_xueleng_v01.png`, desc: '南疆闻名丧胆的铁家五转神捕，头戴青铜铁面镇压魔道数十载，于青茅血湖殉道托孤、以镇魔铁索锁住一代老祖。' },
     { key: 'firstgen', name: '古月一代老祖', role: '古月开创者 · 五转血鬼飞僵', rank: 5, minStep: 13, img: `${D.ART}/portraits/portrait_first_gen_guyue_v01.png`, desc: '古月山寨创族先祖，五转修为暗藏地底血海之中，布下百年大局以图破境重登巅峰。' },
   ];
 
   const CODEX_ENDINGS = [
     { id: 'eternal', kind: 'main', title: '逆命先知 · 踏出青茅望五域', hint: '破除诸多天意宿命，于高转之境踏破卷一终局。', img: `${D.ART}/scenes/scene_ending_eternal_life_v01.png` },
     { id: 'demonic', kind: 'main', title: '魔头破茧 · 焚尽青茅远遁商家城', hint: '以魔道之姿无所顾忌地踏出卷一终局。', img: `${D.ART}/scenes/scene_ending_demonic_overlord_v01.png` },
-    { id: 'righteous', kind: 'main', title: '正道魁首 · 执棋青茅三寨', hint: '以低恶名与深沉权谋走至卷一终局。', img: `${D.ART}/scenes/scene_ending_righteous_patriarch_v01.png` },
+    { id: 'righteous', kind: 'main', title: '权谋远遁 · 借势破局出青茅', hint: '以低恶名与深沉权谋走至卷一终局。', img: `${D.ART}/scenes/scene_ending_righteous_patriarch_v01.png` },
     { id: 'shatter', kind: 'main', title: '空窍崩碎 · 春秋蝉逆流', hint: '斗法败亡时触发的逆流回溯结局。', img: `${D.ART}/scenes/scene_ending_aperture_shatter_v01.png` },
-    { id: 'whatif_kill_fangzheng', kind: 'whatif', title: '偏锋 · 同室操戈伏诛', hint: '年末大比之时，踏出偏离正史的歧路抉择。', img: `${D.ART}/scenes/scene_ending_aperture_shatter_v01.png` },
+    { id: 'whatif_kill_fangzheng', kind: 'whatif', title: '偏锋 · 同室操戈伏诛', hint: '年末大比之时，踏出一念之差的歧路。', img: `${D.ART}/scenes/scene_ending_aperture_shatter_v01.png` },
     { id: 'whatif_defy_jiafu', kind: 'whatif', title: '偏锋 · 公堂败露折戟', hint: '商队风波的对质席间，走入一招错棋。', img: `${D.ART}/scenes/scene_ending_aperture_shatter_v01.png` },
     { id: 'whatif_abandon_bloodskull', kind: 'whatif', title: '偏锋 · 丙等困顿终老', hint: '地底绝境的终局前夕，放手舍弃关键机缘。', img: `${D.ART}/scenes/scene_ending_aperture_shatter_v01.png` },
     { id: 'whatif_refuse_yinyang', kind: 'whatif', title: '偏锋 · 十绝爆灭冰渊', hint: '青茅将倾的生死之际，拒绝那桩涉险交易。', img: `${D.ART}/scenes/scene_ending_aperture_shatter_v01.png` },
@@ -5233,6 +6477,12 @@
   function renderCodex() {
     const body = $('codex-body');
     const clearedVol1 = Boolean((G && G.endingSeen) || META.endingsSeen.some((k) => k !== 'shatter'));
+    const filmBtn = $('btn-codex-renzu-film');
+    if (filmBtn) {
+      const filmUnlocked = Boolean(META.seenRenzuIntro || clearedVol1 || (G && (G.mainStep || 0) >= 1));
+      filmBtn.disabled = !filmUnlocked;
+      filmBtn.title = filmUnlocked ? '观人祖传 · 把心交给希望' : '第一章「希望花海」后解锁';
+    }
     if (codexTab === 'chars') {
       const unlockedCnt = CODEX_CHARS.filter(isCodexCharUnlocked).length;
       body.innerHTML = `<p class="codex-summary">卷一人物已录 <strong>${unlockedCnt} / ${CODEX_CHARS.length}</strong>（未遇人物暂隐真容）</p>
@@ -5251,7 +6501,7 @@
           const desc = showBaiFemale
             ? `${c.desc} 卷一末章服阴蛊逆转阴阳、方源扣阳蛊作制，化作绝美银发女身与方源踏出青茅。`
             : c.desc;
-          return `<div class="codex-card">
+          return `<div class="codex-card ${c.shrouded ? 'is-shrouded' : ''}">
             <div class="cx-art"><img src="${portraitSrc}" alt="" /></div>
             <div class="cx-name"><span>${c.name}</span><span class="cx-rank">${c.rank}转</span></div>
             <div class="cx-sub">${c.role}</div>
@@ -5310,13 +6560,16 @@
       const seenAll = new Set([...(META.endingsSeen || []), ...(META.whatIfSeen || []), ...(G?.whatIfSeen || [])]);
       const mainSeen = CODEX_ENDINGS.filter((e) => e.kind === 'main' && seenAll.has(e.id)).length;
       const wiSeen = CODEX_ENDINGS.filter((e) => e.kind === 'whatif' && seenAll.has(e.id)).length;
-      body.innerHTML = `<p class="codex-summary">卷一正史终局 <strong>${mainSeen} / 4</strong> · 偏锋命轨 <strong>${wiSeen} / 4</strong></p>
+      body.innerHTML = `<p class="codex-summary">青茅终局 <strong>${mainSeen} / 4</strong> · 偏锋命轨 <strong>${wiSeen} / 4</strong></p>
         <div class="codex-grid" data-kind="endings">${CODEX_ENDINGS.map((e) => {
           const unlocked = seenAll.has(e.id);
+          const wiInfo = (e.kind === 'whatif' && S && S.WHAT_IF_ENDINGS && S.WHAT_IF_ENDINGS[e.id]) || null;
+          const canonTitle = (wiInfo && wiInfo.title) || e.title;
+          const canonImg = (wiInfo && (wiInfo.bg || wiInfo.img)) || e.img;
           return `
             <div class="codex-card ${unlocked ? '' : 'locked is-masked'}">
-              <div class="cx-art wide"><img src="${e.img}" alt="" /></div>
-              <div class="cx-name"><span>${unlocked ? e.title : (e.kind === 'whatif' ? '未观偏锋命轨' : '未揭卷一终局')}</span><span class="cx-rank">${unlocked ? '已录' : '封卷'}</span></div>
+              <div class="cx-art wide"><img src="${canonImg}" alt="" /></div>
+              <div class="cx-name"><span>${unlocked ? canonTitle : (e.kind === 'whatif' ? '未观偏锋命轨' : '未揭卷一终局')}</span><span class="cx-rank">${unlocked ? '已录' : '封卷'}</span></div>
               <div class="cx-desc">${unlocked ? '此卷已收入五域蛊录。' : e.hint}</div>
             </div>`;
         }).join('')}</div>`;
@@ -5333,7 +6586,6 @@
 
   function syncSettingsUI() {
     const groups = {
-      'set-type-speed': META.settings.typeSpeed,
       'set-cb-speed': META.settings.cbSpeed,
       'set-sfx': META.settings.sfx,
       'set-type-tick': META.settings.typeTick || 'on',
@@ -5359,7 +6611,7 @@
       sfxSlider.value = String(pct);
       if (sfxVal) sfxVal.textContent = `${pct}%`;
     }
-    ['thFontScale', 'thTextColor', 'thVeilScale', 'thAmbMute'].forEach((key) => {
+    ['typeSpeed', 'thFontScale', 'thTextColor', 'thVeilScale', 'thAmbMute', 'transPace'].forEach((key) => {
       const value = String(META.settings[key] ?? '');
       document.querySelectorAll(`[data-pref-group="${key}"] button[data-val]`).forEach((button) => {
         const selected = button.dataset.val === value;
@@ -5573,6 +6825,9 @@
   }
 
   function showTitleScreen() {
+    clearTheaterTimeCard();
+    clearMapDayTransition();
+    clearMapTravelTransition();
     closeDeskNote();
     closeWorkshop();
     $('event-modal').classList.remove('open');
@@ -5619,14 +6874,11 @@
   $('btn-close-codex').addEventListener('click', closeMenuSheet);
   document.querySelectorAll('#codex-tabs [data-cx]').forEach((b) => b.addEventListener('click', () => openCodex(b.dataset.cx)));
   $('btn-close-settings').addEventListener('click', closeMenuSheet);
-  document.querySelectorAll('#set-type-speed button[data-val]').forEach((b) => b.addEventListener('click', () => {
-    META.settings.typeSpeed = b.dataset.val; saveMeta(); syncSettingsUI(); toast('已更新对白显现速度');
-  }));
   document.querySelectorAll('#set-cb-speed button[data-val]').forEach((b) => b.addEventListener('click', () => {
     META.settings.cbSpeed = Number(b.dataset.val); saveMeta(); applySettings(); syncSettingsUI(); toast(`斗法默认倍速已设为 ${META.settings.cbSpeed}×`);
   }));
   document.querySelectorAll('#set-sfx button[data-val]').forEach((b) => b.addEventListener('click', () => {
-    META.settings.sfx = b.dataset.val; saveMeta(); applySettings(); syncSettingsUI(); toast(META.settings.sfx === 'on' ? '已开启音效' : '已静音');
+    META.settings.sfx = b.dataset.val; saveMeta(); applySettings(); syncSettingsUI(); toast(META.settings.sfx === 'on' ? '已开启全域声效' : '已全域静音');
   }));
   document.querySelectorAll('#set-type-tick button[data-val]').forEach((b) => b.addEventListener('click', () => {
     META.settings.typeTick = b.dataset.val; saveMeta(); applySettings(); syncSettingsUI();
@@ -5650,7 +6902,7 @@
     });
     $('set-sfx-vol').addEventListener('change', () => { saveMeta(); playAudio('click'); });
   }
-  const PREF_LABELS = { thFontScale: '已更新剧场字号', thTextColor: '已更新剧场字色', thVeilScale: '已更新书页墨幕', thAmbMute: '已更新剧场环境声景' };
+  const PREF_LABELS = { typeSpeed: '已更新对白显字速度', thFontScale: '已更新剧场字号', thTextColor: '已更新剧场字色', thVeilScale: '已更新书页墨幕', thAmbMute: '已更新剧场环境声景', transPace: '已更新过场节奏' };
   document.querySelectorAll('[data-pref-group] button[data-val]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
     const key = b.closest('[data-pref-group]')?.dataset.prefGroup;
@@ -5736,7 +6988,7 @@
   });
   $('btn-close-chronicle').addEventListener('click', () => chronicle.close());
   chronicle.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
+    if ((e.key === 'Escape' || e.key === 'm' || e.key === 'M') && !e.repeat) {
       e.preventDefault();
       e.stopPropagation();
       chronicle.close();
@@ -5762,18 +7014,31 @@
     launchMainStep(ms);
   });
 
-  // Fullscreen Story Theater Interactions (QA-016 + UX B2/B3)
+  // Fullscreen Story Theater Interactions (QA-016 + UX B2/B3 + P1-1)
   const renzuFilm = $('renzu-film');
   const renzuVideo = $('renzu-film-video');
   const filmError = $('renzu-film-error');
+  const filmMutedNote = $('renzu-film-muted-note');
+  const filmCloseBtn = $('renzu-film-close');
+  let renzuFilmOpener = null;
   document.querySelectorAll('[data-renzu-film]').forEach((button) => {
     button.addEventListener('click', () => {
+      if (button.disabled) return;
+      renzuFilmOpener = button;
       if (TH.open) finishTypewriterNow();
       filmError.hidden = true;
+      if (filmCloseBtn) {
+        filmCloseBtn.textContent = '收卷';
+        filmCloseBtn.classList.remove('is-ended');
+      }
       renzuFilm.showModal();
       A?.setEnabled(false);
-      renzuVideo.muted = META.settings.sfx === 'off';
-      renzuVideo.volume = Math.min(1, Math.max(0, Number(META.settings.sfxVol) || 0));
+      const globalMuted = META.settings.sfx === 'off';
+      const ambV = Number.isFinite(Number(META.settings.ambVol)) ? Number(META.settings.ambVol) : 0.88;
+      const sfxV = Number.isFinite(Number(META.settings.sfxVol)) ? Number(META.settings.sfxVol) : 0.78;
+      renzuVideo.muted = globalMuted;
+      renzuVideo.volume = Math.min(1, Math.max(ambV, sfxV, 0.65));
+      if (filmMutedNote) filmMutedNote.hidden = !globalMuted;
       renzuVideo.src = renzuVideo.dataset.src;
       renzuVideo.focus({ preventScroll: true });
       renzuVideo.play().catch((err) => {
@@ -5781,15 +7046,39 @@
       });
     });
   });
-  $('renzu-film-close').addEventListener('click', () => renzuFilm.close());
+  if (filmCloseBtn) filmCloseBtn.addEventListener('click', () => renzuFilm.close());
+  renzuVideo.addEventListener('volumechange', () => {
+    if (filmMutedNote && !renzuVideo.muted) filmMutedNote.hidden = true;
+  });
   renzuVideo.addEventListener('error', () => { if (renzuFilm.open) filmError.hidden = false; });
-  renzuVideo.addEventListener('ended', () => { if (renzuFilm.open) renzuFilm.close(); });
+  renzuVideo.addEventListener('ended', () => {
+    if (!renzuFilm.open) return;
+    if (filmCloseBtn) {
+      filmCloseBtn.textContent = '观毕收卷';
+      filmCloseBtn.classList.add('is-ended');
+      filmCloseBtn.focus({ preventScroll: true });
+    }
+  });
+  renzuFilm.addEventListener('click', (e) => {
+    if (e.target !== renzuFilm) return;
+    const rect = renzuFilm.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX >= rect.right || e.clientY < rect.top || e.clientY >= rect.bottom) renzuFilm.close();
+  });
   renzuFilm.addEventListener('close', () => {
     if (renzuFilm.open) return;
     renzuVideo.pause();
     renzuVideo.removeAttribute('src');
     renzuVideo.load();
+    if (filmMutedNote) filmMutedNote.hidden = true;
+    if (filmCloseBtn) {
+      filmCloseBtn.textContent = '收卷';
+      filmCloseBtn.classList.remove('is-ended');
+    }
     applySettings();
+    const opener = renzuFilmOpener;
+    renzuFilmOpener = null;
+    if (TH.open) restoreTheaterStageFocus();
+    else if (opener && opener.isConnected && opener.getClientRects().length) opener.focus({ preventScroll: true });
   });
 
   function restoreTheaterStageFocus() {
@@ -5816,8 +7105,25 @@
       if (!$('th-tools').contains(document.activeElement)) setTheaterMenu(false);
     });
   });
+  if ($('th-time-curtain')) {
+    $('th-time-curtain').addEventListener('click', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      skipTheaterTimeCard();
+    });
+  }
   $('th-stage').addEventListener('click', (e) => {
     if (e.target.closest('button, #th-tools, #th-backlog, #th-prefs')) return;
+    if (TH.timeCardActive) {
+      e.preventDefault();
+      e.stopPropagation();
+      skipTheaterTimeCard();
+      return;
+    }
+    if ((TH.phase === 'final_choice' || TH.phase === 'verdict') && TH.typeTimer) {
+      finishTypewriterNow();
+      return;
+    }
     if (TH.phase === 'beat' || TH.phase === 'micro_reply' || TH.phase === 'micro_choice' || TH.phase === 'after_beat') advanceTheater();
   });
   $('th-stage').addEventListener('click', (e) => {
@@ -5933,6 +7239,11 @@
       return;
     }
     if (e.code === 'Space' || e.code === 'Enter') {
+      if (TH.timeCardActive) {
+        e.preventDefault();
+        if (!e.repeat) skipTheaterTimeCard();
+        return;
+      }
       if (TH.phase === 'ritual') return;
       if (e.repeat) { e.preventDefault(); return; }
       if (!menu.hidden || e.target.closest?.('button, summary, a[href], input, select, textarea')) return;
@@ -5950,7 +7261,7 @@
     if (event.shiftKey && event.target === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && event.target === last) { event.preventDefault(); first.focus(); }
   });
-  $('btn-end-keep').addEventListener('click', () => $('ending-modal').classList.remove('open'));
+  $('btn-end-keep').addEventListener('click', () => { resetEndRestartArm(false); $('ending-modal').classList.remove('open'); });
   if ($('btn-end-rollback')) {
     $('btn-end-rollback').addEventListener('click', () => rollbackCheckpoint());
   }
@@ -5982,7 +7293,7 @@
     if (mapPanKeys.has('ArrowRight') || mapPanKeys.has('KeyD')) dx -= spd;
     if (mapPanKeys.has('ArrowUp') || mapPanKeys.has('KeyW')) dy += spd;
     if (mapPanKeys.has('ArrowDown') || mapPanKeys.has('KeyS')) dy -= spd;
-    if (dx || dy) { mapCam.x += dx; mapCam.y += dy; applyCam(); }
+    if (dx || dy) { cancelMapPan(); mapCam.x += dx; mapCam.y += dy; applyCam(); }
     mapPanRaf = requestAnimationFrame(stepMapPan);
   }
   window.addEventListener('blur', clearMapPanKeys);
@@ -6028,6 +7339,15 @@
         return;
       }
       return;
+    }
+
+    if ((e.key === 'g' || e.key === 'G') && !e.repeat && !current && G && !$('game-root').classList.contains('hidden')) {
+      const wsModal = $('workshop-modal');
+      if (wsModal && wsModal.classList.contains('open')) {
+        e.preventDefault();
+        closeWorkshop();
+        return;
+      }
     }
 
     if (e.key === 'Escape' && !e.repeat) {
@@ -6083,6 +7403,17 @@
   });
 
   $('btn-end-cicada').addEventListener('click', () => {
+    const btn = $('btn-end-cicada');
+    if (btn.classList.contains('is-secondary') && !btn.classList.contains('is-armed')) {
+      btn.classList.add('is-armed');
+      btn.textContent = '确认放弃本局 · 重启';
+      playAudio('click');
+      toast('再次点击将抹除当前自动档并重开；建议先点右侧回溯战前');
+      if (endRestartArmTimer) clearTimeout(endRestartArmTimer);
+      endRestartArmTimer = setTimeout(() => resetEndRestartArm(true), 3500);
+      return;
+    }
+    resetEndRestartArm(false);
     playAudio('cicada');
     $('ending-modal').classList.remove('open');
     deleteSlot(SLOT_DEFS[0]);
@@ -6093,6 +7424,7 @@
   // Map Pan & Zoom
   const vp = $('map-viewport');
   function zoomAtCenter(factor) {
+    cancelMapPan();
     const minScale = getMinMapScale();
     const ns = Math.max(minScale, Math.min(1.85, mapCam.scale * factor));
     const folioW = vp.clientWidth > 1050 ? 356 : 0;
@@ -6105,6 +7437,7 @@
   }
   vp.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.map-landmark, .map-token, .map-zoom-controls, .map-compass-btn')) return;
+    cancelMapPan();
     mapCam.dragging = true; mapCam.sx = e.clientX - mapCam.x; mapCam.sy = e.clientY - mapCam.y;
   });
   window.addEventListener('pointermove', (e) => {
@@ -6114,6 +7447,7 @@
   window.addEventListener('pointerup', () => { mapCam.dragging = false; });
   vp.addEventListener('wheel', (e) => {
     e.preventDefault();
+    cancelMapPan();
     const minScale = getMinMapScale();
     const ns = Math.max(minScale, Math.min(1.85, mapCam.scale * (e.deltaY < 0 ? 1.1 : 0.91)));
     const r = vp.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;

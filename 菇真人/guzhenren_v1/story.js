@@ -48,106 +48,106 @@ window.GzrStory = (() => {
     {
       step: 0, actLabel: '第一章 · 1/15', title: '未来的路，会很精彩',
       nodeId: 'guyue', sceneId: 'act1_future_bright',
-      hint: '晨钟震落青茅山雾，地底灵泉启封。赴古月山寨宗祠参加开窍大典，经历丙等跌落与胞弟甲等反转、舅父古月冻土翻脸、沈翠色诱设局与初领月光蛊受阻。',
+      hint: '晨钟震落青茅山雾，地底灵泉即将启封。赴古月山寨宗祠参加开窍大典，测一测今世空窍资质，看看满寨炽热期许究竟会落在何处。',
       ctaText: '赴古月宗祠 · 希望开窍 →',
       unlockNodes: ['guyue'],
     },
     {
       step: 1, actLabel: '第二章 · 2/15', title: '六转本命春秋蝉！',
       nodeId: 'stele', sceneId: 'act2_cicada_liquor',
-      hint: '常规炼月光蛊既慢又耗石。移步花酒传承秘碑后山瀑布石缝，以青竹酒诱出野生酒虫、窥破四代族长黑幕、客栈掌掴方正取五块半元石并亲历《初炼酒虫 · 蝉醒镇魂》，抢夺学堂头名！',
-      ctaText: '赴后山石缝 · 青竹引酒虫 →',
+      hint: '常法初炼月光蛊既慢又耗石。移步花酒传承秘碑一带的后山林径，携青竹酒去探一探前世记忆里那桩尚未被人撞破的暗缘。',
+      ctaText: '赴后山石缝 · 青竹寻幽 →',
       unlockNodes: ['guyue', 'stele'],
     },
     {
       step: 2, actLabel: '第三章 · 3/15', title: '在光明中行走的魔头',
       nodeId: 'guyue', sceneId: 'act3_academy_gaowan',
-      hint: '养蛊就像养情妇，丙等空窍元石耗费骤增。回古月山寨学堂借族规公然堵门、锁骨点穴漠北并照抢方正元石，夜巷痛杀护主恶奴高碗，逼退三转家老古月漠尘。',
-      ctaText: '赴族学门前 · 堵门立威 →',
+      hint: '养蛊耗石极巨，单靠学堂微薄补助难以为继。回古月山寨族学门前谋一条来石的路子，只是动了同窗与豪门的奶酪，风波恐怕很快就会登门。',
+      ctaText: '赴族学门前 · 借规筹石 →',
       unlockNodes: ['guyue', 'stele'],
     },
     {
       step: 3, actLabel: '第四章 · 4/15', title: '杀人不要想太多',
       nodeId: 'caravan', sceneId: 'act4_caravan_jinsheng',
-      hint: '四转大商贾富率蛤蟆商队入山。赴贾家商队大营紫金赌石剖出二转癞土蛤蟆卖五百石、顺买第六石洗白，再将急欲翻盘的贾金生引入花酒山缝绝杀焚尸灭迹。',
+      hint: '四转大商贾富率蛤蟆商队入驻山麓，行市喧嚣、原石林立。赴贾家商队大营走一遭，看能否在紫金石堆里淘出一笔启动资粮。',
       ctaText: '赴贾家商队 · 紫金赌石 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong'],
     },
     {
       step: 4, actLabel: '第五章 · 5/15', title: '竹君子 · 洗尽嫌疑',
       nodeId: 'guyue', sceneId: 'act5_bamboo_gentleman',
-      hint: '你率先破入一转中阶受任班头，四转贾富却携四转至诚测谎蛊竹君子登门问罪。回古月山寨宗祠公堂，在三轮尖锐盘问中控住六转春秋蝉息稳住碧绿带，滴水不漏洗尽嫌疑。',
-      ctaText: '赴宗祠公堂 · 四转竹君子 →',
+      hint: '商队突发变故，四转大商贾富亲自登门古月山寨宗祠问讯。回古月山寨宗祠公堂应讯，一场关乎生死去留的堂审正等着你。',
+      ctaText: '赴宗祠公堂 · 四转问讯 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong'],
     },
     {
       step: 5, actLabel: '第六章 · 6/15', title: '壁破甬道 · 玉皮与血债',
       nodeId: 'stele', sceneId: 'act5_vault2_wangda',
-      hint: '蛊室再选小光蛊后，前往花酒传承秘碑破开赤壁开启二层斜坡甬道。于首朵地藏花取白豕蛊、猎野猪留王大伏笔，凭一猪之力推开巨型圆石，在第二密室夺取一转玉皮蛊。',
-      ctaText: '入花酒二层 · 破壁推石 →',
+      hint: '宗祠风波暂歇，学堂蛊室再度开启。挑过蛊虫后趁夜重返花酒传承秘碑深处，探一探那面赤红影壁之后究竟藏着什么。',
+      ctaText: '入花酒秘洞 · 探查赤壁 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong'],
     },
     {
       step: 6, actLabel: '第七章 · 7/15', title: '年末大考 · 热血和冷血',
       nodeId: 'guyue', sceneId: 'act6_hot_cold_blood',
-      hint: '年末考核擂台搭起，甲等胞弟古月方正震惊全场破入二转初阶，身披古月博月下私赐的玉皮蛊。去古月山寨演武坪，以一转巅峰之躯与一猪之力粉碎全寨的期盼。',
-      ctaText: '登年末擂台 · 迎战二转方正 →',
+      hint: '冬风凛冽，年末考核演武擂台已在古月山寨搭起。一年同窗苦修见真章，赴演武坪迎战同辈劲敌，分出这一届的高下。',
+      ctaText: '登年末擂台 · 一决高下 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong'],
     },
     {
       step: 7, actLabel: '第八章 · 8/15', title: '破二转分家 · 酒肆震蛮石',
       nodeId: 'guyue', sceneId: 'act7_divide_manshi',
-      hint: '毕业受角三小组刁难后，你闭关三天三夜破入二转初阶。回古月山寨合炼二转白玉蛊，智斗舅父古月冻土夺回青竹酒肆，震退闹事的二转恶客古月蛮石，并在狼潮前高位变产赴树屋拍卖。',
-      ctaText: '赴宗祠酒肆 · 分家立威 →',
+      hint: '学堂毕业之后，族内派系与分家旧账一并浮上水面。回古月山寨谋定破境与单立门户之策，酒肆与山谷商市正暗流涌动。',
+      ctaText: '回古月山寨 · 破境分家 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong', 'bai'],
     },
     {
       step: 8, actLabel: '第九章 · 9/15', title: '石林斩猴王 · 吞江炼四味',
       nodeId: 'stele', sceneId: 'act8_monkey_king_centipede',
-      hint: '借赤铁舍利晋二转中阶，是时候深入花酒传承秘碑地下石林中央巨柱斩杀隐身玉眼石猴王夺隐石蛊，再驱吞江蟾炼四味酒虫、于会盟坡干脆认输，以地听肉耳草窥探金蜈洞。',
-      ctaText: '入石林深处 · 斩隐身猴王 →',
+      hint: '山脚河道忽生异象，花酒秘境深处亦传来新的动静。赴花酒传承秘碑探查地下石林深处，顺便留心青茅三寨近日的风向。',
+      ctaText: '入地下石林 · 探秘寻机 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong', 'bai'],
     },
     {
       step: 9, actLabel: '第十章 · 10/15', title: '野外混战 · 木魅战冰魄',
       nodeId: 'bai', sceneId: 'act9_wood_charm_ice',
-      hint: '狼潮前夕野外巡查遇豪电狼群与熊力小组混战。前往白家寨前哨外围林地，见证白凝冰初露北冥冰魄锋芒、反水斩熊姜逼其断臂解封，并目睹古月青书催动木魅蛊燃命殉族。',
-      ctaText: '赴野外巡查 · 卷入狼影混战 →',
+      hint: '狼嚎渐近青茅山脊，荒林巡查屡生凶险。前往白家寨前哨外围林地查探兽群动向，小心莫在密林里撞上不该招惹的对手。',
+      ctaText: '赴野外巡查 · 探查林地 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong', 'bai', 'wolfden'],
     },
     {
       step: 10, actLabel: '第十一章 · 11/15', title: '大狼潮临 · 晋三转夺宝莲',
       nodeId: 'wolfden', sceneId: 'act10_wolf_tide_lotus',
-      hint: '十年大狼潮黑云压寨！前往狼潮血窟前线：以人兽葬生蛊强破三转晋升家老，选雷翼、炼天蓬与血月，闯金蜈洞收服三转锯齿金蜈夺天元宝莲，力战雷冠头狼并二战独臂白凝冰。',
-      ctaText: '赴狼潮前线 · 晋三转夺宝莲 →',
+      hint: '十年大狼潮黑云压寨，三寨防线危如累卵！前往狼潮血窟前线寻找破局契机，唯有尽快攀上更高境界，方能在兽潮里搏出一线生机。',
+      ctaText: '赴狼潮前线 · 寻机破局 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong', 'bai', 'wolfden', 'tiepost'],
     },
     {
       step: 11, actLabel: '第十二章 · 12/15', title: '五转神捕 · 阴差阳错',
       nodeId: 'tiepost', sceneId: 'act11_tie_investigate',
-      hint: '五转重伤神捕铁血冷携爱女铁若男进驻青茅，开棺验王大左脚断趾草鞋步步紧逼。前往古道关口铁家线与古月议事厅，敲诈漠尘备齐生铁蛊，直面铁若男重看开窍留影的惊天反转。',
-      ctaText: '赴铁家查案 · 直面小神捕 →',
+      hint: '狼潮烟尘未散，山外玄铁马车已碾过古道入山。前往古道关口铁家线打探来者虚实，昔日埋在青茅山中的旧痕，恐怕正在被一双锐眼逐一翻出。',
+      ctaText: '赴铁家古道 · 探听虚实 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong', 'bai', 'wolfden', 'tiepost', 'bloodspring'],
     },
     {
       step: 12, actLabel: '第十三章 · 13/15', title: '血湖五转战 · 三族大比',
       nodeId: 'bloodspring', sceneId: 'act12_blood_lake_tourney',
-      hint: '古月灵泉深处血气翻涌。潜入地底血泉秘窟投元石催现天元宝莲，亲历五转铁血冷死战五转血鬼飞僵，吞石窍蛊乘千里地狼蛛破土闯入三族大比，三战驾白相仙蛇的白凝冰。',
-      ctaText: '坠入地底血湖 · 闯三族大比 →',
+      hint: '古月灵泉深处异动频生，三寨山野亦战鼓雷动。潜往地底血泉秘窟一探究竟，山腹之下与山巅之上，似乎同时掀起了风暴。',
+      ctaText: '潜往地底灵泉 · 窥探异动 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong', 'bai', 'wolfden', 'tiepost', 'bloodspring'],
     },
     {
       step: 13, actLabel: '第十四章 · 14/15', title: '血幕天华 · 春秋二世改命',
       nodeId: 'bloodspring', sceneId: 'act13_blood_curtain_rebirth',
-      hint: '万鹤遮天，三家族长战死，铁血冷临终铁索拘出两只四转奇蛊！重返地底血泉秘窟血幕绝境，在两大五转夹杀下二次自爆春秋蝉逆流改命，贴身攻破古月一代残躯、双猪抛祖出罩！',
-      ctaText: '踏入血幕天华 · 二世改命 →',
+      hint: '天际鹤影蔽日，青茅百年秘辛将尽数浮出水面。重返地底血泉秘窟踏入风暴中心，在几方绝巅强者的夹缝里寻那一闪即逝的活路。',
+      ctaText: '重返血泉秘窟 · 绝境求生 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong', 'bai', 'wolfden', 'tiepost', 'bloodspring'],
     },
     {
       step: 14, actLabel: '终章 · 15/15', title: '冰封青茅 · 服阴扣阳赴江',
       nodeId: 'bloodspring', sceneId: 'act14_ice_seal_river',
-      hint: '天鹤上人斩落一代，血幕将散。登上地底血泉秘窟崩裂冰巅，借白凝冰十绝自爆冰封青茅山，以阴蛊起死回生、阳蛊扣作命门，伐青矛竹顺黄龙江直赴白骨山与商家城。',
-      ctaText: '登冰封绝巅 · 服阴扣阳赴江 →',
+      hint: '血幕摇摇欲坠，整座青茅山的命运悬于最后一息。登上地底血泉秘窟绝巅见证终局，决定自己将如何踏出青茅、奔赴山外南疆。',
+      ctaText: '登青茅绝巅 · 见证终局 →',
       unlockNodes: ['guyue', 'stele', 'caravan', 'xiong', 'bai', 'wolfden', 'tiepost', 'bloodspring'],
     },
   ];
@@ -157,39 +157,39 @@ window.GzrStory = (() => {
     whatif_kill_fangzheng: {
       id: 'whatif_kill_fangzheng',
       title: '绝脉断情 · 刑堂伏诛',
-      badge: '偏锋录 · 失控杀机',
+      badge: '歧路 · 失控杀机',
       bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
-      text: '你没有收拳，沾血的指骨直直碾碎了昏死胞弟的喉骨。高台静了一息，紧接着四转黄金真元化作雪亮月柱劈落演武坪——古月博连一句审问都未曾开口，便与三名三转家老同时出手，将你这名当众扼杀家族唯一甲等希望的丙等子弟碾成碎泥。魔头在光明中行走，靠的是借规矩，不是在羽翼未丰时硬撞四转的刀锋。',
-      note: '偏锋短结局已收录入《五域图鉴 · 偏锋录》。催动春秋蝉残息回溯至年末擂台正史检查点，继续卷一主线。',
+      text: '你没有收拳，沾血指骨直直碾碎昏死胞弟的喉骨。高台静了一息，四转黄金真元化作雪亮月柱劈落演武坪。古月博连一句审问都未开口，便与三名三转家老同时出手，将你这名当众扼杀甲等希望的丙等子弟碾成碎泥。魔头在光明中行走，靠的是借规矩，不是羽翼未丰时硬撞四转刀锋。',
+      note: '光阴长河泛起细浪，空窍深处蝉鸣轻响。一念歧路已化旧梦，且顺蝉息重回演武台落拳之前。',
     },
     whatif_defy_jiafu: {
       id: 'whatif_defy_jiafu',
       title: '竹黑见血 · 四转镇杀',
-      badge: '偏锋录 · 测谎露怯',
+      badge: '歧路 · 测谎露怯',
       bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
-      text: '空窍里的竹君子在贾富逼问声中寸寸转黑，你索性掀翻公堂、催动青铜真元强行突围。厅门骤然合拢，四转大商贾富袖中飞出成群背宝战蛊，古月博为保山寨商路同时断你退路。区区一转中阶孤身硬撼两位四转巨头，不出三息便真元枯竭、乱蛊穿胸而亡。',
-      note: '偏锋短结局已收录入《五域图鉴 · 偏锋录》。催动春秋蝉残息回溯至竹君子公堂正史检查点，继续卷一主线。',
+      text: '空窍里的竹君子在逼问声中寸寸转黑，你索性掀案突围。厅门合拢，四转大商贾富袖中飞出成群背宝战蛊，古月博为保山寨商路同时断你退路。尚未跻身高转便孤身硬撼两位四转巨头，不出三息便真元枯竭，乱蛊穿胸而亡。',
+      note: '光阴长河泛起细浪，空窍深处蝉鸣轻响。公堂血祸散作虚影，且顺蝉息重回竹君子验色之前。',
     },
     whatif_abandon_bloodskull: {
       id: 'whatif_abandon_bloodskull',
       title: '弃颅保丙 · 石窍枯亡',
-      badge: '偏锋录 · 妇人之仁',
+      badge: '歧路 · 妇人之仁',
       bg: `${BG}/bg_blood_spring_crypt_v01.png`,
-      text: '你终究垂下托着血颅蛊的手，任凭最后一批古月族人在冰霜降临前四散奔逃。没有四转血颅凌驾三转石窍，你空窍里的石壁彻底硬化，再不能自行生出一滴真元。青茅冰封之后，你带着一具只剩死气的石化空窍踏出雪原，未等走至黄龙江畔，便在南疆第一场伏杀里油尽灯枯。',
-      note: '偏锋短结局已收录入《五域图鉴 · 偏锋录》。催动春秋蝉残息回溯至血幕洗窍正史检查点，继续卷一主线。',
+      text: '你终究垂下托着血颅蛊的手，任凭残众在冰霜降临前四散奔逃。没有四转血颅凌驾三转石窍，空窍石壁彻底硬化，再不能自行生出一滴真元。青茅冰封之后，你拖着一具死窍踏出雪原，未等走到黄龙江畔，便在南疆第一场伏杀里油尽灯枯。',
+      note: '光阴长河泛起细浪，空窍深处蝉鸣轻响。枯窍死途归于虚妄，且顺蝉息重回血颅悬顶之前。',
     },
     whatif_refuse_yinyang: {
       id: 'whatif_refuse_yinyang',
       title: '孤身出茅 · 葬身黄龙',
-      badge: '偏锋录 · 独筏倾江',
+      badge: '歧路 · 独筏倾江',
       bg: `${BG}/bg_blood_frost_peak_v01.png`,
-      text: '你收起阴阳转身蛊，任由冻成冰雕的白凝冰沉入十丈雪窟，独自伐青矛竹扎筏顺黄龙江急流南下。血颅洗窍后你的修为已跌回一转初阶，江行第三日，数条铁鳞梭箭鱼与荒鳄自浑浊江底齐齐撞碎竹筏——没有三转战力护道，一转甲等天资尚未绽放便葬身滚滚黄水之中。',
-      note: '偏锋短结局已收录入《五域图鉴 · 偏锋录》。催动春秋蝉残息回溯至服阴扣阳正史检查点，继续卷一主线。',
+      text: '你收起阴阳转身蛊，任由冻成冰雕的白凝冰沉入十丈雪窟，独自伐青矛竹扎筏顺黄龙江急流南下。血颅洗窍后空窍初塑未稳、真元大损，江行第三日便遭铁鳞梭箭鱼与荒鳄自江底撞碎竹筏。失了三转战力护道，新成甲等天资尚未重蓄锋芒便葬身滚滚黄水。',
+      note: '光阴长河泛起细浪，空窍深处蝉鸣轻响。黄龙孤影散入浪花，且顺蝉息重回冰原掌蛊之前。',
     },
   };
 
   const SCENES = {
-    /* ==================== ACT 0: REBIRTH PROLOGUE (FULL 11 BEATS, #001-#002) ==================== */
+    /* ==================== ACT 0: REBIRTH PROLOGUE (#001-#002) ==================== */
     act0_rebirth: {
       id: 'act0_rebirth',
       kicker: '序章 · 逆流五百年',
@@ -204,16 +204,34 @@ window.GzrStory = (() => {
           left: CAST.fy_demon,
           right: null,
           fx: 'shake',
-          text: '正道各大派将孤峰围得水泄不通，叫骂声震彻山谷：“交出春秋蝉，给你痛快！”“为了炼蝉杀害千万人，罪无可恕！”“三百年前你诛我九族，今日要你生不如死！”你一身残破碧绿血袍在山风里如战旗嚯嚯作响，脚下灰白山石已被数百道伤口的鲜血浸成暗红。',
+          text: '正道各大派将孤峰围得水泄不通，漫山遍野皆是杀伐怒喝：“方老魔，乖乖交出春秋蝉，给你个痛快！”“你为炼此蛊屠戮千万生灵，三百年前灭我满门九族，今日布下天罗地网，必教你生不如死！”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_rebirth_cliff_siege_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 群雄忌惮',
+          speakerName: '旁白 · 残袍浴血',
           left: CAST.fy_demon,
           right: null,
-          text: '群雄有的咆哮、有的狞笑、有的捂伤戒备，却整整三个时辰无人敢先踏前一步——纵然大局已定、必死无疑，他们仍忌惮你这五百年老魔的临死反扑。你目光幽幽如古井深潭，直到夕阳西下，晚霞将整片山脊燃得绚烂如火，才慢慢转过身去。群雄顿时骚动，齐齐骇然退后一大步。',
+          text: '孤峰绝顶，你一身残破碧绿大袍披头散发，山风卷起血袍如战旗般嚯嚯作响。鲜血顺着身上数百道深可见骨的伤口不断涌出，不过片刻，脚下灰白山石已被染成暗红积水。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_rebirth_cliff_siege_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 三个时辰',
+          left: CAST.fy_demon,
+          right: null,
+          text: '群敌环伺，围攻者非一派尊长，即名动四方的少年英豪。有的怒声咆哮，有的阴鸷冷笑，有的捂着伤口眼神惊惧，却无一人敢率先上前——他们忌惮着大魔头的临死反扑，竟硬生生对峙了整整三个时辰。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_rebirth_cliff_siege_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 落日转身',
+          left: CAST.fy_demon,
+          right: null,
+          text: '夕阳西沉，余晖点燃山边晚霞，绚烂如火。一直静如雕塑的你缓缓转身，杀气未动，正道群雄却齐齐骚动着骇退一大步。失血苍白的面容被晚霞映照，竟添了一分嫣然光彩。',
         },
         {
           lens: 'stage',
@@ -222,7 +240,25 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_demon,
           right: null,
-          text: '失血过多的苍白面容被晚霞映出一抹嫣然光彩。望着青山落日，你轻声一笑，吐出那句埋在心底五百年的地球绝唱：“青山落日，秋月春风。当真是朝如青丝暮成雪，是非成败转头空。”恍惚间，前世地球华夏学子的种种鲜活涌现——机缘穿越此界，颠簸三百年，纵横两百载，五百年光阴悠悠，竟是晃眼即逝。',
+          text: '“青山落日，秋月春风。当真是朝如青丝暮成雪，是非成败转头空。”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_rebirth_cliff_siege_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_demon,
+          right: null,
+          text: '眼前忽地浮起前世地球上的种种旧影。我本是华夏学子，机缘巧合穿越至此，辗转颠簸三百年，纵横世间两百余年。五百多年悠悠光阴，回首一望，竟是晃眼即逝。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_rebirth_cliff_siege_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_demon,
+          right: null,
+          text: '大局已定，终究是失败了呀。心中微有感慨，却并无半分后悔。所谓魔道，便是不修善果、杀人放火，纵使天地不容、举世皆敌，亦要纵情纵横！',
         },
         {
           lens: 'stage',
@@ -232,7 +268,17 @@ window.GzrStory = (() => {
           left: CAST.fy_demon,
           right: null,
           fx: 'flash',
-          text: '“终究是失败了呀。”你心中轻叹，却并无半分后悔。所谓魔道，就是不修善果，杀人放火；天地不容，举世皆敌，还要纵情纵横。“若是刚炼成的春秋蝉有效，来生还是要做邪魔！”念及此处你再也按捺不住，仰天放声大笑。群雄惊喝扑上，恰在此时——轰！！你悍然自爆。',
+          text: '“若是刚炼成的春秋蝉有效，来生，还是要做邪魔！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_rebirth_cliff_siege_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 悍然自爆',
+          left: CAST.fy_demon,
+          right: null,
+          fx: 'shake',
+          text: '仰天狂笑震彻山谷。群雄顿时变色，惊呼着“魔头要反扑了”“快夺春秋蝉”一拥逼上。恰在此时，轰然一声惊天巨响，你以肉身修为尽作祭品，悍然自爆！',
         },
         {
           lens: 'tableau',
@@ -242,79 +288,97 @@ window.GzrStory = (() => {
           left: null,
           right: null,
           fx: 'flash',
-          text: '漫天血火与杀伐轰然倒退碎裂。细密春雨悄无声息落下，青茅山腰至山脚渐次亮起数千座高脚吊楼的莹莹灯火，宛若一条缠绕夜山的微光玉带。这里是五百年前的南疆青茅山，古月山寨。',
+          text: '漫天血火倒卷碎裂，光阴长河掀起滔天逆浪。待轰鸣远去，细密绵长的春雨悄无声息落上苍翠山峦。青茅山腰至山脚亮起数千座高脚吊楼的微光，宛如一条灿烂光带——这里是五百年前的南疆古月山寨。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 家老议事',
+          speakerName: '旁白 · 家主阁祭祖',
           left: CAST.elder,
           right: CAST.guyue_bo,
-          text: '山寨正中五层家主阁灯火通明。古月族长古月博与十余名家老身披素白祭服，向先祖牌位虔诚叩首，祈祷明日开窍大典多出良才。散堂长廊上，众家老长舒一口气低声议论——有人忧心白家寨的白凝冰短短两年便修至三转、天资恐怖，话锋随即转向了今年古月一族最大的指望。',
+          text: '山寨中央五层高的家主阁灯火通明。黑漆三层台案上赤铜香炉青烟袅袅，两鬓微霜的族长古月博身着素白祭服，领着十余名家老齐齐叩首，祈求列祖列宗保佑明日开窍大典涌现良才。祠堂内一时间尽是额头轻触地板的砰砰声。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 走廊议论',
+          left: CAST.elder,
+          right: CAST.guyue_bo,
+          text: '祭祀完毕，众家老步入长廊，气氛稍松，低语渐起：“古月一族已有三年未出甲等天才了。”“反观白家寨、熊家寨屡出人杰，尤其是白家白凝冰，短短两年便修成三转，连我等老一辈都倍感沉重啊。”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 诗才早慧',
+          left: CAST.elder,
+          right: CAST.guyue_bo,
+          text: '愁云微沉间，另一名家老却笑着接过话头：“今年倒未必没有盼头。方之一脉那个古月方源，三月能言、四月能走，五岁便作《将进酒》《咏梅》《江城子》，才华横溢。可惜双亲早亡，如今寄居在舅父舅母家。”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
           speaker: 'right',
           speakerName: '古月博',
+          left: CAST.elder,
+          right: CAST.guyue_bo,
+          text: '“此子早慧如此，极有可能是甲等资质，好生栽培未必不能抗衡白凝冰。诸位今晚早些歇息，明日争抢后辈须堂堂正正，切莫动用阴谋伤了家族团结。”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 阁楼望雨',
           left: null,
           right: CAST.guyue_bo,
-          text: '“方之一脉的古月方源，三月能言、四月能走，五岁作诗诵词，近些年写下的《将进酒》《咏梅》《江城子》连老夫都耳熟能详，真是早慧奇才！”古月博最后一个关上祠门，站在三层窗前俯瞰满寨灯火，神色颇为自得——此子极可能是甲等，好生培养，未必不能抗衡白凝冰！',
+          text: '众家老彼此投去警惕眼神，口称不敢，怀揣心思各自散去。古月博行至三层窗前，任斜风细雨送来湿润山气，俯瞰大半个灯火未熄的古月山寨，眼底映着点点灯火轻叹：“这就是家族未来的希望啊。”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 夜雨竹窗',
+          left: CAST.fy_calm,
+          right: null,
+          text: '同一场深夜细雨里，某座高脚吊楼二层窗扉大敞。十五岁的少年静静立在窗畔，任凭寒雨打湿衣襟，缓缓伸出一只年轻苍白、全无半点老茧的手掌接住冷雨，再一寸寸用力握紧。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: null,
+          text: '“古月山寨，这是五百年前？五百年的经历，真像是个梦啊。”',
         },
         {
           lens: 'stage',
           bg: BG_RAIN_ROOM,
           speaker: 'inner',
-          speakerName: '古月方源',
+          speakerName: '古月方源 · 心声',
           left: CAST.fy_calm,
           right: null,
-          text: '同一场夜雨里，二楼窗口站着一对清亮却深不见底的少年眼眸。你伸出苍白稚嫩、尚无半寸老茧的十五岁手掌，任凭冷雨打湿掌心，缓缓握紧——十大奇蛊排名第七的春秋蝉，果真带你逆流了五百年光阴！你心中微叹：可惜春秋蝉并未随身带来，多半是一次性消耗奇蛊。',
+          text: '名列十大奇蛊第七的春秋蝉果真逆转了光阴。可惜未曾随身带来，多半是献祭肉身修为的一次性消耗蛊。罢了，前世我能炼成，今生照样能再炼一只！',
         },
         {
           lens: 'stage',
           bg: BG_RAIN_ROOM,
           speaker: 'inner',
-          speakerName: '古月方源',
+          speakerName: '古月方源 · 心声',
           left: CAST.fy_calm,
           right: null,
-          text: '没了春秋蝉，前世能炼，今生照样能炼！你手握五百年记忆与无数未启密藏，但眼下空窍未开只是凡人，连一头山猪都能要命。青茅山固然是座牢笼，牢笼也意味着暂时的庇护。',
-          microChoices: [
-            {
-              title: '盘算先借家族庇护速冲三转，羽翼丰满再出青茅',
-              desc: '',
-              effect: { wall: 4, flag: 'rebirth_calm' },
-              replyBeats: [
-                {
-                  speaker: 'inner',
-                  speakerName: '古月方源',
-                  text: '南疆十万大山凶兽横行，凡人离寨十步便死无葬身之地。趁尚在古月山寨庇护之下，先将前期修为与山中密藏尽数榨干。',
-                },
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '冷雨顺着指缝滴落竹台，你收回手掌，气息沉静如渊。',
-                },
-              ],
-            },
-            {
-              title: '默数明日开窍大典的二十七步丙等，先盘清山中旧账',
-              desc: '',
-              effect: { stones: 10, flag: 'rebirth_watch_fz' },
-              replyBeats: [
-                {
-                  speaker: 'inner',
-                  speakerName: '古月方源',
-                  text: '古月博满心盼着一位甲等诗童去抗衡白凝冰呢。明早二十七步一落，满寨笑脸便会撕得粉碎——不过没关系，五百年先知，足够我步步破局。',
-                },
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '窗外春雨淅沥，铜灯把少年清瘦的轮廓映在潮湿竹壁上。',
-                },
-              ],
-            },
-          ],
+          text: '真正握在手心的珍宝，是五百年记忆、无数未启秘藏与战斗经验。只是眼下元海未开，连一头山猪都能要了我的命。青茅山虽如牢笼，坚固牢房却也意味着庇护，且借山寨资源修至三转再出山。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 推门声',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '房门被轻轻推开，一名体型更显消瘦、容貌却与你极似的少年挪步入内。他习惯性地垂低脑袋死死盯着自己脚尖，正是与你一胎双胞的弟弟古月方正。',
         },
         {
           lens: 'stage',
@@ -323,7 +387,25 @@ window.GzrStory = (() => {
           speakerName: '古月方正',
           left: CAST.fy_calm,
           right: CAST.fz_proud,
-          text: '房门轻推，身形略矮、容貌与你极似的孪生弟弟古月方正走了进来。他习惯性地低头盯着自己脚尖，声音发怯：“哥哥，怎么站在窗边淋雨？明日就是开窍大典，舅父舅母知道了会担心的。”你知道他心底埋着十五年活在“方源弟弟”阴影里的自卑与怨恨，也洞穿了舅父古月冻土侵占双亲遗产后的所谓偏爱，不过是一场精明投资。',
+          text: '“哥哥，见你窗户没关，就想悄悄进来合上。明日便是开窍大典，这么晚站在窗边淋雨，舅父舅母知道了会担心的。”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '担心？三岁双亲陨落，舅父舅母借抚养之名侵占遗产、百般苛待。我只得抄几首地球诗词露些早智，又以冷漠作面具遮掩破绽。他们日后的优待绝不是爱，不过是一笔投机买卖罢了。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '可笑这弟弟被蒙在鼓里，反对我积怨多年。前世他测出甲等卧龙升天，我沦为丙等凤雏落地，可没少受他刁难打压。恨么？五百年风雨过眼，心湖早已波澜不惊。弱肉强食各争一线，复仇不是打算，邪魔之路从无妥协。',
         },
         {
           lens: 'stage',
@@ -332,13 +414,13 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_calm,
           right: CAST.fz_proud,
-          text: '前世测出丙等后，弟弟如卧龙升天、自己似凤雏落地，受尽刁难白眼。恨吗？前世恨过。可如今隔着五百年沧桑再看，你心中却没了半分恨意——弱肉强食、各争一线天机，复仇从不是你的打算，邪魔之路亦没有妥协二字。你回头淡淡扫了弟弟一眼：“你退下罢。”方正如赤身立于雪地般心中一悸，诺诺掩门退去：“那明天见，哥哥。”',
+          text: '“你退下罢。”',
         },
       ],
-      finalPrompt: '夜雨渐歇，古月宗祠的晨钟已自雾中传来。',
+      finalPrompt: '那一眼如冰刃透骨，方正如赤身立于雪地般脊背僵直，只诺诺道了声“那明天见，哥哥”，便低头掩门退去。夜雨渐歇，宗祠晨钟已自雾中传来。',
       choices: [
         {
-          title: '整衣推门，赴古月宗祠参加开窍大典',
+          title: '整衣推门，赴宗祠开窍',
           desc: '',
           seal: '启程',
           effect: { flag: 'did_rebirth' },
@@ -346,20 +428,20 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '青茅山的早雾又凉又重。你推开吱呀作响的竹门，踩过湿滑青石，五百年后再一次步入古月山寨的清晨。',
+              text: '五更梆子敲破山雾，湿冷空气里飘着泥土与矛竹的清香。你推开竹门踩过湿滑青石，再度步入古月山寨的清晨。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '青山落日已成尘。先去地底灵泉走完那二十七步，未来的路，正要开场。',
+              text: '先去地底灵泉走完那二十七步，再慢慢收账。',
             },
           ],
-          verdict: '纵身亡魔心仍不悔。十五岁肉身里，五百年魔头重临青茅山。',
+          verdict: '纵身亡魔心仍不悔。十五岁肉身里，老魔重临青茅山。',
         },
       ],
     },
 
-    /* ==================== CHAPTER 1: THE FUTURE WILL BE EXCITING (#003-#011, 9 BEATS) ==================== */
+    /* ==================== CHAPTER 1: THE FUTURE WILL BE EXCITING (#003-#011) ==================== */
     act1_future_bright: {
       id: 'act1_future_bright',
       kicker: '第一章 · 希望开窍',
@@ -370,10 +452,64 @@ window.GzrStory = (() => {
           lens: 'stage',
           bg: BG_RAIN_ROOM,
           speaker: 'narrator',
-          speakerName: '旁白 · 清晨试探',
+          speakerName: '旁白 · 五更洗漱',
+          left: CAST.fy_calm,
+          right: CAST.shencui,
+          text: '五更梆子响过，春雨已歇，窗外泥土与苍竹的清湿气息扑面而来。绿衫绣鞋、发插珍珠簪的贴身丫鬟沈翠端着温水雪盐欢喜上楼，一边伺候洗漱结扣，一边眉目含春有意无意地轻蹭着你胳膊，盘算着攀附这位“准甲等少爷”一步登天。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: CAST.shencui,
+          text: '“好了，不用收拾了。你退下罢。”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 推门撞见',
           left: CAST.fy_calm,
           right: CAST.fz_proud,
-          text: '天色微亮，舅母心腹沈嬷嬷之女沈翠借替你更衣贴身讨好试探，恰好被推门的方正撞见，少年眼中闪过一抹隐秘嫉妒。一路走向宗祠，沿途遇见的族人纷纷热络地只夸“作诗的方源”，把身旁的方正晾成空气，少年低着头憋得几乎喘不过气。',
+          text: '沈翠委屈撅嘴，却被你冷若冰霜的气度震慑得乖乖退去。刚推门的古月方正恰撞见沈翠替你拂平衣襟的一幕，顶着四更便醒的黑眼圈，眼底掠过一丝难以言喻的羡慕与酸涩——伺候哥哥的是娇俏丫鬟，伺候自己的却只有个肥肿老妈子。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 沿途议论',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '兄弟俩走出吊脚楼赴往家主阁，沿途三三两两的同龄族人纷纷侧目低语：“看，前面那个就是五岁作诗的古月方源！”“面无表情旁若无人，果真和传闻里一样拽。”“哼，你要能像他这般才情，你也可以这么拽！”众人眼里只有方源，将方正彻底晾成空气。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 阴影压顶',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '天边晨光渐亮，方源颀长的影子正落在弟弟脸上。朝阳明明在升起，古月方正却攥紧拳头埋低脑袋，只觉胸口压着一块喘不过气的巨石——仿佛自己正一步步走进哥哥永无尽头的黑暗阴影里。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '身后越发沉闷的喘息声尽收耳底。舅父舅母给哥哥配眼线丫鬟、给弟弟配老嬷嬷，处处制造不均，真是好算计。只是亲情早绝，婢女虚荣，家老族长皆为过客。只要不阻我赶路，我连踩都懒得踩。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 地底暗河',
+          left: CAST.fy_calm,
+          right: CAST.elder,
+          text: '一百余名十五岁少年汇集在家主阁前，随须发皆白的学堂家老沿石梯步入地下溶洞。穿过七彩斑斓的钟乳石道，一条宽三丈余的地下暗河豁然现于眼前：河水在黑暗中泛着星河般的幽蓝微光，对岸铺开大片蓝粉清丽、花心如珍珠闪耀的月兰花海。',
         },
         {
           lens: 'tableau',
@@ -383,7 +519,61 @@ window.GzrStory = (() => {
           cinematic: 'renzu',
           left: null,
           right: null,
-          text: '宗祠地下溶洞暗河泛着幽微清光，河心开满如点点星芒汇成的希望花海。三转家老高声宣讲《人祖传》开篇古训——面对困境，人祖将一颗真心献给希望，方才以希望蛊冲破蒙昧、开辟修行空窍！少年们依次赤足涉水入海。',
+          text: '花海深处暗藏古月立寨之本的灵泉，浮起的素白光点正是希望蛊。家老肃穆宣讲《人祖传》古训：人祖先后以少年供养力量蛊、以中年供养智慧蛊，垂老遭困境兽群围困时，唯有将心交给微弱白光的希望蛊，方才绽放光明惊退困境——面对困境，就把心交给希望。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 漠北乙等',
+          left: CAST.mobei,
+          right: CAST.mochen_elder,
+          text: '家老持册唱名，少年依次赤足涉河。前两人仅行三四步便止步无资，惨白着脸沦为凡人。轮到身材粗壮的马脸少年古月漠北，他顶着流光一路走满三十六步，测得元海六成六、乙等资质！暗处观礼的漠脉家老古月漠尘抚须大笑，挑衅般瞪向死对头古月赤练。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 唱名方源',
+          left: CAST.fy_calm,
+          right: CAST.elder,
+          text: '半个时辰后，矮小麻脸的古月赤城同样踏满三十六步，引得赤脉家老朗笑回击。你冷眼摩挲下巴，心知赤城实为丙等，不过借祖父权势暗中作假。正思量日后如何借此渔利，溶洞里忽响起一声清朗唱名：“古月方源！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 涉水入海',
+          left: CAST.fy_calm,
+          right: CAST.guyue_bo,
+          text: '霎时间满洞鸦雀无声，上百道炽热期待的目光齐齐落在你身上。你踏过刺骨河水登上花海，灵泉浓郁元气化作无形巨墙压面而来。脚畔希望蛊飞腾汇入脐下三寸，可隔岸观望的众家老与族长古月博脸色却一点点沉了下去——这希望光点，实在太稀薄了！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: CAST.guyue_bo,
+          text: '二十三、二十四、二十五、二十六……二十七！脐下两肾间的光团积蓄到极限轰然一炸，汗毛乍立复归空明。凝神内视，球形白光膜凭空开辟，其内碧青浓稠、带铜泽的青铜元海恰占四成四——一如前世，丙等！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'right',
+          speakerName: '学堂家老',
+          left: CAST.fy_calm,
+          right: CAST.elder,
+          text: '“二十七步……不能再往前走了吗？”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 满洞哗然',
+          left: CAST.fy_calm,
+          right: CAST.guyue_bo,
+          text: '你直接转身涉水回岸。嗡的一声，人群彻底炸开了锅：“什么？方源才走二十七步？”“这么大才名，竟然只是个丙等！”暗处家老纷纷皱眉长叹“希望越大失望越大”。高台上，古月博暗捏双拳，眼底炙热期待一扫而空。',
         },
         {
           lens: 'stage',
@@ -392,7 +582,34 @@ window.GzrStory = (() => {
           speakerName: '古月博',
           left: CAST.fy_calm,
           right: CAST.guyue_bo,
-          text: '古月陈博等凡人黯然淘汰，十五岁的漠脉少主古月漠北步至三十余步测得乙等六成六，三转老家老古月漠尘满意颔首。随即轮到你先入花海，默数步履踏至第二十七步时腹间光膜轰然破开——丙等，四成四！满堂炽热期许瞬间崩塌，古月博紧握双拳失望透顶：“空负诗才……退下罢。”',
+          text: '“空负诗才……退下罢。”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: null,
+          text: '冰凉河水浸湿足袜，岸上投来惊诧、嘲讽、幸灾乐祸与冷漠。前世我从云端跌落失魂摔进河里，今生心湖却平静如镜。别人的失望与我何干？重要的是自己心存希望。走自己的路，让旁人失望和不喜欢去吧！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 暗河踉跄',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '家老重重叹息，唱出下一人：“古月方正！”失神的方正被厉喝惊醒，慌乱跑出时脚下一滑，噗通摔进暗河在滑腻鹅卵石上连连扑腾。岸上顿时爆起哄堂大笑：“哈哈，方家的难兄难弟！”古月博也冷哼一声露出厌烦。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 河中相扶',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '满洞哄笑里无人伸手。你平静走回河中，探手一把提起呛水咳嗽的弟弟衣领将他扶稳。你背对着众人，唯有眼前的方正清清楚楚看见——一向冷漠的哥哥此刻竟异常平静，嘴角甚至微微翘起一抹深沉玩味的笑意。',
         },
         {
           lens: 'stage',
@@ -401,7 +618,7 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_calm,
           right: CAST.fz_proud,
-          text: '下一位唱名古月方正。少年因震惊一直仰望的兄长竟是丙等，脚下一个踉跄，“噗通”一声狼狈摔进冰凉暗河，引来满洞哄堂大笑与高台族长厌烦皱眉。你背对众人平静走近，伸手扶起浑身滴水的弟弟、轻拍他发颤的后背，低声吐出一句：“去吧，未来的路，会很精彩呢。”',
+          text: '“去吧，未来的路，会很精彩呢。”',
         },
         {
           lens: 'stage',
@@ -411,16 +628,80 @@ window.GzrStory = (() => {
           left: CAST.fy_calm,
           right: CAST.fz_proud,
           fx: 'flash',
-          text: '方正怔怔涉入希望花海——三十步、四十步、直抵第四十三步星芒如怒涛炸亮！“甲等！是甲等天资！！”古月一族三年来唯一的甲等轰然现世！赤脉老家老古月赤练拍案宣称方之一脉源于赤脉，漠脉老家老古月漠尘像触电般咆哮反驳，连族长古月博亦目光炽热当场抢人！',
+          text: '你轻拍他发颤的背脊转身离去。方正满怀困惑，愣愣低头步入花海——三十步、三十七步，星芒如潮疯狂涌入少年体内！待他惊醒抬头，赫然已立于前所未有的花海深处：四十三步！学堂家老失态大叫：“天呐，甲等资质！三年了，古月一族终于又出甲等天才！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 三方抢人',
+          left: CAST.mochen_elder,
+          right: CAST.guyue_bo,
+          text: '暗中观礼的家老们齐齐大失风范。红发家老古月赤练率先朗声宣布：“方之一脉本就是从赤脉分出去的，古月方正便由我赤之一脉收养！”话音未落，马脸老家老古月漠尘如触电般跳脚怒吼！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'left',
+          speakerName: '古月漠尘',
+          left: CAST.mochen_elder,
+          right: CAST.guyue_bo,
+          text: '“胡扯！你赤练老鬼何德何能，误人子弟的本事倒是一流！这孩子还是交由老夫古月漠尘抚养！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'right',
+          speakerName: '古月博',
+          left: CAST.mochen_elder,
+          right: CAST.guyue_bo,
+          fx: 'shake',
+          text: '“谁都别争了！这孩子谁栽培，都没有本族长亲自栽培的好。谁有异议，就是反对我古月博！”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
-          speaker: 'right',
-          speakerName: '学堂家老',
+          speaker: 'narrator',
+          speakerName: '旁白 · 七日族学',
           left: CAST.fy_calm,
           right: CAST.elder,
-          text: '次日族学启蒙，白须学堂家老负手开讲蛊师一至九转境界之道，又津津乐道起百年前古月四代族长英勇击毙五转魔头花酒行者、护卫山寨的辉煌族史。满堂少年听得热血沸腾，唯独靠窗静坐的你眼神平淡——历史，从来都是由胜利者书写的。',
+          text: '转眼七日过去，族学开讲。五十七名开窍少年正襟危坐，第一排的甲等方正备受瞩目，唯独最后一排靠窗的你趴桌酣睡。学堂家老讲完蛊师九转境界，又痛惜颂起四代族长宽仁饶命、却遭五转采花魔头花酒行者偷袭同归于尽的“族史”，满堂少年顿时义愤填膺。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: CAST.elder,
+          text: '被声讨吵醒，伸个懒腰望向窗外青矛竹林。历史素来只由胜者书写。只是我连买七日浊酒夜探寨外，仍未引出前世那名失恋族人撞见的野生酒虫与花酒遗藏。散课先去蛊室白银盘里挑走一只蓝水晶般的月光蛊压底，再另寻良机。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 一夜冷房',
+          left: CAST.fy_calm,
+          right: CAST.dongtu,
+          text: '短短数日，舅父府便彻底变了天。铺着地毯、备着参茶的大暖阁给了甲等方正，你则被迁进渗水冷房。红日西沉，幽暗客厅里，亲舅父古月冻土假作和蔼发下每人六块元石，话锋一转，便提议将膝下无子的两兄弟过继到自家名下。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 渐行渐远',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '古月方正喜出望外，当场改口喊起了“父亲、母亲”。轮到你时，你却沉默摇头；冻土顺势假作慷慨，愿出两百块元石资助你十五岁提前分家独立，你依旧摇头，拎起两坛浊酒径直离厅。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: CAST.dongtu,
+          text: '古月族规明文：十六岁长子方有资格继承双亲遗产。无论此刻过继，还是十五岁提前独立，都会丧失继承权，把父母留下的厚产拱手送给这对夫妇。他们图谋败露，多半已盘算着栽赃大错、将我逐出家门了。',
         },
         {
           lens: 'stage',
@@ -429,7 +710,34 @@ window.GzrStory = (() => {
           speakerName: '古月冻土',
           left: CAST.fy_calm,
           right: CAST.dongtu,
-          text: '不过一夜，物是人非。旧院暖融融的炭盆被撤得干干净净，你被赶去靠墙渗水的冷房。舅父古月冻土背手立在廊下，先前笑眯眯夸诗才的殷勤荡然无存，冷声盘算着将甲等方正正式过继膝下：“方源，你既只是丙等，往后便安分守己，莫再耽误弟弟前程。”',
+          text: '“方源，你既只是丙等，又执拗不知好歹，往后便安分守己，莫再耽误了弟弟的前程。”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 三日大雨',
+          left: CAST.fy_calm,
+          right: null,
+          text: '是夜瓢泼大雨连下三日三夜，雨水冲淡酒香，出寨寻虫只得暂歇。你关窗趺坐冷榻试炼月光蛊，苦运青铜真元半个时辰，空窍元海已耗去三成，蓝水晶两尖端却仅染上十二分之一青绿，一停手便遭月光蛊顽强驱逐。丙等四成四元海恢复太慢，按常法硬磨少说要砸七八块元石。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 阴雨叩门',
+          left: CAST.fy_calm,
+          right: CAST.shencui,
+          text: '阴雨第三夜雨势渐收，敲门声悄然响起。盛装抹着胭脂的沈翠提食盒端酒推门进来，斟满两杯后竟大胆坐进你怀中，温软娇躯紧靠胸膛，仰头抿了一口酒液，樱唇微张贴近耳畔吐气如兰。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'right',
+          speakerName: '沈翠',
+          left: CAST.fy_calm,
+          right: CAST.shencui,
+          text: '“方源少爷，不论什么资质，奴婢一直都喜欢您、想陪着慰藉您……今晚，奴婢就想把身子给了您，让奴婢喂您喝这杯酒吧。”',
         },
         {
           lens: 'stage',
@@ -438,39 +746,39 @@ window.GzrStory = (() => {
           speakerName: '旁白 · 色诱之局',
           left: CAST.fy_calm,
           right: CAST.shencui,
-          text: '阴雨连下三日。这夜，贴身丫鬟沈翠端着温酒小菜软语推门，借敬酒直接坐入你怀中。待她唇瓣距你只剩一指、以为少年终于落套而眸底浮起一丝笃定轻蔑时，你已凭五百年老辣嗅出了楼下埋伏人马的阴谋气息——一旦她开口惊叫，舅父舅母便能坐实你轻薄婢女，名正言顺将你扫地出门。',
+          text: '脂粉甜香扑鼻，你面色却冷如雕塑。耳畔清楚捕到楼下廊檐暗处隐约埋伏的杂乱脚步声——只等她一声惊叫非礼，舅父舅母便能带人破门“人赃俱获”，坐实你酒后乱性之罪逐出家门！',
           microChoices: [
             {
-              title: '“原来不过是色诱罢了。”——五指如铁钳骤然扼住她咽喉',
+              title: '五指如钳，扼住她咽喉',
               desc: '',
               effect: { infamy: 2, flag: 'choked_shencui' },
               replyBeats: [
                 {
                   speaker: 'left',
                   speakerName: '古月方源',
-                  text: '“看来舅父舅母是让你色诱陷害我？楼下也早埋好了人马罢。”你右手铁钳般缓缓收紧，双目幽冷盯着她骤然慌乱的脸，“不过你算什么东西，也配来色诱我？”',
+                  text: '“原来不过是色诱罢了。楼下早埋好人马了罢？你算什么东西，也配来色诱我？”',
                 },
                 {
                   speaker: 'narrator',
                   speakerName: '旁白',
-                  text: '喉咙被死死扼住，沈翠连半声尖叫都挤不出来，疼得眼泪直流、几乎窒息！你松手将她推翻在地，次日清晨收拾简囊，头也不回搬出舅父府租住客栈。',
+                  text: '你右手如铁钳箍死她雪白咽喉，沈翠疼得泪流满面连半声尖叫都挤不出。待你稍松手劲、低笑柔声问她“你觉得我能不能杀你”时，那双深如古潭的眼眸直教她如坠冰窟，失魂落魄跌撞逃下楼去，暗处人马尽皆面面相觑。',
                 },
               ],
             },
             {
-              title: '先发制人截死她呼救退路，当场戳穿舅母下作算计',
+              title: '反手扣腕，戳穿舅母算计',
               desc: '',
               effect: { wall: 4, flag: 'saw_through_shencui' },
               replyBeats: [
                 {
                   speaker: 'left',
                   speakerName: '古月方源',
-                  text: '“原来不过是色诱罢了。”你反手扣住她手腕与喉骨，截断那口即将出口的喊叫，“替我转告舅母，想赶我搬出去，何必使这等拿不上台面的下三滥手段？”',
+                  text: '“原来不过是色诱罢了。替我转告舅母，想赶我出门吞并遗产，何必使这等下三滥手段。你既想脱离奴籍，去找我那又傻又天真的弟弟罢。”',
                 },
                 {
                   speaker: 'narrator',
                   speakerName: '旁白',
-                  text: '沈翠吓得魂飞魄散，跌跌撞撞抓着托盘掩面逃下竹楼，楼下埋伏的人马终究没敢上前半步。次日你便干脆搬出旧府，另租客栈落脚。',
+                  text: '沈翠脸色霎时惨白如纸，在你漆黑冰冷的注视下浑身筛糠般发抖，半个字不敢回嘴，丢下食盒跌跌撞撞逃出房门。',
                 },
               ],
             },
@@ -479,19 +787,28 @@ window.GzrStory = (() => {
         {
           lens: 'stage',
           bg: BG_RAIN_ROOM,
-          speaker: 'inner',
-          speakerName: '古月方源',
+          speaker: 'narrator',
+          speakerName: '旁白 · 迁居客栈',
           left: CAST.fy_calm,
           right: null,
-          text: '族学随后发下基础一转月光蛊。你在客栈盘坐初炼，亲自灌注丙等四成四青铜真元却觉元海枯竭极快——单靠常规炼化至少须耗费五到八块元石且耗时漫长。你面色沉静地收起月光蛊：既然常规路走不通，便动用五百年记忆，抢先去截胡后山那只尚未被人发现的酒虫！',
+          text: '君子不立危墙之下，更何况魔头？沈翠逃走不久，你便收拾简囊搬出舅父府，来到山寨唯一一座冷清客栈，抛给掌柜两块元石订下上房与酒菜，独自坐在一层湿漉漉的大理石饭堂里歇脚盘算。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: null,
+          text: '手中原本只得六块元石，付过房钱仅余四块，远不够常法硬磨月光蛊。好在三日大雨刚歇，山间浊气一洗而空，正利酒香远播。与其坐以待毙，不如抢先截胡后山那只野生酒虫——五转花酒遗藏里，定不会缺元石！',
         },
       ],
-      finalPrompt: '冷雨湿街，初炼月光受阻。是时候动用五百年先知，先去酒肆买青竹酒，再赴后山瀑布石缝截胡野生酒虫！',
+      finalPrompt: '冷雨湿街，初炼月光受阻。动身去截胡后山酒虫前，你打算如何调度今夜？',
       choices: [
         {
-          title: '收起月光蛊提步出客栈，赴酒馆购青竹酒探寻后山酒虫',
+          title: '趁夜买青竹酒，直赴后山',
           desc: '',
-          seal: '寻虫',
+          seal: '急行',
           effect: {
             stones: 15,
             wall: 6,
@@ -503,43 +820,146 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '你推开客栈木门走入细雨长街。身后的舅父府暖灯高悬，而属于你的第一场破局机缘，正静卧在后山瀑布巨石后的暗缝之中。',
+              text: '推开客栈木门步入细雨长街。舅父府暖灯留在身后，第一桩机缘正卧在后山瀑布暗缝里。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '酒虫虽改不了先天资质，却能将空窍真元提纯一小境界。这一步，必须抢在所有人前头！',
+              text: '酒虫改不了先天资质，却能把真元提纯一小境界。这一步，必须抢在所有人前头。',
             },
           ],
-          verdict: '丙等开窍跌落谷底，方正甲等一飞冲天。你识破沈翠色诱搬出旧府，目标直指后山酒虫。',
+          verdict: '丙等跌落谷底，方正甲等升天。你识破色诱搬出旧府，趁夜直指后山酒虫。',
+        },
+        {
+          title: '先温养半宿，天明再入山',
+          desc: '',
+          seal: '蓄元',
+          effect: {
+            stones: 8,
+            wall: 12,
+            merit: 4,
+            unlockStele: true,
+            flags: ['did_awakening', 'expelled_shencui_clean', 'awakening_steady_prep'],
+            advanceMainStep: 1,
+          },
+          afterBeats: [
+            {
+              speaker: 'narrator',
+              speakerName: '旁白',
+              text: '冷灯下搬运青铜真元冲刷窍壁，直到天色微明才混入早市人潮，避开族内眼线。',
+            },
+          ],
+          verdict: '丙等开窍后沉心蓄元，你带着更稳固的窍壁根基踏上寻虫之路。',
         },
       ],
     },
 
-    /* ==================== CHAPTER 2: SIX-RANK SPRING AUTUMN CICADA (#012-#021, 10 BEATS) ==================== */
+    /* ==================== CHAPTER 2: SIX-RANK SPRING AUTUMN CICADA (#012-#021) ==================== */
     act2_cicada_liquor: {
       id: 'act2_cicada_liquor',
       kicker: '第二章 · 本命苏醒',
-      title: '六转本命春秋蝉！',
+      title: '六转本命春秋蝉',
       bg: `${BG}/bg_flower_wine_cavern_v01.png`,
       beats: [
         {
           lens: 'tableau',
           bg: `${EV}/event_tavern_boar_clue_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 截胡青竹酒',
+          speakerName: '旁白 · 青竹名酿',
           left: null,
           right: null,
-          text: '五百年记忆清晰无比：过不了多久，一名失恋买醉的古月族人会在山林偶遇野生酒虫。酒虫不能逆转先天资质，却能把空窍内真元提纯整整一小境界（一转初阶翠绿提为中阶苍绿），正是撬动丙等下资的第一块杠杆！你径直走入酒馆，丢下两块元石买下青茅独售的名酿青竹酒。',
+          text: '客栈一层饭堂里，六个喝得面红耳赤的猎户被角落里一名青腰带一转蛊师江牙冷语挤兑，赌气拍出两块元石点了一坛山寨独一份的上好青竹酒。封泥一拍，清醇浓郁的酒香霎时漫遍全堂，连窗边独酌老汉都忍不住频频侧目。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 蛊师逞威',
+          left: CAST.fy_calm,
+          right: null,
+          text: '岂料那名叫江牙的青年蛊师竟冷笑着将青竹酒坛啪地摔碎在地，怒喝猎户“老子都为元石发愁，区区凡人也配炫富”，吓得六名彪悍汉子面如土色。他一拂袖撂下狠话“倒要看看谁还敢喝”，你放下筷子，淡然掏出两块元石按上桌面。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: null,
+          text: '“小二，给我上坛青竹酒。”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 拎酒入夜',
+          left: CAST.fy_calm,
+          right: null,
+          text: '江牙闻声止步，眯着阴冷双眼回头审视，却旋即察觉到你体内隐约流转的青铜真元，脸色立刻春风和煦起来，改口笑称“原来是位学弟”。你略一点头，接过店小二谄媚递来的青竹酒坛，大步步入雨后清凉的夜色。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_stealth,
+          right: null,
+          text: '买了这坛青竹酒，身上仅余两块元石，算得上孤注一掷。三日大雨洗净山间浊气最利酒香扩散，前七日又已排除了其余区域，再加上这古月第一名酿青竹酒——三大优势尽聚于此，酒虫若要现身，必在今夜！',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 月下一点珠雪',
+          speakerName: '旁白 · 坛底朝天',
           left: CAST.fy_stealth,
           right: null,
-          text: '月色深沉，你潜入寨外深竹林，将清冽甘醇的青竹酒细细滴进林畔花骨朵。不到半炷香，草叶轻颤，一条通体雪白肥嫩、如珍珠白蚕般的一转酒虫循香钻出，抱住花瓣喝得晕头转向。你按捺不动耐心尾随，随这小东西钻进了瀑布分支后的巨石狭缝秘洞！',
+          text: '夜色深沉，浮云遮月，笔直如枪的青矛竹在暗处投下一道道冷硬剪影。你沿竹林连换数处倾洒青竹酒，直倒得坛底朝天，野花沾湿酒露微微垂头。万籁俱寂，唯闻自己清晰呼吸，你感受着残存希望渐渐流空，苦笑转身——冒险可为，却绝不学输红眼的赌徒。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 月下珠雪',
+          left: CAST.fy_stealth,
+          right: null,
+          fx: 'flash',
+          text: '恰在此时，清风如温柔臂膀拂开浮云，弯月如白玉盏倾下满地霜华！成群龙丸蛐蛐化作流动赤水跃过野花，竹林如积水空明。你下意识抬眼回望，却见五六十步外一根青矛竹竿上，赫然贴着一点莹润浑圆的雪白珠影——是酒虫！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 醉舞花蕊',
+          left: CAST.fy_stealth,
+          right: null,
+          text: '你屏息轻退整整两百步，不惊动分毫。那白胖如蚕宝宝的酒虫终于禁不住酒香诱惑，团作圆滚滚的小汤圆凌空划弧落进草丛，一头扎进蕴满酒液的花骨朵里大口吸吮，肥白尾巴欢快地一翘一荡。饱餐后身躯胖了一圈，醉醺醺摇晃起飞，悠悠飘往竹林深处。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 踏碎琼瑶',
+          left: CAST.fy_stealth,
+          right: null,
+          text: '你拔腿全力紧追！月色如水，你在笔直碧竹间疾掠，冲散满地白花与赤星流萤，踏碎一溪风月琼瑶。顺着山溪逆流而上，隐约水声轰鸣，只见那点醉舞珠雪一头钻进一道微型瀑布垂落冲刷出的巨石窄缝！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 挤缝入洞',
+          left: CAST.fy_stealth,
+          right: null,
+          text: '你深吸一口气顶着冰冷水压冲进石缝。越往深处越显窄腻幽黑，滑冷青苔紧蹭肩背，连头颅都几乎转不开。咬牙侧身挤行数十步，黑暗尽头忽现一线昏暗红光——挤出光缝，竟是一座八十来平的山腹秘洞，满壁缠绕着枯死的酒囊花蛊与饭袋草蛊。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 枯藤白骨',
+          left: CAST.fy_stealth,
+          right: null,
+          text: '墙角盘结的死根上，醉倒的酒虫正蜷作一团呼呼大睡。你轻手将其收入怀中，蹲身拨开枯藤，赫然露出一具惨白骷髅——正是三百年前纵横南疆的五转魔头花酒行者！正欲扯开藤蔓搜寻遗藏，背后骤然炸起一声森寒杀机！',
         },
         {
           lens: 'stage',
@@ -549,25 +969,80 @@ window.GzrStory = (() => {
           left: CAST.fy_stealth,
           right: CAST.flower_monk,
           fx: 'shake',
-          text: '窄缝尽头散落着枯死酒囊花与饭袋草。你收走昏睡酒虫，刚蹲下拨开枯藤现出一具坐化道袍骷髅，耳后骤然炸起一道充满杀机的森冷声音——“你动一下试试？”',
+          text: '“你动一下试试？你已经中了我的独门毒蛊，没有我的对应解蛊，七日之后必定化为脓血而死！”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_flower_wine_cavern_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 历史由胜利者书写',
+          speakerName: '旁白 · 石壁留影',
           left: CAST.fy_stealth,
           right: CAST.flower_monk,
-          text: '回头却见空无一人，唯独赤壁亮起三转留影存声蛊！画壁赫然重现百年前骇人真相：族史盛赞的古月四代族长竟涕泪跪地向花酒行者苦苦求饶，暗施四转月影蛊偷袭，反被暴怒的五转魔头一拳轰穿心窝！你看完一笑，冷静摸尸收走骷髅钱袋里仅存的十五块元石，悄然退回客栈。',
+          text: '饶是你老魔心性，刹那亦汗毛乍起！刚欲起身周旋，背后却陡然响起另一道充满恐惧、打着颤音的卑微乞命：“我给你，我什么都可以给你，只求花酒行者大人饶我一条狗命！”你豁然转身，只见赤红石壁光影流动——原是三转留影存声蛊！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 百年黑幕',
+          left: CAST.fy_stealth,
+          right: CAST.flower_monk,
+          text: '影壁重现被篡改的族史禁闻：光头粉袍的五转花酒行者傲立塌陷山巅，脚下匍匐跪爬、磕得额头流血甚至乞求吞服奴隶蛊保命的，竟是古月族人口中那位“宽仁英雄”四代族长！原来古月氏假意设宴毒害来买月兰花的花酒行者，反遭击溃。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'right',
+          speakerName: '花酒行者 · 残影',
+          left: CAST.fy_stealth,
+          right: CAST.flower_monk,
+          fx: 'shake',
+          text: '“哼，老子最烦你这种卑躬屈膝的小人……呃！你怎么还有蛊？去你娘的！！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 轰穿心窝',
+          left: CAST.fy_stealth,
+          right: CAST.flower_monk,
+          text: '画壁中，四代族长趁花酒行者不备暗施四转月影蛊锁住其元海、狞笑逼降；岂料魔头宁死不屈，身形如电一拳轰穿四代心窝，将这位五转族长打成口喷碎脏的破麻袋，又杀得围攻家老死伤惨重，方才捂腹遁走，最终枯死于此洞。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_stealth,
+          right: null,
+          text: '活下来的家老颠倒黑白篡改了族史，前世那名三转族人怕被高层清洗才主动上报。可我对古月一族本无半分归属感，扯碎枯藤踢开白骨，摸得一袋十五块元石与一只活酒虫，至于这面赤红影壁，日后贩给外寨自有大价钱。',
         },
         {
           lens: 'stage',
           bg: BG_RAIN_ROOM,
-          speaker: 'inner',
-          speakerName: '古月方源',
+          speaker: 'narrator',
+          speakerName: '旁白 · 子夜初炼',
           left: CAST.fy_calm,
           right: null,
-          text: '子夜窗外雨声细密，你在客栈榻上率先炼化酒虫。不料虫躯之中竟残留着五转魔头花酒行者死前的一缕顽固意志！你拼尽丙等四成四青铜真元苦熬半夜，炼化进度仍死死卡在百分之一，连从枯骨身上摸来的元石都已告急！',
+          text: '顶着水压挤出石缝回到客栈，你反闩房门趺坐烛下，取出白胖酒虫。仅吸一缕清幽酒韵入窍，青铜元海便凝出一丝更加凝练的苍绿中阶真元！你不再迟疑，立刻催动真元化雾裹住酒虫，开始强行抹洗它的意志。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 残意如磐',
+          left: CAST.fy_calm,
+          right: null,
+          text: '岂料酒虫惊醒后反抗之烈竟超月光蛊一倍不止！火烛烧尽，月落晨光透窗，你苦熬整夜睁开双目，白珍珠般的虫身上竟只染上不足百分之一的青绿——这酒虫原是花酒行者本命蛊，虽因饥饿跌落一转，体内仍蛰伏着五转魔头磐石般的强者残意！',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 客栈早饭',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '彻夜苦炼腹中雷鸣，你暂收酒虫下楼叫了几样早点。刚动筷没几口，饭堂门帘便被人一把掀开。古月方正沉着脸大步走近，早已不见昔日低头看脚尖的拘谨，眼神锐利，语气里带着毫不客气的质询。',
         },
         {
           lens: 'stage',
@@ -576,7 +1051,27 @@ window.GzrStory = (() => {
           speakerName: '古月方正',
           left: CAST.fy_calm,
           right: CAST.fz_proud,
-          text: '次日清晨你正在客栈吃早饭，门帘猛地被人掀开。古月方正沉着脸大步走来，语气带着甲等新贵压不住的质询：“哥哥，你怎么搬来住客栈？你到底对沈翠做了什么——她从你房里出来后哭了一整夜！”',
+          hook: 'fz_breakfast_confront',
+          text: '“哥哥，你怎么搬来住客栈，夜里也不回去睡？你到底对沈翠做了什么，她昨天从你房里出来大哭了一场，我越安慰她哭得越凶！”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 拍桌质问',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '你只抬眼淡淡扫了他一眼，便低头继续吃早饭。被彻底视作空气的方正顿时羞恼交加，一拍木桌大吼，斥责你纵然只有丙等资质也不该迁怒温柔体贴的沈翠——话音未落，你腾地起身，扬手如电！',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 正反耳光',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          fx: 'shake',
+          text: '啪！一声脆响，一记结实巴掌抽得方正捂脸倒退两步。少年瞪圆双眼气喘吁吁，难以置信地辩称“从小到大你都没打过我、甲等丙等都是上天安排”，话未说完，啪！反手又是一记耳光抽在左颊，将少年彻底抽懵在原地。',
         },
         {
           lens: 'stage',
@@ -585,64 +1080,73 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_calm,
           right: CAST.fz_proud,
+          text: '“天真的蠢货，你还记得什么！双亲刚死过年只给一件新衣，我给了谁？你爱吃蜜饯粥，是谁每天吩咐厨房多做一碗？如今你为一个婢女，就敢这样质问我？”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '“也罢了，你既连亲生父母都弃了认作旁人儿子，从今日起你不是我弟，我也不再是你哥。你不是喜欢沈翠么？她还是清白处子，给我六块元石，从此转给你作贴身女仆！”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 往事如烟',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '心思被一言戳破，方正涨红着脸嘴唇哆嗦，想起那晚沈翠伺候沐浴的温柔，急慌慌掏出身上全部五块半元石递给你，咬牙扭头冲出客栈。阳光洒满冷掉的桌面，你隔衣摩挲那袋元石，眼底烟云掠过复归清冽，淡声唤伙计把饭菜拿去热一下。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 子夜再炼',
+          left: CAST.fy_calm,
+          right: null,
           fx: 'shake',
-          text: '啪！啪！你连筷子都没放稳，正反两记耳光已狠狠抽在方正脸上！少年捂着发烫双颊彻底懵在原地。你居高临下盯着他：“天真的蠢货！双亲刚死过新年只给一件新衣，我给了谁？小时候爱吃蜜饯粥，是谁天天叫厨房给你多做一碗？如今你连亲生父母都弃了认作别人儿子，反倒为了一个婢女来质问我？”',
-          microChoices: [
-            {
-              title: '趁他满面涨红无言以对，直接伸手收下他的全部元石',
-              desc: '',
-              effect: { wall: 4, flag: 'slapped_fz_calm' },
-              replyBeats: [
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '方正嘴唇哆嗦，又羞又怒却挑不出半句假话，涨红着脸扯下腰间钱袋塞进你掌心——里面六块元石，有一块被抽去半数真元，正好五块半。',
-                },
-                {
-                  speaker: 'left',
-                  speakerName: '古月方源',
-                  text: '你将温热钱袋揣入怀中，眉梢微扬：“元石我收下了。趁我还未改变主意，你最好从我眼前消失。”',
-                },
-              ],
-            },
-            {
-              title: '冷冷抛下一句“就让往事如烟飘散”，彻底斩断旧情筹码',
-              desc: '',
-              effect: { infamy: 2, flag: 'slapped_fz_cold' },
-              replyBeats: [
-                {
-                  speaker: 'left',
-                  speakerName: '古月方源',
-                  text: '“也罢了，过去种种，就让往事如烟飘散。”你饮尽最后一口清茶，“你既要跟我划清界限，便把身上元石留下。”',
-                },
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '方正眼眶发红、咬牙掏出舅父赏下的全部五块半元石拍在桌上，紧攥双拳扭头冲进了雨帘。',
-                },
-              ],
-            },
-          ],
+          ritual: 'refine_moonlight',
+          text: '转眼又过两夜，冷房无灯，月洒霜华。连耗十二块元石却仅炼至十五分之一，悬浮半空的酒虫骤然蜷成白团绽出刺目毫光——五转花酒残意悍然反噬，直扑空窍青铜元海！千钧一发之际，元海上空虚无处竟有一道棕木叶翅的虚影轰然震颤苏醒！',
         },
         {
           lens: 'stage',
           bg: BG_RAIN_ROOM,
           speaker: 'inner',
-          speakerName: '古月方源',
+          speakerName: '古月方源 · 心声',
           left: CAST.fy_calm,
           right: null,
-          fx: 'shake',
-          ritual: 'refine_moonlight',
-          text: '回到冷房，你攥紧这五块半元石续上真元再炼酒虫！不料青铜真元甫一涌入，五转花酒残意骤然化作恶虎反扑空窍，青铜元海狂涛翻卷、炼化进度死死钉在百分之一！生死一线间，空窍最深处仿佛有一道久违的微芒悄然震颤——稳住心神，催动真元硬顶反噬！',
+          fx: 'flash',
+          text: '六转春秋蝉竟随我一同重生，成了今生第一只本命蛊！虽虚弱枯萎如秋叶、动用即是死局，可烂船犹有三磅钉——一缕六转仙蛊威压如天河倾泻，瞬间将五转花酒残意碾作齑粉！如猫慑鼠之下，酒虫与月光蛊俱在半盏茶内俯首认主，幽蓝月牙印记静落眉心！',
         },
         {
           lens: 'stage',
-          bg: BG_RAIN_ROOM,
-          speaker: 'right',
-          speakerName: '学堂家老',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 寅时叩门',
           left: CAST.fy_calm,
           right: CAST.elder,
-          text: '借空窍骤醒的六转本命春秋蝉威压碾碎花酒残意、一夜双成酒虫与月光蛊后，未过寅时你便直接敲开了学堂家老房门，摊掌亮出一团澄澈弯月。白须家老盯着你掌心青芒足足僵了半晌，茶盏险些滑落：“你……丙等四成四，竟抢在甲等方正之前第一个炼成？！这二十块头名赏石，老夫给。”',
+          text: '月明星稀，你隐去春秋蝉、将酒虫藏入酒坛，趁寅时叩响族学大门。被从睡梦里唤醒的学堂家老匆匆披衣出厅，见你相貌便满脸笑意热络拍上你肩头，大赞道：“做得好，古月方正，没让我失望！果然还是甲等天才，乙等丙等怎么努力都比不上你！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: CAST.elder,
+          text: '“家老大人，您认错了。晚辈是古月方源，古月方正是我的弟弟。如果没有比我更早的人，本届第一个炼成本命蛊的，貌似正是晚辈。”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 晨课唱榜',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '学堂家老盯着你眉心蓝月印僵坐半晌彻底无语，只得照规吐出二十块头名赏石。天色破晓，彻夜炼成月光蛊的方正满脸红晕兴冲冲奔赴学堂领赏，迎面撞见的却是高悬公告墙的新榜——“第一古月方源，第二古月方正”。全寨哗然，暖阳照在僵立门前的少年脸上，却冷得像冰。',
         },
         {
           lens: 'stage',
@@ -651,13 +1155,13 @@ window.GzrStory = (() => {
           speakerName: '古月方正',
           left: CAST.fy_calm,
           right: CAST.fz_proud,
-          text: '次日晨课，满怀得意准备第一个交卷惊艳全堂的甲等方正，却听见学堂家老当众宣布头名已被丙等古月方源昨夜夺走、二十块元石头彩尽归兄长！方正脸上笑意瞬间碎裂、面色煞白，呆立席间失声喃喃：“怎么会……怎么会是哥哥得了这第一？！”',
+          text: '“怎么会……怎么会是哥哥得了这第一？”',
         },
       ],
-      finalPrompt: '六转本命春秋蝉苏醒，酒虫与月光蛊皆已认主。全学堂惊疑的目光正落在你背上。',
+      finalPrompt: '六转本命春秋蝉苏醒，酒虫与月光皆已认主。满堂惊疑的目光正落在你背上。',
       choices: [
         {
-          title: '合眼温养酒虫与月光蛊，准备在学堂立威筹措养蛊元石',
+          title: '温养双蛊，准备学堂筹石',
           desc: '',
           seal: '头名',
           effect: {
@@ -673,20 +1177,20 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '空窍之中，雪白酒虫欢快翻滚，吐出清气将一转初阶翠绿真元提纯为一转中阶苍绿真元；更深处，那只棕木叶翅的六转仙蛊再度静静蛰伏。',
+              text: '空窍中酒虫吐出清气，把翠绿真元提纯为中阶苍绿；更深处，棕木叶翅的六转仙蛊再度蛰伏。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '两只一转蛊胃口不小，学堂这点补助远远不够。明日散学，便去学堂大门做一门无本生意！',
+              text: '两只一转蛊胃口不小，学堂这点补助远远不够。明日散学，去大门做一门无本生意。',
             },
           ],
-          verdict: '青竹引酒虫，蝉醒镇花酒，五分钟秒炼月光夺头名。甲等胞弟与满堂同窗彻底失声。',
+          verdict: '青竹引酒虫，蝉醒镇花酒，半盏茶顷炼成月光夺头名。甲等胞弟与满堂同窗失声。',
         },
       ],
     },
 
-    /* ==================== CHAPTER 3: DEMON WALKING IN THE LIGHT (#022-#038, 9 BEATS) ==================== */
+    /* ==================== CHAPTER 3: DEMON WALKING IN THE LIGHT (#022-#038) ==================== */
     act3_academy_gaowan: {
       id: 'act3_academy_gaowan',
       kicker: '第三章 · 光明中行走',
@@ -697,19 +1201,65 @@ window.GzrStory = (() => {
           lens: 'stage',
           bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 养蛊如养情妇',
+          speakerName: '旁白 · 月刃飞舞',
           left: CAST.fy_calm,
-          right: null,
-          text: '养蛊就像养情妇。月光蛊早晚各食两片月兰花瓣，酒虫每四日须饮一整坛青竹酒，丙等空窍日日冲刷更需大把元石。月刃考核上你已展露五百年实战老辣，更洞穿一切组织的本质——指望学堂微薄补助绝无出路，不如就在光天化日下做一门无本生意。',
+          right: CAST.elder,
+          text: '转眼十来日过去，蓝天如洗，成群彩雀鹦鹉拖着七彩长尾掠过青茅山演武场。学堂家老催动三转白银真元，掌心掬起一捧清澈如水的幽蓝月华虚空一切，巴掌大月刃嗤地斩落十米外草人傀儡头颅，并立下三日后月刃考核十石赏金。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
-          speaker: 'right',
-          speakerName: '古月漠北',
+          speaker: 'narrator',
+          speakerName: '旁白 · 考核夺魁',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          fx: 'flash',
+          text: '三日考核，古月漠北、古月赤城与方正皆三发全中傀儡胸膛。轮到最后上场的你，第一记月刃竟故意高高飞过竹墙，惹起满场哄笑嘲讽。方正刚攥拳以为胜券在握，你右掌一翻行云流水连劈两道月刃，瞬间齐斩草人脖颈，草头滚出三米！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: null,
+          text: '演武场霎时鸦雀无声，方正满腔澎湃骤然落空，连家老也皱眉惊疑。我视若无睹，只眯眼仰望蓝天白云下翩翩飞旋的七彩雀群——春天的阳光，还真是明媚啊。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: null,
+          text: '可风光背后尽是开销。月光蛊每日两顿吞食四片月兰花瓣，酒虫四日饮尽一坛两石的青竹酒，单养两只一转蛊日耗便近一块元石，况且温养丙等空窍更要日夜砸石。世人常说养蛊就像养情妇——既养不起，也用不起。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 班头之饵',
+          left: CAST.fy_calm,
+          right: CAST.elder,
+          text: '傍晚残阳如血，学堂发放每七日三石补贴，你顺带收下月刃头名十石赏金。学堂家老当众宣布：三月内率先晋升一转中阶者赏三十石，并设班头一名、副班头两名，享十石与五石补助、受同窗鞠躬问好。满堂少年顿时双目放光、摩拳擦掌。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: null,
+          text: '倚在学堂大门外冷笑旁观。不论家族、门派还是前世血翼魔教，一切组织的本质都不过是资源再分配！所谓荣耀与权位，不过是吊在毛驴前的胡萝卜，诱人钻营卖命。而元石，才是蛊师修行的首要资源。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 长凳拦门',
           left: CAST.fy_calm,
           right: CAST.mobei,
-          text: '散学锣声刚落，你索性搬条长凳横拦在学堂大门正中。十五岁的乙等少主古月漠北（三转漠脉老家老古月漠尘之孙）与赤脉少主古月赤城并肩上前，抬脚便踢向凳腿：“古月方源，你大白日堵在学堂门口，疯了不成？”',
+          text: '散学铃声甫落，你搬条长凳横拦在学堂必经的大门中央。第一批兴冲冲涌出的学员顿时被拦住去路，有人怒骂：“区区丙等穷疯了么，也敢挡小爷的路？”乙等少主古月漠北与赤城更是抬脚踢凳喝骂。',
         },
         {
           lens: 'stage',
@@ -718,17 +1268,53 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_calm,
           right: CAST.mobei,
-          text: '你缓缓起身活动着细瘦手腕，指节咔吧轻响，眼神冷淡扫过门前众人，语气平得像当铺柜台报账：“族规明文鼓励同窗切磋，输者献一块元石作彩头。我正好缺钱买酒——诸位，是一个个上来讨教拳脚，还是现在就把这月的元石交出来？”',
+          text: '“族规鼓励同窗切磋，输者献一块元石作彩头。我正好缺钱买酒，诸位是一个个上来讨教，还是直接每人交出一块元石？”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'right',
+          speakerName: '古月漠北',
+          left: CAST.fy_calm,
+          right: CAST.mobei,
+          text: '“放你妈的屁！就凭你一个区区丙等，也想战胜我堂堂乙等？大伙儿一起上，把这不知死活的疯子打趴下！”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 堵门立威',
+          speakerName: '旁白 · 点穴立威',
           left: CAST.fy_blood,
           right: CAST.mobei,
           fx: 'shake',
-          text: '冲在最前的挑衅学员被你一脚踹飞！古月漠北怒极挥拳扑来，却根本跟不上五百年近战步法——你错肩近身、一记精准锁骨点穴当场戳晕乙等少主，反手扫翻古月赤城，门前几十名同窗顿时鸦雀无声。',
+          text: '少年们未及合围，你已如虎入羊群！手掌下沿精准劈中抢先咒骂者颈侧致昏，矮身一脚踢得挥拳者捂裆跪地哀嚎。古月漠北暴怒挥拳扑来，遭你脚腕微转错肩让过，左手食中二指往他锁骨中央精准一戳——马脸少主顿时两眼一黑扑通晕厥！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 规矩压场',
+          left: CAST.fy_blood,
+          right: null,
+          text: '反手扫翻古月赤城，眨眼功夫大门前躺倒一片。三名少女退到墙角被逼急，掌心齐亮蓝芒叫喊着“再过来便用月刃射你”，却被你一句“学堂禁动蛊虫，违者开除”慑得蓝光一散，闪电放倒两人；末后少女双膝发软捧袋哀求，你只淡淡捏走一块元石。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 阁楼暗观',
+          left: CAST.fy_calm,
+          right: CAST.elder,
+          text: '高阁之上，学堂家老早将一切尽收眼底。凡人侍卫请命拿人，反遭家老厉斥并革去头领之职：“小辈斗殴不出人命便能砥砺血性，为何要阻？这方源专砍颈侧不伤后脑、只勒索一块元石守住底线，是天生战斗蛊师，比你们这群奴才懂规矩！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 门前兄弟',
+          left: CAST.fy_calm,
+          right: CAST.fz_proud,
+          text: '最后五名学员姗姗赶至，古月方正赫然在列。他望着满地昏迷呻吟的同窗目瞪口呆，急切劝你快向家老认错免被开除。你微笑点头道声“有道理”，话锋一转便报出“每人一块元石”。方正护住腰间荷包，又羞又怒咬紧下唇。',
         },
         {
           lens: 'stage',
@@ -737,48 +1323,39 @@ window.GzrStory = (() => {
           speakerName: '古月方正',
           left: CAST.fy_calm,
           right: CAST.fz_proud,
-          text: '你穿过噤若寒蝉的人群，径直走到缩在后排的亲弟面前扯过他腰间荷包。古月方正眼眶骤红，声音发抖：“哥！你怎么连亲弟弟的元石都抢？！”你垂眼收起元石，语声平静：“切磋彩头，一视同仁。”',
-        },
-        {
-          lens: 'stage',
-          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
-          speaker: 'right',
-          speakerName: '学堂家老',
-          left: CAST.fy_calm,
-          right: CAST.elder,
-          text: '连堵数日大门，学堂家老气得胡须直抖，拍案翻遍族规却抓不到半点违制：“古月方源！你仗着几手拳脚公然截留同窗元石，成何体统？！”',
+          text: '“哥……你连我也抢么？”',
           microChoices: [
             {
-              title: '字字紧扣“鼓励切磋”族规明文，把家老堵得哑口无言',
+              title: '扯过荷包，一视同仁',
               desc: '',
-              effect: { stones: 10, flag: 'debated_elder_rules' },
+              effect: { stones: 18, infamy: 3, flag: 'extorted_fangzheng' },
               replyBeats: [
+                {
+                  speaker: 'right',
+                  speakerName: '古月方正',
+                  text: '“哥！你怎么连亲弟弟的元石都抢！”',
+                },
                 {
                   speaker: 'left',
                   speakerName: '古月方源',
-                  text: '“家老明鉴，学生既未动蛊虫，亦只伤不杀，全依族规明文收彩头。若家老要废了切磋彩头之例，明日漠脉赤脉少主比试，又该如何定论？”',
-                },
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '白须家老胸口剧烈起伏，权衡族规体面与各脉派系利害，终究只能捏着鼻子挥袖妥协。',
+                  text: '“进了学堂只论族规。切磋彩头，一视同仁。”',
                 },
               ],
             },
             {
-              title: '不争一时口舌，只淡声点出丙等动摇不了甲等乙等大局',
+              title: '跳过荷包，冷言点拨',
               desc: '',
-              effect: { merit: 5, flag: 'placated_elder' },
+              effect: { merit: 12, wall: 4, flag: 'fz_warm' },
               replyBeats: [
                 {
                   speaker: 'left',
                   speakerName: '古月方源',
-                  text: '“学生不过区区丙等，多攒几块元石买酒罢了，莫非还能挡了甲等与乙等的前程？”',
+                  text: '“收好你的元石，别被人当成争权夺利的傻枪使。”',
                 },
                 {
                   speaker: 'narrator',
                   speakerName: '旁白',
-                  text: '学堂家老盯着你沉默良久，眼底闪过一丝算计，终究放任此事不了了之。',
+                  text: '你转身便走。方正紧攥的拳头一点点松开，望向背影低低喊了半声“哥”。',
                 },
               ],
             },
@@ -786,65 +1363,197 @@ window.GzrStory = (() => {
         },
         {
           lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 无本生意',
+          left: CAST.fy_calm,
+          right: CAST.elder,
+          text: '临走你眼神一寒，逼得余下几名少年乖乖蹲身替你搜出地上同窗钱袋里的单块元石，一趟便卷走五十六块，大摇大摆去客栈买空二十坛青竹酒堆满床底。此后每七日发补贴你便如期堵门，学堂家老翻遍族规抓不到违制把柄，反倒逼得全班疯练基本拳脚。',
+        },
+        {
+          lens: 'stage',
           bg: BG_RAIN_ROOM,
           speaker: 'narrator',
-          speakerName: '旁白 · 你骂吧',
+          speakerName: '旁白 · 漠脉暗手',
           left: CAST.fy_calm,
           right: CAST.gaowan,
-          text: '明着压不住，漠北之姐、二转女蛊师古月漠颜便动了暗手。这夜山风潮冷，漠颜留下一名苦练拳脚数十年、已达凡人武艺巅峰的中年壮汉家奴高碗通宵死堵在你院外。高碗熬不住寒气，隔着竹窗破口大骂你丙等废物、要打断你的腿；你稳坐床榻继续运元修行，心底只落三个字——“你骂吧。”',
+          text: '古月漠北两度被你两招戳昏，其姐、二转中阶蛊师古月漠颜侦察归来大怒，竟阳奉阴违违背爷爷古月漠尘“长辈不得插手小辈争斗”的严诫。傍晚客栈饭堂里，身材魁梧、吊梢眉蜡黄脸的漠家豪奴高碗大步堵到饭桌前，抱臂狰狞冷笑。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'right',
+          speakerName: '高碗',
+          left: CAST.fy_calm,
+          right: CAST.gaowan,
+          text: '“哈哈，古月方源，你大祸临头了知不知道？竟敢连着打昏我们漠家小少爷，大小姐这就赶来拿你算账，小子，你今天插翅难飞！”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 客栈戏耍',
+          left: CAST.fy_calm,
+          right: CAST.gaowan,
+          text: '你把高碗当作空气自顾吃菜。不多时，腰系赤色二转腰带的古月漠颜率一众豪奴闯入饭堂，居高临下冷笑问你“拳头滋味香不香”。你吃饱放下筷子，斜瞥她一眼淡问：“谁告诉你我是古月方源的？”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 借规入舍',
+          left: CAST.fy_calm,
+          right: CAST.gaowan,
+          text: '漠颜登时一愣，高碗跪地冷汗涔涔不敢打包票——孪生兄弟容貌极似，甲等方正可是族长一系红人！你顺势起身淡道“我带你去学堂宿舍找他”，大摇大摆把一众豪奴领至学堂大门，借族规把其余打手拦在门外，只准漠颜带高碗一人入内。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: CAST.gaowan,
+          text: '“我可从未说我不是古月方源。如今人已带到，只是族规明文，任何人不得擅闯学员宿舍拿人——漠颜学姐，你可要想清楚了。”',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 大敞房门',
+          left: CAST.fy_calm,
+          right: CAST.gaowan,
+          text: '漠颜这才惊觉遭戏耍，怒极伸出的右手却因顾忌连累漠家与爷爷，硬生生僵在门外一步之处！你反手将房门大敞洞开，背对二转强敌径自盘榻修炼。漠颜羞怒叫骂半晌深觉丢份，只得愤愤跺脚离去，临走厉令高碗通宵堵院死守！',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: CAST.gaowan,
+          text: '有的时候阻止人的不是物质难题，而是心灵枷锁。深夜山寒露重，门外高碗冷得瑟缩又不敢走，只得彻夜叫骂恐吓。我稳坐榻上，借酒虫将青铜真元提纯为苍绿中阶、一波波冲刷光膜，一宿连吸三块元石，心底只落三个字：你骂吧。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 你叫吧',
+          speakerName: '旁白 · 破晓出巷',
+          left: CAST.fy_blood,
+          right: CAST.gaowan,
+          text: '熬至凌晨将晓，残星寥落，寒潮湿气早已浸透蹲缩墙角的高碗筋骨。你松掌洒下吸尽的元石渣粉，悄然活络开筋骨，推开敞了一夜的木门步入冷巷。高碗双耳一动倏地弹起，吊梢眉下凶光毕露如饿极鬣狗，狞笑着迈步逼来。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 压着你打',
           left: CAST.fy_blood,
           right: CAST.gaowan,
           fx: 'shake',
-          text: '直熬到后半夜寒湿浸透高碗筋骨，你才悄悄活动拳脚推门而出！高碗双耳一动狞笑扑来，砂钵大拳恶风横砸：“学堂地界不准动月光蛊！乖乖束手就擒给大小姐磕头！”你洞穿他顾忌你族人身份不敢下杀手，招招直取眼喉要害反压着打；待高碗惊怒嘶喊外姓人救命，你冷眼后跃半丈——“你叫吧，叫得再大声也没用。”',
+          text: '你率先跃步抢攻！高碗苦练拳脚数十年已臻凡人武艺巅峰，小臂硬如铁板；你却再不留手，招招抠眼、戳喉、掌根轰下巴、肘击软腰、膝顶胯裆！高碗忌惮族律不敢杀古月主子处处掣肘，一方存杀机一方有顾忌，冷巷中竟被你这十五岁少年死死压着打！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'right',
+          speakerName: '高碗',
+          left: CAST.fy_blood,
+          right: CAST.gaowan,
+          text: '“臭小子，体格终究撑不住了吧！族规有令在学堂里不能动用月光蛊，你今天注定是老子的阶下囚！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 违制又如何',
+          left: CAST.fy_blood,
+          right: CAST.gaowan,
+          fx: 'shake',
+          text: '高碗活动开筋骨愈发凶悍，砂钵铁拳带风砸至！你心境如冰后跃半丈，掌心幽蓝月华陡盛——中阶苍绿真元催动的森冷月芒寒气逼人！高碗色变厉喝你在学堂动蛊违制，你只冷笑一句“学族规从不是为了守族规”，他顿觉亡魂大冒，嘶声狂喊救命！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 侍卫冷眼',
+          left: CAST.fy_blood,
+          right: CAST.gaowan,
+          text: '凄厉呼救声惊动十余名学堂侍卫奔来围观，却竟无一人肯替外姓奴仆挡在古月族人身前！高碗彻底心凉，绝望嘶嚎着“我们都是外姓人不能见死不救”，退路却已被你冷冷封死。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_blood,
+          right: CAST.gaowan,
+          text: '“你叫吧，叫得再大声也没用。”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
           speaker: 'inner',
-          speakerName: '古月方源',
+          speakerName: '古月方源 · 心声',
           left: CAST.fy_calm,
           right: CAST.mochen_elder,
-          text: '凡人恶奴敢向蛊师挥拳，按族律本就当死！今晚催动经酒虫提纯的锋锐月刃格杀高碗，明日先按族规爽快认罚学堂动蛊的三十块元石，再将尸匣堂而皇之“送礼”摆上漠府石阶——漠北那位掌权的三转亲爷爷古月漠尘权衡族规与漠脉颜面，非但不敢翻脸，反不得不妥协！魔头，自此在光明中大步前行！',
+          text: '黑暗是规矩的黑暗，光明是规矩的光明。恶奴敢向主子挥拳本就当死，今晚斩了高碗，明日认罚三十元石，再将尸匣送上漠府后门石阶——三转家老古月漠尘投鼠忌器，为保漠家名誉与漠北安危，必得咽下苦果反赔我三十石。魔头，原就该在光明中行走！',
         },
       ],
-      finalPrompt: '冷巷寒风灌袖，凡人武艺巅峰的壮汉家奴高碗已挥拳扑至身前——踩碎漠脉颜面，就在此夜！',
+      finalPrompt: '冷巷寒风灌袖，退路已断的壮汉家奴高碗目露凶光，如困兽般挥拳扑至身前。',
       choices: [
         {
-          title: '后跃催动经酒虫提纯的月光蛊，就在冷巷格杀高碗并装匣送礼漠府',
+          title: '催月光蛊，冷巷速斩',
           desc: '',
-          seal: '立威',
+          seal: '速斩',
           combat: 'gao_wan',
           effect: {
             unlockSystem: 'aperture',
             stones: 25,
             infamy: 6,
-            flags: ['did_academy_extortion', 'extorted_fangzheng', 'fought_gaowan'],
+            flags: ['did_academy_extortion', 'fought_gaowan'],
             advanceMainStep: 3,
           },
           afterBeats: [
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '一弯经酒虫提纯的蓝青月刃骤然撕开夜色！高碗举起双臂硬挡，血肉顿时四溅、惨叫划破长巷。',
+              text: '足尖一点退开半丈，苍绿真元涌入月光蛊。高碗见寒芒乍现，狂吼着缩肩硬顶扑来。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '明日这份“大礼”送到漠府门前，三转老家老古月漠尘与学堂家老都会彻底明白：规矩这东西，魔头用起来比正道更顺手。',
+              text: '斩了此獠送上漠府石阶，古月漠尘就会明白，规矩这东西魔头用得更顺手。',
             },
           ],
-          verdict: '月刃斩高碗，尸匣登漠府。三转老家老古月漠尘被迫妥协，你正式在光明中大步前行。',
+          verdict: '月刃斩高碗，尸匣登漠府。三转家老古月漠尘被迫妥协，你正式在光明中前行。',
+        },
+        {
+          title: '游步耗力，护体稳杀',
+          desc: '',
+          seal: '稳杀',
+          combat: 'gao_wan',
+          effect: {
+            unlockSystem: 'aperture',
+            stones: 15,
+            wall: 6,
+            startShieldBonus: 50,
+            infamy: 4,
+            flags: ['did_academy_extortion', 'fought_gaowan', 'wore_down_gaowan'],
+            advanceMainStep: 3,
+          },
+          afterBeats: [
+            {
+              speaker: 'narrator',
+              speakerName: '旁白',
+              text: '借青苔侧步游走，高碗筋骨早已冻僵，几记重拳接连落空，喘息顿时粗重。',
+            },
+          ],
+          verdict: '冷巷以巧破力斩高碗，尸匣登漠府震慑古月漠尘，空窍修行随之展开。',
         },
       ],
     },
 
-    /* ==================== CHAPTER 4: DO NOT OVERTHINK KILLING (#039-#048, 9 BEATS) ==================== */
+    /* ==================== CHAPTER 4: DO NOT OVERTHINK KILLING (#039-#048) ==================== */
     act4_caravan_jinsheng: {
       id: 'act4_caravan_jinsheng',
       kicker: '第四章 · 蛤蟆商队',
@@ -855,29 +1564,65 @@ window.GzrStory = (() => {
           lens: 'stage',
           bg: `${BG}/bg_caravan_camp_night_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 蛤蟆商队入山',
+          speakerName: '旁白 · 蛤蟆商队',
           left: CAST.fy_calm,
           right: CAST.jiafu,
-          text: '春尽夏初，几十头屋舍般庞大的背宝蟾爬上青茅山麓，四转大商贾富率南疆贾氏蛤蟆商队入驻谷地。主帐外骤起骚动：贾富的异母弟、二转商修贾金生拿臭屁肥虫假冒黑豕蛊欺压族人被当场戳穿，遭长兄贾富冷脸严厉训斥。颜面扫地的贾金生暗攥折扇，急欲寻一桩大买卖立功翻盘。',
+          text: '五月春夏之交，青茅山梯田青翠如海，一阵清脆驼铃忽自山道蜿蜒传来。高逾两米五、背生铜铆钉般疣粒的宝气黄铜蟾打头入寨，圆饼麻子脸的四转大商贾富盘坐蟾头笑眯眯抱拳；身后黑釉肥甲虫、彩羽驼鸡、翼蛇与成群货蟾绵延入谷，古月博亲自出迎。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 夜市鼎沸',
+          left: CAST.fy_calm,
+          right: null,
+          text: '傍晚时分，山寨外拔地而起一片红蓝黄绿的高大彩帐与地摊，入夜灯火通明、叫卖如沸：“蓝海云茶砖五石一块！”“蛮力天牛蛊！”“新鲜知心草两石一斤，掺食月兰花瓣最省资财！”大批族人蜂拥抢购知心草，你却揣着九十八块积蓄径直穿过人潮。',
         },
         {
           lens: 'tableau',
           bg: `${EV}/event_caravan_stone_gambling_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 紫金石堆',
+          speakerName: '旁白 · 紫金赌坊',
           left: null,
           right: null,
-          text: '山寨低阶蛊师蜂拥抢购省一半月兰花瓣的知心草，你却穿过喧嚣货摊，径直停在外围冷清的紫金石赌坊。赌石十赌八输，寻常人十有八九血本无归；唯有五百年记忆清晰记着：这批紫金原石里，偏偏沉眠着一只极罕见的二转癞土蛤蟆——合炼宝气黄铜蟾的必备主蛊，单售便值五百元石！',
+          text: '越往深处越显锦绣，你停在一座门柱阴刻“小施勇气得春夏秋冬禄，大展身手获东南西北财，横批时来运转”的灰色大帐前。帐内寂静无声，三排柜台摆满形态各异的化石——蛊虫绝食偶会自我封印化作顽石，十赌八九空，却总有一夜暴富的传奇勾人入局。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_caravan_camp_night_v01.png`,
           speaker: 'inner',
-          speakerName: '古月方源',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: null,
+          text: '记忆里，商队入山第一晚便有幸运儿在这柜台花十石买下紫金石皮化石，解出一只值五百石的二转癞土蛤蟆。架上紫金化石足有二十余块，扁平如饼的不是、石皮光滑的不是——凭前世经营中型赌石场的经验，我迅速锁死最符合标准的六块！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 豪掷六十石',
+          left: CAST.fy_calm,
+          right: null,
+          text: '你连掌眼也省了，一开口便连点六块紫金石、痛快拍出六十块元石，直把接待女蛊师喜得眼送秋波，以为撞上了古月哪支豪门阔少。周围老赌徒却纷纷摇头嗤笑：“又是个糟蹋家产的愣头青，居然信什么幸运色选石，简直把元石往水里砸！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 亲手解石',
           left: CAST.fy_calm,
           right: CAST.jia,
           ritual: 'gamble_stone',
-          text: '摊边渐渐聚起看热闹的蛊师，连急欲立功翻盘的贾金生也摇着折扇冷眼踱近。你先随手解开几块空石掩人耳目，在四周嗤笑声中，指尖缓缓掠过案上五块皮色各异的紫金原石——真正隐含灵虫脉动的那一块，就在掌下！',
+          text: '你婉拒免费代解，掌心泛起如水月华亲自揉磨，老辣精微的控蛊手法令老赌徒微露惊容。可连磨三块皆化空粉，第四块磨出黑墨石心仍只是石中石！嗤笑声里，身穿金袍的商队二公子贾金生摇扇踱近，你已托起案上第五块紫金原石。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 黄泥土球',
+          left: CAST.fy_calm,
+          right: CAST.jia,
+          text: '仅十个呼吸，紫金石皮磨尽，掌心竟露出一块凹凸不平的黄泥土球！蓝光细细搓落泥屑，满帐蛊师霎时瞪眼惊呼“不会真有料吧？”。眼线急报而来的贾金生三步并作两步闯至案前，嘴角挂着虚伪笑意抬手阻拦。',
         },
         {
           lens: 'stage',
@@ -886,8 +1631,7 @@ window.GzrStory = (() => {
           speakerName: '贾金生',
           left: CAST.fy_calm,
           right: CAST.jia,
-          fx: 'flash',
-          text: '泥黄宝光刺破石皮，一只活生生的二转癞土蛤蟆跃然石心，满场嗤笑瞬间化作倒吸冷气！正愁无功可立的贾金生双目放光，三步并作两步拦在案前，当众拍出五百元石：“小兄弟好眼力！这只癞土蛤蟆我贾金生要了，五百元石现结！”',
+          text: '“小弟弟，悠着点。本公子乃这赌石场掌柜贾金生，念你头一回赌石不想你血本无归，出四十块元石买你手里这泥球，如何？”',
         },
         {
           lens: 'stage',
@@ -896,7 +1640,35 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_calm,
           right: CAST.jia,
-          text: '收妥五百元石，你顺手又挑了摊角无人问津的第六块紫金原石夹在腋下，笑得人畜无害：“侥幸赌中一回，再买一块带回去碰碰运气。”这一块看似随意的原石，实则是你早已备好的洗白筹码——日后若有人盘问酒虫来路，便一口咬定是从这第六块紫金石里切出来的。',
+          text: '“四十块元石？看来你是打算强买我手中的化石了。强买既坏赌场规矩，又在青茅山上——你是想当众欺负我这个姓古月的？”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 活蟾苏醒',
+          left: CAST.fy_calm,
+          right: CAST.jia,
+          fx: 'flash',
+          text: '一句话举重若轻，满帐古月族人顿时同仇敌忾围拢上来，吓得贾金生脸色骤变急忙摆手改口。你不再理他，缓搓泥粉——泥黄宝光刺破石皮，一只巴掌大小、背满褐黄疣粒的蟾蛊落于掌心！注入真元顷刻炼化，蛤蟆慢腾腾睁眼轻鸣一声：“呱！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 满场惊呼',
+          left: CAST.fy_calm,
+          right: CAST.jia,
+          text: '竟是活蛊！满帐霎时炸锅，有人眼红大喊“是稀有的二转癞土蛤蟆！”，女蛊师激动得语无伦次。贾金生面色惨白心如滴血，暗忖少年或许不识货正欲压价收购，却被你一番淡定报数彻底击碎幻想。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: CAST.jia,
+          text: '“癞土蛤蟆，二转蛊虫，每顿食一斤肥沃黄泥，乃合炼宝气黄铜蟾的必需主蛊，市价五百块元石。贾金生，你若不收，我便卖给旁人了。”',
         },
         {
           lens: 'stage',
@@ -905,43 +1677,143 @@ window.GzrStory = (() => {
           speakerName: '贾金生',
           left: CAST.fy_calm,
           right: CAST.jia,
-          text: '入夜商队酒棚里，你购得一壶猴儿酒，却让空窍里嗜酒的酒虫透出一缕独特酒韵！急欲在兄长贾富面前扬眉吐气的贾金生顿时堵住暗巷，折扇轻点掌心阴笑：“小兄弟，把那只酒虫卖与本少罢！开个价，贾家亏待不了你。”',
+          text: '“别！别走！五百块便五百块，这只癞土蛤蟆我贾金生要了，五个钱袋现结！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 拎走第六石',
+          left: CAST.fy_calm,
+          right: CAST.jia,
+          text: '银货两讫，你把五个沉甸甸的百石钱袋揣进怀中，起身竟顺手拎起柜台上那块未曾解开的第六块紫金石，头也不回步出大帐。身后女蛊师连连眨眼高呼“公子这块不解了吗？”，满帐蛊师面面相觑。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: null,
+          text: '深夜独回宿舍，催动月光将第六块紫金石磨成床边一摊空粉，心中却越发笃定。赌出癞土蛤蟆不过顺手挣笔启动资粮，私下解开第六石才是真正布局——往后我大可顺理成章宣称酒虫便是从中唤醒的，纵有人起疑，也拿“运气”二字无可奈何！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 猴儿酒显虫',
+          left: CAST.fy_calm,
+          right: null,
+          text: '次日午间，你步入生满彩菌天真蘑菇、壁挂数十只透明水晶瓢虫酒囊的蓝色圆桶酒帐，点了一杯清甜猴儿酒，故意当着柜台一转男蛊师的面唤出白胖酒虫跃入杯中痛饮！那丁等男蛊师眼冒精光追出帐门诚恳求购，被你冷然拒走——酒虫的合理来路，已悄悄落在外人眼里。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 假蛊风波',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          text: '入夜集市突发喧哗！大红帐篷前，古月青年蛊师怒揪贾金生痛斥其拿臭屁肥虫冒充黑豕蛊诈骗二百五十石；贾金生却仗兄势吐沫冷笑。恰在此时，四转大商贾富笑眯眯分开人群走来，当众向古月青年拱手致歉并双倍赔付五百元石，博得满场欢呼赞誉！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 借酒消愁',
+          left: CAST.fy_calm,
+          right: CAST.jia,
+          text: '又一次沦为兄长踏脚石，贾金生脸色铁青狠跺一脚钻出后帘，独自冲进人声鼎沸的蘑菇酒帐大口灌酒，背对人群竟流下两行不甘清泪。冷眼看破贾家分产内斗的你悄然坐到他身旁，轻声丢出一句：“想对付你的哥哥吗？我有一笔大生意。”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 暗巷截路',
+          left: CAST.fy_calm,
+          right: CAST.jia,
+          text: '听你一语道破贾家分产秘辛与影壁买卖，贾金生先是惊疑戒备，见你起身欲去找贾富谈，终究按捺不住追出暗巷拦人。借着酒意，他既愿豪赌两千石翻盘，又恰察觉你空窍酒虫透出的一缕酒韵，折扇轻点掌心，眼中贪色更炽。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'right',
+          speakerName: '贾金生',
+          left: CAST.fy_calm,
+          right: CAST.jia,
+          text: '“两千石的买卖本公子赌了！不过顺道把那只酒虫也卖与本少罢。开个价，贾家亏待不了你。”',
           microChoices: [
             {
-              title: '佯作贪财动心，低声透露后山瀑布石缝藏有前人秘闻',
+              title: '佯装动心，抛出瀑布秘闻',
               desc: '',
               effect: { stones: 25, flag: 'lured_jia_smooth' },
               replyBeats: [
                 {
+                  speaker: 'left',
+                  speakerName: '古月方源',
+                  text: '“这虫并非买来，是我在后山瀑布石缝拾得的。”',
+                },
+                {
                   speaker: 'right',
                   speakerName: '贾金生',
-                  text: '贾金生眼底骤亮、呼吸粗重起来：“你是说，这酒虫根本不是买来的，而是来自某位前辈遗藏？快带本少去瞧瞧，少不了你的重赏！”',
+                  text: '“前辈遗藏？快带本少去瞧瞧，少不了你重赏。”',
                 },
                 {
                   speaker: 'inner',
                   speakerName: '古月方源',
-                  text: '被长兄当众训斥、急着抢功争产的人，最容易一脚踩进自己挖好的深坑里。',
+                  text: '刚被长兄训斥、急着抢功争产的人，最容易踩进自己挖好的坑。',
                 },
               ],
             },
             {
-              title: '冷声拒售激其傲气，再不经意漏出瀑布秘洞的半句线头',
+              title: '冷言拒售，激他强逼带路',
               desc: '',
               effect: { infamy: 4, flag: 'lured_jia_cold' },
               replyBeats: [
                 {
                   speaker: 'right',
                   speakerName: '贾金生',
-                  text: '贾金生脸色骤沉，啪地合拢折扇：“敬酒不吃吃罚酒？既牵扯古月寨里的秘辛，今晚你带也得带，不带也得带！”',
-                },
-                {
-                  speaker: 'inner',
-                  speakerName: '古月方源',
-                  text: '很好。只要他自己肯甩开护卫跟我钻进窄狭山缝，剩下的便容易得多。',
+                  text: '“敬酒不吃吃罚酒？既涉古月秘辛，今晚你带也得带，不带也得带。”',
                 },
               ],
             },
           ],
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 暴雨入缝',
+          left: CAST.fy_stealth,
+          right: CAST.jia,
+          text: '暴雨渐起，贾金生甩开护卫独随你挤进瀑布巨石后的漆黑窄缝。石壁滑腻狭窄，行至深处，他终究按捺不住心中惊疑，低声发问：“贾富素以诚信示人，而我坑蒙拐骗，你为何偏选我做这买卖？”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_stealth,
+          right: CAST.jia,
+          text: '“他修为太高，我不喜欢把主动权交到旁人手上。况且我从不信什么诚信——所谓信誉都是狗屁，不过是利益太小，打动不了人心罢了。”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 地狼蛛秘辛',
+          left: CAST.fy_stealth,
+          right: CAST.jia,
+          text: '贾金生干笑两声疑虑顿消。挤入昏红秘洞验看影壁，他抚掌大笑挪揄古月四代，你只淡言“英雄小人不过都是他人看法”。随后他盯着枯骨得意炫耀：“花酒行者坐骑乃是善掘地遁的五转千里地狼蛛，这青土秘洞必是它所辟——老弟莫瞒我，你究竟藏了多少遗藏？”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 影壁异变',
+          left: CAST.fy_stealth,
+          right: CAST.flower_monk,
+          fx: 'shake',
+          text: '你眉峰陡锁，正觉漏了天大关节之际，异变骤生！一直循环的赤红影壁画面猛然一闪，化作浑身皮肉外翻却滴血全无的惨白花酒行者，背靠山壁狰狞狂笑，声浪震颤整座秘洞！',
         },
         {
           lens: 'stage',
@@ -951,7 +1823,16 @@ window.GzrStory = (() => {
           left: CAST.fy_stealth,
           right: CAST.flower_monk,
           fx: 'shake',
-          text: '暴雨如注。贪心蒙眼的贾金生果然甩开护卫，独自随你钻入瀑布巨石后的窄狭山缝。他摸着奇异石壁得意道破：“青茅山厚重青土怎会自然成洞？定是花酒行者那头五转坐骑千里地狼蛛开凿的！”话音未落，影壁骤然触发百日后的隐藏第二段——五转花酒行者狰狞长笑震响洞窟：“你就是我的继承者！但必须覆灭古月一族，屠灭山寨，鸡犬不留！”',
+          text: '“我就是花酒行者！后来人，能让我这影壁回放近百日，足以证明你对古月一族毫无好感。很好，覆灭古月一族，鸡犬不留，老夫的五转力量传承便全归你！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 杀机骤起',
+          left: CAST.fy_blood,
+          right: CAST.jia,
+          text: '五转强者传承！贾金生呆立原地脑海轰鸣：五转便是雄霸一山的山主，若独吞此宝何愁压不过贾富？贪婪瞬间压垮理智，他眼底杀机一闪即藏，刚挤出虚伪笑容欲假谈平分再伺机灭口，却赫然见你已反身封死仅容一人的窄口！',
         },
         {
           lens: 'stage',
@@ -960,7 +1841,7 @@ window.GzrStory = (() => {
           speakerName: '贾金生',
           left: CAST.fy_blood,
           right: CAST.jia,
-          text: '“五转传承！！”贾金生胸膛剧烈起伏、双目赤红，瞬间把长兄训斥与家族规矩抛到九霄云外，猛地转身死死盯住你：“你不过一个一转丙等小鬼，这等天大造化怎配你吞？！死在这窄缝里，谁也不会知道是我干的！”',
+          text: '“五转传承！你不过一转丙等小鬼，怎配吞此造化？死在这无人知晓的窄缝里，谁也不会知道！”',
         },
         {
           lens: 'stage',
@@ -969,15 +1850,15 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_blood,
           right: CAST.jia,
-          text: '你反身背靠潮湿狭窄的赤红石壁堵死唯一出口，火光映出清冷漆黑的少年眉眼，掌中经酒虫提纯的苍绿真元冷冽流转：“贾金生，其实我原本不想杀你的。可惜，你站在瓮底，却始终以为自己在瓮外。”',
+          text: '“贾金生，其实我原本不想杀你，可惜了一个好棋子。只是你站在瓮底，却始终以为自己在瓮外——杀人就杀人，哪来那么多废话。”',
         },
       ],
-      finalPrompt: '狭缝窄得连转身都嫌局促，二转商修贾金生已翻手催蛊扑来——杀伐与灭迹，只在今夜。',
+      finalPrompt: '窄缝局促难转身，二转商修贾金生已翻手催蛊扑来。',
       choices: [
         {
-          title: '封死山缝窄口，趁地形狭窄正面绝杀贾金生并冷静焚尸灭迹',
+          title: '封死窄口，迎战贾金生',
           desc: '',
-          seal: '绝杀',
+          seal: '瓮杀',
           combat: 'jia_jinsheng',
           effect: {
             unlockSystem: 'workshop_full',
@@ -991,20 +1872,20 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '窄缝里腾挪不开，贾金生昂贵的远程商蛊尽数成了摆设！你步步紧逼，青冷月刃在昏暗赤壁间撕开一道致命血光。',
+              text: '窄缝里腾挪不开，昂贵远程商蛊尽成摆设。贾金生催动赤铁真元扑来，你反手扬起苍绿月芒迎面切上。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '杀人不要想太多。火光舔尽山缝里的每一滴血与衣角，明日，再堂堂正正去接四转贾富的盘问。',
+              text: '杀人不要想太多。先把此人打废拿下，善后处置胜负落定再说。',
             },
           ],
-          verdict: '紫金赌石得五百石，秘洞绝杀贾金生并焚尸灭迹。蛊鼎合炼与商队行市自此全面启封。',
+          verdict: '紫金赌石得五百石，秘洞狭缝挫败贾金生。蛊鼎合炼与商队行市自此启封。',
         },
       ],
     },
 
-    /* ==================== CHAPTER 5: BAMBOO GENTLEMAN - CLEARING SUSPICION (#049-#057, 7 BEATS) ==================== */
+    /* ==================== CHAPTER 5: BAMBOO GENTLEMAN - CLEARING SUSPICION (#049-#057) ==================== */
     act5_bamboo_gentleman: {
       id: 'act5_bamboo_gentleman',
       kicker: '第五章 · 君子的谎言',
@@ -1013,12 +1894,195 @@ window.GzrStory = (() => {
       beats: [
         {
           lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 冲破中阶',
+          left: CAST.fy_calm,
+          right: null,
+          fx: 'flash',
+          text: '连下四日的大雨洗尽山野血气，商队拔营远去。你缩居山寨宿舍，凭五百元石与酒虫提纯日夜冲刷窍壁，终于在某夜引得苍绿元海马如龙、浪飞天——白色光膜融作波光流转的水膜，你竟压过甲等方正与漠北、赤城，抢先一步踏入一转中阶！',
+        },
+        {
+          lens: 'stage',
           bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 抢先破阶',
+          speakerName: '旁白 · 浴血反杀',
+          left: CAST.fy_blood,
+          right: CAST.elder,
+          fx: 'shake',
+          text: '次日清晨，学堂家老借你“无故旷课”欲罚站杀威，派两名侍卫破门抓人，反被你斩断臂腿浑身浴血拖进课堂，反扣一顶“冲击中阶遭恶奴破坏、辱骂先祖”的大帽！家老亲探水膜震骇失语，偏顾及族规脸面只能捏着鼻子褒奖，赐下三十石并当众任命你为班头。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 拒官立规',
           left: CAST.fy_calm,
           right: CAST.elder,
-          text: '凭着五百元石底气与酒虫夜夜提纯，你竟抢在甲等古月方正之前，第一个冲破一转中阶晶壁！学堂家老对着全班几十双呆滞眼神，咬牙依族规任命你为本届班头——他这些天暗中派人盯着你日常行踪，反倒阴差阳错替你攒下了一纸无可挑剔的族内证词。',
+          text: '岂料满堂哗然声中，你竟微笑拒绝了这份象征体制荣耀与十石补贴的班头之位！散学门前，你更是拳翻新任班头古月漠北、扫倒副班头方正与赤城，立下“普通一块、副班头三块、班头八块”的新规，气得学堂家老拍案派人连日盯梢，详查你的起居行踪。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: null,
+          text: '世人皆笑我桀骜孤僻、放着班头不当，却不知学堂家老的暗中盯梢正是我想要的——连日三点一线不出山寨，这三份详尽调查录与高调示弱的破绽，反替我攒下一张铁板一块的族内证词。算算日子，那位四转大商也该杀回来了。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 四转登门',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          fx: 'shake',
+          text: '圆月在浮云间若隐若现，家主阁议事堂灯火通明却压抑如铁。四转大商贾富携五六名随从与证人昂然立于堂心，面对古月博让座坚辞不坐——四转黄金真元威压之下，满堂三转家老竟无一人敢坐！学堂家老脸色阴晴不定，匆匆将你带至大堂中央。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 当堂指认',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          text: '你神色淡漠躬身行礼。贾富双目如冷刃剐来，偏头低问身旁那名赌石场女蛊师：“是他吗？”女蛊师目光灼灼咬定：“就是他，绝对没错！”古月博不甘被外人施压，厉声以孪生弟弟相貌极似喝问震住女蛊师，贾富却跨步挡在身前，搬出古月先贤软硬兼施。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'right',
+          speakerName: '贾富',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          hook: 'jiafu_accuse',
+          text: '“古月兄，舍弟贾金生昨夜失踪，恐怕凶多吉少。商队里最后与他因酒虫起冲突的，正是贵族古月方源。今日若不给个交代，贾氏断难善罢甘休。”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 族长心算',
+          left: CAST.fy_calm,
+          right: CAST.guyue_bo,
+          text: '古月博微微颔首，心中早已权衡清楚：若真是这丙等惹的祸，弃卒交人换山寨安宁毫不心疼，只要绝不连累甲等方正便可。面上却露出慈祥和蔼的笑容，温言向你发问。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'right',
+          speakerName: '古月博',
+          left: CAST.fy_calm,
+          right: CAST.guyue_bo,
+          hook: 'guyuebo_ask',
+          text: '“方源，不必紧张。你可知道贾金生的消息么？”',
+          microChoices: [
+            {
+              title: '反问：贾金生是谁',
+              desc: '',
+              effect: { wall: 5, flag: 'deadpan_who_is_jia' },
+              replyBeats: [
+                {
+                  speaker: 'left',
+                  speakerName: '古月方源',
+                  text: '“贾金生是谁？”',
+                },
+                {
+                  speaker: 'narrator',
+                  speakerName: '旁白',
+                  text: '贾富身旁的赌石女蛊师当即尖声叫破：“他撒谎！第五块紫金石开出癞土蛤蟆，正是贾公子出五百石买下的！”',
+                },
+                {
+                  speaker: 'left',
+                  speakerName: '古月方源',
+                  text: '“原来那位阔绰公子叫贾金生。我只知银货两讫，顺手买了第六石便回寨潜修，哪记得买家大名。”',
+                },
+              ],
+            },
+            {
+              title: '亮出第六石与学堂证词',
+              desc: '',
+              effect: { merit: 6, flag: 'presented_sixth_stone' },
+              replyBeats: [
+                {
+                  speaker: 'left',
+                  speakerName: '古月方源',
+                  text: '“学生买回第六块紫金石解出酒虫，便闭门苦冲中阶。学堂家老日夜派人盯着，何曾私见过贾公子。”',
+                },
+                {
+                  speaker: 'narrator',
+                  speakerName: '旁白',
+                  text: '古月博顺势颔首，学堂家老眼神微闪未作反驳。贾富面色不动，冷眼示意身旁另一名证人出列。',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 酒虫现形',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          text: '恰在此时，随行的酒铺男蛊师得意跳出高声指认：“大人，那天午间他在酒铺点猴儿酒亲手唤出酒虫痛饮，夜里更与贾金生公子同席密谈许久！”学堂家老顿时眼中精芒爆闪，众家老齐声喝问酒虫是否抢自贾金生。你恰到好处地握拳露出不忿惊容，猛然昂首叫屈！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: CAST.guyue_bo,
+          text: '“怎么可能是他的？这酒虫明明就是我带回宿舍的第六块紫金石里开出来的！赌石场女蛊师可以作证！贾金生见我有酒虫想强买，我拒售走人，他冲我放了狠话便不见人影！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 抽丝剥茧',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          text: '女蛊师不敢撒谎，只得证实你确曾带走第六石。你更顺口抖出贾金生以假蛊诈人、遭贾富当众赔付之事，令众家老看向贾富的眼神顿时意味深长。古月博追问贾家追踪魂香的冥路蝶，贾富沉声坦言蛊死香散、连雨洗迹，凶手手法老辣至极，既不贪蛊亦未勒索。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 议堂寂然',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          text: '一时间大堂静默无声——既不为蛊也不为财，那凶手杀贾金生究竟图什么？你不动声色扫过满堂深思的家老，维持着少年不甘受冤的倔强神态，忽向贾富抛出一颗石子！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          hook: 'jia_twist_quote',
+          text: '“也许贾金生就是你干掉的呢！我早就听说你们贾家要分家产，死了一个兄弟，你分到的家产不就多了么？”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 贾家内斗',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          hook: 'jia_inner_strife',
+          text: '虽有家老立刻低喝让你住嘴，思维涟漪却已荡遍全堂！忽有一位家老轻声吐出四字：“贾家内斗！”刹那间众人目光骤亮：贾金生遇害连累贾富，最大受益者分明是贾富死敌贾贵！老辣灭迹绝非十五岁少年能为，一切豁然贯通！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源 · 心声',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          text: '让人从心底信服，从不是靠说服，而是引导他们自行拼出真相。看贾富面沉如水，他此刻恐怕已深信幕后黑手就是贾贵！只是空口无凭难向老父交代，走投无路之际，他定要狠心将我推作替罪羊。',
         },
         {
           lens: 'stage',
@@ -1028,52 +2092,34 @@ window.GzrStory = (() => {
           left: CAST.fy_calm,
           right: CAST.jiafu,
           fx: 'shake',
-          text: '班头绶带尚未捂热，家主阁大门便被沉重威压推开。四转大商贾富未曾落座，满堂三转家老亦无一人敢坐。他面色如铁，声震宗祠：“古月兄！舍弟贾金生昨夜凭空失踪，商队里最后与他因酒虫起过冲突的，正是贵族少年古月方源！今日若不给个交代，贾氏商队断难善罢甘休！”',
+          text: '“方源！你有什么人证能证明你不在场、没有时间暗害舍弟？其他的都不用说，你只需告诉我——有，还是没有！”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
-          speaker: 'right',
-          speakerName: '古月博',
+          speaker: 'narrator',
+          speakerName: '旁白 · 证人现身',
           left: CAST.fy_calm,
-          right: CAST.guyue_bo,
-          text: '古月博端坐主位，心底早已打定算盘——若真是丙等方源所为，交出去消弭祸端毫不心疼；即便真是甲等方正干的，也得推到方源头上。他面上却露出慈祥笑意，温声望向堂下：“方源，不必紧张。你可知道贾金生的消息么？”',
-          microChoices: [
-            {
-              title: '一掀眼皮，语声平静反问：“贾金生是谁？”',
-              desc: '',
-              effect: { wall: 5, flag: 'deadpan_who_is_jia' },
-              replyBeats: [
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '话音刚落，贾富身旁的赌石女蛊师骤然尖声叫破：“他撒谎！他在我们赌坊买了六块紫金石，第五块开出了癞土蛤蟆，正是贾公子出五百石买下的！”',
-                },
-                {
-                  speaker: 'left',
-                  speakerName: '古月方源',
-                  text: '你神色不变，慢条斯理接话：“原来那位阔绰的公子便叫贾金生。我只知银货两讫，顺手买了第六块紫金石便回寨潜修，哪记得买家尊姓大名？”',
-                },
-              ],
-            },
-            {
-              title: '直接亮出第六块紫金石残壳与学堂证词，先封死酒虫来路',
-              desc: '',
-              effect: { merit: 6, flag: 'presented_sixth_stone' },
-              replyBeats: [
-                {
-                  speaker: 'left',
-                  speakerName: '古月方源',
-                  text: '“学生那日买回第六块紫金石，解出酒虫后便闭门苦冲一转中阶。学堂家老派人日夜盯着我，行踪清白，何曾私见过贾公子？”',
-                },
-                {
-                  speaker: 'right',
-                  speakerName: '古月博',
-                  text: '古月博顺势颔首，学堂家老亦硬着头皮出列作证；唯独贾富双目冷如刀锋，缓缓抬起右袖。',
-                },
-              ],
-            },
-          ],
+          right: CAST.elder,
+          text: '你装作百口莫辩，愤慨咬牙挤出“没有”二字。贾富刚要顺势宣判，一直立在你身后的学堂家老却一个跨步挡到身前，迎着族长古月博鼓励目光昂首朗声道：“他当然有证人，老夫就是他的证人！这些日老夫暗中详查他起居行踪，根本没有暗害贾金生的时间！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 足迹清白',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          text: '古月高层显已决意护短不背黑锅。贾富脸色铁青，咬牙当堂催爆足迹蛊——黄绿荧粉飞旋出堂，映出你最近三万步荧光脚印，尽在学堂宿舍与客栈之间，一片清白毫无疑点！贾富长叹一口气，终于从怀中取出一枚小巧玉盒。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 青玉白华',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          text: '玉盒开启，半透明翠绿玉片里静静封印着一只指甲盖长、纤细修长的碧玉竹节虫，体表泛着温润白华。堂中立有家老失声惊呼：“青玉为躯，白华覆体，这是四转测谎奇蛊竹君子！”连古月博都动容劝阻，何必浪掷此等四转稀珍。',
         },
         {
           lens: 'stage',
@@ -1082,42 +2128,33 @@ window.GzrStory = (() => {
           speakerName: '贾富',
           left: CAST.fy_calm,
           right: CAST.jiafu,
-          ritual: 'bamboo_gentleman',
-          text: '贾富袖中取出半解原石当众剖开，青玉为躯、白华覆体的奇蛊骤现！满堂家老失声惊呼：“四转至诚测谎蛊——竹君子！”此蛊以真诚为食，入空窍听心念，凡吐假话便当场变色。贾富冷目如刀：“将它收入空窍，答我三问！”——三轮攻心盘问已至，须一面滴水不漏应答，一面微泄六转蝉息稳住碧绿带！',
+          text: '“此蛊乃我年少解石所得，以真诚为食，唯至诚君子方可炼化。方源，你只需解玉将其收入空窍，我问什么你答什么，随后取蛊验色——凡吐一句假话，竹君子便会寸寸变色！”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
-          speaker: 'right',
-          speakerName: '古月博',
-          left: CAST.fy_calm,
-          right: CAST.guyue_bo,
-          fx: 'flash',
-          text: '三问落定，你从容催动真元将四转竹君子吐落掌心——在满堂数十双眼睛注视下，青玉竹节通体依旧碧绿如初、分毫未变！众家老齐齐长舒一口气，古月博顺势沉声压案：“竹君子至诚无欺、寸色未改，贾老弟，这回可还我古月族人一个清白了？”',
-        },
-        {
-          lens: 'stage',
-          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
-          speaker: 'left',
-          speakerName: '贾富',
-          left: CAST.jiafu,
-          right: null,
-          text: '贾富面色缓和，拱手赔罪后收起耗尽元气、注定将死的四转竹君子，干净利落带队离开。行至长廊拐角，随行心腹犹自不甘低问为何白白折损至宝，贾富却望着夜雨轻笑摇头：“真凶究竟是谁，眼下重要么？不管父亲是相信也好、怀疑也罢，我冒着围攻风险坐都不坐、连四转竹君子都用了——我已经表明了‘态度’。”',
-        },
-        {
-          lens: 'tableau',
-          bg: `${EV}/event_renzu_wisdom_strength_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 人祖传',
-          left: null,
-          right: null,
-          text: '《人祖传》里说，人祖收起规与矩，力量与智慧离他而去，只余下态度、相信与怀疑留在身畔。你毫发无伤走出家主阁，清冷山风迎面扑来——不管三转四转，只要摸透了上位者的欲望与体面，坐镇堂上的大人物，也不过是牵在丝线上的猴子。',
+          speakerName: '旁白 · 四转竹君子',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          ritual: 'bamboo_gentleman',
+          text: '你毫无犹豫解开玉片，将虚弱的竹君子收入空窍。刹那微绿清芒照彻青铜元海，仿佛人心纤毫毕现！你心中默唤沉眠的六转春秋蝉，一缕恢弘苍茫的仙蛊气息悄然压下，直将四转竹君子慑得收光缩团、瑟瑟发抖！公堂三轮盘问，骤然降临！',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 验蛊一线',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          fx: 'shake',
+          text: '三问落定，宗祠议事堂静得落针可闻。四转竹君子犹在空窍里微微发烫，贾富、古月博与诸位家老数十双目光齐齐锁住你的掌心。',
         },
       ],
-      finalPrompt: '竹君子通体澄绿，贾富已收回威压准备告辞；公堂之上，只差你最后一句落子收尾。',
+      finalPrompt: '四转竹君子尚在空窍深处，只差最后落子。',
       choices: [
         {
-          title: '拱手恭送四转贾富，滴水不漏洗尽全部嫌疑',
+          title: '稳住蝉息，吐蛊验色',
           desc: '',
           seal: '洗嫌',
           effect: {
@@ -1130,36 +2167,93 @@ window.GzrStory = (() => {
           },
           afterBeats: [
             {
-              speaker: 'right',
-              speakerName: '贾富',
+              lens: 'stage',
+              bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+              speaker: 'narrator',
+              speakerName: '旁白 · 寸色未改',
               left: CAST.fy_calm,
-              right: CAST.jiafu,
-              text: '贾富深深看了你一眼，携护卫大步离去：“此番唐突了古月小友。只是我弟失踪绝非小事，回族禀明家主之后，来日自有水落石出之时。”',
+              right: CAST.guyue_bo,
+              fx: 'flash',
+              text: '你稳住蝉息从容吐出竹君子落于掌心。满堂数十双眼睛注视下，青玉竹节碧绿如初，分毫未变！一干家老齐齐暗松一口长气。',
             },
             {
+              lens: 'stage',
+              bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+              speaker: 'right',
+              speakerName: '古月博',
+              left: CAST.fy_calm,
+              right: CAST.guyue_bo,
+              text: '“竹君子至诚无欺，寸色未改。贾老弟，这回可还我古月族人一个清白了？”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+              speaker: 'narrator',
+              speakerName: '旁白 · 海纳百川',
+              left: CAST.elder,
+              right: CAST.guyue_bo,
+              text: '贾富望着手中无真诚可食而注定死去的竹君子却并不惋惜，只拱手沉声道“回族定重金聘请捕神铁血冷彻查此事”，便干净利落离去。散堂后古月博独留学堂家老，借人祖规矩捕智慧之喻点拨“家族里不是只有规矩，还有血脉之情，海纳百川有容乃大”，自此撤去了对你的打压。',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+              speaker: 'narrator',
+              speakerName: '旁白 · 月夜山道',
+              left: CAST.jiafu,
+              right: null,
+              hook: 'jiafu_aide_ask',
+              text: '明月如盘，山道上宝气黄铜蟾纵跃疾驰。随行心腹终于忍不住打破死寂，低声进言：“主子，贾金生死了，回族该如何向老爷交代？何不先寻个替罪羊……”寒月下，贾富摇了摇头，忽然发出一声意味深长的冷笑。',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+              speaker: 'left',
+              speakerName: '贾富 · 长廊低语',
+              left: CAST.jiafu,
+              right: null,
+              hook: 'jiafu_hallway',
+              text: '“真凶是谁眼下重要么？我冒着风险坐都不坐、连四转竹君子都用了，回族还要重金聘请捕神铁血冷。父亲相信也好、怀疑也罢，我已经表明了‘态度’。”',
+            },
+            {
+              lens: 'tableau',
+              bg: `${EV}/event_renzu_wisdom_strength_v01.png`,
+              speaker: 'narrator',
+              speakerName: '旁白 · 人祖传',
+              left: null,
+              right: null,
+              text: '《人祖传》说，人祖收起规与矩，力量与智慧离去，网底只余态度、相信与怀疑三蛊。三蛊齐飞，人祖终究只抓住了最能说明一切的态度蛊。',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
               speaker: 'inner',
-              speakerName: '古月方源',
+              speakerName: '古月方源 · 心声',
               left: CAST.fy_calm,
               right: null,
-              text: '就算贾家日后请动山外大人物，那也是大狼潮之后的事了。眼下我赢下了整整一年的清静光阴，该去打破花酒洞里那面红壁了。',
+              text: '明月松间照，清泉石上流。遥送贾富一行没入密林，捕神铁血冷事务缠身至少两三年后方至，整整一年清静已然到手！世人多如井畔捞月之猴，错把水中月影当真月——此生就愿成真月，出天山，戏云海，照古今，行走在黑暗的诸天之上。眼下，该去破开花酒洞那面红壁了！',
             },
           ],
-          verdict: '蝉息慑四转竹君子，滴水不漏洗尽嫌疑。第一篇《魔头初立》封卷，宿命暗线与花酒二层秘境悄然敞开。',
+          verdict: '蝉息慑四转竹君子，洗尽嫌疑。宿命暗线与花酒二层秘境自此敞开。',
         },
         {
-          title: '索性掀翻公堂、催动月光蛊强行硬突四转贾富',
+          title: '掀案发难，硬突公堂',
           desc: '',
           seal: '偏锋',
           whatIfEnd: 'whatif_defy_jiafu',
           effect: { whatIfEnd: 'whatif_defy_jiafu' },
           afterBeats: [
             {
+              lens: 'stage',
+              bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '你骤然发难，青色月刃直劈案前！四转大商贾富与族长古月博同时脸色一寒，黄金真元如山倾压而下，瞬间封死了宗祠每一寸生路。',
+              left: CAST.fy_blood,
+              right: CAST.jiafu,
+              fx: 'shake',
+              text: '空窍里的竹君子寸寸泛黑。你掀案劈出月刃，贾富与古月博同时翻脸，黄金真元如山压下，封死宗祠每寸退路。',
             },
           ],
-          verdict: '羽翼未丰而硬撞四转巨头，终成偏锋死局。',
+          verdict: '羽翼未丰而硬撞两位四转，终成死局。',
         },
       ],
     },
@@ -1173,12 +2267,12 @@ window.GzrStory = (() => {
       beats: [
         {
           lens: 'stage',
-          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
           speaker: 'narrator',
           speakerName: '旁白 · 蛊室与槐树院',
           left: CAST.fy_calm,
           right: CAST.fz_proud,
-          text: '学堂蛊室再度开放挑选第二只蛊。你在木架间走了一圈，果然不见珍稀的玉皮蛊，便不紧不慢挑走专助月光蛊增幅威能的小光蛊。而就在同一夜，族长古月博于月下槐树院悄悄召见古月方正，将一只弥足珍贵的一转玉皮蛊私赐予他。',
+          text: '学堂蛊室重开，木架上果然不见玉皮蛊，你挑走增幅月刃的小光蛊。同夜月下槐树院，古月博将一转玉皮蛊私赐予方正。',
         },
         {
           lens: 'stage',
@@ -1188,57 +2282,71 @@ window.GzrStory = (() => {
           left: CAST.fy_stealth,
           right: null,
           fx: 'shake',
-          text: '你并不在意族长偏心。深夜潜回瀑布山缝，你一拳轰碎那面赤红影壁——石粉簌簌坠落，壁后赫然现出一条斜向下延伸的幽深甬道！甬道尽头开着第一朵枯萎地藏花，花蕊中正卧着一只市价高达六百元石、能为肉身永久刻印一猪之力的一转力道奇蛊白豕蛊！',
+          text: '深夜潜回山缝，月刃连劈赤壁现出斜下甬道。尽头第一朵地藏花中，静卧着能永久刻印一猪之力的一转白豕蛊。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 人死如猪死',
-          left: CAST.fy_blood,
+          speakerName: '旁白 · 荒林夺猪',
+          left: CAST.fy_stealth,
           right: null,
-          text: '白豕蛊食量惊人，每五日便须吞食一整头成年野猪之肉。你上山猎猪时撞见老猎户王老汉之子王二带人抢食——王二仗着一身悍勇箭术弯弓相向，被你冷漠斩杀；为防漏风，你索性下山灭了王老汉一家。月色下你拭净指尖血水：在死面前，人的命与猪的命，并无高下。',
+          text: '白豕蛊每五日食一整头野猪。深林刚放倒壮猪，四名猎手围拢上来，为首背弓壮汉王二皱眉厉喝让你滚。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
-          speaker: 'inner',
+          speaker: 'left',
           speakerName: '古月方源',
+          left: CAST.fy_blood,
+          right: null,
+          fx: 'shake',
+          text: '“滚？”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 猎户暗线',
+          left: CAST.fy_stealth,
+          right: null,
+          text: '幽蓝月刃掠过林雾斩断前人小臂。你避开王二冷箭、重创两猎手逼他逃入野猪林，又夜摸山脚王家院灭口，老猎户临死漏口：失踪三年的长子王大根本没死。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 树冠画像',
           left: CAST.fy_stealth,
           right: CAST.wangda,
-          text: '数日后你在荒林树冠间发现一座隐蔽小树屋，木墙上钉着一张炭笔肖像，画的正是你的面容，地图上还画满暗红追踪圆圈！你迅速想起猎户临死前的漏口——王家三年前上山“失踪”的大儿子王大根本没死，反而走了狗屎运成了二转毒道魔修，揣着二转剧毒爱别离与幽影随行蛊潜回来寻仇了！',
+          text: '数日后荒林树冠现出隐蔽树屋，木墙钉着你的炭笔肖像与暗红追踪圆圈。王大走了狗屎运修成二转毒修，正揣着爱别离与幽影随行蛊潜回来寻仇。',
           microChoices: [
             {
-              title: '借孪生相貌设局避开高危径道，放任王大错认古月方正',
+              title: '改道留痕，诱他错认方正',
               desc: '',
               effect: { stones: 25, infamy: 8, flag: 'wangda_baited_fz' },
               replyBeats: [
                 {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '王大从未见过你的真容，只凭模糊画像认脸。你刻意收起一切特异衣饰，连续数日换道而行——果不其然，满腔仇恨的王大在林间撞上了落单的古月方正！',
+                  speaker: 'inner',
+                  speakerName: '古月方源',
+                  text: '王大只凭模糊画像认脸。收起特异衣饰改道而行，他迟早撞上落单的古月方正，族中护卫自会替我收拾。',
                 },
                 {
                   speaker: 'narrator',
                   speakerName: '旁白',
-                  text: '暗中护卫甲等天才的古月叟等二转护卫闻变暴起，闪光蛊破开幽影随行，当场将发狂扑杀的王大围杀毙命。无人认得这具左脚缺了三根脚趾、穿着定制短截草鞋的无名毒修尸体，族人草草装棺入殓。',
+                  text: '你冷眼记下草地上那串左脚缺三趾、草鞋短截的浅淡脚印。',
                 },
               ],
             },
             {
-              title: '记清树屋方位与王大毒蛊破绽，准备亲手在荒林截杀断根',
+              title: '记清断趾破绽，伺机亲斩',
               desc: '',
               effect: { wall: 6, infamy: 4, flag: 'wangda_tracked_self' },
               replyBeats: [
                 {
                   speaker: 'inner',
                   speakerName: '古月方源',
-                  text: '王大仅有剧毒爱别离与潜行用的幽影随行蛊，空窍里竟连一只正经防蛊都没有。趁他尚在暗处踩点，倒是一份送上门的毒道战利品。',
-                },
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '你细细记下草地上那串左脚微跛、缺了三趾的浅淡鞋印，转身沉入林雾。',
+                  text: '他空窍里只有毒蛊与潜行蛊，连只正经防蛊都没有。记下这串缺三趾的浅印，正好趁早截杀断根。',
                 },
               ],
             },
@@ -1248,11 +2356,21 @@ window.GzrStory = (() => {
           lens: 'stage',
           bg: `${BG}/bg_flower_wine_cavern_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 推圆石得玉皮',
+          speakerName: '旁白 · 推石得玉皮',
           left: CAST.fy_blood,
           right: null,
           fx: 'shake',
-          text: '待白豕蛊彻底替你刻印圆满一猪之力，你重返花酒二层，双手抵住堵在斜向上甬道的巨型球形圆石！汗珠顺着脊背狂涌，肩背与双腿死死顶住回滚死力，一步、两步……圆石终于轰然滚入凹槽，第二密室轰然洞开——第二朵地藏花中，静静卧着你苦寻许久的一转防御奇蛊玉皮蛊！',
+          text: '养圆一猪之力重返二层，斜坡横堵着两人高的巨型圆石。双掌抵死冷石，双腿青筋暴起硬扛回滚巨力，圆石终于沉闷滚入凹槽。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 二花现玉皮',
+          left: CAST.fy_calm,
+          right: null,
+          fx: 'flash',
+          text: '第二密室豁然洞开。第二朵地藏花缓缓舒展，静静托起温润如翠玉的一转玉皮蛊。',
         },
         {
           lens: 'stage',
@@ -1261,13 +2379,13 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_calm,
           right: null,
-          text: '玉皮蛊每十日须食二两玉石，正好以密室后方三十亩地下石林里玉眼石猴眼眶中的玉珠饲喂！如今攻有月光配小光、力有白豕一猪之力、防有玉皮，修为亦已稳稳推至一转巅峰。',
+          text: '密室后竟连着三十亩地下石林，玉眼石猴眶里的玉珠正好饲喂玉皮蛊。月光小光、白豕、玉皮俱全，一转巅峰已成。',
         },
       ],
-      finalPrompt: '年末考核已近在眼前。离开二层秘境前，你要先清哪一处猎场补足战备？',
+      finalPrompt: '年末考核在即。离开二层秘境前，先清哪处猎场？',
       choices: [
         {
-          title: '先扫野猪林清剿猎手王二余党，备足白豕蛊精肉',
+          title: '入野猪林，清剿王二一伙',
           desc: '',
           seal: '猎肉',
           combat: 'hunter_wanger',
@@ -1282,18 +2400,18 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '荒林寒风卷起落叶，野猪低吼与箭矢破空声同时响起。你踏步前冲，筋骨间隐隐回荡着沉厚白豕虚力。',
+              text: '荒林寒风卷起落叶，野猪低吼与王二弦响同时响起。你踏步前冲，筋骨间隐隐回荡白豕巨力。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '白豕与玉皮皆已到手，接下来便是年末大考的演武台了。',
+              text: '先抹平王二备足猪精肉。至于寻仇的王大，便留给落单的胞弟与族卫去撞罢。',
             },
           ],
-          verdict: '破壁推石，白豕与玉皮齐聚空窍。一转巅峰的獠牙已藏入袖中。',
+          verdict: '破壁推石，斩绝王二，白豕与玉皮齐聚空窍。一转巅峰獠牙已藏袖中。',
         },
         {
-          title: '直入三十亩地下石林，猎杀玉眼石猴群挖取玉珠',
+          title: '进地下石林，猎猴挖玉珠',
           desc: '',
           seal: '石林',
           combat: 'stone_monkey_pack',
@@ -1308,18 +2426,13 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '晦暗红光照着倒悬石柱，数十双泛着冷硬玉光的猴眼在阴影里齐齐睁开。你反手催动玉皮蛊，淡绿玉光覆满双臂。',
-            },
-            {
-              speaker: 'inner',
-              speakerName: '古月方源',
-              text: '拿这些石猴练练身手，正好试试白豕之力配玉皮的滋味。',
+              text: '红光照着倒悬石柱，数十双泛玉光的猴眼在阴影里齐齐睁开。淡绿玉光随即覆满你双臂。',
             },
           ],
           verdict: '石林砺锋，玉珠满囊。你带着圆满一猪之力迈向年末大考。',
         },
         {
-          title: '夜蹲荒林树屋，亲手截杀潜伏寻仇的二转毒修王大',
+          title: '夜蹲树屋，亲斩毒修王大',
           desc: '',
           seal: '断根',
           combat: 'wang_da',
@@ -1335,16 +2448,16 @@ window.GzrStory = (() => {
               speaker: 'right',
               speakerName: '王大',
               right: CAST.wangda,
-              text: '暗紫毒雾骤然炸开！树梢扑下的枯瘦男子十指漆黑如钩，嘶吼着你的名字：“古月方源！拿命偿我爹和二弟的血债！”',
+              text: '“古月方源！拿命偿我爹和二弟的血债！”',
             },
             {
               speaker: 'narrator',
               speakerName: '旁白',
               right: CAST.wangda,
-              text: '你神色不动，一记重脚先扫他左足旧伤——那只缺了三根脚趾的短截草鞋在腐叶上猛地一滑！',
+              text: '暗紫毒雾散开，你目光锁死他左足那只缺了三趾的短截草鞋，迎雾抢攻。',
             },
           ],
-          verdict: '荒林暗战毒手王大。无论由谁毙命，那双左脚断趾草鞋终将埋下日后追查的引线。',
+          verdict: '荒林暗战毒修王大。无论由谁毙命，那双断趾草鞋终将埋下后患引线。',
         },
       ],
     },
@@ -1362,17 +2475,37 @@ window.GzrStory = (() => {
           speaker: 'narrator',
           speakerName: '旁白 · 修为检测',
           left: CAST.fy_calm,
-          right: CAST.fz_hard,
-          text: '冬风凛冽，年末考核如期而至。测修石台前，你平平静静测出一转巅峰，台下漠北与赤城嗤笑摇头：“酒虫精炼不了二转真元，丙等终究止步于此了。”下一刻，女蛊师盯着古月方正惊呼出声：“古月方正——二转初阶！！”',
+          right: CAST.mobei,
+          text: '冬风凛冽，年末考核开场。你平平静静测出一转巅峰，漠北与赤城相视嗤笑。下一刻执事失声唱报：古月方正，二转初阶。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 甲等沸腾',
+          speakerName: '旁白 · 全族沸腾',
           left: CAST.fy_calm,
           right: CAST.guyue_bo,
-          text: '满场沸腾！高台之上，古月博抚须开怀大笑，家老们纷纷赞叹甲等天骄果然一飞冲天。方正顶着全族期盼的目光，一路凭赤铁真元横扫漠北、赤城等全部强敌，终于站在了擂台正中，抬头望向最后一战的对手——他的亲哥哥。',
+          text: '高台古月博抚须大笑，满场喝彩震天。方正凭二转赤铁真元横扫同窗立于台心，抬头迎向最后一战的亲哥哥。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 抢攻掀翻',
+          left: CAST.fy_calm,
+          right: CAST.fz_hard,
+          fx: 'shake',
+          text: '锣声甫响，你不等方正拉开身位放月刃，蹬石贴身连环短打，砰地把毫无实战火候的弟弟掀翻在青石台上。全场欢呼卡壳。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 玉光复起',
+          left: CAST.fy_calm,
+          right: CAST.fz_hard,
+          fx: 'flash',
+          text: '扑倒的少年在满场呐喊中咬牙起身，一层璀璨翠绿玉光覆满全身，正是古月博月下私赐的玉皮蛊。',
         },
         {
           lens: 'stage',
@@ -1381,17 +2514,25 @@ window.GzrStory = (() => {
           speakerName: '古月方正',
           left: CAST.fy_calm,
           right: CAST.fz_hard,
-          fx: 'flash',
-          text: '开战不过数合，你抢先突进逼得他险象环生，他却在满场呐喊中猛地咬牙站起！一层晶莹璀璨的翠绿玉光骤然覆满他全身——正是古月博月下私赐的玉皮蛊！少年双目燃烧着滚烫斗志，嘶声大喊：“我站起来了！哥哥，我要击败你！”',
+          text: '“我站起来了。哥，我要击败你！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'right',
+          speakerName: '古月青书 · 观战席',
+          left: CAST.fy_calm,
+          right: CAST.qingshu,
+          text: '“方正已是二转，又有玉皮护身，方源纵以小光增幅月刃也破不开防御。此战过后，方正便真正崛起了。”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 观战席',
-          left: CAST.fy_calm,
-          right: CAST.qingshu,
-          text: '台下诸脉前辈纷纷摇头浅笑。古月青书轻声评点：“方正已是二转初阶，又有玉皮蛊护身；纵使方源以小光蛊增幅月刃也破不开这层玉甲，比拼真元更是必败。这一战之后，方正便真正崛起了。”',
+          speakerName: '旁白 · 散月举拳',
+          left: CAST.fy_blood,
+          right: CAST.fz_hard,
+          text: '四周全是给弟弟助威的声浪。你散去掌心青芒，缓缓举起右拳，把右臂拉成一张满弦硬弓。',
         },
         {
           lens: 'stage',
@@ -1400,68 +2541,50 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_blood,
           right: CAST.fz_hard,
-          text: '四周全是给弟弟助威的声浪。你站在寒风里，面色平静得像在看一场与己无关的戏。你没有放月刃，只是缓缓举起右拳，把右臂拉成一张满弦硬弓：“弟弟……想要击败我，你还差得远呢。”',
-        },
-        {
-          lens: 'stage',
-          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
-          speaker: 'narrator',
-          speakerName: '旁白 · 血拳碎玉',
-          left: CAST.fy_blood,
-          right: CAST.fz_hard,
           fx: 'shake',
-          text: '一拳呼啸砸落！白豕一猪之力硬生生轰在翠绿玉光上，沉闷巨响震得全场欢呼戛然而止！反震力撕裂了你的指节皮肉，你却连眉峰都不曾皱一下，迈步贴身、左拳斜向上轰然再砸——鲜血与碎裂的翠绿玉光一齐四溅！',
+          text: '“弟弟……想要击败我，你还差得远呢。”',
           microChoices: [
             {
-              title: '硬扛双拳见骨剧痛，紧盯方正动摇的眼神继续逼压',
+              title: '血拳直撞，硬轰中路玉皮',
               desc: '',
               effect: { startShieldBonus: 80, flag: 'exam_cold_pressure' },
               replyBeats: [
                 {
-                  speaker: 'right',
-                  speakerName: '古月方正',
-                  text: '“不……不可能！你明明只是一转巅峰，为什么赤手空拳能打碎我的玉皮？！”方正踉跄后退，胸口憋得发慌。',
+                  speaker: 'inner',
+                  speakerName: '古月方源',
+                  text: '玉皮蛊最怕沉重蛮力硬震。哪怕指节见骨，只要顶住第一波反震，他的二转真元便撑不住。',
                 },
                 {
                   speaker: 'narrator',
                   speakerName: '旁白',
-                  text: '血滴顺着破烂的指骨滴答砸在青石台上，你一言不发，再度踏前一步。',
+                  text: '双足扣紧青石，筋骨下白豕一猪之力涌满双拳。',
                 },
               ],
             },
             {
-              title: '借族学演武之威先压垮他的斗志，再一举击溃玉皮防线',
+              title: '冷语攻心，先浇熄他虚火',
               desc: '',
               effect: { wall: 6, flag: 'exam_crushed_will' },
               replyBeats: [
                 {
                   speaker: 'left',
                   speakerName: '古月方源',
-                  text: '“靠别人捧出来的热血，挨上两拳便散了。”你声线低冷，字字如冰水浇头。',
+                  text: '“靠别人捧出来的热血，挨上两拳便散了。”',
                 },
                 {
                   speaker: 'narrator',
                   speakerName: '旁白',
-                  text: '高台上的古月博猛地攥紧扶手，全场三百余名族人竟无一人敢再高声呐喊。',
+                  text: '方正脚步微滞，沸腾战意被这句寒话浇得一沉，咬牙扑来。',
                 },
               ],
             },
           ],
         },
-        {
-          lens: 'tableau',
-          bg: `${EV}/event_renzu_wisdom_strength_v01.png`,
-          speaker: 'narrator',
-          speakerName: '旁白 · 态度是心的面具',
-          left: null,
-          right: null,
-          text: '高台下无数道目光瞬间从期盼化作惊骇与冷意。你笔直站在擂台中央，垂下血肉模糊、几乎露出惨白指骨的双拳，迎着漫天风雪与全族错愕的脸，轻轻说出一句：“抱歉，让你们失望了。”',
-        },
       ],
-      finalPrompt: '二转初阶的古月方正已披满玉光冲来——这一场以一转巅峰迎战二转初阶的年末终战，由你亲手落锤。',
+      finalPrompt: '二转方正披满玉光冲至三步之内，以一转巅峰迎战二转初阶。',
       choices: [
         {
-          title: '以一转巅峰之躯硬撼二转方正，双拳轰碎他的玉皮蛊',
+          title: '血拳碎玉，硬撼二转方正',
           desc: '',
           seal: '碎玉',
           combat: 'fang_zheng_exam',
@@ -1475,18 +2598,18 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '最后一道碎玉脆响划破死寂的演武坪。古月方正仰头倒地、彻底昏死过去；你站在满台血滴里，发梢在冬风中轻轻晃动。',
+              text: '一拳呼啸砸向翠绿玉光，沉闷巨响令台下欢呼一滞。反震撕开指节皮肉，你眉峰未皱，迈步再冲。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '夺了年末考核头名、拿下一百元石，也该从学堂毕业了。接下来第一步——闭关破入二转，把父母留下的家产从舅父古月冻土手里连本带利拿回来。',
+              text: '热血最怕冷水。今日便把全寨捧出来的甲等神话，一拳一拳砸碎。',
             },
           ],
-          verdict: '一转巅峰血拳碎玉，二转甲等昏死全场。一句“抱歉，让你们失望了”响彻青茅。',
+          verdict: '一转巅峰血拳碎玉，二转甲等昏死全场。你垂下染血双拳扫视死寂三百族人，淡声落下一句：“抱歉，让你们失望了。”',
         },
         {
-          title: '趁方正玉皮碎裂昏死，就在高台眼皮底下补拳绝杀',
+          title: '杀机失控，碎玉后补拳绝杀',
           desc: '',
           seal: '绝脉',
           whatIfEnd: 'whatif_kill_fangzheng',
@@ -1495,10 +2618,10 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '血手落向昏死胞弟的咽喉。高台之上，古月博与三名三转家老的怒喝几乎与黄金真元同时轰然劈落！',
+              text: '一猪之力连拳砸碎玉光，染血指骨碾向昏死胞弟咽喉。高台上古月博与三名家老的黄金真元同时劈落。',
             },
           ],
-          verdict: '众目睽睽下绝杀甲等希望，触发四转雷霆格杀。',
+          verdict: '众目睽睽绝杀甲等希望，触发四转雷霆格杀。',
         },
       ],
     },
@@ -1517,17 +2640,26 @@ window.GzrStory = (() => {
           speakerName: '旁白 · 闭关破二转',
           left: CAST.fy_calm,
           right: null,
-          text: '从学堂毕业后，你被舅父古月冻土暗中安插进古月角三小组，受尽下马威与排挤。你懒得与跳梁小丑纠缠，贴出一张闭关请假条，独居租赁小屋三天三夜不眠不休——借酒虫提纯与元石死磕，终于在空窍晶壁碎裂的轰鸣里，正式破入二转初阶赤铁真元！',
+          text: '毕业后你遭冻土安插进角三小组刁难，干脆贴条闭关三天三夜，借酒虫与元石冲破晶壁，破入二转初阶赤铁真元。',
         },
         {
           lens: 'tableau',
           bg: `${EV}/event_refinement_backlash_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 孤注一掷炼白玉',
+          speakerName: '旁白 · 合炼白玉蛊',
           left: null,
           right: null,
           fx: 'flash',
-          text: '刚破二转，你立刻脱组向内务堂申请分家，夺回父母遗产。古月冻土行贿内务堂，强塞给你最凶险的采集蜜酒分家任务！绝境之下，你孤注一掷以白豕蛊、玉皮蛊与野猪王雪獠牙开炉合炼——万幸成蛊，二转防御奇蛊白玉蛊横空出世！',
+          text: '脱组分家却遭冻土行贿强塞采蜜酒死差。你孤注一掷以白豕、玉皮与野猪王雪獠牙开炉合炼，险成二转防蛊白玉蛊。',
+        },
+        {
+          lens: 'stage',
+          bg: BG_RAIN_ROOM,
+          speaker: 'narrator',
+          speakerName: '旁白 · 持律登门',
+          left: CAST.fy_calm,
+          right: CAST.dongtu,
+          text: '你提着染血任务凭证与内务堂印信踏进旧院。贪婪舅母仍在撒泼哭嚎，你将族律文书往木案上一拍。',
         },
         {
           lens: 'stage',
@@ -1536,52 +2668,79 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_calm,
           right: CAST.dongtu,
-          text: '你提着任务凭证踏进旧院，贪婪舅母仍在撒泼阻拦、企图用旧账与亲情扣下父母留下的青竹酒肆与竹楼。你只冷冷抛出一句“老太婆，你太嫩了！”，逐条甩出族律与内务堂印信，逼得古月冻土脸色铁青，只能眼睁睁吐出酒肆、竹楼与那盆珍贵的九叶生机草！',
+          text: '“我已是二转蛊师，按族律单立门户。青竹酒肆、竹楼与九叶生机草，舅父体面交出来，还是等执法堂点算？”',
           microChoices: [
             {
-              title: '趁胜追击，逼古月冻土把历年私吞的租息也一并结清',
+              title: '趁胜追讨历年私吞租息',
               desc: '',
               effect: { stones: 65, infamy: 4, flag: 'squeezed_dongtu' },
               replyBeats: [
                 {
                   speaker: 'narrator',
                   speakerName: '旁白',
-                  text: '古月冻土气得额角青筋直跳，却慑于你如今二转修为与族律铁证，咬着牙又点出一袋元石拍在案上。',
+                  text: '古月冻土额角青筋直跳，慑于族律与二转修为，咬牙又点出一袋元石拍在案上。',
                 },
                 {
                   speaker: 'left',
                   speakerName: '古月方源',
-                  text: '你当面清点完最后一块元石，揣入怀中：“舅父放心，往后还有一笔更大的买卖要找您商量。”',
+                  text: '“舅父放心，往后还有一笔更大的买卖找您商量。”',
                 },
               ],
             },
             {
-              title: '见好就收只拿实产契书，留着舅父的贪念作日后接盘钩子',
+              title: '只取契书，留着他贪念',
               desc: '',
               effect: { stones: 40, merit: 10, flag: 'baited_dongtu_buyout' },
               replyBeats: [
                 {
                   speaker: 'right',
                   speakerName: '古月冻土',
-                  text: '古月冻土暗松一口气，皮笑肉不笑地嘀咕：“哼，一介少年郎哪懂经营酒肆，早晚还得求到我门下。”',
+                  text: '“哼，一介少年郎哪懂经营酒肆，早晚还得求到我门下。”',
                 },
                 {
                   speaker: 'inner',
                   speakerName: '古月方源',
-                  text: '大狼潮一到，整座山寨的房产酒铺都会贬成废柴。留着你这份自信，才好高价卖给你。',
+                  text: '狼潮一到，山寨房产全会贬成废柴。留着你这份自信，才好高价卖给你。',
                 },
               ],
             },
           ],
         },
         {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 树屋暗标',
+          left: CAST.fy_calm,
+          right: CAST.jiafu,
+          text: '刚合炼出二转月芒蛊，贾富已率商队返山，挂出三日后大树屋暗标告示。木柜摆着第二只酒虫、黑豕与赤铁舍利，实权家老古月药姬却当众放话，笑称溢价者皆是冤大头。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_caravan_camp_night_v01.png`,
+          speaker: 'inner',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: CAST.dongtu,
+          text: '大狼潮迫近，酒肆竹楼很快一文不值。高位甩卖给贪心舅父套现，算死药姬心理精准绝杀暗标。老太婆，你太嫩了。',
+        },
+        {
           lens: 'tableau',
           bg: `${EV}/event_tavern_boar_clue_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 酒肆恶客',
+          speakerName: '旁白 · 酒肆砸场',
           left: null,
           right: null,
-          text: '接手青竹酒肆后，你又以月光蛊合炼出二转月芒蛊。这日正午酒客满座，二转恶客古月蛮石大摇大摆踹门而入，一脚踩上酒桌故意挑衅砸场，满堂酒客噤若寒蝉，等着看你这新晋二转如何退让赔笑。',
+          text: '回青竹酒肆清点账册准备变产，大堂酒坛砰地炸碎。二转恶客古月蛮石踩上酒桌大骂酒如马尿，随从江牙脸色发白急拦，提醒他曾在白凝冰手下逃得性命。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_academy_martial_courtyard_v01.png`,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: CAST.manshi,
+          text: '“把败绩当作荣耀来宣扬，这样的人有何可惧？”',
         },
         {
           lens: 'stage',
@@ -1591,22 +2750,13 @@ window.GzrStory = (() => {
           left: CAST.fy_blood,
           right: CAST.manshi,
           fx: 'shake',
-          text: '你连半句废话都没有，抬手便是一道狠辣刁钻的倾斜月芒直削面门！蛮石措手不及仰翻摔落方桌，怒吼着起身反扑，却在撞上你那双幽深、冰冷、漠视生死如视草芥的漆黑眸子时骤然僵住，魂飞魄散地嘶喊出声：“那、那双眼睛！！和白家寨那个疯子一模一样！！”',
-        },
-        {
-          lens: 'stage',
-          bg: `${BG}/bg_caravan_camp_night_v01.png`,
-          speaker: 'narrator',
-          speakerName: '旁白 · 树屋拍卖',
-          left: CAST.fy_calm,
-          right: CAST.jiafu,
-          text: '酒肆立威不过数日，四转贾富率商队重返青茅，于大树屋召开盛大拍卖会。你洞悉十年大狼潮即将倾覆三寨，当机立断将青竹酒肆与竹楼高价变卖给贪心的古月冻土套现巨款——元石不过身外物！你在树屋豪掷千金，将能叠加双猪之力的黑豕蛊、第二只酒虫与专破二转的赤铁舍利蛊尽数收入囊中！',
+          text: '“那、那双眼睛……怎么跟白家寨那个疯子一模一样！”',
         },
       ],
-      finalPrompt: '酒肆桌椅翻倒，二转恶客古月蛮石正咬牙反扑；先拿他立下二转凶威，再变产赴拍卖席。',
+      finalPrompt: '古月蛮石被你盯得寒毛倒竖，恼羞成怒震碎酒桌扑来。',
       choices: [
         {
-          title: '一言不发抢攻压制，以冷眸与月芒震破古月蛮石胆魄',
+          title: '欺身出月芒，震退蛮石',
           desc: '',
           seal: '震客',
           combat: 'guyue_manshi',
@@ -1624,17 +2774,17 @@ window.GzrStory = (() => {
               speakerName: '旁白',
               left: CAST.fy_blood,
               right: CAST.manshi,
-              text: '蛮石连滚带爬撞开酒肆大门逃入长街，临逃前惊恐回头，再也不敢直视你的眼睛。满堂酒客鸦雀无声。',
+              text: '你半句废话没有，袖中二转月芒斜削面门、白玉光甲覆体，迎着狂扑而来的蛮石抢步压上。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
               left: CAST.fy_calm,
               right: null,
-              text: '黑豕与白豕合成双猪之力，白玉蛊护身，赤铁舍利在手。是时候重返地下石林，去取那头百兽王级玉眼石猴王的性命了。',
+              text: '踩碎这跳梁恶客，便立刻把酒肆高位甩给舅父，去树屋暗标截走黑豕与赤铁舍利。',
             },
           ],
-          verdict: '破入二转，白玉分家，冷眸震退蛮石。高位变产拍得黑豕与赤铁舍利，底蕴大成。',
+          verdict: '酒肆震退蛮石，旋即高位卖产套现、树屋暗标戏耍药姬夺得黑豕与赤铁舍利。',
         },
       ],
     },
@@ -1648,30 +2798,49 @@ window.GzrStory = (() => {
       beats: [
         {
           lens: 'stage',
-          bg: `${BG}/bg_underground_stone_forest_v01.png`,
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 中央石柱',
-          left: CAST.fy_blood,
-          right: null,
-          text: '吞服二转赤铁舍利蛊直冲二转中阶后，你顶着白玉光甲、身负黑白双猪之力，孤身杀至地下石林最深处。那根五十人合抱不过来的中央巨型石柱之下，盘踞着统御数百石猴、能隐去身形的百兽王——隐身玉眼石猴王！',
+          speakerName: '旁白 · 河道巨变',
+          left: CAST.fy_calm,
+          right: CAST.guyue_bo,
+          text: '吞服赤铁舍利破入二转中阶、养圆黑白双猪之力后，山脚河道突发变故。议事厅气氛凝重，古月赤山当堂举荐了你。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'right',
+          speakerName: '古月博',
+          left: CAST.fy_calm,
+          right: CAST.guyue_bo,
+          text: '“一只迷路的五转吞江蟾堵在山脚沉睡。若惊怒此蟾水淹半山、逼出狼巢，大狼潮便会提前爆发。”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_bamboo_path_moonlight_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 吞江蟾与四味酒虫',
+          speakerName: '旁白 · 借浪推蟾',
           left: CAST.fy_calm,
           right: null,
-          text: '石林外亦暗流涌动。一只顺黄龙江支流迷路的五转吞江蟾堵在山脚河道呼呼大睡，引得古月家老束手无策；你冷静借势设局引走巨蟾，顺手赚得稀缺苦贝酒，随即凑齐酸甜苦辣四种美酒与两只酒虫，一举合炼成二转四味酒虫！',
+          text: '河床间小山般的巨蟾呼呼沉睡。你默算潮势，借扑岸浪涛与双猪巨力硬推巨蟾下移三百余米。巨蟾睁开深绿睡眼望了你一瞬，翻身入江，淤泥中留下一只满壳苦贝酒的百年苦贝。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 四味酒虫',
+          left: CAST.fy_calm,
+          right: null,
+          fx: 'flash',
+          text: '回花酒二层密室，摆开蜜酒、白粮液、杨梅酒与苦贝酒四坛酸甜苦辣。两只酒虫跃入酒坛投石催炼，终成四色流转的二转四味酒虫。',
         },
         {
           lens: 'tableau',
           bg: `${BG}/bg_three_clans_arena_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 会盟坡',
+          speakerName: '旁白 · 会盟坡邀战',
           left: null,
           right: null,
-          text: '不久，青茅三寨照例在会盟坡集会较技。石楼之上三族族长与实权家老齐聚，遥想三年前白家白凝冰便是于此处当众邀战扬名。今日熊家壮汉熊力越众而出，遥遥指向你大声挑战——全坡数百双眼睛齐刷刷望了过来。',
+          text: '三寨集会会盟坡。此前赤山力斗败于熊力，事后拎着元石苦求你避战。今日三族高层齐聚，熊力果然越众遥指邀战，全坡数百双眼睛刷地望来。',
         },
         {
           lens: 'stage',
@@ -1680,59 +2849,33 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_calm,
           right: CAST.elder,
-          text: '你扫了一眼气势汹汹的熊力，心里把真元消耗与虚名盈亏一息算尽，神色不变地吐出五个字：“哦，那我认输。”整个会盟坡先是死寂，随即爆发出山呼海啸的哄笑与古月族人的破口大骂。你背手转身走下土坡——天地我在独行，何须蠢人理解？',
-          microChoices: [
-            {
-              title: '无视身后族人咒骂，顺路去暗坊买齐合炼隐鳞的鱼鳞蛊',
-              desc: '',
-              effect: { stones: -15, addItem: 'stealth_stone', flag: 'prepared_stealth_scales' },
-              replyBeats: [
-                {
-                  speaker: 'inner',
-                  speakerName: '古月方源',
-                  text: '待拿到隐身猴王身上的隐石蛊，再按前世两百年后才问世的秘方与鱼鳞蛊合炼，二转隐匿奇蛊隐鳞蛊便能提前两百年握在我手里。',
-                },
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '山风吹散身后喧闹的嘲弄，你的脚步半步未乱。',
-                },
-              ],
-            },
-            {
-              title: '冷眼记下熊力身旁那名阴沉熊家蛊师的影道气息',
-              desc: '',
-              effect: { wall: 6, flag: 'noticed_xiong_jiang' },
-              replyBeats: [
-                {
-                  speaker: 'inner',
-                  speakerName: '古月方源',
-                  text: '熊力不过一介莽夫，他身旁那个默不作声的熊姜藏着尸道与影道偏门蛊，狼潮将至，野外若撞见须留三分防备。',
-                },
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '你收起目光，头也不回地离开会盟坡。',
-                },
-              ],
-            },
-          ],
+          text: '“哦，那我认输。”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_underground_stone_forest_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 花酒三层金蜈洞',
+          speakerName: '旁白 · 割耳种草',
           left: CAST.fy_stealth,
           right: null,
           fx: 'shake',
-          text: '穿过石林暗门踏入花酒三层秘境，你自第三朵地藏花取出二转侦察奇蛊地听肉耳草，面不改色自割右耳将之种入肉皮，以参须饲喂、聆听三百步地下动静！只听前方洞窟深处传来刺耳金属摩擦声——竟盘踞着一只长逾一丈、双排银齿如锯的野生三转凶虫锯齿金蜈！二转修为绝非其敌，你果断记下洞位，暂退蓄力。',
+          text: '身后哄笑咒骂炸开，你背手下坡。入夜穿过地下石林踏入花酒三层，拔刃亲手割下右耳，将第三朵地藏花里的地听肉耳草按入血肉。贴壁听音，深窟传出金属狂转摩擦声，盘踞着野生三转锯齿金蜈。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_underground_stone_forest_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 石柱猴王',
+          left: CAST.fy_blood,
+          right: null,
+          fx: 'shake',
+          text: '二转难敌三转凶蜈，你记下洞位暂退石林。合炼隐鳞蛊还差隐石蛊，你顶起白玉光甲步向中央巨柱，半空一道扭曲虚影无声扑落。',
         },
       ],
-      finalPrompt: '中央石柱阴影晃动，隐身百兽王玉眼石猴王已无声扑来——斩下它，夺取隐石蛊！',
+      finalPrompt: '中央石柱阴影晃动，隐身百兽王玉眼石猴王无声扑来。',
       choices: [
         {
-          title: '凭双猪之力与白玉光甲死战隐身玉眼石猴王',
+          title: '双猪白玉，斩隐身猴王',
           desc: '',
           seal: '斩王',
           combat: 'jade_monkey_king',
@@ -1747,15 +2890,15 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '石屑纷飞！白玉护体硬接隐身利爪，双猪重拳轰碎石猴王头骨——一只泛着幽暗石纹的隐石蛊自猴王尸骸缓缓浮出，与鱼鳞蛊合炼终成二转隐鳞蛊！',
+              text: '石屑纷飞，无形利爪撕风直扑咽喉。你亮起白玉光甲硬接一击，黑白双猪巨力贯满双拳迎向阴影。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '严冬不肃杀，何以见阳春。隐鳞、白玉、四味酒虫、地听肉耳草俱备——狼潮将至，风雪要来了。',
+              text: '严冬不肃杀，何以见阳春。斩下此王夺取隐石，合炼隐鳞蛊后便无后顾之忧。',
             },
           ],
-          verdict: '石林斩猴王，会盟坡弃虚名。四味酒虫与隐鳞蛊俱成，三层金蜈洞已锁定。',
+          verdict: '石林斩猴王夺隐石炼隐鳞，会盟坡弃虚名，四味酒虫俱成，三层金蜈洞已锁定。',
         },
       ],
     },
@@ -1774,7 +2917,7 @@ window.GzrStory = (() => {
           speakerName: '旁白 · 狼潮前夕',
           left: CAST.fy_stealth,
           right: null,
-          text: '狼嚎渐渐漫过青茅山脊。大狼潮爆发前夕，三寨巡查小组在荒林频频遭遇狂躁的豪电狼群。这日阴云低垂，你的地听肉耳草忽听前方山坳杀声震天——熊力、熊姜小组正与一名白袍银发蓝眸的少年在狼尸之间死斗！',
+          text: '狼嚎渐渐漫过山脊。大狼潮前夕野外巡查频遇狂躁豪电狼，右耳肉耳草忽听前方山坳杀声震天。',
         },
         {
           lens: 'stage',
@@ -1784,7 +2927,7 @@ window.GzrStory = (() => {
           left: CAST.fy_stealth,
           right: CAST.bai,
           fx: 'flash',
-          text: '白家第一奇才白凝冰手提冰刃立于尸堆之上，蓝眸清亮得近乎疯癫。剑光起落间，方才在会盟坡耀武扬威的熊力连三息都没撑过便被冻毙当场！森冷寒潮自他空窍失控溢散——他竟不是寻常甲等九成九，而是人祖十绝体中注定自爆早夭的北冥冰魄体！',
+          text: '白袍银发少年提冰刃立于尸堆，会盟坡耀武扬威的熊力连三息没撑过便冻毙当场。空窍溢散的寒潮绝非寻常甲等，而是注定早夭的北冥冰魄十绝体。',
         },
         {
           lens: 'stage',
@@ -1793,7 +2936,7 @@ window.GzrStory = (() => {
           speakerName: '白凝冰',
           left: CAST.fy_blood,
           right: CAST.bai,
-          text: '为延缓十绝大限，白凝冰长期以蛊强行把三转白银真元压制稀释为二转赤铁。此刻他斜睨树荫里走出的你，蓝眸闪过一抹兴味：“古月方源？那个在会盟坡干脆认输的家伙？怎么，也想趁本少压着修为，来帮熊家拾便宜？”',
+          text: '“古月方源？那个在会盟坡干脆认输的家伙。怎么，也想趁本少压着修为捡便宜。”',
         },
         {
           lens: 'stage',
@@ -1803,41 +2946,41 @@ window.GzrStory = (() => {
           left: CAST.fy_blood,
           right: CAST.bai,
           fx: 'shake',
-          text: '濒死的熊家蛊师熊姜眼看逃生无望，猛地催动游僵蛊与偏门反噬奇蛊影殇蛊锁住白凝冰影子——只要熊姜受伤，白凝冰便须同步承受十分之一反伤！电光石火间，你非但没去硬碰白凝冰，反而暴起一记月芒狠劈熊姜，借影殇反伤震得白凝冰闷哼吐血！',
+          text: '重伤熊姜催动偏门反噬蛊影殇锁住白凝冰影子。你非但没碰白凝冰，反而暴起月芒狠劈熊姜，借影殇反伤震得白凝冰闷哼吐血。',
           microChoices: [
             {
-              title: '趁白凝冰遭影殇反噬、二转压制失衡，提刃一路反追压向古月防线',
+              title: '提刃反追，压向古月防线',
               desc: '',
               effect: { stones: 35, infamy: 6, flag: 'chased_bai_wild' },
               replyBeats: [
                 {
                   speaker: 'narrator',
                   speakerName: '旁白',
-                  text: '林间奇观骤现——向来横行青茅的白家绝世天才白凝冰，竟被一名二转古月蛊师追得衣衫破损、狼狈穿林，直直逼到了古月主力巡防队眼前！',
+                  text: '横行青茅的白家奇才竟被二转古月蛊师追得衣衫破损，一路逼到了古月巡防队眼前。',
                 },
                 {
                   speaker: 'narrator',
                   speakerName: '旁白',
                   right: CAST.bai_fury,
-                  text: '前有古月青书堵截、后有你的月芒与狼群围合，白凝冰发出一声痛快大笑，竟悍然引爆右臂霜妖蛊、自断右臂破局，彻底撤去压制——三转雪银真元轰然爆发！',
+                  text: '前有古月青书堵截、后有你的月芒与狼群围合。白凝冰轻笑一声，引爆右臂霜妖蛊自断右臂破局，三转雪银真元彻底解封。',
                 },
               ],
             },
             {
-              title: '冷静算准白凝冰解封三转的刹那，把战场干净留给赶来的古月青书',
+              title: '抽身避锋，留给古月青书',
               desc: '',
               effect: { wall: 6, flag: 'left_bai_to_qingshu' },
               replyBeats: [
                 {
                   speaker: 'inner',
                   speakerName: '古月方源',
-                  text: '二转尚可借影殇戏耍他，一旦北冥冰魄解封三转，留下拼命便只有死路。把舞台让给爱讲家族牺牲的正道英雄吧。',
+                  text: '二转尚可借影殇戏耍，北冥冰魄一旦解封三转，留下拼命只有死路。舞台让给正道英雄罢。',
                 },
                 {
                   speaker: 'right',
                   speakerName: '白凝冰',
                   right: CAST.bai_fury,
-                  text: '冰爆掀翻巨木，独臂白凝冰沐血而立，寒气瞬间冻结十丈荒林：“哈哈哈哈！这才像样！这才够精彩！”',
+                  text: '“哈……这才像样，这才够精彩。”',
                 },
               ],
             },
@@ -1847,10 +2990,29 @@ window.GzrStory = (() => {
           lens: 'stage',
           bg: `${BG}/bg_wolf_tide_storm_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 正道楷模',
+          speakerName: '旁白 · 危局辞别',
+          left: CAST.qingshu,
+          right: CAST.fz_hard,
+          text: '冰爆震裂山道，你借口回寨报信果断退离，引来一片鄙夷。危局当前，古月青书却温和转身望住古月方正。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_wolf_tide_storm_v01.png`,
+          speaker: 'left',
+          speakerName: '古月青书',
+          left: CAST.qingshu,
+          right: CAST.fz_hard,
+          text: '“方正，你也离开。你是我族唯一的甲等。为了家族，我们都可以死，而你不可以死。”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_wolf_tide_storm_v01.png`,
+          speaker: 'right',
+          speakerName: '白凝冰',
           left: CAST.qingshu,
           right: CAST.bai_fury,
-          text: '你隐入隐鳞薄雾悄然退至高坡。林中，古月一族的正道楷模古月青书看着满地族人与解封三转的独臂白凝冰，明知此战必死，却没有退后半步。他温润的眉眼燃起决绝之火，毅然催动三转燃命奇蛊木魅蛊！',
+          fx: 'flash',
+          text: '“古月青书。凭你一个二转，也想留下解封三转的本少？”',
         },
         {
           lens: 'tableau',
@@ -1859,14 +3021,23 @@ window.GzrStory = (() => {
           speakerName: '旁白 · 枯木殉族',
           left: null,
           right: null,
-          fx: 'flash',
-          text: '漫天青翠藤蔓与千丈冰刃轰然对撞！木魅蛊疯狂汲取青书全身血肉精元，化作生机与冰霜交织的惨烈绝唱。他硬生生拼得三转白凝冰重伤暂退，自己却在霜风散尽时彻底油尽灯枯，身躯化作一株巍然挺立的枯木——牺牲常在，而你只冷眼看着林间散落的狼尸与熊姜遗蛊。',
+          fx: 'shake',
+          text: '青书黑发抽出翠绿枝叶，决然催动燃命三转木魅蛊。双目木化失明、双耳失聪，仍凭残存触觉以青藤死死绞住白凝冰咽喉，拼得对方重伤险死，自己彻底油尽灯枯，化作一株挺立的枯木。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_wolf_tide_storm_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 林口拦路',
+          left: CAST.fy_stealth,
+          right: null,
+          text: '你早已催动隐鳞绕出战圈，顺手收割白家哨探。不料退路林口黑气翻涌，方才未咽气的熊姜拖着游僵残躯，借狂躁豪电狼群堵死了去路。',
         },
       ],
-      finalPrompt: '山坳混战硝烟未散，濒死发狂的熊姜与豪电狼群正拦在退路之间。',
+      finalPrompt: '山坳硝烟未散，濒死熊姜与豪电狼群正拦在林口。',
       choices: [
         {
-          title: '反手斩绝熊姜与围拢狼群，夺取二转反噬奇蛊影殇蛊',
+          title: '反杀熊姜，夺取影殇蛊',
           desc: '',
           seal: '反杀',
           combat: 'xiong_jiang',
@@ -1880,15 +3051,15 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '熊姜倒在泥血之中，影殇蛊落入你掌心。远处荒林里，那株由古月青书所化的枯木在寒风中静静矗立，而白家寨方向已升起彻骨冰云。',
+              text: '狼群呼啸合围，满身尸气的熊姜十指泛毒，影殇蛊冷冷锁向你的影脚。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '北冥冰魄体已彻底解封，真正吞没青茅三寨的十年大狼潮，明天便会压到古月寨墙之下。二转不够活命了——我必须晋升三转。',
+              text: '正道的牺牲向来动人，可活着拿走实利的，从来只有魔头。斩了此獠，我必须冲三转。',
             },
           ],
-          verdict: '影殇逼退白凝冰断臂解封，古月青书木魅殉族。北冥冰魄真相浮出水面。',
+          verdict: '影殇逼白凝冰断臂解封，古月青书木魅殉族，你反杀熊姜夺影殇蛊。大狼潮将至。',
         },
       ],
     },
@@ -1908,7 +3079,7 @@ window.GzrStory = (() => {
           left: null,
           right: null,
           fx: 'shake',
-          text: '漆黑雷云低低压在青茅山顶。成千上万头豪电狼与狂电狼如铁灰色潮水撞向竹木寨墙，血肉与电光在暴雨里不断炸开。三大家族陷入生死存亡之际，家族里人人都在呼喊牺牲与大义——唯独你在混乱中冷静算清了自己破三转的最后一步。',
+          text: '漆黑雷云压住山顶。成千上万头豪电狼如铁灰潮水撞向竹木寨墙，血肉与电光在暴雨中不断炸开。三寨陷入死劫，人人在喊大义，你却已算清破三转的最后一步。',
         },
         {
           lens: 'tableau',
@@ -1918,7 +3089,26 @@ window.GzrStory = (() => {
           left: null,
           right: null,
           fx: 'flash',
-          text: '阴冷山洞里，你冷漠看着被黑熊吞噬的药脉少女古月药乐，心中浮过前世一句古偈：“无我相、无人相、无众生相、无寿者相，红粉骷髅，白骨皮肉！”血光冲天，魔蛊人兽葬生蛊炼成——它硬生生替你冲破二转巅峰铁壁，空窍绽出三转雪银真元（资质微跌一分至四成三）！',
+          text: '阴冷山洞，药脉少女古月药乐绑在巨石上。黑熊俯身吞噬温热血肉，你抱臂旁观：无我相、无人相、红粉骷髅，白骨皮肉。佛祖一视同仁，魔头亦然。血光冲天，人兽葬生蛊成。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_flower_wine_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 破入三转',
+          left: CAST.fy_calm,
+          right: null,
+          fx: 'flash',
+          text: '滚烫血焰冲碎二转巅峰铁壁，一池凛冽三转雪银真元绽开。先天资质微跌至四成三，但活过狼潮，资质自有机缘可改。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 议事堂晋老',
+          left: CAST.fy_calm,
+          right: CAST.guyue_bo,
+          text: '存亡关头，你顶着三转真元公然踏进议事堂，震得满堂家老哑口无言。古月博压下复杂心绪，依族规当众宣令。',
         },
         {
           lens: 'stage',
@@ -1927,29 +3117,28 @@ window.GzrStory = (() => {
           speakerName: '古月博',
           left: CAST.fy_calm,
           right: CAST.guyue_bo,
-          text: '危急存亡关头，你顶着三转白银真元公然踏进议事堂，震得满堂家老目瞪口呆！古月博强压复杂心绪，依族规当场宣令：“既已晋升三转，便册封古月家老，准入族库任选一蛊！”你直入族库选走三转雷翼蛊，随即合炼三转天蓬蛊与血月蛊！',
+          text: '“既已晋升三转，便册封古月家老，准入族库支取三转合炼秘材。”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_underground_stone_forest_v01.png`,
-          speaker: 'narrator',
-          speakerName: '旁白 · 收金蜈夺宝莲',
-          left: CAST.fy_blood,
+          speaker: 'inner',
+          speakerName: '古月方源',
+          left: CAST.fy_stealth,
           right: null,
-          fx: 'shake',
-          text: '三转神通齐备，你重返花酒三层金蜈洞！以天蓬蛊白光虚甲硬抗疯狂绞转的双排银齿，再泄六转春秋蝉残息震慑虫王，将野生三转锯齿金蜈生生收服！掘穿洞窟最深处，一朵由花酒行者耗尽古月天然元泉炼就的“移动元泉”——三转天元宝莲赫然静浮泉心！',
+          text: '有族库托底，天蓬与血月已触手可及。地听肉耳草再探金蜈洞，那条野生三转锯齿金蜈仍在死守深窟，身后泉眼透出的灵韵正是三转移动元泉，天元宝莲。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_wolf_tide_storm_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 雷冠头狼与狡电狈',
+          speakerName: '旁白 · 血火寨墙',
           left: CAST.fy_blood,
           right: null,
-          text: '重返血火交织的寨外前线，万兽王级雷冠头狼在雷雨中仰天长嚎，狼群后方更隐伏着阴险狡诈的狡电狈指挥围猎。竹墙摇摇欲坠，古月方正手持残刃在泥雨里咬牙砍狼、浑身染血；而另一侧断崖边，独臂白凝冰正提着霜雪冰刃微笑望来。',
+          text: '重返血火前线，万兽王雷冠头狼在雨中长嚎，狡电狈隐伏指挥。竹墙摇摇欲坠，古月方正浑身染血咬牙砍狼；另一侧孤崖上，独臂白凝冰提刃静望。',
           microChoices: [
             {
-              title: '顺手挥出一道血月刃，斩断扑向方正后心的狂电狼',
+              title: '顺手一记血月，救下方正',
               desc: '',
               effect: { merit: 18, flag: 'wolf_helped_fz' },
               replyBeats: [
@@ -1957,30 +3146,25 @@ window.GzrStory = (() => {
                   speaker: 'right',
                   speakerName: '古月方正',
                   right: CAST.fz_hard,
-                  text: '电狼毙命溅起半身血雨，方正猛地回头看见雨中黑袍猎猎的你，嘴唇动了动，复杂地喊了半声：“哥……”',
+                  text: '“哥……”',
                 },
                 {
                   speaker: 'left',
                   speakerName: '古月方源',
                   right: CAST.fz_hard,
-                  text: '你头也不回，只掠过墙头：“别死太早，甲等族人抵得上一笔军功。”',
+                  text: '“别死太早，甲等族人抵得上一笔军功。”',
                 },
               ],
             },
             {
-              title: '冷眼掠过墙头直扑肥厚战利品，半点不管方正死活',
+              title: '冷眼掠过墙头，直取战利',
               desc: '',
               effect: { stones: 45, infamy: 6, flag: 'wolf_ignored_fz' },
               replyBeats: [
                 {
                   speaker: 'narrator',
                   speakerName: '旁白',
-                  text: '方正滚地避过狼爪、被身旁族人险险拉回墙内，抬头时只看见你振开幽蓝雷翼掠入雨幕的冷漠背影。',
-                },
-                {
-                  speaker: 'inner',
-                  speakerName: '古月方源',
-                  text: '狼潮里我帮谁，都只是在帮我自己。',
+                  text: '方正滚地避过狼爪被族人险险拉回，抬头只看见你踏着雪银真元掠入雨幕的背影。',
                 },
               ],
             },
@@ -1994,22 +3178,22 @@ window.GzrStory = (() => {
           left: CAST.fy_blood,
           right: CAST.bai_fury,
           fx: 'flash',
-          text: '乱军之中，独臂三转白凝冰纵身拦在石坡前，蓝眸炽亮得吓人：“古月方源！断我一臂之后，你居然这么快也晋升了三转——来吧，让本少看看你右臂缠着的那条金蜈，能不能绞碎本少的冰刃！”',
+          text: '“断我一臂不过数月，你也三转了。正好，让我看看你新成的锋芒。”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_wolf_tide_storm_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 血滴子异象',
-          left: CAST.fy_blood,
+          speakerName: '旁白 · 雷云血气',
+          left: CAST.fy_demon,
           right: CAST.bai_fury,
-          text: '雷翼疾闪、天蓬护体、锯齿金蜈双排银齿在暴雨里发出令人牙酸的狂转啸音——你竟以三转初阶正面压得独臂白凝冰冰刃连崩！就在双方战至白热之际，古月山寨上空骤然升起一缕令人心悸的五转魔气异象，血色微光在厚重雷云深处隐隐跳动！',
+          text: '金蜈洞、万兽王雷冠头狼、断崖白凝冰，三路死劫同时逼近。古月寨顶厚重雷云深处，忽闪过一缕令人心悸的五转暗红血气。',
         },
       ],
-      finalPrompt: '三转初成，雷翼、天蓬、血月俱备。此刻三路凶险尽在眼前，你先挥刃斩向哪一处？',
+      finalPrompt: '三转初成，三路凶险尽在眼前。先斩向哪一处？',
       choices: [
         {
-          title: '先闯花酒三层金蜈洞，硬抗天蓬收服野生三转锯齿金蜈夺宝莲',
+          title: '闯金蜈洞，降蜈夺宝莲',
           desc: '',
           seal: '降蜈',
           combat: 'wild_chainsaw',
@@ -2024,18 +3208,18 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '白光虚甲硬顶银齿火花，六转蝉息一泄，一丈长的锯齿金蜈轰然伏首缠上你的右臂；泉底三转天元宝莲随之落入空窍。',
+              text: '暗窟石屑狂飞，一丈长的锯齿金蜈双排银齿狂转绞来。你周身亮起白光虚甲迎头压上。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '既有移动元泉天元宝莲，又有金蜈血月雷翼——就算山外来了大人物，我也多出了几分周旋底气。',
+              text: '降服此蜈夺下天元宝莲，再配三转天蓬护体，山外纵来大人物也有几分周旋余地。',
             },
           ],
-          verdict: '强破三转晋家老，降服锯齿金蜈夺天元宝莲。风暴眼前的棋局已至终盘。',
+          verdict: '强破三转晋家老，降服锯齿金蜈，天蓬蛊与天元宝莲齐入空窍。',
         },
         {
-          title: '直捣狼潮血窟，正面斩杀万兽王雷冠头狼立功销案',
+          title: '直捣血窟，斩杀雷冠头狼',
           desc: '',
           seal: '斩狼',
           combat: 'wolf_king',
@@ -2050,18 +3234,18 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '幽蓝雷弧撕裂雨幕，万兽王雷冠头狼咆哮扑来！你振起雷翼迎头压上，血月与白银真元齐鸣！',
+              text: '幽蓝雷弧撕裂雨幕，万兽王雷冠头狼咆哮扑来。你催动血月锋芒迎头杀入狼潮。',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '斩了雷冠头狼，既能震慑全寨，也能把族内旧账一笔勾销。',
+              text: '斩了雷冠头狼坐稳家老权位，再回花酒三层收走天元宝莲。',
             },
           ],
-          verdict: '血战万兽王雷冠头狼，力挽狼潮狂澜。',
+          verdict: '血战万兽王雷冠头狼，力挽狂澜，血月蛊与天元宝莲俱入手中。',
         },
         {
-          title: '踏上狼潮孤崖，挥锯齿金蜈与独臂三转白凝冰正面二战',
+          title: '登狼潮孤崖，二战白凝冰',
           desc: '',
           seal: '二战',
           combat: 'bai_ningbing_mid',
@@ -2075,15 +3259,15 @@ window.GzrStory = (() => {
             {
               speaker: 'right',
               speakerName: '白凝冰',
-              text: '“好个古月方源！”白凝冰独臂连凝新刃，冰屑与金蜈火花漫天飞溅，“能把本少逼退半步，青茅山里你是头一个！”',
+              text: '“暴雨孤崖，倒是个好地方。看看谁的三转更利。”',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '二战足以摸清你三转冰刃的火候。但真正的好戏，还在后面。',
+              text: '摸清他三转冰刃火候，再回窟收齐天蓬蛊与天元宝莲。',
             },
           ],
-          verdict: '狼潮孤崖二战白凝冰，以三转初阶力压独臂十绝奇才。',
+          verdict: '狼潮孤崖二战白凝冰，三转初阶力压独臂十绝奇才，天蓬与宝莲尽归囊中。',
         },
       ],
     },
@@ -2099,10 +3283,10 @@ window.GzrStory = (() => {
           lens: 'stage',
           bg: `${BG}/bg_mountain_pass_checkpoint_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 五转神捕降临',
+          speakerName: '旁白 · 玄铁马车',
           left: CAST.fy_calm,
           right: CAST.tie,
-          text: '狼潮最危急之际，一辆玄铁黑帘马车碾过尸山驶入青茅古道。车帘低垂，黑幕后只传出两声压抑的闷咳——车内端坐的正是南疆第一神捕、身负无法治愈重伤却威震五转的铁血冷！他隔空弹指便斩退狡电狈、救下古月与白家两位族长，随行踏下马车的，则是戴着青铜面具的十七岁爱女铁若男。',
+          text: '狼潮最危急之际，一辆玄铁黑帘马车碾过尸山驶入古道。帘后两声闷咳，一道气机隔空斩退狡电狈救下两位族长。五转重伤神捕铁血冷抵山，十七岁爱女铁若男踏下车辕。',
         },
         {
           lens: 'stage',
@@ -2111,7 +3295,17 @@ window.GzrStory = (() => {
           speakerName: '旁白 · 敲诈漠尘',
           left: CAST.fy_calm,
           right: CAST.mochen_elder,
-          text: '山雨欲来，古月各脉人心惶惶。你趁机找上门去，挟三转家老筹码与漠脉势微软肋，当面狠狠敲诈了漠北的亲爷爷古月漠尘一笔——硬生生榨出大笔元石与专疗锯齿金蜈折断银齿的二转生铁蛊！老家老气得险些吐血，却只能咬牙乖乖掏钱买平安。',
+          text: '趁各脉人心惶惶，你挟三转家老权势登门敲诈漠北亲爷爷古月漠尘，硬榨出大笔元石与专疗锯齿金蜈断齿的二转生铁蛊。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 开棺验鞋',
+          left: CAST.fy_calm,
+          right: CAST.tie,
+          fx: 'shake',
+          text: '翌日议事堂气氛凝结。铁若男违父嘱催动直觉蛊，命人撬开昔年刺杀方正那名无名毒修的棺木，冷然举起一双草鞋。',
         },
         {
           lens: 'stage',
@@ -2120,8 +3314,7 @@ window.GzrStory = (() => {
           speakerName: '铁若男',
           left: CAST.fy_calm,
           right: CAST.tie,
-          fx: 'shake',
-          text: '翌日议事堂气氛骤凝。铁若男违父嘱催动直觉蛊，先命人撬开昔年刺杀方正那名毒修的棺木，冷然举起一双草鞋：“此鞋编织紧凑、左脚齐根短去一截，正合死者左脚缺三趾的旧伤——他是本地猎户王老汉的长子王大！古月方源，你灭人满门引来复仇，还害得亲弟弟险些替你送命！”',
+          text: '“左脚齐根缺三趾，草鞋量身短截，他是本地猎户王老汉的长子王大。古月方源，你灭人满门引来复仇，还险些害亲弟弟替你送命。”',
         },
         {
           lens: 'stage',
@@ -2130,7 +3323,7 @@ window.GzrStory = (() => {
           speakerName: '铁若男',
           left: CAST.fy_calm,
           right: CAST.tie_unmask,
-          text: '不待你开口，少女眸光灼亮，步步紧逼：“再查贾金生失踪案！你当初一转初阶区区四成四丙等真元，根本不足以连解五块紫金石；可你偏偏在前几日独购山寨青竹酒，正合酒虫食性！贾金生正是死在你的秘洞里！”',
+          text: '“再查贾金生失踪案。你当初区区丙等四成四，根本不够连解五块紫金石，偏偏前几日独购青竹酒正合酒虫食性。贾金生就死在你的秘洞里。”',
         },
         {
           lens: 'stage',
@@ -2140,55 +3333,35 @@ window.GzrStory = (() => {
           left: CAST.fy_calm,
           right: CAST.fz_hard,
           fx: 'shake',
-          text: '一字一句像重锤砸碎了全堂体面。站在侧首的古月方正脸色惨白如纸，浑身发抖地盯着你，几乎崩碎了所有坚持与幻想，撕裂般嘶喊出来：“王大当年刺杀的是我……是因为你？！哥哥，你怎么能这样对我？！”',
-          microChoices: [
-            {
-              title: '连眼皮都不抬，冷冷反问铁若男“既是推论，实证何在”',
-              desc: '',
-              effect: { wall: 6, flag: 'mocked_tie_proof' },
-              replyBeats: [
-                {
-                  speaker: 'left',
-                  speakerName: '古月方源',
-                  text: '“直觉蛊只能给方向，定不了罪。贾富当年携竹君子当堂验过，通体碧绿；你空口白牙拿几句臆测，便想在古月议事堂拿一名三转家老？”',
-                },
-                {
-                  speaker: 'right',
-                  speakerName: '铁若男',
-                  right: CAST.tie_unmask,
-                  text: '铁若男眉心一跳，咬牙冷喝：“好！你要实证，我便调阅当年开窍大典的留影存声蛊！我倒要看看，你从头到尾究竟藏了什么天大秘密！”',
-                },
-              ],
-            },
-            {
-              title: '余光扫过暴怒震颤的方正，稳坐不动任凭少女把案子往深处查',
-              desc: '',
-              effect: { stones: 30, flag: 'watched_tie_trap' },
-              replyBeats: [
-                {
-                  speaker: 'inner',
-                  speakerName: '古月方源',
-                  text: '越是聪明的侦探，越容易相信自己推导出来的唯一答案。我五百年重生之事天地难测，她再查下去，只会把自己拐进死胡同。',
-                },
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  right: CAST.tie_unmask,
-                  text: '铁若男收起佩剑，沉声请古月博取出当年开窍大典封存的留影存声蛊影像。',
-                },
-              ],
-            },
-          ],
+          text: '“王大当年刺杀的是我……是因为你？！哥哥，你怎么能这样对我！”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
+          speaker: 'left',
+          speakerName: '古月方源',
+          left: CAST.fy_calm,
+          right: CAST.tie_unmask,
+          text: '“直觉蛊只能给方向，定不了罪。贾富当年携竹君子当堂验过，通体碧绿。空口臆测，便想拿一名三转家老？”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_guyue_awakening_cavern_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 重映花海',
+          left: CAST.fy_calm,
+          right: CAST.tie_unmask,
+          fx: 'flash',
+          text: '铁若男咬牙调阅当年开窍大典留影。画壁展开：面对弟弟甲等、自己跌落丙等，十五岁的古月方源脸上竟无半分起伏，平静得像局外看客。少女骤变脸色。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_guyue_ancestral_hall_v01.png`,
           speaker: 'right',
           speakerName: '铁若男',
           left: CAST.fy_calm,
           right: CAST.tie_unmask,
-          fx: 'flash',
-          text: '画壁光影浮现——当年花海之中，面对甲等胞弟横空出世与自己跌落丙等，十五岁的古月方源脸上竟连一丝一毫的起伏都没有，平静得像个看客！铁若男盯着画面骤然色变，转头郑重望向古月博：“古月族长，你可记得《人祖传》人祖十子——大子太日阳莽，二女古月阴荒？！”',
+          text: '“古月族长，人祖二女古月阴荒，十绝血脉神妙莫测。方源根本不是丙等，他是失传百年的十绝天资，古月阴荒体！”',
         },
         {
           lens: 'stage',
@@ -2198,13 +3371,13 @@ window.GzrStory = (() => {
           left: CAST.fy_calm,
           right: CAST.guyue_bo,
           fx: 'shake',
-          text: '阴差阳错，封神反转！铁若男绝不可能猜到五百年重生，竟把你的绝对冷静与逆天修行速度，硬生生推理成了隐瞒资质的十绝天资——古月阴荒体！古月博听闻“古月阴荒”四字浑身剧震，瞬间想起古月初代秘传祖训，脸色陡沉，当场翻脸挡在你身前：“铁小姐！此乃古月氏最高机密，今日谁也不准动古月方源一根寒毛！”',
+          text: '“铁小姐！此乃古月氏最高机密，今日谁也不准动古月方源一根寒毛！”',
         },
       ],
-      finalPrompt: '铁若男错判你为古月阴荒十绝体，反令古月博死保于你；玄铁马车外，五转铁血冷已感应到地底异动。',
+      finalPrompt: '铁若男误判你为古月阴荒十绝体，古月博翻脸死保。车帘后，铁血冷已感应到宗祠地底异动。',
       choices: [
         {
-          title: '顺水推舟借古月博威势抽身，备齐生铁蛊潜赴地下元泉',
+          title: '借古月博威势，潜赴灵泉',
           desc: '',
           seal: '借势',
           effect: {
@@ -2216,21 +3389,21 @@ window.GzrStory = (() => {
           },
           afterBeats: [
             {
-              speaker: 'right',
-              speakerName: '铁若男',
+              speaker: 'narrator',
+              speakerName: '旁白',
               right: CAST.tie_unmask,
-              text: '铁若男紧握玄铁剑柄、怒极却不敢在古月议事堂与四转族长硬拼，只得退回马车。黑帘后，铁血冷低沉的声音缓缓响起：“若男，古月宗祠地底……有比贾金生案可怕百倍的血气醒了。”',
+              text: '铁若男按剑退回马车。黑帘后传出铁血冷低沉之声：“若男，古月宗祠地底，有比贾金生案可怕百倍的血气醒了。”',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '阴差阳错赢下喘息之机，生铁蛊也已修好锯齿金蜈断齿。趁铁血冷与地底那位撞上之前，先去取我的天元宝莲！',
+              text: '阴差阳错赢下喘息，生铁蛊也已修好金蜈断齿。趁铁血冷入渊之前，先携天元宝莲去引动灵泉秘脉。',
             },
           ],
-          verdict: '开棺断趾草鞋险揭旧案，谁料少女误推古月阴荒体。地底禁地之门轰然震颤。',
+          verdict: '开棺断趾草鞋险揭旧案，少女却误推古月阴荒体。地底禁地之门随之震颤。',
         },
         {
-          title: '不等神捕援手合围，先在古道石关正面硬撼铁若男突围',
+          title: '古道石关，硬撼铁若男突围',
           desc: '',
           seal: '突关',
           combat: 'tie_ruonan',
@@ -2246,12 +3419,12 @@ window.GzrStory = (() => {
               speaker: 'right',
               speakerName: '铁若男',
               right: CAST.tie_unmask,
-              text: '石关寒风猎猎，铁若男长剑出鞘、面具之下双眸如炬：“就算你是十绝体，犯下的血债也休想一笔勾销！”',
+              text: '“就算你是十绝体，犯下的血债也休想一笔勾销。”',
             },
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '逼退她夺了玄铁令牌便走——五转铁血冷的目光，已经落向古月宗祠正下方了。',
+              text: '逼退她夺了玄铁令牌便走，铁血冷的目光已经落向宗祠正下方。',
             },
           ],
           verdict: '石关激战铁若男，借乱突围直扑宗祠地底。',
@@ -2270,11 +3443,11 @@ window.GzrStory = (() => {
           lens: 'stage',
           bg: `${BG}/bg_blood_spring_crypt_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 坠入血湖墓地',
+          speakerName: '旁白 · 坠入血湖',
           left: CAST.fy_blood,
           right: null,
           fx: 'shake',
-          text: '你潜至地下元泉，将敲诈漠尘所得的数万元石悉数投入泉眼催现天元宝莲——不料泉壁轰然坍塌，滚烫粘稠的血水如瀑布倾泻，将你直直卷入青茅山腹最深处一座隐藏千年的诡异秘境：地底血湖墓地！',
+          text: '你潜至古月地下灵泉，投入元石、借怀中天元宝莲灵韵引动泉脉。泉壁坍塌，滚烫血水如瀑将你卷入青茅山腹最深处的地底血湖墓地。',
         },
         {
           lens: 'stage',
@@ -2284,7 +3457,7 @@ window.GzrStory = (() => {
           left: CAST.fy_blood,
           right: CAST.first_gen,
           fx: 'flash',
-          text: '血浪翻涌之中，一口巨大血棺悬停半空！棺盖震裂，一名浑身赤红长毛、獠牙森寒、威压直冲云霄的恐怖魔怪缓缓睁眼——他竟是古月氏千年不死的开创者，借五大飞僵之一血鬼尸蛊活到今日的五转血鬼飞僵、古月一代老祖！',
+          text: '血浪翻涌，巨大血棺悬空震裂。赤毛獠牙的魔怪缓缓睁眼，竟是借血鬼尸蛊活了千年的五转血鬼飞僵，古月一代老祖。',
         },
         {
           lens: 'tableau',
@@ -2294,51 +3467,79 @@ window.GzrStory = (() => {
           left: null,
           right: null,
           fx: 'shake',
-          text: '下一瞬，正气长虹劈开血雾！身负绝症重伤的五转神捕铁血冷孤身杀入血湖！油龙蛊泼墨成海、火龙蛊点燃滔天火浪烧退五转血河蟒，山丘巨傀与天地宏音正面硬撼刀翅血蝠与血狂蛊——两大五转绝巅展开震裂山腹的惊世血战，余波几乎将三转的你撕成齑粉！',
+          text: '正气长虹劈开血雾，重伤五转神捕铁血冷孤身杀入。油龙火龙烧退血河蟒，山丘巨傀硬撼血蝠与血狂蛊，两大五转死战余波几乎将三转撕碎。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_blood_spring_crypt_v01.png`,
-          speaker: 'inner',
-          speakerName: '古月方源',
-          left: CAST.fy_blood,
+          speaker: 'narrator',
+          speakerName: '旁白 · 吞石窍破土',
+          left: CAST.fy_stealth,
           right: null,
-          text: '前人开道、后人跑路！你趁两大五转死拼无暇他顾，果断吞下三转石窍蛊榨干空窍潜力强提至三转巅峰（空窍彻底石化、再不能自回真元），随即撬开壁中石茧，以白银真元唤醒并收服花酒行者昔年遗留的五转坐骑千里地狼蛛，轰隆隆凿穿百丈岩层冲向地面！',
+          text: '岩壁暗角露出尘封石茧，沉睡着花酒行者遗留的五转坐骑千里地狼蛛。你毫不犹豫吞下饮鸩止渴的三转石窍蛊，空窍灰岩封死，磅礴三转巅峰真元倾泻，魔蛛六足凿穿百丈岩层直冲地面。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_three_clans_arena_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 真正的三族大比',
+          speakerName: '旁白 · 三族大比',
           left: CAST.fy_blood,
           right: CAST.bai_fury,
-          text: '破土而出的刹那，日光刺眼——此刻青茅山野正值狼潮后期古月、白家、熊家三家族长亲自坐镇的真正三族大比！方圆百里预选激战正酣，独臂白凝冰纵横全场，竟以一人之力力战三寨百名精锐围攻而不落下风！',
+          text: '破土日光刺眼，山野正值三家族长坐镇的真正三族大比。百里混战正酣，独臂白凝冰纵横全场，一人力敌三寨百名精锐而不落下风。',
         },
         {
           lens: 'tableau',
           bg: `${EV}/event_blood_frost_showdown_v01.png`,
-          speaker: 'right',
-          speakerName: '白凝冰',
+          speaker: 'narrator',
+          speakerName: '旁白 · 白相仙蛇',
           left: null,
           right: null,
           fx: 'flash',
-          text: '千里地狼蛛六足狂奔破土杀出，锯齿金蜈银齿嘶鸣！白凝冰见你驾五转魔蛛杀来，浑身战意彻底沸腾，雪光暴涨间唤出一条庞然晶莹的白相仙蛇腾空而起！银发白袍蓝眸、脚踏仙蛇俯视苍生，白凝冰畅快长笑：“有意思！方源，你果然没有令本少失望！！”',
+          text: '千里地狼蛛狂奔杀出，锯齿金蜈银齿嘶鸣。白凝冰踏雪升空，唤出庞然晶莹的白相仙蛇俯视全场。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_three_clans_arena_v01.png`,
+          speaker: 'right',
+          speakerName: '白凝冰',
+          left: CAST.fy_blood,
+          right: CAST.bai_fury,
+          text: '“有意思。方源，你果然没有令本少失望。”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_three_clans_arena_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 铁面托孤与万鹤降灾',
-          left: CAST.fy_blood,
+          speakerName: '旁白 · 铁面托孤',
+          left: CAST.fy_calm,
           right: CAST.tie_unmask,
           fx: 'shake',
-          text: '山腹猛然剧震！一只玄铁巨手冲破大地，将染血碎裂的青铜面具托给痛哭失声的铁若男——五转铁血冷血湖殉道前，已在一代体内狠狠埋下镇魔铁索与符底抽薪！同瞬苍穹骤黑，中洲仙鹤门五转天鹤上人驾铁喙飞鹤王遮天降下鹤灾，三家族长联手死战陨落！',
+          text: '山腹剧震，一只玄铁巨手破土而出，将染血碎裂的青铜面具轻柔托给痛哭失声的铁若男。铁血冷已在血湖殉道，临终将镇魔铁索与符底抽薪钉入一代老祖体内。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_three_clans_arena_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 万鹤蔽日',
+          left: CAST.fy_demon,
+          right: CAST.sky_crane,
+          fx: 'flash',
+          text: '苍穹骤黑，上万铁喙飞鹤遮天压向青茅，三家族长联手抵御顷刻陨落。白眉老者脚踏万兽王铁喙飞鹤王傲立云端。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_three_clans_arena_v01.png`,
+          speaker: 'right',
+          speakerName: '天鹤上人',
+          left: CAST.fy_demon,
+          right: CAST.sky_crane,
+          text: '“呵呵呵，铁血冷正是老夫一封信笺引来的。师兄啊，今日不仅让你断子绝孙，我还要夺回血海真传。”',
         },
       ],
-      finalPrompt: '三族大比战场已化作炼狱前奏！白凝冰驾白相仙蛇俯冲而下——展开卷一最强同阶宿命三战！',
+      finalPrompt: '三族大比已成炼狱前奏，白凝冰驾白相仙蛇俯冲而下。',
       choices: [
         {
-          title: '催动石窍巅峰真元，骑千里地狼蛛携锯齿金蜈三战白相仙蛇',
+          title: '骑地狼蛛，三战白相仙蛇',
           desc: '',
           seal: '三战',
           combat: 'bai_ningbing',
@@ -2352,15 +3553,15 @@ window.GzrStory = (() => {
               speaker: 'right',
               speakerName: '白凝冰',
               right: CAST.bai_fury,
-              text: '冰屑与金蜈火星在半空炸成风暴，千里地狼蛛与白相仙蛇狠狠撞击震碎山岩！白凝冰狂笑抹去唇角血丝：“痛快！若非天上那老东西带着万鹤压下来，本少今日定与你分个生死！”',
+              text: '“管他天上来了什么五转老东西，先接本少这一剑。”',
             },
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '漫天铁喙飞鹤呼啸俯冲，血湖深处冲出两道毁天灭地的五转身影——古月一代老祖与天鹤上人，终于在青茅山巅正面撞在了一起！',
+              text: '铁喙鹤潮自苍穹俯冲、血湖杀意翻涌而上。你催动石窍巅峰真元，驾魔蛛迎头撞向白相仙蛇。',
             },
           ],
-          verdict: '三族大比骑地狼蛛三战白相仙蛇！神捕殉道、鹤灾降临，终极血幕轰然展开。',
+          verdict: '三族大比骑地狼蛛三战白相仙蛇。神捕殉道、鹤灾降临，终极血幕展开。',
         },
       ],
     },
@@ -2375,22 +3576,32 @@ window.GzrStory = (() => {
         {
           lens: 'stage',
           bg: `${BG}/bg_blood_spring_crypt_v01.png`,
-          speaker: 'narrator',
-          speakerName: '旁白 · 铁索拘宝',
-          left: CAST.fy_blood,
+          speaker: 'left',
+          speakerName: '天鹤上人',
+          left: CAST.sky_crane,
           right: CAST.first_gen,
           fx: 'shake',
-          text: '天鹤上人祭出扬眉吐气蛊与古月一代死拼真元，千年恩怨彻底揭开：一代当年同为丙等下资，因嫉妒甲等师弟天鹤上人得血海真传，盗走四转血颅蛊逃至青茅建寨养族千年，又寻得四转阴阳转身蛊企图洗窍后转身成人！此刻铁血冷临终埋下的镇魔铁索与符底抽薪骤然爆发，黑链锁死一代四肢，更将那两只四转至宝裹在黄光里硬生生拘出体外！',
+          text: '“当年双鹤同遇血海真宝，你暗算夺走血颅蛊改姓养族千年，还寻来阴阳转身妄图成人。老夫靠存息玉葬吊命，等今天等太久了。”',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_blood_spring_crypt_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 铁索拘宝',
+          left: CAST.sky_crane,
+          right: CAST.first_gen,
+          fx: 'flash',
+          text: '话音未落，铁血冷临终埋下的镇魔铁索锁死一代四肢，两团黄光硬生生将四转血颅蛊与阴阳转身蛊拘出体外。一代老祖獠牙作响，彻底失态。',
         },
         {
           lens: 'tableau',
           bg: `${EV}/event_blood_skull_refinement_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 血幕天华（一周目绝境）',
+          speakerName: '旁白 · 血幕绝境',
           left: null,
           right: null,
           fx: 'flash',
-          text: '一代老祖狂吼着捏碎一次性五转血幕天华蛊——一座赤红半圆血罩轰然扣落，罩内只出不进，将天鹤上人隔绝在外，却把你、白凝冰与幸存的古月残众尽数困在其中！老祖疯狂屠杀亲族血脉灌注血颅冲资，白凝冰十绝大限来临化作冰山自爆撑破一角护你一瞬仍败，紧接着一代破冰与破罩杀入的天鹤上人同时朝你扑杀而来！',
+          text: '一代捏碎五转血幕天华蛊，只出不进的赤红血罩扣死全场。老祖疯狂屠族灌颅，白凝冰十绝大限自爆撑破一角，临终留下一句“替我活下去，见证世间精彩”，可破冰老祖与天鹤转眼前后杀至。',
         },
         {
           lens: 'black',
@@ -2400,7 +3611,7 @@ window.GzrStory = (() => {
           left: null,
           right: null,
           fx: 'flash',
-          text: '两大五转前后夹杀，十死无生。既然此局已成绝路，便连同石化空窍与浑身奇蛊一并引爆——春秋蝉，再渡光阴长河！！',
+          text: '两大五转夹杀，前路已断。连同石化空窍与一身奇蛊一并引爆，春秋蝉，再渡光阴长河。',
         },
         {
           lens: 'tableau',
@@ -2410,7 +3621,16 @@ window.GzrStory = (() => {
           left: null,
           right: null,
           fx: 'flash',
-          text: '一声震穿生死的清越蝉鸣！光阴倒卷十余息，血雾与寒冰瞬间退散——你猛地睁开漆黑双眸，发现自己正完好无损地站在刚刚张开的血幕天华罩内！罩外天鹤上人正焦急咆哮，身前数丈处，古月一代老祖正被铁血冷的镇魔铁索缠得动弹不得，脚边滚落着被符底抽薪黄光封印的血颅蛊与阴阳转身蛊！',
+          text: '一声清越蝉鸣震穿生死，光阴倒卷十余息。睁眼重回刚张开的血幕内，罩外天鹤焦急咆哮，身前一代正被铁索死锁，脚边滚落着被黄光封印的血颅与阴阳转身。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_blood_spring_crypt_v01.png`,
+          speaker: 'narrator',
+          speakerName: '旁白 · 托莲上前',
+          left: CAST.fy_demon,
+          right: CAST.first_gen,
+          text: '飞僵空窍已死不能自回真元，此刻最渴求回元之宝。你压住寒意，高高托起三转天元宝莲大步走向老祖。',
         },
         {
           lens: 'stage',
@@ -2419,7 +3639,7 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_demon,
           right: CAST.first_gen,
-          text: '一代老祖化身飞僵、空窍已死不能自回真元，此刻最渴求的便是恢复真元之宝！你压住眸底寒意，高高托起三转天元宝莲，大步朝着被铁索束缚的老祖走去，朗声高呼：“老祖！不肖子孙愿献上天元宝莲，助老祖斩杀外敌、保我古月血脉！”',
+          text: '“老祖，不肖子孙愿献天元宝莲，助老祖斩杀外敌，保我古月血脉。”',
         },
         {
           lens: 'stage',
@@ -2429,49 +3649,13 @@ window.GzrStory = (() => {
           left: CAST.fy_demon,
           right: CAST.first_gen,
           fx: 'shake',
-          text: '罩外天鹤上人大惊失色吼道“万万不可！”，古月一代却狂喜大笑——在他看来，血幕内人人自危，你只有依仗他才能活命，绝不可能自毁强援！就在老祖毫无防备探手来接宝莲、双足踏入你臂展半步的那一刹那，你眼底杀机骤然炸裂！',
-          microChoices: [
-            {
-              title: '假意递近宝莲诱其卸去血盾，暗中把黑白双猪之力蓄满双臂',
-              desc: '',
-              effect: { startShieldBonus: 140, flag: 'baited_first_gen_perfect' },
-              replyBeats: [
-                {
-                  speaker: 'right',
-                  speakerName: '古月一代老祖',
-                  text: '“好孩子！等老祖斩了那贼师弟，定封你为下一任古月族长——呃，你干什么？！”',
-                },
-                {
-                  speaker: 'left',
-                  speakerName: '古月方源',
-                  text: '你骤然发难，抓住他身上绷紧的镇魔铁索：“请老祖，出罩受死！”',
-                },
-              ],
-            },
-            {
-              title: '先以锯齿金蜈猛击镇魔铁索节点，借铁血冷遗泽放大老祖破绽',
-              desc: '',
-              effect: { wall: 8, flag: 'leveraged_tie_chains' },
-              replyBeats: [
-                {
-                  speaker: 'narrator',
-                  speakerName: '旁白',
-                  text: '铁索遭震发出刺耳哀鸣，古月一代死窍内枯竭的血气剧烈翻滚，护体尸甲顿时裂开一道致命缺口！',
-                },
-                {
-                  speaker: 'right',
-                  speakerName: '古月一代老祖',
-                  text: '“不肖逆孙！！你敢算计老祖？！”五转血鬼飞僵暴怒扑来，却已被铁索与死窍牢牢拖住了半身战力！',
-                },
-              ],
-            },
-          ],
+          text: '罩外天鹤失色急吼万万不可，一代却狂喜探手来接。老祖双足踏入你臂展半步，黑白双猪之力已蓄满双臂。',
         },
       ],
-      finalPrompt: '铁血冷的镇魔铁索与死窍枯竭给了你千载难逢的一线窗口！击破五转残躯护体血甲，将其狠狠抛出血幕喂给天鹤上人！',
+      finalPrompt: '铁索封镇与死窍枯竭留出唯一一线窗口。破其血甲，抛祖出罩！',
       choices: [
         {
-          title: '暴起周旋五转血鬼飞僵残躯，破其血甲后双猪抛祖出罩',
+          title: '贴身暴起，破甲抛祖出罩',
           desc: '',
           seal: '改命',
           combat: 'first_gen_guyue',
@@ -2482,18 +3666,18 @@ window.GzrStory = (() => {
             {
               speaker: 'right',
               speakerName: '古月一代老祖',
-              text: '“区区三转小辈，竟敢虎口拔牙？！”老祖獠牙毕露、血爪横扫，却终究逃不开铁血冷临终铁索的层层死锁！',
+              text: '“区区三转小辈，竟敢虎口拔牙！”',
             },
             {
               speaker: 'left',
               speakerName: '古月方源',
-              text: '“五百年魔途，连五转老祖也不过垫脚石！”你欺身硬进，展开二世改命之战！',
+              text: '“请老祖，出罩受死。”',
             },
           ],
-          verdict: '春秋蝉二次重生逆流十余息！你假献宝莲贴身暴起，正面硬撼被铁索锁死的五转血僵残躯。',
+          verdict: '春秋蝉二次逆流十余息。假献宝莲贴身暴起，硬撼铁索封镇的五转血僵残躯。',
         },
         {
-          title: '先借血幕边缘隐蔽调息整备，待备足后手再入决死一搏',
+          title: '血幕边缘，先调息整备',
           desc: '',
           seal: '整备',
           effect: { stones: 40, flag: 'saw_blood_lake' },
@@ -2501,10 +3685,10 @@ window.GzrStory = (() => {
             {
               speaker: 'inner',
               speakerName: '古月方源',
-              text: '此战容不得半点失手，先检视空窍群蛊与食料状态，再一举改命。',
+              text: '此战容不得失手，先检视群蛊与食料，再一举改命。',
             },
           ],
-          verdict: '暂退半息调息整备，随时重入血幕天华改命。',
+          verdict: '暂退半息调息整备，随时重入血幕改命。',
         },
       ],
     },
@@ -2524,16 +3708,25 @@ window.GzrStory = (() => {
           left: CAST.fy_demon,
           right: CAST.first_gen,
           fx: 'shake',
-          text: '五转残躯的护身血甲轰然崩裂！你抓住古月一代老祖被镇魔铁索束缚的一瞬，黑白双猪之力齐涌双臂，大喝一声将这位五转血鬼飞僵凌空举起，迎着“只出不进”的赤红血罩狠狠抛了出去——老祖如破麻袋般重重砸在罩外不到十步、目瞪口呆的天鹤上人面前！',
+          text: '五转残躯血甲崩裂。你抓紧镇魔铁索，黑白双猪巨力齐涌双臂，将一代老祖迎着只出不进的赤红血罩狠狠抛了出去，重重砸在目瞪口呆的天鹤上人脚前。',
+        },
+        {
+          lens: 'stage',
+          bg: `${BG}/bg_blood_spring_crypt_v01.png`,
+          speaker: 'right',
+          speakerName: '天鹤上人',
+          left: CAST.fy_demon,
+          right: CAST.sky_crane,
+          text: '“好个古月小辈，老夫倒要谢你送礼！”',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_blood_spring_crypt_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 两虎相争',
+          speakerName: '旁白 · 血幕三言',
           left: CAST.fy_demon,
           right: CAST.bai,
-          text: '罩外，天鹤上人狂笑扑杀一代老祖，两位五转绝巅再度杀成一团。罩内血光映照，你知道一旦血幕时效耗尽，外头胜出的五转必杀罩中所有人。你越过慌乱的古月残众，漆黑双眸穿透人群，稳稳落在了银发白袍的白凝冰身上。',
+          text: '血幕一散，外头胜出的五转必杀罩中所有人。你越过慌乱残众，目光落在银发白袍的白凝冰身上。',
         },
         {
           lens: 'stage',
@@ -2542,7 +3735,7 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: CAST.fy_demon,
           right: CAST.bai,
-          text: '你看着他，平静说出第一句话：“我有暂时解决十绝大限的方法，能让你起死回生。”白凝冰浑身一震，蓝眸骤然锁紧：“什么方法？”你话锋一转说出第二句：“但这个方法，成功的可能并不高，极可能失败。”他反而信了八分。你接着道出第三句：“但我想即便失败了，也会让你最后的时光，变得精彩无比。”',
+          text: '“我有暂时解决十绝大限的方法，能让你起死回生。但成功率不高，极可能失败。可即便失败，也会让你最后的时光，变得精彩无比。”',
         },
         {
           lens: 'stage',
@@ -2552,43 +3745,74 @@ window.GzrStory = (() => {
           left: CAST.fy_demon,
           right: CAST.bai,
           fx: 'flash',
-          text: '仅仅三句话，字字击中北冥冰魄体最深处的渴望！白凝冰蓝眸绽出惊人光彩，干脆利落只问了一句：“那本少需要做什么？”恰在此时，脚边那只符底抽薪蛊化作一滩血水，封印骤解！你眼疾手快泄出六转春秋蝉息，生生将欲逃走的四转血颅蛊与四转阴阳转身蛊虎口夺食扣入掌心！',
+          text: '“那本少需要做什么。”',
         },
         {
           lens: 'tableau',
           bg: `${EV}/event_blood_skull_refinement_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 血颅红泉',
+          speakerName: '旁白 · 血颅蓄红',
           left: null,
           right: null,
           fx: 'shake',
           ritual: 'blood_skull_ascend',
-          text: '罩外一代老祖痛失两宝、狂暴失控反扑天鹤；罩内你与白凝冰悍然联手！临近十绝大限的白凝冰战力恐怖绝伦，冰刃过处残众溃不成军，你紧随其后催动四转血颅蛊尽收同源血脉精血！水晶头骨瞬间血红欲滴，你长笑一声将其悬于头顶——滚烫猩红的精华血泉奔涌浇落！',
+          text: '脚边符底抽薪化作血水，你泄出蝉息顷刻炼化血颅与阴阳转身。白凝冰霜刃开道，你以血颅尽收同源精血，猩红水晶头骨缓缓悬至顶门，只待一念冲窍。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_blood_spring_crypt_v01.png`,
-          speaker: 'inner',
-          speakerName: '古月方源',
+          speaker: 'right',
+          speakerName: '白凝冰',
           left: CAST.fy_demon,
           right: CAST.bai,
-          fx: 'flash',
-          text: '四转血颅蛊的威能凌驾于三转石窍蛊之上！石化死寂的空窍轰然崩解、重归晶莹鲜活的光膜，可以再度自行恢复真元！虽然你的修为因此一路褪回一转初阶，但原本四成三的丙等下资却一路狂飙，赫然冲破甲等九成（90%）！前世苦熬两百多年才升到乙等，今世一朝踏入甲等天资！',
-        },
-        {
-          lens: 'stage',
-          bg: `${BG}/bg_blood_spring_crypt_v01.png`,
-          speaker: 'left',
-          speakerName: '古月方源',
-          left: CAST.fy_demon,
-          right: CAST.bai,
-          text: '罩外惨叫声落，天鹤上人已斩杀一代老祖，血幕摇摇欲坠。你拍了拍白凝冰肩头，笑得坦荡无惧：“北冥冰魄体自爆威力可撼五转，你出罩自爆之时可以控制冰霜走向——我的修为已跌回一转初阶，就留在你身边。若信不过我，你随时可以拿冰潮连我一起冻死；时机成熟，我必以手中奇蛊救你一命。”',
+          text: '“外头天鹤快斩了一代。你叫我出罩自爆控冰潮，我又没自爆过，怎么知道怎么控？万一洗完窍你反悔不救我呢。”',
+          microChoices: [
+            {
+              title: '以虚弱之躯为质，激他同赌',
+              desc: '',
+              effect: { wall: 6, flag: 'gamble_bai_bold' },
+              replyBeats: [
+                {
+                  speaker: 'left',
+                  speakerName: '古月方源',
+                  text: '“我知道，你可以的。”',
+                },
+                {
+                  speaker: 'left',
+                  speakerName: '古月方源',
+                  text: '“洗窍后我空窍初塑战力大损，就在你身边。信不过，临死顺手冻死我便是。”',
+                },
+                {
+                  speaker: 'right',
+                  speakerName: '白凝冰',
+                  text: '“够痛快。本少陪你赌一把。”',
+                },
+              ],
+            },
+            {
+              title: '约赴山外五域，见真正精彩',
+              desc: '',
+              effect: { merit: 10, flag: 'gamble_bai_grand' },
+              replyBeats: [
+                {
+                  speaker: 'left',
+                  speakerName: '古月方源',
+                  text: '“挡住外头那老东西，时机成熟我拉你回人间，去看山外五域真正的精彩。”',
+                },
+                {
+                  speaker: 'right',
+                  speakerName: '白凝冰',
+                  text: '“死前还能拉五转垫背，这买卖划算。”',
+                },
+              ],
+            },
+          ],
         },
       ],
-      finalPrompt: '血颅红泉已至顶门，空窍石化正待粉碎重塑。一念落子，便彻底斩断丙等旧命！',
+      finalPrompt: '猩红血颅悬于顶门，三转石窍正待一念击碎。',
       choices: [
         {
-          title: '以四转血颅红泉冲碎三转石窍，逆晋甲等九成赴绝巅',
+          title: '引血颅红泉，冲碎石窍',
           desc: '',
           seal: '甲等',
           effect: {
@@ -2600,32 +3824,55 @@ window.GzrStory = (() => {
           },
           afterBeats: [
             {
-              speaker: 'right',
-              speakerName: '白凝冰',
-              text: '白凝冰扯了扯嘴角，蓝眸闪过近乎疯狂的快意：“行啊，本少就陪你赌这一把！看看天鹤那老东西，接不接得住北冥冰魄最后这一场大雪！”',
+              lens: 'stage',
+              bg: `${BG}/bg_blood_spring_crypt_v01.png`,
+              speaker: 'inner',
+              speakerName: '古月方源',
+              left: CAST.fy_demon,
+              right: CAST.bai,
+              fx: 'flash',
+              text: '四转血颅凌驾三转石窍。红泉浇落，石化死窍崩解重归晶莹光膜。虽空窍初塑战力大损，先天资质却冲破甲等九成。前世苦熬两百余年才升乙等，今世一朝踏入甲等。',
             },
             {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_spring_crypt_v01.png`,
+              speaker: 'right',
+              speakerName: '白凝冰',
+              left: CAST.fy_demon,
+              right: CAST.bai,
+              text: '“行。看看天鹤那老东西，接不接得住北冥冰魄最后一场雪。”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_spring_crypt_v01.png`,
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '赤红血幕咔嚓碎裂。白凝冰一步踏出碎罩，周身绽出吞天噬地的十丈幽蓝冰光！',
+              left: CAST.fy_calm,
+              right: CAST.bai_fury,
+              fx: 'flash',
+              text: '天鹤斩落一代，赤红血幕咔嚓瓦解。白凝冰一步踏出碎罩，十丈幽蓝冰光吞没天地。',
             },
           ],
-          verdict: '双猪抛祖，三言结盟，血颅冲碎石窍跃升甲等九成！青茅终局已至最后一息。',
+          verdict: '双猪抛祖，三言结盟，血颅冲碎石窍跃升甲等九成。青茅终局已至最后一息。',
         },
         {
-          title: '临门收手弃置血颅蛊，留住三转石窍放走罩内残众',
+          title: '临门收手，弃置血颅蛊',
           desc: '',
           seal: '弃颅',
           whatIfEnd: 'whatif_abandon_bloodskull',
           effect: { whatIfEnd: 'whatif_abandon_bloodskull' },
           afterBeats: [
             {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_spring_crypt_v01.png`,
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '水晶血颅自你指间垂落，三转石窍在沉默中彻底硬化成死石，再也生不出一滴真元。',
+              left: CAST.fy_calm,
+              right: null,
+              text: '水晶血颅自指间垂落，三转石窍在沉默中彻底硬化成死石，再也生不出一滴真元。',
             },
           ],
-          verdict: '舍弃唯一破石窍之机，终沦偏锋死局。',
+          verdict: '舍弃唯一破石窍之机，终沦死局。',
         },
       ],
     },
@@ -2641,151 +3888,248 @@ window.GzrStory = (() => {
           lens: 'tableau',
           bg: `${EV}/event_blood_frost_showdown_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 十绝自爆冰封青茅',
+          speakerName: '旁白 · 冰封青茅',
           left: null,
           right: null,
           fx: 'flash',
-          text: '天鹤上人刚斩落古月一代，迎面撞上的却是白凝冰毅然自爆一臂掀起的十丈浩瀚霜风！老魔骇然失色：“北冥冰魄体？！”仓促间只来得及催动五转存息玉葬蛊化作一只坚不可摧的寒玉棺将自己严严封死——轰隆巨响里，千丈冰川瞬息吞没古月、白家、熊家三座百年山寨，整座青茅山化作万里冰原！',
+          text: '天鹤刚斩落一代，迎面撞上白凝冰自爆掀起的十丈霜风。老魔骇然催动五转存息玉葬化寒玉棺自封，千丈冰川转眼吞没三座百年山寨，青茅化作万里冰原。',
         },
         {
           lens: 'stage',
           bg: `${BG}/bg_blood_frost_peak_v01.png`,
           speaker: 'narrator',
-          speakerName: '旁白 · 服阴起死回生',
+          speakerName: '旁白 · 冰原一念',
           left: CAST.fy_calm,
           right: null,
-          text: '风雪渐歇，你顶着跌回一转初阶的肉身走近那具生机断绝的寒冰躯壳。你没有食言——指尖一弹，四转治疗奇蛊阴阳转身蛊之阴蛊化作一缕幽光没入其心脉！厚重冰层咔嚓裂开，磅礴生机逆转生死，白凝冰猛地睁开双眼，大口喘息着活了过来！',
-        },
-        {
-          lens: 'tableau',
-          bg: `${EV}/event_yin_yang_rotation_v01.png`,
-          speaker: 'left',
-          speakerName: '古月方源',
-          left: null,
-          right: null,
-          fx: 'flash',
-          text: '碎冰滑落，一头及腰银发在雪光中散开——雪肤绝艳、身姿玲珑，唯独那双蓝眸里的锋锐寒光与昔日分毫未变！你淡淡笑道：“我方才对你用了阴阳转身蛊中的阴蛊，此蛊能起死回生，代价是资质下降一成——你从十成十绝体跌至甲等九成，如今和我齐平，十绝死劫暂解了。”',
-        },
-        {
-          lens: 'stage',
-          bg: `${BG}/bg_blood_frost_peak_v01.png`,
-          speaker: 'right',
-          speakerName: '白凝冰',
-          left: CAST.fy_calm,
-          right: CAST.bai_female,
-          text: '“九成就九成，脱了十绝死劫又有何妨！”她畅快大笑，却见你摇了摇头：“十绝体万难根改，随着你继续修行，资质迟早还会涨回十成。到那时，你便需要剩下这只唯一配套的阳蛊——可惜，它已被我炼化收入空窍，我心念一动，便能令其自毁。”',
-        },
-        {
-          lens: 'stage',
-          bg: `${BG}/bg_blood_frost_peak_v01.png`,
-          speaker: 'right',
-          speakerName: '白凝冰',
-          left: CAST.fy_calm,
-          right: CAST.bai_female,
-          fx: 'shake',
-          text: '话音刚落，她忽然觉出胸前衣袍紧绷异样，低头一瞥顿时浑身僵直、盛颜血红，失声暴喝：“我、我怎么成了女子？！我曹！！”你理所当然地拍去肩头残雪：“阴蛊以阳转阴、男变女身；阳蛊以阴转阳、女变男儿。阴阳转身，你以为是什么？想要阳蛊，便护送如今一转初阶的我活着走完南疆下一程。”',
-          microChoices: [
-            {
-              title: '扔去一件厚黑斗篷盖住雪色，直接报出下一站目的地：白骨山',
-              desc: '',
-              effect: { flag: 'bnb_oath_strict' },
-              replyBeats: [
-                {
-                  speaker: 'right',
-                  speakerName: '白凝冰',
-                  text: '她冷着脸裹紧黑斗篷，蓝眸里的杀意与算计并存：“白骨山？好，你最好别半路死了，否则阳蛊随你陪葬。”',
-                },
-                {
-                  speaker: 'left',
-                  speakerName: '古月方源',
-                  text: '“放心。你自爆后浑身蛊虫尽数冻毁，如今空有一身三转修为；我有一转甲等、天元宝莲与阳蛊。少了我，你也走不远。”',
-                },
-              ],
-            },
-            {
-              title: '挑明外头南疆五域风云浩大，邀请她共赴白骨山与商家城',
-              desc: '',
-              effect: { flag: 'bnb_oath_ambition' },
-              replyBeats: [
-                {
-                  speaker: 'right',
-                  speakerName: '白凝冰',
-                  text: '银发少女咬了咬牙，终究压下怒意望向冰原之外的浩瀚群山：“商家城么……既已活下来，若不看一看山外五域，确实无趣。”',
-                },
-                {
-                  speaker: 'left',
-                  speakerName: '古月方源',
-                  text: '你系紧麻绳：“走吧，天鹤上人随时可能破开玉棺。”',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          lens: 'tableau',
-          bg: `${EV}/event_bamboo_raft_yellow_dragon_v01.png`,
-          speaker: 'narrator',
-          speakerName: '旁白 · 青矛竹筏赴黄龙',
-          left: null,
-          right: null,
-          text: '二人费力破冰出山，斩下青茅山韧性极佳的青矛竹，以粗麻绳紧紧捆扎成一只简陋竹筏，推入奔腾浑浊的南疆第三大江——黄龙江！滔滔江水之上，黑袍黑眸少年与白袍银发少女并立竹筏，顺流直赴白骨山（正道四转双骨传承）与南疆霸主商家城！',
-        },
-        {
-          lens: 'black',
-          bg: null,
-          speaker: 'narrator',
-          speakerName: '旁白 · 冰层下的孪生至亲',
-          left: null,
-          right: null,
-          text: '数日后，十丈玄冰轰然炸裂。破棺脱困的天鹤上人暴怒搜山不见你踪影，却在悬崖深冰里发现了一名浑身裹着月霓裳、仅剩一口微弱气息的少年——正是与你容貌酷似的孪生胞弟古月方正！老魔昏花老眼骤然精芒大盛：“孪生至亲血脉！有他在手，老夫便能炼成五转至亲血虫追杀那小贼到天涯海角！”',
-        },
-        {
-          lens: 'stage',
-          bg: `${BG}/bg_crane_clouds_central_v01.png`,
-          speaker: 'narrator',
-          speakerName: '旁白 · 赴中洲仙鹤门',
-          left: CAST.sky_crane,
-          right: CAST.fz_hard,
-          text: '苍穹云海翻卷。古月方正剧烈咳着醒来，惊觉自己正躺在庞然巨鹤背上穿云破雾。身前白发老者抚须笑得阴鸷：“小子，老夫乃天鹤上人，此番带你回——中洲仙鹤门！”少年震惊失声，低头回望被冰雪彻底掩埋的青茅故土，兄弟二人从此天各一方，走向各自的命运。',
+          text: '风雪渐歇，你顶着空窍初塑、战力大损的虚弱之躯走近那具寒冰躯壳。掌心阴阳转身蛊幽光流转：服阴可救活此人借其三转护道，阳蛊须死扣空窍；若拒救独行，黄龙江恶水便只能孤身硬闯。',
         },
       ],
-      finalPrompt: '黄龙江水涛声如雷，青矛竹筏已离青茅百里。卷一《魔性不改》，于此刻合卷。',
+      finalPrompt: '寒玉棺里的天鹤随时可能破冰而出。掌中阴阳转身蛊微光流转。',
       choices: [
         {
-          title: '扣死空窍阳蛊，携女身白凝冰顺黄龙江直赴白骨山与商家城',
+          title: '服阴救人，扣死阳蛊赴白骨',
           desc: '',
-          seal: '合卷',
+          seal: '扣阳',
           effect: {
-            flags: ['vol1_completed', 'bai_turned_female', 'headed_yellow_dragon_river', 'fangzheng_to_central'],
+            flags: ['vol1_completed', 'bai_turned_female', 'headed_yellow_dragon_river', 'fangzheng_to_central', 'bnb_oath_strict'],
           },
           afterBeats: [
             {
+              lens: 'tableau',
+              bg: `${EV}/event_yin_yang_rotation_v01.png`,
               speaker: 'narrator',
-              speakerName: '旁白',
-              text: '浑浊江浪拍打青矛竹筏，五日水路之后，白骨山雾影与商家城万丈繁华已在南疆天际若隐若现。',
+              speakerName: '旁白 · 阴蛊回生',
+              left: null,
+              right: null,
+              fx: 'flash',
+              text: '指尖一弹，阴蛊化幽光没入心脉。厚冰裂开，及腰银发散落雪光。雪肤绝艳、身姿玲珑，唯独那双蓝眼里的寒锋与昔日分毫未改。',
             },
             {
-              speaker: 'inner',
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'left',
               speakerName: '古月方源',
-              text: '青茅山不过是五百年重生路上的第一块踏脚石。卷二白骨山、商家城、三叉山——我来了。',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              text: '“我对你用了阴阳转身蛊中的阴蛊。起死回生，代价是资质降一成。你跌至甲等九成，十绝死劫暂解。”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'right',
+              speakerName: '白凝冰',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              text: '“九成就九成，脱了十绝死劫又有何妨。”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'left',
+              speakerName: '古月方源',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              text: '“十绝体万难根改，待你修为再进迟早涨回十成。到时离不开剩下那只阳蛊。可惜，它已炼入我空窍，我心念一动便能自毁。”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'right',
+              speakerName: '白凝冰',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              fx: 'shake',
+              text: '“我、我怎么成了女子？我曹！！”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'left',
+              speakerName: '古月方源',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              text: '“阴蛊以阳转阴，阳蛊以阴转阳。阴阳转身，你以为是什么。白兄稍安勿躁，能活下来便是万幸。”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'right',
+              speakerName: '白凝冰',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              text: '“万幸个屁！换作你变成娘们试试。……白骨山？你最好别半路死了，否则阳蛊随你陪葬。”',
+            },
+            {
+              lens: 'tableau',
+              bg: `${EV}/event_bamboo_raft_yellow_dragon_v01.png`,
+              speaker: 'narrator',
+              speakerName: '旁白 · 黄龙江竹筏',
+              left: null,
+              right: null,
+              text: '二人破冰伐青矛竹扎筏，顺黄龙江疾驰南下。“几环咆哮卷沙腾，一路狂涛气势宏。裂岸穿峡惊大地，带云吐雾啸苍穹。”五日水路，白骨山与商家城已在远方雾影中。',
+            },
+            {
+              lens: 'black',
+              bg: null,
+              speaker: 'narrator',
+              speakerName: '旁白 · 冰下至亲',
+              left: null,
+              right: null,
+              text: '数日后玄冰炸裂。破棺的天鹤上人搜山不见你，却在悬崖深冰里掘出裹着月霓裳、尚留一口微息的古月方正。有此孪生至亲血脉，老魔便能炼成五转至亲血虫追杀天涯。',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_crane_clouds_central_v01.png`,
+              speaker: 'left',
+              speakerName: '天鹤上人',
+              left: CAST.sky_crane,
+              right: CAST.fz_hard,
+              text: '“小子，老夫乃天鹤上人。此番带你回，中洲仙鹤门。”',
             },
           ],
-          verdict: '冰封青茅，服阴扣阳。一黑一白顺黄龙江远去，胞弟赴中洲仙鹤门，卷一正史圆满合卷！',
+          verdict: '冰封青茅，服阴扣阳。一黑一白顺黄龙江远去，胞弟赴中洲仙鹤门，南疆大局自此启幕。',
         },
         {
-          title: '拒绝以阴蛊救活白凝冰，孤身撑青矛竹筏独闯黄龙江',
+          title: '服阴救人，扣阳邀赴五域',
+          desc: '',
+          seal: '同行',
+          effect: {
+            flags: ['vol1_completed', 'bai_turned_female', 'headed_yellow_dragon_river', 'fangzheng_to_central', 'bnb_oath_ambition'],
+          },
+          afterBeats: [
+            {
+              lens: 'tableau',
+              bg: `${EV}/event_yin_yang_rotation_v01.png`,
+              speaker: 'narrator',
+              speakerName: '旁白 · 阴蛊回生',
+              left: null,
+              right: null,
+              fx: 'flash',
+              text: '指尖一弹，阴蛊化幽光没入心脉。厚冰裂开，及腰银发散落雪光。雪肤绝艳、身姿玲珑，唯独那双蓝眼里的寒锋与昔日分毫未改。',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'left',
+              speakerName: '古月方源',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              text: '“我对你用了阴阳转身蛊中的阴蛊。起死回生，代价是资质降一成。你跌至甲等九成，十绝死劫暂解。”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'right',
+              speakerName: '白凝冰',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              text: '“九成就九成，脱了十绝死劫又有何妨。”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'left',
+              speakerName: '古月方源',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              text: '“十绝体万难根改，待你修为再进迟早涨回十成。到时离不开剩下那只阳蛊。可惜，它已炼入我空窍，我心念一动便能自毁。”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'right',
+              speakerName: '白凝冰',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              fx: 'shake',
+              text: '“我、我怎么成了女子？我曹！！”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'left',
+              speakerName: '古月方源',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              text: '“阴蛊以阳转阴，阳蛊以阴转阳。阴阳转身，你以为是什么。白骨山与商家城在南疆等着，先活下来再谈其他。”',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
+              speaker: 'right',
+              speakerName: '白凝冰',
+              left: CAST.fy_calm,
+              right: CAST.bai_female,
+              text: '“万幸个屁！换作你变成娘们试试。……商家城么，既已活下来，若不看看山外五域确实无趣。走吧，天鹤随时破棺。”',
+            },
+            {
+              lens: 'tableau',
+              bg: `${EV}/event_bamboo_raft_yellow_dragon_v01.png`,
+              speaker: 'narrator',
+              speakerName: '旁白 · 黄龙江竹筏',
+              left: null,
+              right: null,
+              text: '二人破冰伐青矛竹扎筏，顺黄龙江疾驰南下。“几环咆哮卷沙腾，一路狂涛气势宏。裂岸穿峡惊大地，带云吐雾啸苍穹。”五日水路，白骨山与商家城已在远方雾影中。',
+            },
+            {
+              lens: 'black',
+              bg: null,
+              speaker: 'narrator',
+              speakerName: '旁白 · 冰下至亲',
+              left: null,
+              right: null,
+              text: '数日后玄冰炸裂。破棺的天鹤上人搜山不见你，却在悬崖深冰里掘出裹着月霓裳、尚留一口微息的古月方正。有此孪生至亲血脉，老魔便能炼成五转至亲血虫追杀天涯。',
+            },
+            {
+              lens: 'stage',
+              bg: `${BG}/bg_crane_clouds_central_v01.png`,
+              speaker: 'left',
+              speakerName: '天鹤上人',
+              left: CAST.sky_crane,
+              right: CAST.fz_hard,
+              text: '“小子，老夫乃天鹤上人。此番带你回，中洲仙鹤门。”',
+            },
+          ],
+          verdict: '冰封青茅，服阴扣阳。一黑一白顺黄龙江共赴五域，胞弟飞往中洲仙鹤门。',
+        },
+        {
+          title: '收蛊弃救，独筏下黄龙江',
           desc: '',
           seal: '独筏',
           whatIfEnd: 'whatif_refuse_yinyang',
           effect: { whatIfEnd: 'whatif_refuse_yinyang' },
           afterBeats: [
             {
+              lens: 'stage',
+              bg: `${BG}/bg_blood_frost_peak_v01.png`,
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '你将阴阳转身蛊冷漠收进怀里，转身步下冰川。一转初阶的孤影推开青矛竹筏，独自驶向危机四伏的滚滚黄龙江。',
+              left: CAST.fy_calm,
+              right: null,
+              text: '你将阴阳转身蛊冷漠收进怀里，转身步下冰川。空窍初塑、战力大损的孤影推开青矛竹筏，独自驶向滚滚黄龙江。',
             },
           ],
-          verdict: '失了三转护道强援，一转甲等终葬身黄龙恶水。',
+          verdict: '失了三转护道强援，孤筏终葬身黄龙恶水。',
         },
       ],
     },
@@ -2804,7 +4148,7 @@ window.GzrStory = (() => {
           speakerName: '旁白 · 木刻古卷',
           left: null,
           right: null,
-          text: '冷雨夜半，竹灯如豆。你翻开案头泛黄的《人祖传》残页——太古之时，人祖借规蛊与矩蛊合围，方才捉住了难觅踪迹的寿蛊。自此世间有了规矩，墙内之人按部就班，得以在荒野兽群间喘息繁衍。',
+          text: '冷雨夜半，竹灯如豆。案头翻开泛黄的《人祖传》残页：太古之时，人祖借规蛊与矩蛊合围捉住寿蛊。自此世间有了规矩，墙内之人得以在兽群间喘息繁衍。',
         },
         {
           lens: 'tableau',
@@ -2813,7 +4157,7 @@ window.GzrStory = (() => {
           speakerName: '旁白 · 墙内与墙外',
           left: null,
           right: null,
-          text: '可凡事皆有两面。规矩护着墙内弱者不被随意撕碎，也把墙内一代又一代的族人，驯养成温顺听话、按时上供的羊群。强者定下规矩，聪明人利用规矩，唯独蠢人用性命去替规矩陪葬。',
+          text: '规矩护着墙内弱者不被撕碎，也把一代代族人驯成温顺上供的羊群。强者定规矩，聪明人用规矩，蠢人拿命替规矩陪葬。',
         },
         {
           lens: 'tableau',
@@ -2822,13 +4166,13 @@ window.GzrStory = (() => {
           speakerName: '古月方源',
           left: null,
           right: null,
-          text: '青茅三寨的族律、家老的体面、正道的名声，全都是这副方圆框子。在跳出这口井之前，我会把这套规矩用得比古月博更纯熟。',
+          text: '族律、家老体面、正道名声，全是这副方圆框子。跳出这口井之前，我会把规矩用得比古月博更纯熟。',
         },
       ],
-      finalPrompt: '灯芯噼啪轻爆，雨声渐急。明日清晨，你打算借这副规矩做哪一桩事？',
+      finalPrompt: '灯芯噼啪轻爆，明日清晨借规矩做哪一桩事？',
       choices: [
         {
-          title: '依族规呈报巡山札记，顺手从账房支领一份合规津贴',
+          title: '呈报巡山札记，领合规津贴',
           desc: '',
           seal: '借规',
           effect: { stones: 55, merit: 18, infamy: -4, flag: 'interlude_used_rules' },
@@ -2836,13 +4180,13 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '次日一纸滴水不漏的公文递进内务堂，执事家老明知你居心叵测，却挑不出半个字的错处，只得按规拨付元石。',
+              text: '次日一纸滴水不漏的公文递进内务堂，执事家老挑不出半字错处，只得按规拨石。',
             },
           ],
           verdict: '规矩本是利器，善用者无往不利。',
         },
         {
-          title: '合上古卷不理俗务，趁雨夜闭门打磨空窍真元',
+          title: '合卷不理俗务，闭门磨窍壁',
           desc: '',
           seal: '潜修',
           effect: { wall: 12, flag: 'interlude_meditated' },
@@ -2850,7 +4194,7 @@ window.GzrStory = (() => {
             {
               speaker: 'narrator',
               speakerName: '旁白',
-              text: '一切规矩最终都要靠修为托底。你在雨声中沉心运元，空窍光膜愈发凝实。',
+              text: '一切规矩终归靠修为托底。雨声中沉心运元，空窍光膜愈发凝实。',
             },
           ],
           verdict: '不恋虚名，寸功皆归己身。',
@@ -2911,69 +4255,247 @@ window.GzrStory = (() => {
     const praise = G.publicPraise || 0;
     const cid = sc.id;
 
-    if (cid === 'act6_hot_cold_blood' && sc.beats[2]) {
-      if (flags.extorted_fangzheng) {
-        sc.beats[2].text = '开战不过数合，方正咬牙站起，翠绿玉皮蛊覆满全身！少年眼底压抑了整整一年的委屈与不甘尽数爆发：“学堂里连亲弟弟的元石你都抢！今日我已是二转初阶——哥哥，我要击败你！”';
-      } else if (flags.fz_warm) {
-        sc.beats[2].text = '开战不过数合，方正迎着满场呐喊咬牙起身，翠绿玉皮蛊覆满全身：“哥！开窍那夜你还叮嘱我莫被旁人摆布，今天我只想堂堂正正赢你一回，让你看看我也能替爹娘争气！”';
-      }
-    }
-
-    if (cid === 'act10_wolf_tide_lotus') {
-      if (wanted.clan && sc.beats[2]) {
-        sc.beats[2].text = '山寨危急存亡之际，你顶着三转白银真元公然现身议事堂！古月博按捺怒意，沉声宣令：“古月方源！若你肯出战斩杀万兽王雷冠头狼，我以族长之名当众销去你身上的古月执法通缉，再册封家老、赐你入族库选蛊！”';
-      } else if (praise >= 2 && sc.beats[4]) {
-        sc.beats[4].text = '重返血火交织的寨外前线，西街出身的几名凡人壮丁认出你曾当街斩除恶少，顿时齐声高呼替你清开焦木通道！远处万兽王雷冠头狼正仰天长嚎，独臂白凝冰则立于孤崖冷眼望来。';
-      }
-    }
-
-    if (cid === 'act11_tie_investigate') {
-      if (flags.wangda_killed_by_fy && sc.beats[2]) {
-        sc.beats[2].text = '翌日议事堂气氛骤凝。铁若男违父嘱催动直觉蛊，命人抬出一口后山无名毒修棺木，冷然举起一双草鞋：“死者左脚齐根缺三趾、草鞋量身短截——他是本地猎户王老汉的长子王大！你在后山荒林抢先截杀灭口，却没把那双草鞋烧干净！”';
-      }
-      if ((killed.market_bully || killed.clan_genius) && sc.beats[3]) {
-        const crimes = [
-          killed.clan_genius ? '于演武坪斩杀同族古月漠北' : '',
-          killed.market_bully ? '于西街私刑格杀药堂执事之子古月霸' : '',
-        ].filter(Boolean).join('，又');
-        const statusLine = wanted.clan
-          ? `你${crimes}，族内通缉未销仍敢堂而皇之现身议事堂！`
-          : `你${crimes}——纵使你借门路销了族内通缉，卷宗上那笔血债休想抹净！`;
-        sc.beats[3].text = `不待你开口，少女又抽出古月刑堂案卷拍在案上：“${statusLine}再查贾金生失踪案：你当初一转丙等真元根本不够连解五块紫金石，偏偏提前独购青竹酒正合酒虫食性——贾金生正是死在你的秘洞里！”`;
-      }
-      if (flags.wolf_helped_fz && sc.beats[4]) {
-        sc.beats[4].text = '站在侧首的古月方正脸色惨白如纸，声音颤抖得几乎破碎：“狼潮城头你还顺手救过我……我以为你心里终究还有我这个弟弟！王大追杀我竟是因为你灭人满门？哥哥，你怎么能这样对我？！”';
-      }
-    }
-
-    if (cid === 'act12_blood_lake_tourney') {
-      if (clueCnt >= 2 && sc.beats[0]) {
-        sc.beats[0].text = '你潜至地下元泉投入巨额元石催现天元宝莲——泉壁轰然坍塌，滚烫血水扑面卷来之际，你先前攒齐的青茅暗秘线索瞬间合拢！你早有所备，稳住身形坠入隐藏千年的地底血湖墓地！';
-        if (sc.choices[0]) {
-          sc.choices[0].effect = { ...(sc.choices[0].effect || {}), startShieldBonus: 120 };
+    // Ch. 2: Callback for Ch. 1 Shen Cui handling (choked_shencui / saw_through_shencui)
+    if (cid === 'act2_cicada_liquor') {
+      const fzBeat = sc.beats.find((b) => b.hook === 'fz_breakfast_confront');
+      if (fzBeat) {
+        if (flags.choked_shencui) {
+          fzBeat.text = '“哥哥，你怎么搬来住客栈？沈翠脖子上全是青紫指印，回来哭了一整夜！”';
+        } else if (flags.saw_through_shencui) {
+          fzBeat.text = '“哥哥，你怎么搬来住客栈？沈翠回来浑身发抖，哭着说你当场掀了舅母的台！”';
         }
       }
-      if (flags.bai_saw_flaw && sc.beats[5]) {
-        sc.beats[5].text = '千里地狼蛛破土杀出！白凝冰驾白相仙蛇腾空俯视，畅快长笑：“有意思！方源，你果然没令本少失望！”你冷眼锁住他左肩那半息冰魄滞涩——此前夜探白家北麓记下的起手死角，此刻正好派上用场！';
+    }
+
+    // Ch. 5: Callback for Ch. 4 lure method (lured_jia_smooth / lured_jia_cold) & verdict (jia_spared / jia_framed_bai)
+    if (cid === 'act5_bamboo_gentleman') {
+      const accuseBeat = sc.beats.find((b) => b.hook === 'jiafu_accuse');
+      const askBeat = sc.beats.find((b) => b.hook === 'guyuebo_ask');
+      const twistBeat = sc.beats.find((b) => b.hook === 'jia_twist_quote');
+      const strifeBeat = sc.beats.find((b) => b.hook === 'jia_inner_strife');
+      const aideBeat = sc.choices[0]?.afterBeats?.find((ab) => ab.hook === 'jiafu_aide_ask');
+      const hallBeat = sc.choices[0]?.afterBeats?.find((ab) => ab.hook === 'jiafu_hallway');
+      const lureNote = flags.lured_jia_smooth
+        ? '暗巷里他本是听了什么前人秘闻才独随而去。'
+        : (flags.lured_jia_cold ? '暗巷里他被你几句冷言激得合扇动怒，当夜便出了事。' : '');
+      if (flags.jia_spared) {
+        if (accuseBeat) {
+          accuseBeat.text = `“古月兄，舍弟贾金生昨夜在后山山缝遭人打伤劫掠、狼狈逃回，口口声声指认黑手正是古月方源。${lureNote}今日若不给交代，贾氏断难善罢甘休。”`;
+        }
+        if (askBeat) {
+          askBeat.text = '“方源，不必紧张。贾二公子指认你在山缝里动手勒索，你可曾见过他？”';
+        }
+        if (twistBeat) {
+          twistBeat.text = '“也许是贾金生公子自己暗中图谋不轨吃了亏、怕在贾家丢脸，才随便拉我这丙等少年顶缸呢！”';
+        }
+        if (strifeBeat) {
+          strifeBeat.text = '虽有家老低喝让你住嘴，思维涟漪却已荡遍全堂！忽有家老轻声道出“贾家内斗”——贾金生向来贪功惹事，若真在山野撞了贾贵埋伏却不敢声张，反借机攀咬古月少年，一切倒也说得通！';
+        }
+        if (aideBeat) {
+          aideBeat.text = '明月如盘，山道上宝气黄铜蟾纵跃疾驰。随行心腹终于忍不住打破死寂，低声进言：“主子，二公子口口声声指认古月方源，如今竹君子寸色未改，回族该如何向老爷交代？”寒月下，贾富摇了摇头，忽然发出一声意味深长的冷笑。';
+        }
+        if (hallBeat) {
+          hallBeat.text = '“金生自己贪功丢人，真凶是谁眼下重要么？我坐都不坐、连四转竹君子都用了。向父亲和商队，我已经表明了‘态度’。”';
+        }
+      } else if (flags.jia_framed_bai) {
+        if (accuseBeat) {
+          accuseBeat.text = `“古月兄，舍弟昨夜失踪。山间虽查到一缕疑是白家寨的寒霜残迹，可商队里最后与他因酒虫起冲突的正是古月方源。${lureNote}老夫先查古月这头，再赴白家问罪。”`;
+        }
+      } else if (lureNote && accuseBeat) {
+        accuseBeat.text = `“古月兄，舍弟贾金生昨夜失踪。商队里最后与他因酒虫起冲突的正是古月方源，${lureNote}今日若不给交代，贾氏断难善罢甘休。”`;
       }
     }
 
+    // Ch. 7: Callback for Ch. 3 Fang Zheng choice (extorted_fangzheng / fz_warm)
+    if (cid === 'act6_hot_cold_blood' && sc.beats[4]) {
+      if (flags.extorted_fangzheng) {
+        sc.beats[4].text = '“学堂里连亲弟弟的元石你都抢！今日我已是二转初阶。哥，我要击败你！”';
+      } else if (flags.fz_warm) {
+        sc.beats[4].text = '“学堂门前你跳过我荷包，还叮嘱我莫被旁人摆布。今天我只想堂堂正正赢你一回，替爹娘争气！”';
+      }
+    }
+
+    // Ch. 8: Callback for Ch. 7 exam style (exam_cold_pressure / exam_crushed_will) & Ch. 1 choked_shencui
+    if (cid === 'act7_divide_manshi') {
+      if (sc.beats[0]) {
+        if (flags.exam_cold_pressure) {
+          sc.beats[0].text = '演武台那双硬砸碎玉的血拳早令同窗噤声。毕业后冻土暗将你塞进角三小组刁难，你贴条闭关三天三夜，破入二转初阶赤铁真元。';
+        } else if (flags.exam_crushed_will) {
+          sc.beats[0].text = '演武台那句冷水浇头早令同窗侧目。毕业后冻土暗将你塞进角三小组刁难，你贴条闭关三天三夜，破入二转初阶赤铁真元。';
+        }
+      }
+      if (flags.choked_shencui && sc.beats[2]) {
+        sc.beats[2].text = '你提着染血凭证与内务堂印信踏进旧院。想到当年沈翠颈间青紫指印，舅母缩在屏风后连气都不敢喘，你将族律文书重重拍上木案。';
+      }
+    }
+
+    // Ch. 11: Callbacks for bai_provoked_war, squeezed_dongtu/baited_dongtu_buyout, wanted.clan, praise, chased_bai_wild/left_bai_to_qingshu/sparred_bai_early
+    if (cid === 'act10_wolf_tide_lotus') {
+      if (sc.beats[0]) {
+        const extra = [];
+        if (flags.bai_provoked_war) extra.push('白、熊两寨因昔日荒林密信火并积怨极深，三寨联防处处掣肘。');
+        if (flags.squeezed_dongtu) extra.push('当年被连租息一并榨干的舅父冻土缩在偏院发抖。');
+        else if (flags.baited_dongtu_buyout) extra.push('当年高价接盘你酒肆竹楼的舅父冻土眼见砖瓦贬作废柴，瘫坐廊下。');
+        if (extra.length) sc.beats[0].text += extra.join('');
+      }
+      if (wanted.clan) {
+        if (sc.beats[4]) {
+          sc.beats[4].text = '“古月方源，若你肯出战斩杀万兽王雷冠头狼，老夫以族长之名当众销去你的古月通缉，册封家老，准入族库支取三转秘材。”';
+        }
+        if (sc.choices[1]) {
+          sc.choices[1].title = '直捣血窟，斩狼王立功销案';
+          if (sc.choices[1].afterBeats && sc.choices[1].afterBeats[1]) {
+            sc.choices[1].afterBeats[1].text = '斩了雷冠头狼，既能震慑全寨、当众销去执法通缉，再回花酒三层收走天元宝莲。';
+          }
+        }
+      }
+      if (praise >= 2 && sc.beats[6]) {
+        sc.beats[6].text = '重返血火前线，西街出身的几名凡人壮丁认出你曾当街斩除恶少，高呼着替你清开焦木通道。远处雷冠头狼长嚎，方正在墙头砍狼，孤崖上独臂白凝冰冷眼望来。';
+      }
+      if (sc.beats[7]) {
+        const earlyNote = flags.sparred_bai_early ? '自早年荒林那一剑起本少便觉得你合胃口。' : '';
+        if (flags.chased_bai_wild) {
+          sc.beats[7].text = `“${earlyNote}上回借影殇追得我自断右臂，不过数月你也三转了。今日正好把账算清。”`;
+        } else if (flags.left_bai_to_qingshu) {
+          sc.beats[7].text = `“${earlyNote}上回你滑得像泥鳅，把烂摊子丢给古月青书先溜。如今既已三转，我看你往哪躲。”`;
+        } else if (flags.sparred_bai_early) {
+          sc.beats[7].text = '“自早年荒林那场提前交手后，断我一臂不过数月你也冲上了三转。正好，试试你长进了多少。”';
+        }
+      }
+    }
+
+    // Ch. 12: Callbacks for wangda_killed_by_fy, wangda_baited_fz/wangda_tracked_self, killed/wanted, jia_spared/jia_framed_bai, deadpan_who_is_jia/presented_sixth_stone, wolf_helped_fz/wolf_ignored_fz/fz_warm
+    if (cid === 'act11_tie_investigate') {
+      if (flags.wangda_killed_by_fy) {
+        if (sc.beats[2]) {
+          sc.beats[2].text = '翌日议事堂气氛凝结。铁若男违父嘱催动直觉蛊，命人抬出一口后山无名毒修棺木，冷然举起一双草鞋。';
+        }
+        if (sc.beats[3]) {
+          sc.beats[3].text = flags.wangda_tracked_self
+            ? '“左脚齐根缺三趾，草鞋量身短截，他是猎户王老汉长子王大。你早摸清他树屋与无防蛊破绽，抢先截杀灭口，却没把这双草鞋烧干净。”'
+            : '“左脚齐根缺三趾，草鞋量身短截，他是猎户王老汉长子王大。你灭其满门又在后山荒林抢先截杀灭口，却没把这双草鞋烧干净。”';
+        }
+      } else if (flags.wangda_baited_fz && sc.beats[3]) {
+        sc.beats[3].text = '“左脚齐根缺三趾，草鞋量身短截，他是猎户王老汉长子王大。你早摸到荒林树屋、故意换道诱他错认古月方正，险些害亲弟弟替你送命。”';
+      }
+      if (sc.beats[4]) {
+        const hasClanCrime = !!(killed.market_bully || killed.clan_genius);
+        let prefix = '“';
+        if (hasClanCrime) {
+          const crimes = [
+            killed.clan_genius ? '于演武坪斩杀同族古月漠北' : '',
+            killed.market_bully ? '于西街私刑格杀药堂执事之子古月霸' : '',
+          ].filter(Boolean).join('，又');
+          const statusLine = wanted.clan
+            ? `你${crimes}，通缉未销仍敢现身议事堂。`
+            : `你${crimes}，纵使销了通缉，刑堂卷宗上的血债休想抹净。`;
+          prefix = `“${statusLine}`;
+        }
+        const hallNote = flags.deadpan_who_is_jia
+          ? '当年公堂你连贾金生的名字都装作不知，演得滴水不漏。'
+          : (flags.presented_sixth_stone ? '当年你拿第六块紫金石替酒虫洗白，偏偏算漏了独购青竹酒的日期。' : '');
+        let jiaClause = `再查贾金生失踪案。${hallNote}你当初区区丙等四成四根本不够连解五块紫金石，偏偏提前买青竹酒合了酒虫食性。贾金生就死在你秘洞里。”`;
+        if (flags.jia_spared) {
+          jiaClause = `再查贾金生山缝遇袭案。${hallNote}你当初丙等四成四根本不够连解五块紫金石，偏偏提前独购青竹酒。贾金生捡回一命不敢声张，山缝里胁迫勒索的黑手分明就是你。”`;
+        } else if (flags.jia_framed_bai) {
+          jiaClause = `再查贾金生失踪案。${hallNote}山缝外虽故意泼了白家寨寒霜残迹嫁祸旁人，可直觉蛊瞒不过，贾金生就死在你秘洞里。”`;
+        }
+        if (hasClanCrime || flags.jia_spared || flags.jia_framed_bai || hallNote) {
+          sc.beats[4].text = `${prefix}${jiaClause}`;
+        }
+      }
+      if (sc.beats[5]) {
+        if (flags.wangda_killed_by_fy) {
+          if (flags.wolf_helped_fz) {
+            sc.beats[5].text = '“狼潮城头你还顺手救过我……可你背地里竟灭了王老汉满门，连王大也悄悄斩杀在后山林里？！哥，你到底藏了多少血债！”';
+          } else if (flags.wolf_ignored_fz) {
+            sc.beats[5].text = '“狼潮墙头你看我险死都不肯伸手，背地里竟还灭了王家满门、在后山暗杀王大灭口？！哥，你还是人吗！”';
+          } else {
+            sc.beats[5].text = '“为了养蛊，你竟灭了王老汉满门、还在后山暗杀王大灭口？！哥哥，你还是从前那个哥哥吗！”';
+          }
+        } else if (flags.wolf_helped_fz) {
+          sc.beats[5].text = '“狼潮城头你还顺手救过我……我以为你心里终究还有我这个弟弟！王大追杀我竟是因为你灭人满门？哥，你怎么能这样对我！”';
+        } else if (flags.wolf_ignored_fz) {
+          sc.beats[5].text = '“难怪狼潮墙头你头也不回掠过我！王大当年刺杀我竟是因为你灭人满门？哥，你眼里究竟还有没有半点血亲！”';
+        } else if (flags.fz_warm) {
+          sc.beats[5].text = '“学堂门前你还放过我荷包、叫我别被旁人摆布……可王大当年刺杀我竟是因为你灭人满门？哥，到底哪一面才是真的你！”';
+        }
+      }
+    }
+
+    // Ch. 13: bloodClues 0/1/2/3 + bai_provoked_war + bai_saw_flaw / sparred_bai_early
+    if (cid === 'act12_blood_lake_tourney') {
+      if (sc.beats[0]) {
+        if (clueCnt === 1) {
+          sc.beats[0].text = '你潜至古月地下灵泉，以元石配怀中天元宝莲灵韵引动泉脉。泉壁坍塌、滚烫血水卷来之际，凭早年摸到的一缕青茅暗秘微兆勉强稳住身形，落入地底血湖墓地。';
+          if (sc.choices[0]) sc.choices[0].effect = { ...(sc.choices[0].effect || {}), startShieldBonus: 60 };
+        } else if (clueCnt === 2) {
+          sc.beats[0].text = '你潜至古月地下灵泉，以元石配天元宝莲灵韵引动泉脉。泉壁坍塌之际，先前攒下的两道青茅暗秘线索相互印证，你早有所备，借势稳稳坠入地底血湖墓地。';
+          if (sc.choices[0]) sc.choices[0].effect = { ...(sc.choices[0].effect || {}), startShieldBonus: 120 };
+        } else if (clueCnt >= 3) {
+          sc.beats[0].text = '你潜至古月地下灵泉，以元石配天元宝莲灵韵引动泉脉。泉壁一塌，花酒秘壁、古月隐录与地底血钥三道暗秘合龙，你早已算清血湖暗流，护体坠入千年血湖。';
+          if (sc.choices[0]) sc.choices[0].effect = { ...(sc.choices[0].effect || {}), startShieldBonus: 200 };
+        }
+      }
+      if (flags.bai_provoked_war && sc.beats[4]) {
+        sc.beats[4].text = '破土日光刺眼，山野正值三族大比激战。因你昔日暗放假信挑起白、熊两寨积怨火并，三族精锐彼此杀红了眼；独臂白凝冰更在乱军中纵横披靡，以一人力压百人。';
+      }
+      if (sc.beats[6]) {
+        if (flags.bai_saw_flaw && flags.sparred_bai_early) {
+          sc.beats[6].text = '“有意思。自早年荒林那一战起本少便知道你会走来这里。只是你盯住我左肩看什么，莫非还摸过白家北麓的底？”';
+        } else if (flags.bai_saw_flaw) {
+          sc.beats[6].text = '“有意思。方源，你盯住我左肩起手势看什么，莫非先前夜探过白家北麓？”';
+        } else if (flags.sparred_bai_early) {
+          sc.beats[6].text = '“有意思。自昔日荒林提前过招起，本少便等着真刀真枪杀上一场。方源，你没令本少失望。”';
+        }
+      }
+    }
+
+    // Ch. 14A: bloodClues 0/1/2/3 progression
     if (cid === 'act13_blood_curtain_rebirth') {
       if (G.defeated && G.defeated.first_gen_guyue && !flags.ascended_class_a) {
         return resolveScene('hidden_blood_skull_ascend', G);
       }
-      if (clueCnt >= 2 && sc.choices[0]) {
-        sc.choices[0].effect = { ...(sc.choices[0].effect || {}), startShieldBonus: 140 };
+      if (clueCnt === 1) {
+        if (sc.beats[5]) {
+          sc.beats[5].text = '凭早年拾得的一缕青茅隐秘，你隐约摸准了血僵老祖空窍枯竭的软肋。你压住寒意，高高托起三转天元宝莲走向老祖。';
+        }
+        if (sc.choices[0]) sc.choices[0].effect = { ...(sc.choices[0].effect || {}), startShieldBonus: 70 };
+      } else if (clueCnt === 2) {
+        if (sc.beats[5]) {
+          sc.beats[5].text = '两道青茅暗秘在脑中印证无误，你早已看透一代老祖血窍枯涸、渴求外源真元的死穴。你压住寒意，高高托起天元宝莲大步走向老祖。';
+        }
+        if (sc.choices[0]) sc.choices[0].effect = { ...(sc.choices[0].effect || {}), startShieldBonus: 140 };
+      } else if (clueCnt >= 3) {
+        if (sc.beats[5]) {
+          sc.beats[5].text = '花酒秘壁、古月隐录与地底血钥三道暗秘尽数贯通，一代老祖千年前的血海根底与死窍破绽纤毫毕现。你胸有成竹，托起天元宝莲稳步走向老祖。';
+        }
+        if (sc.choices[0]) sc.choices[0].effect = { ...(sc.choices[0].effect || {}), startShieldBonus: 220, wall: 8 };
+      }
+    }
+
+    // Finale: Callback for Ch. 14B gamble_bai_bold / gamble_bai_grand
+    if (cid === 'act14_ice_seal_river') {
+      const baiReply = flags.gamble_bai_bold
+        ? '“九成就九成。算你没食言，不然那场雪里本少早顺手把你冻成冰渣了。”'
+        : (flags.gamble_bai_grand ? '“九成就九成，脱了十绝死劫正好。你说山外五域才够精彩，这笔账本少记着。”' : null);
+      if (baiReply) {
+        if (sc.choices[0] && sc.choices[0].afterBeats && sc.choices[0].afterBeats[2]) {
+          sc.choices[0].afterBeats[2].text = baiReply;
+        }
+        if (sc.choices[1] && sc.choices[1].afterBeats && sc.choices[1].afterBeats[2]) {
+          sc.choices[1].afterBeats[2].text = baiReply;
+        }
       }
     }
 
     if (cid === 'interlude_rules' && wanted.clan) {
       if (sc.beats[0]) {
-        sc.beats[0].text = '流亡暗室无灯，唯有窗隙漏进一缕冷月。你靠墙坐着，翻开袖中皱巴巴的《人祖传》残页——人祖寻来规蛊与矩蛊，替自己画出了世间第一道方圆界限。';
+        sc.beats[0].text = '流亡暗室无灯，窗隙漏进一缕冷月。你靠墙翻开袖中皱巴巴的《人祖传》残页：人祖寻来规蛊与矩蛊，画出了世间第一道方圆界限。';
       }
       if (sc.choices[0]) {
-        sc.choices[0].title = '托暗坊掮客伪造巡山印信，反从族库套出一笔赏石';
-        sc.choices[0].verdict = '明面通缉未撤，暗地里一张无可挑剔的假印文书照样从账房套出元石。';
+        sc.choices[0].title = '暗坊伪造印信，套取族库石';
+        sc.choices[0].verdict = '通缉未撤，一张无可挑剔的假印文书照样从账房套出元石。';
       }
     }
 
@@ -2988,7 +4510,7 @@ window.GzrStory = (() => {
 
     // STRICTLY intercept defeat / shatter endings so victory text NEVER leaks on combat loss (fixes QA-012)
     if (kind === 'shatter' || kind === 'defeat') {
-      return '空窍碎裂，血染青石。寒雾漫过双眸之际，遥远光阴深处再度响起那一声孤寂清越的蝉鸣——五百年魔途未尽，若能重来，这一局断不会再失手。';
+      return '空窍碎裂，血染青石。寒雾漫过双目之际，遥远光阴深处再度响起一声孤寂清越的蝉鸣。魔途未尽，若能重来，这一局断不会再失手。';
     }
 
     if (WHAT_IF_ENDINGS[kind]) {
@@ -2996,9 +4518,9 @@ window.GzrStory = (() => {
     }
 
     const base = {
-      eternal: '十丈玄冰永封青茅三寨。你以血颅冲破甲等九成、以阴蛊救活并化作女身的白凝冰、将唯一阳蛊死死扣入空窍。一黑一白伐青矛竹顺黄龙江疾驰南下，直指白骨山与商家城；而天际鹤背之上，古月方正已被天鹤上人带往中洲仙鹤门——五域棋盘，正式启幕。',
-      demonic: '冰崩葬尽百年三寨，血幕与霜潮洗净了所有旧秩序。你修为虽褪回一转初阶，空窍却已蜕为甲等九成，袖中扣着阳蛊与天元宝莲，携三转女身白凝冰顺黄龙江直赴白骨山与商家城，身后只留青茅山一则令正魔胆寒的魔头旧闻。',
-      righteous: '青茅三寨终归冰封，而你早已把一应实利、天元宝莲与甲等九成天资尽收入囊中。台前曾借正道规矩纵横青茅，幕后则以阳蛊钳制女身白凝冰撑青矛竹筏顺黄龙江远遁——白骨山与商家城的新局正待落子。',
+      eternal: '十丈玄冰永封青茅三寨。你以血颅冲破甲等九成，以阴蛊救活化作女身的白凝冰，将唯一阳蛊扣入空窍。一黑一白伐青矛竹顺黄龙江疾驰南下，直指白骨山与商家城；天际鹤背之上，古月方正随天鹤上人飞向中洲仙鹤门。五域大局，自此启幕。',
+      demonic: '冰崩葬尽百年三寨，血幕与霜潮洗净旧秩序。你空窍初塑战力未复，资质已蜕为甲等九成，袖中扣着阳蛊与天元宝莲，携三转女身白凝冰顺黄龙江直赴白骨山与商家城，身后只留青茅山一则令正魔胆寒的魔头旧闻。',
+      righteous: '青茅三寨终归冰封，一应实利、天元宝莲与甲等九成天资皆已入囊。台前曾借正道规矩纵横青茅，幕后以阳蛊钳制女身白凝冰撑青矛竹筏顺黄龙江远遁，白骨山与商家城的新局正待落子。',
     };
 
     if (!G || typeof G !== 'object') return base[kind] || base.eternal;
@@ -3009,21 +4531,27 @@ window.GzrStory = (() => {
     const notes = [];
 
     if (flags.ascended_class_a) {
-      notes.push('血幕内四转血颅冲碎石窍、丙等少年一夜逆晋甲等九成的惊世秘闻，迟早将随青茅冰封之灾震动整个南疆。');
+      notes.push('血幕内四转血颅冲碎石窍、丙等少年一夜逆晋甲等九成的秘闻，迟早随青茅冰封之灾震动整个南疆。');
     }
     if (flags.bnb_oath_strict) {
-      notes.push('银发女身白凝冰裹紧黑斗篷立在竹筏前头，因阳蛊命门死死攥在你手里，恨极却不得不护送一转初阶的你踏进白骨山与商家城。');
+      notes.push('银发女身白凝冰裹紧黑斗篷立在竹筏前头。因阳蛊命门攥在你手里，她恨极却不得不护送空窍初塑的你踏进白骨山与商家城。');
     } else if (flags.bnb_oath_ambition) {
-      notes.push('滔滔黄龙江上，一黑一白这对亦敌亦友的同行者各怀鬼胎——她惦记你空窍里的阳蛊，你算计她一身三转战力，前方五日水路便是白骨山双骨传承。');
+      notes.push('滔滔黄龙江上，一黑一白各怀鬼胎。她惦记你空窍里的阳蛊，你算计她一身三转战力，前方五日水路便是白骨山双骨传承。');
     }
     if (flags.fangzheng_to_central) {
-      notes.push('云海苍穹之上，古月方正带着满腔不甘与血海疑惑随五转天鹤上人飞赴中洲仙鹤门，孪生至亲血脉埋下了跨越五域的长线宿怨。');
+      notes.push(
+        flags.wolf_ignored_fz
+          ? '云海之上，古月方正回望冰封故土，记起狼潮城头兄长冷漠掠过的背影，满腔怨愤随天鹤上人飞赴中洲仙鹤门，埋下跨越五域的长线宿怨。'
+          : '云海苍穹之上，古月方正带着满腔不甘与血海疑惑随五转天鹤上人飞赴中洲仙鹤门，孪生至亲血脉埋下跨越五域的长线宿怨。'
+      );
     }
-    if (wanted.tie || flags.tie_gravely_wounded || flags.clashed_tie_pass || flags.fought_first_gen) {
-      notes.push('山脚雪路间，怀抱父亲染血青铜面具的十七岁铁若男已踏上回返铁家的归途——卷二南疆大地，神捕追缉的罗网正悄然收紧。');
+    if (wanted.tie || flags.tie_gravely_wounded || flags.clashed_tie_pass) {
+      notes.push('青茅山脚雪路间，古道石关那一战的创痕犹在，铁家缉凶令已传出群山。怀抱父亲染血青铜面具的十七岁铁若男立誓必斩你于剑下，此后南疆大地，血仇死网已率先合拢。');
+    } else if (flags.fought_first_gen) {
+      notes.push('青茅山脚雪路间，怀抱父亲染血青铜面具的十七岁铁若男踏上回返铁家的归途。虽当年阴差阳错未曾结下石关死仇，她对青茅血夜的执念未散，南疆重逢之网已在暗处慢慢织就。');
     }
     if (praise >= 2) {
-      notes.push('流散山外的西街百姓与药农仍私下记得你在乱世前斩除恶少、指路放生的旧事——这份微末市井暗缘，或许会在南疆某条暗巷里替你多留一扇门。');
+      notes.push('流散山外的西街百姓与药农仍记得你在乱世前斩除恶少、指路放生的旧事。这份微末市井暗缘，或许会在南疆某条暗巷里替你多留一扇门。');
     }
 
     return [base[kind] || base.eternal, ...notes].join('\n\n');

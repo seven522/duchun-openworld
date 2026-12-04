@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>《蛊真人 · 卷一：青茅山血劫》五域蛊录</title>
-<link rel="stylesheet" href="styles.css?v=20261203cg1" />
+<link rel="stylesheet" href="styles.css?v=20261204time1" />
 </head>
 <body>
 
@@ -157,6 +157,7 @@
         <div class="map-world" id="map-world">
           <img class="map-bg" src="../sultan_art_pack/maps/map_southern_border_v01.png" alt="南疆青茅山古舆图" />
           <svg class="map-routes" id="map-routes-svg" viewBox="0 0 1400 1400"></svg>
+          <svg class="map-travel-svg" id="map-travel-svg" viewBox="0 0 1400 1400" aria-hidden="true"></svg>
           <div id="map-landmarks-layer"></div>
           <div id="map-pins-layer"></div>
           <div id="map-tokens-layer"></div>
@@ -223,7 +224,7 @@
           </button>
         </div>
         <div class="mini-bar" id="mini-bar"><div class="mini-bar-fill" id="mini-wall-fill" style="width:25%"></div></div>
-        <div class="mini-ap-status hidden" id="mini-ap-status"></div>
+        <div class="mini-ap-status" id="mini-ap-status" hidden></div>
         <div class="mini-gu-strip" id="mini-gu-strip"></div>
       </div>
 
@@ -236,6 +237,20 @@
         <div class="world-log" id="world-log"></div>
       </div>
     </aside>
+  </div>
+
+  <!-- Layer 2: Overland Sandtable Dusk/Dawn Day-Passage Veil (z:31, pointer-events: none, below topbar z:34) -->
+  <div class="map-day-veil" id="map-day-veil" aria-hidden="true">
+    <div class="map-day-wash"></div>
+    <img class="map-day-mist" src="../sultan_art_pack/ui/ui_ink_mist_curtain_v01.png" alt="" />
+    <div class="map-day-ribbon" id="map-day-ribbon">
+      <span class="map-day-rule top" aria-hidden="true"></span>
+      <div class="map-day-ribbon-inner">
+        <img class="map-day-dial" id="map-day-dial" src="../sultan_art_pack/ui/ui_sundial_moon_medallion_v01.png" alt="" />
+        <span class="map-day-text" id="map-day-text"></span>
+      </div>
+      <span class="map-day-rule bottom" aria-hidden="true"></span>
+    </div>
   </div>
 </div>
 
@@ -273,6 +288,27 @@
       </div>
     </div>
 
+    <!-- Pointer-transparent Ink Impact & Atmospheric Vignette Layer (above cast z:8, below text z:16) -->
+    <div class="th-fx-layer" id="th-fx-layer" aria-hidden="true"></div>
+
+    <!-- Layer 1: Song-Edition Ink Time-Passage Curtain (z:22, above cast/fx/text, below tools z:26) -->
+    <div class="th-time-curtain hidden" id="th-time-curtain" role="status" aria-live="polite" aria-hidden="true">
+      <img class="th-tc-rain" id="th-tc-rain" src="../sultan_art_pack/events/event_time_passage_rain_v01.png" alt="" />
+      <img class="th-tc-mist" id="th-tc-mist" src="../sultan_art_pack/ui/ui_ink_mist_curtain_v01.png" alt="" />
+      <div class="th-time-card" id="th-time-card">
+        <div class="th-tc-medallion" aria-hidden="true">
+          <img class="th-tc-dial" id="th-tc-dial" src="../sultan_art_pack/ui/ui_sundial_moon_medallion_v01.png" alt="" />
+          <span class="th-tc-dot"></span>
+        </div>
+        <span class="th-tc-rule top" aria-hidden="true"></span>
+        <div class="th-tc-span" id="th-tc-span"></div>
+        <div class="th-tc-place" id="th-tc-place"></div>
+        <p class="th-tc-note" id="th-tc-note"></p>
+        <span class="th-tc-rule bottom" aria-hidden="true"></span>
+        <span class="th-tc-skip-hint" aria-hidden="true">轻点或按空格可随时掠过</span>
+      </div>
+    </div>
+
     <!-- Dialogue Backlog Drawer -->
     <dialog class="th-backlog hidden" id="th-backlog" aria-labelledby="th-backlog-title">
       <div class="th-backlog-head">
@@ -289,6 +325,14 @@
         <button type="button" class="th-backlog-close" id="th-prefs-close">收卷</button>
       </div>
       <div class="th-prefs-body">
+        <div class="th-pref-row">
+          <strong>对白显字</strong>
+          <div class="seg-group" data-pref-group="typeSpeed" role="group" aria-label="对白显字">
+            <button type="button" class="ws-tab" data-val="slow">雅致</button>
+            <button type="button" class="ws-tab active" data-val="fast">流畅</button>
+            <button type="button" class="ws-tab" data-val="instant">瞬显</button>
+          </div>
+        </div>
         <div class="th-pref-row">
           <strong>剧场字号</strong>
           <div class="seg-group" data-pref-group="thFontScale" role="group" aria-label="剧场字号">
@@ -318,6 +362,13 @@
           <div class="seg-group" data-pref-group="thAmbMute" role="group" aria-label="剧场环境声景">
             <button type="button" class="ws-tab active" data-val="off">开启</button>
             <button type="button" class="ws-tab" data-val="on">仅静读</button>
+          </div>
+        </div>
+        <div class="th-pref-row">
+          <strong>过场节奏</strong>
+          <div class="seg-group" data-pref-group="transPace" role="group" aria-label="过场节奏">
+            <button type="button" class="ws-tab active" data-val="normal">常规</button>
+            <button type="button" class="ws-tab" data-val="minimal">极简</button>
           </div>
         </div>
       </div>
@@ -355,6 +406,7 @@
   </header>
   <video id="renzu-film-video" controls playsinline preload="none" tabindex="0" aria-labelledby="renzu-film-title"
     poster="../sultan_art_pack/events/event_renzu_hope_v01.png" data-src="../sultan_art_pack/cinematics/renzu/renzu.mp4"></video>
+  <p id="renzu-film-muted-note" class="renzu-film-note" role="status" hidden>当前已全域静音，可在控制条开启声音或于卷轴设置开启全域声效。</p>
   <p id="renzu-film-error" role="status" hidden>影片未能载入。可收卷后重新打开。</p>
 </dialog>
 
@@ -395,7 +447,7 @@
         <button type="button" class="ws-tab" data-cx="endings" aria-pressed="false" aria-controls="codex-body">终局</button>
       </div>
       <div class="codex-header-actions">
-        <button type="button" class="ws-tab" data-renzu-film aria-haspopup="dialog" title="观人祖传 · 把心交给希望">观人祖传</button>
+        <button type="button" class="codex-film-link" id="btn-codex-renzu-film" data-renzu-film aria-haspopup="dialog" title="观人祖传 · 把心交给希望">观人祖传</button>
         <button type="button" class="ws-close" id="btn-close-codex">收卷</button>
       </div>
     </div>
@@ -413,7 +465,7 @@
     <div class="settings-list">
       <div class="setting-row">
         <strong id="set-type-label">对白显字</strong>
-        <div class="seg-group" id="set-type-speed" role="group" aria-labelledby="set-type-label">
+        <div class="seg-group" id="set-type-speed" data-pref-group="typeSpeed" role="group" aria-labelledby="set-type-label">
           <button type="button" class="ws-tab" data-val="slow">雅致</button>
           <button type="button" class="ws-tab active" data-val="fast">流畅</button>
           <button type="button" class="ws-tab" data-val="instant">瞬显</button>
@@ -444,6 +496,20 @@
         </div>
       </div>
       <div class="setting-row">
+        <strong id="set-th-amb-label">剧场环境声景</strong>
+        <div class="seg-group" id="set-th-amb" data-pref-group="thAmbMute" role="group" aria-labelledby="set-th-amb-label">
+          <button type="button" class="ws-tab active" data-val="off">开启</button>
+          <button type="button" class="ws-tab" data-val="on">仅静读</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <strong id="set-trans-pace-label">过场节奏</strong>
+        <div class="seg-group" id="set-trans-pace" data-pref-group="transPace" role="group" aria-labelledby="set-trans-pace-label">
+          <button type="button" class="ws-tab active" data-val="normal">常规</button>
+          <button type="button" class="ws-tab" data-val="minimal">极简</button>
+        </div>
+      </div>
+      <div class="setting-row">
         <strong id="set-speed-label">斗法初始倍速</strong>
         <div class="seg-group" id="set-cb-speed" role="group" aria-labelledby="set-speed-label">
           <button type="button" class="ws-tab active" data-val="1">原速</button>
@@ -451,7 +517,7 @@
         </div>
       </div>
       <div class="setting-row">
-        <strong id="set-sfx-label">斗法与机关音效</strong>
+        <strong id="set-sfx-label">全域声效</strong>
         <div class="seg-group" id="set-sfx" role="group" aria-labelledby="set-sfx-label">
           <button type="button" class="ws-tab active" data-val="on">开启</button>
           <button type="button" class="ws-tab" data-val="off">静音</button>
@@ -539,7 +605,7 @@
 <!-- ======================== 斗法台 ======================== -->
 <div class="modal-backdrop" id="combat-modal" role="dialog" aria-modal="true" aria-labelledby="cb-heading">
   <div class="combat-dialog">
-    <div class="cb-stage" id="cb-stage">
+    <div class="cb-stage" id="cb-stage" tabindex="-1">
       <img class="stage-bg" id="cb-stage-bg" src="../sultan_art_pack/story_bgs/bg_academy_martial_courtyard_v01.png" alt="" />
       <div class="stage-vignette" aria-hidden="true"></div>
 
@@ -635,7 +701,7 @@
               </div>
             </div>
             <div class="bar-row">
-              <span>真元</span><span class="bar-num" id="cb-enemy-ess-t"></span>
+              <span id="cb-enemy-ess-label">真元</span><span class="bar-num" id="cb-enemy-ess-t"></span>
               <div class="bar-track"><div class="bar-fill ess" id="cb-enemy-ess"></div></div>
             </div>
           </div>
@@ -699,7 +765,7 @@
       <p id="end-desc"></p>
       <div class="ending-stats" id="end-stats"></div>
       <div class="ending-actions">
-        <button type="button" class="ending-rollback hidden" id="btn-end-rollback">春秋蝉微鸣 · 回溯正史</button>
+        <button type="button" class="ending-rollback" id="btn-end-rollback" hidden>春秋蝉微鸣 · 逆流回溯</button>
         <button type="button" class="ending-keep" id="btn-end-keep" hidden>继续游历</button>
         <button type="button" class="ending-restart" id="btn-end-cicada">催动春秋蝉 · 重启一局</button>
       </div>
@@ -710,10 +776,10 @@
 <!-- Toast Notification Stack -->
 <div class="toast-stack" id="toast-stack"></div>
 
-<script src="audio.js?v=20261203art2"></script>
-<script src="data.js?v=20261203art2"></script>
-<script src="story.js?v=20261203cg1"></script>
-<script src="combat.js?v=20261203art2"></script>
-<script src="app.js?v=20261203cg2"></script>
+<script src="audio.js?v=20261204time1"></script>
+<script src="data.js?v=20261204time1"></script>
+<script src="story.js?v=20261204time1"></script>
+<script src="combat.js?v=20261204time1"></script>
+<script src="app.js?v=20261204time1"></script>
 </body>
 </html>

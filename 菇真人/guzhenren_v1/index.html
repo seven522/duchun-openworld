@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>《蛊真人 · 卷一：青茅山血劫》五域蛊录</title>
-<link rel="stylesheet" href="styles.css?v=20261204time1" />
+<link rel="stylesheet" href="styles.css?v=20261204step1" />
 </head>
 <body>
 
@@ -190,53 +190,57 @@
     </section>
 
     <!-- Single Floating Right Song-Edition Double-Hairline Ink Folio -->
-    <aside class="right-column" aria-label="据点与空窍概览">
-      <span class="folio-rule top" aria-hidden="true"></span>
-      <span class="folio-rule bottom" aria-hidden="true"></span>
+    <div class="folio-dock">
+      <button id="btn-toggle-folio" type="button" aria-controls="world-folio" aria-expanded="true" title="收起据点卷宗">收卷</button>
+      <aside id="world-folio" class="right-column" aria-label="据点与空窍概览">
+        <span class="folio-rule top" aria-hidden="true"></span>
+        <span class="folio-rule bottom" aria-hidden="true"></span>
 
-      <!-- Selected Landmark / Token Action Card -->
-      <div class="wood-panel" id="node-inspector">
-        <div class="insp-hero">
-          <div class="insp-thumb" id="insp-thumb" aria-hidden="true"></div>
-          <div class="insp-identity">
-            <h2 id="insp-name">古月山寨</h2>
-            <span class="tag-badge" id="insp-tag">正道祖地</span>
+        <!-- Selected Landmark / Token Action Card -->
+        <div class="wood-panel" id="node-inspector">
+          <div class="insp-hero">
+            <div class="insp-thumb" id="insp-thumb" aria-hidden="true"></div>
+            <div class="insp-identity">
+              <h2 id="insp-name">古月山寨</h2>
+              <span class="tag-badge" id="insp-tag">正道祖地</span>
+            </div>
           </div>
+          <!-- Sole Primary Main Story Lacquer Action -->
+          <div class="insp-primary" id="insp-primary"></div>
+          <details class="extra-actions-box" id="insp-lore-box">
+            <summary>据点纪要</summary>
+            <p class="insp-desc" id="insp-desc"></p>
+          </details>
+          <details class="extra-actions-box" id="insp-extra-box">
+            <summary id="insp-extra-summary">自由筹谋</summary>
+            <div class="insp-actions" id="insp-actions"></div>
+          </details>
         </div>
-        <!-- Sole Primary Main Story Lacquer Action -->
-        <div class="insp-primary" id="insp-primary"></div>
-        <details class="extra-actions-box" id="insp-lore-box">
-          <summary>据点纪要</summary>
-          <p class="insp-desc" id="insp-desc"></p>
-        </details>
-        <details class="extra-actions-box" id="insp-extra-box">
-          <summary id="insp-extra-summary">自由筹谋</summary>
-          <div class="insp-actions" id="insp-actions"></div>
-        </details>
-      </div>
 
-      <!-- Integrated Minimal Dark-Ink Aperture Strip (Unlocks after Act 1!) -->
-      <div class="wood-panel hidden" id="mini-aperture-panel">
-        <div class="mini-ap-head">
-          <button class="mini-ap-trigger" type="button" id="btn-quick-aperture" title="进入空窍工坊温养配蛊">
-            <span class="mini-ap-title">空窍 · <em id="mini-rank-label">一转青铜</em></span>
-            <span class="mini-ap-meta"><strong id="mini-wall-txt">25% / 72%</strong> · <span id="mini-apt-txt">丙等</span></span>
-          </button>
+        <!-- Integrated Minimal Dark-Ink Aperture Strip (Unlocks after Act 1!) -->
+        <div class="wood-panel hidden" id="mini-aperture-panel">
+          <p class="mini-ap-kicker">己身空窍</p>
+          <div class="mini-ap-head">
+            <button class="mini-ap-trigger" type="button" id="btn-quick-aperture" title="进入空窍工坊温养配蛊">
+              <span class="mini-ap-title"><em id="mini-rank-label">一转青铜</em></span>
+              <span class="mini-ap-meta"><strong id="mini-wall-txt">25% / 72%</strong> · <span id="mini-apt-txt">丙等</span></span>
+            </button>
+          </div>
+          <div class="mini-bar" id="mini-bar"><div class="mini-bar-fill" id="mini-wall-fill" style="width:25%"></div></div>
+          <div class="mini-ap-status" id="mini-ap-status" hidden></div>
+          <div class="mini-gu-strip" id="mini-gu-strip"></div>
         </div>
-        <div class="mini-bar" id="mini-bar"><div class="mini-bar-fill" id="mini-wall-fill" style="width:25%"></div></div>
-        <div class="mini-ap-status" id="mini-ap-status" hidden></div>
-        <div class="mini-gu-strip" id="mini-gu-strip"></div>
-      </div>
 
-      <!-- Hidden Live Chronicle Mirror (Full chronicle opens via top-right 密录 drawer) -->
-      <div class="wood-panel log-panel" aria-hidden="true">
-        <div class="panel-head">
-          <h2>青茅密录</h2>
-          <span class="hint" id="wolf-threat-txt">序章初启</span>
+        <!-- Hidden Live Chronicle Mirror (Full chronicle opens via top-right 密录 drawer) -->
+        <div class="wood-panel log-panel" aria-hidden="true">
+          <div class="panel-head">
+            <h2>青茅密录</h2>
+            <span class="hint" id="wolf-threat-txt">序章初启</span>
+          </div>
+          <div class="world-log" id="world-log"></div>
         </div>
-        <div class="world-log" id="world-log"></div>
-      </div>
-    </aside>
+      </aside>
+    </div>
   </div>
 
   <!-- Layer 2: Overland Sandtable Dusk/Dawn Day-Passage Veil (z:31, pointer-events: none, below topbar z:34) -->
@@ -776,10 +780,10 @@
 <!-- Toast Notification Stack -->
 <div class="toast-stack" id="toast-stack"></div>
 
-<script src="audio.js?v=20261204time1"></script>
-<script src="data.js?v=20261204time1"></script>
-<script src="story.js?v=20261204time1"></script>
-<script src="combat.js?v=20261204time1"></script>
-<script src="app.js?v=20261204time1"></script>
+<script src="audio.js?v=20261204step1"></script>
+<script src="data.js?v=20261204step1"></script>
+<script src="story.js?v=20261204step1"></script>
+<script src="combat.js?v=20261204step1"></script>
+<script src="app.js?v=20261204step1"></script>
 </body>
 </html>

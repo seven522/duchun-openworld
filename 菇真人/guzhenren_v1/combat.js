@@ -211,6 +211,10 @@ window.GzrCombat = (() => {
   let cutInOnDone = null;
   let projectiles = [], impacts = [], particles = [], floats = [];
   let shockwaves = [], slashes = [], bolts = [], pillars = [];
+  const floatTrack = {
+    hero: { lastMs: 0, slot: 0 },
+    enemy: { lastMs: 0, slot: 0 },
+  };
   let wired = false;
 
   const $ = (id) => document.getElementById(id);
@@ -481,8 +485,19 @@ window.GzrCombat = (() => {
 
   function spawnFloat(side, text, color = '#f7ebd2', big = false) {
     const c = avatarCenter(side);
-    const sideShift = side === 'hero' ? -34 : 34;
-    floats.push({ x: c.x + sideShift + (Math.random() - 0.5) * 28, y: c.y - 84, vy: big ? -46 : -32, text, color, big, life: 1.1, maxLife: 1.1 });
+    const key = side === 'enemy' ? 'enemy' : 'hero';
+    const tr = floatTrack[key];
+    const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    let slot = 0;
+    if (now - tr.lastMs <= 450) {
+      slot = (tr.slot + 1) % 4;
+    }
+    tr.slot = slot;
+    tr.lastMs = now;
+    const sideShift = key === 'hero' ? -34 : 34;
+    const xStagger = (slot > 0 ? (slot % 2 === 0 ? -10 : 10) : 0) + (Math.random() - 0.5) * 14;
+    const yPos = Math.max(76, c.y - 84 - slot * 24);
+    floats.push({ x: c.x + sideShift + xStagger, y: yPos, vy: big ? -46 : -32, text, color, big, life: 1.1, maxLife: 1.1 });
   }
 
   /* ==================== 按道途分化的笔触 VFX 映射与生成器 ==================== */
@@ -2488,6 +2503,8 @@ window.GzrCombat = (() => {
 
     projectiles = []; impacts = []; particles = []; floats = [];
     shockwaves = []; slashes = []; bolts = []; pillars = [];
+    floatTrack.hero.lastMs = 0; floatTrack.hero.slot = 0;
+    floatTrack.enemy.lastMs = 0; floatTrack.enemy.slot = 0;
     hitStop = 0; cutInTimer = 0; cutInOnDone = null; paused = false; lastTs = 0;
     speedMult = defaultSpeedPref || 1;
     syncPlaybackControls();

@@ -281,6 +281,9 @@
     backlog: [],
     flowBeats: [],
     activeBeat: null,
+    currentBg: '',
+    lastRenderedBg: '',
+    lastRenderedLens: '',
     ritualCleanup: null,
     ritualPreGranted: new Set(),
     timeCardActive: false,
@@ -2091,17 +2094,33 @@
     TH.activeBeat = null;
   }
 
+  function clearTheaterFlow() {
+    TH.flowBeats = [];
+    TH.activeBeat = null;
+    $('th-history')?.replaceChildren();
+  }
+
+  function resolveBeatVisualKey(beat, fallbackBg) {
+    const isBlack = Boolean(beat && (beat.lens === 'black' || beat.bg === null));
+    const lens = isBlack ? 'black' : (beat && beat.lens === 'tableau' ? 'tableau' : 'stage');
+    const bg = isBlack ? '__black__' : ((beat && beat.bg) || fallbackBg || (TH.scene && TH.scene.bg) || '');
+    return { bg, lens, isBlack };
+  }
+
   function setTheaterPhase(phase) {
     TH.phase = phase;
     $('th-box').dataset.phase = phase;
-    $('th-choices').classList.add('hidden');
-    $('th-choices').replaceChildren();
+    const choicesEl = $('th-choices');
+    choicesEl.classList.add('hidden');
+    choicesEl.classList.remove('is-awaiting-type');
+    choicesEl.removeAttribute('aria-hidden');
+    choicesEl.replaceChildren();
     $('th-speaker-badge').hidden = true;
     $('th-current').className = 'th-current';
     $('th-renzu-film').classList.add('hidden');
     $('th-seal').classList.remove('stamped');
     const next = $('th-next-btn');
-    next.classList.remove('hidden');
+    next.classList.remove('hidden', 'is-awaiting-type');
     next.textContent = '续卷 ▸';
     next.setAttribute('aria-label', '继续剧情');
   }
@@ -2173,9 +2192,11 @@
     }
   }
 
-  function renderTheaterChoices(choices, dataKey, select) {
+  function renderTheaterChoices(choices, dataKey, select, opts = {}) {
     const list = $('th-choices');
     const phase = TH.phase;
+    const awaitType = Boolean(opts && opts.awaitType);
+    list.replaceChildren();
     for (const [index, choice] of choices.entries()) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -2197,14 +2218,22 @@
       }
       button.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (list.classList.contains('is-awaiting-type')) return;
         if (TH.open && TH.phase === phase && !button.disabled) select(choice, index);
       });
       list.append(button);
     }
     list.classList.remove('hidden');
-    focusTheaterAction(list.querySelector('button:not(:disabled)'));
     $('th-next-btn').classList.add('hidden');
-    scrollTheaterFlowBottom(list.lastElementChild);
+    if (awaitType) {
+      list.classList.add('is-awaiting-type');
+      list.setAttribute('aria-hidden', 'true');
+    } else {
+      list.classList.remove('is-awaiting-type');
+      list.removeAttribute('aria-hidden');
+      focusTheaterAction(list.querySelector('button:not(:disabled)'));
+      scrollTheaterFlowBottom(list.lastElementChild);
+    }
   }
 
   function cleanupTheaterRitual() {
@@ -2219,23 +2248,29 @@
     const bgEl = $('th-bg');
     const stageEl = $('th-stage');
     if (!bgEl) return;
-    const isBlack = Boolean(beat && (beat.lens === 'black' || beat.bg === null));
-    const lens = isBlack ? 'black' : (beat && beat.lens === 'tableau' ? 'tableau' : 'stage');
+    const { bg, lens, isBlack } = resolveBeatVisualKey(beat, fallbackBg);
     if (stageEl) stageEl.dataset.lens = lens;
 
-    const src = isBlack ? '' : ((beat && beat.bg) || fallbackBg || (TH.scene && TH.scene.bg) || '');
-    const prevBg = TH.currentBg || '';
-    const bgChanged = prevBg !== '' && src !== prevBg;
-    if (!preserveFlow && (bgChanged || (prevBg !== '' && (lens === 'tableau' || lens === 'black')))) {
-      TH.flowBeats = [];
-      TH.activeBeat = null;
+    const prevBg = TH.lastRenderedBg || TH.currentBg || '';
+    const prevLens = TH.lastRenderedLens || '';
+    const hadPrev = prevBg !== '' || prevLens !== '';
+    const bgChanged = hadPrev && bg !== prevBg;
+    const tableauCrossed = hadPrev && (
+      lens === 'tableau' || lens === 'black'
+      || prevLens === 'tableau' || prevLens === 'black'
+    );
+    if (!preserveFlow && (bgChanged || tableauCrossed)) {
+      clearTheaterFlow();
     }
-    TH.currentBg = isBlack ? '__black__' : src;
+    TH.currentBg = bg;
+    TH.lastRenderedBg = bg;
+    TH.lastRenderedLens = lens;
 
     if (isBlack) {
       bgEl.style.opacity = '0';
       return;
     }
+    const src = bg;
     if (src && bgEl.getAttribute('src') !== src) {
       const revealBg = () => {
         if (bgEl.getAttribute('src') !== src) return;
@@ -3177,6 +3212,7 @@
   }
 
   function playQueuedTheaterBeat(nextBeat, phase, fallbackBeat) {
+    setTheaterMenu(false);
     clearStageFx();
     clearTheaterTimeCard();
     setTheaterPhase(phase);
@@ -3200,9 +3236,7 @@
       stopTypewriter();
       showTheaterTimeCard(nextBeat.timeCard, () => {
         if (!TH.open) return;
-        TH.flowBeats = [];
-        TH.activeBeat = null;
-        $('th-history')?.replaceChildren();
+        clearTheaterFlow();
         commitVisuals();
         applyTheaterActor('left', visualBeat.left, false);
         applyTheaterActor('right', visualBeat.right, false);
@@ -3216,38 +3250,58 @@
   function showTheaterVerdict() {
     const choice = TH.selectedChoice;
     if (!choice) { closeTheater(); return; }
+    setTheaterMenu(false);
     stopTypewriter();
     archiveActiveBeatToFlow();
     renderTheaterFlowHistory(2);
     setTheaterPhase('verdict');
-    pushBacklog(choice.seal, choice.verdict);
+    const isWhatIf = Boolean(TH.pendingWhatIf || choice.whatIfEnd);
+    const isPreCombat = Boolean((TH.pendingCombat || choice.combat) && !isWhatIf);
+    const displayVerdict = isPreCombat
+      ? folioText(choice.preCombatVerdict || '杀机已至，拔蛊迎敌，胜负就在眼前。')
+      : folioText(choice.verdict || '');
+    const displaySeal = isPreCombat
+      ? folioText(choice.combatSeal || '迎战')
+      : folioText(choice.seal || '');
+    pushBacklog(displaySeal, displayVerdict);
     const verdictEl = $('th-verdict');
-    renderVerdictWithDelta(verdictEl, choice.verdict, '');
+    renderVerdictWithDelta(verdictEl, displayVerdict, '');
     const verdictSpan = verdictEl ? verdictEl.firstElementChild : null;
-    $('th-seal-txt').textContent = choice.seal;
+    $('th-seal-txt').textContent = displaySeal;
     $('th-seal').classList.add('stamped');
     playAudio('seal');
     const next = $('th-next-btn');
-    next.textContent = choice.whatIfEnd
+    next.textContent = isWhatIf
       ? '观此偏锋命轨'
-      : (choice.combat
+      : (isPreCombat
         ? '拔蛊迎战'
         : (TH.scene && TH.scene.id === 'act0_rebirth'
           ? '踏入青茅山'
           : (TH.scene && (TH.scene.id === 'epilogue_qingmao_fall' || TH.scene.id === 'act14_ice_seal_river' || TH.scene.id === 'act14_yin_yang_escape') ? '揭晓卷一终局' : '收卷归图')));
     next.removeAttribute('aria-label');
-    next.focus({ preventScroll: true });
-    if (verdictSpan && choice.verdict) {
-      startTypewriter(folioText(choice.verdict), false, () => {
+    const mode = META.settings.typeSpeed || 'fast';
+    const reduced = Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const awaitVerdictType = Boolean(verdictSpan && displayVerdict && mode !== 'instant' && !reduced);
+    if (verdictSpan && displayVerdict) {
+      if (awaitVerdictType) {
+        next.classList.add('is-awaiting-type');
+        $('th-stage')?.focus({ preventScroll: true });
+      }
+      startTypewriter(displayVerdict, false, () => {
         if (verdictEl) verdictEl.classList.remove('is-typing');
+        next.classList.remove('is-awaiting-type');
+        next.focus({ preventScroll: true });
         scrollTheaterFlowBottom(next);
       }, { targetEl: verdictSpan, containerEl: verdictEl });
     } else {
+      next.classList.remove('is-awaiting-type');
+      next.focus({ preventScroll: true });
       scrollTheaterFlowBottom(next);
     }
   }
 
   function renderTheaterBeat() {
+    setTheaterMenu(false);
     cleanupTheaterRitual();
     clearTheaterTimeCard();
     const beat = TH.scene.beats[TH.beatIdx];
@@ -3303,9 +3357,7 @@
       stopTypewriter();
       showTheaterTimeCard(beat.timeCard, () => {
         if (!TH.open) return;
-        TH.flowBeats = [];
-        TH.activeBeat = null;
-        $('th-history')?.replaceChildren();
+        clearTheaterFlow();
         applyTheaterLens(beat, TH.scene.bg);
         applyTheaterActor('left', visualBeat.left, false);
         applyTheaterActor('right', visualBeat.right, false);
@@ -3317,7 +3369,8 @@
     startLine();
   }
 
-  function renderTheaterFinalDecision() {
+  function renderTheaterFinalDecision(opts = {}) {
+    setTheaterMenu(false);
     if (!TH.open || TH.phase === 'final_choice' || TH.phase === 'after_beat' || TH.phase === 'verdict') return;
     clearStageFx();
     clearTheaterTimeCard();
@@ -3327,10 +3380,24 @@
     }
     stopTypewriter();
     TH.replyQueue = [];
-    archiveActiveBeatToFlow();
-    renderTheaterFlowHistory(2);
-    setTheaterPhase('final_choice');
+    const fromSkip = Boolean(opts && opts.fromSkip);
     const lastBeat = TH.scene.beats.at(-1);
+    const finalVis = lastBeat ? resolveBeatVisualKey(lastBeat, TH.scene.bg) : null;
+    const prevBg = TH.lastRenderedBg || TH.currentBg || '';
+    const prevLens = TH.lastRenderedLens || '';
+    const bgJumped = Boolean(finalVis && prevBg && finalVis.bg !== prevBg);
+    const lensJumped = Boolean(finalVis && prevLens && (
+      finalVis.lens === 'tableau' || finalVis.lens === 'black'
+      || prevLens === 'tableau' || prevLens === 'black'
+    ));
+    const largeSkip = fromSkip && (TH.scene.beats.length - TH.beatIdx > 2);
+    if (bgJumped || lensJumped || largeSkip) {
+      clearTheaterFlow();
+    } else {
+      archiveActiveBeatToFlow();
+      renderTheaterFlowHistory(2);
+    }
+    setTheaterPhase('final_choice');
     if (lastBeat) {
       applyTheaterLens(lastBeat, TH.scene.bg, true);
       const isTableau = lastBeat.lens === 'tableau' || lastBeat.lens === 'black';
@@ -3341,12 +3408,15 @@
     $('th-text').className = 'th-text';
     const finalPrompt = TH.scene.finalPrompt || '';
     TH.activeBeat = finalPrompt ? { speaker: 'narrator', name: '', text: finalPrompt } : null;
-    startTypewriter(finalPrompt, false);
     $('th-skip-btn').classList.add('hidden');
     // Save checkpoint if any final choice branches into a What-If ending
     if ((TH.scene.choices || []).some((ch) => ch.whatIfEnd)) {
       saveCheckpoint(TH.scene.title || TH.scene.id);
     }
+    const mode = META.settings.typeSpeed || 'fast';
+    const reduced = Boolean(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const awaitPromptType = Boolean(finalPrompt && mode !== 'instant' && !reduced);
+
     renderTheaterChoices(TH.scene.choices, 'fci', (choice, choiceIdx) => {
       stopTypewriter();
       TH.pendingCombat = choice.combat ? mapLegacyEnemyId(choice.combat) : null;
@@ -3356,7 +3426,7 @@
       const claimKey = `${sceneId}_c${choiceIdx}`;
 
       if (TH.pendingCombat && !TH.pendingWhatIf) {
-        // QA-004: Defer rewards, unlocks & advanceMainStep until the combat is actually WON!
+        // QA-004: Defer rewards, unlocks, verdict & advanceMainStep until the combat is actually WON!
         const effClone = choice.effect ? JSON.parse(JSON.stringify(choice.effect)) : {};
         G.pendingStoryCombatEffect = {
           enemyId: TH.pendingCombat,
@@ -3364,6 +3434,8 @@
           sceneTitle: TH.scene.title || sceneId,
           choiceTitle: folioText(choice.title),
           delta,
+          postVictoryVerdict: folioText(choice.verdict || ''),
+          postVictorySeal: folioText(choice.seal || ''),
           effect: effClone,
         };
         addLog(`${TH.scene.title} · ${folioText(choice.title)}（克敌后兑现战果）`, 'fate');
@@ -3405,8 +3477,27 @@
       } else {
         showTheaterVerdict();
       }
-    });
-    scrollTheaterFlowBottom();
+    }, { awaitType: awaitPromptType });
+
+    const onPromptDone = () => {
+      if (!TH.open || TH.phase !== 'final_choice') return;
+      const list = $('th-choices');
+      if (list) {
+        list.classList.remove('is-awaiting-type');
+        list.removeAttribute('aria-hidden');
+        focusTheaterAction(list.querySelector('button:not(:disabled)'));
+        scrollTheaterFlowBottom(list.lastElementChild || list);
+      } else {
+        scrollTheaterFlowBottom();
+      }
+    };
+    if (awaitPromptType) {
+      $('th-stage')?.focus({ preventScroll: true });
+      startTypewriter(finalPrompt, false, onPromptDone);
+    } else {
+      startTypewriter(finalPrompt, false);
+      onPromptDone();
+    }
   }
 
   function advanceTheater() {
@@ -3569,6 +3660,8 @@
     TH.flowBeats = [];
     TH.activeBeat = null;
     TH.currentBg = '';
+    TH.lastRenderedBg = '';
+    TH.lastRenderedLens = '';
     TH.ritualPreGranted = new Set();
     if ($('th-history')) $('th-history').replaceChildren();
 
@@ -4126,6 +4219,23 @@
         }
         applyEventEffect(eff);
         addLog(`克敌定局 · ${settled.sceneTitle}（${settled.choiceTitle}${settled.delta ? ` · ${settled.delta}` : ''}）`, 'fate');
+        if (settled.postVictoryVerdict) {
+          const sealPrefix = settled.postVictorySeal ? `【${settled.postVictorySeal}】` : '';
+          addLog(`${sealPrefix}${settled.postVictoryVerdict}`, 'fate');
+          toast(settled.postVictoryVerdict);
+        }
+        if ((G.mainStep || 0) > prevMainStep && G.hp < G.maxHp) {
+          const missing = Math.max(0, G.maxHp - G.hp);
+          const recoverTarget = Math.min(
+            G.maxHp,
+            Math.max(G.hp + Math.round(missing * 0.45), Math.max(G.hp, Math.round(G.maxHp * 0.65))),
+          );
+          if (recoverTarget > G.hp) {
+            const healed = recoverTarget - G.hp;
+            G.hp = recoverTarget;
+            addLog(`战后包扎调息，气血略复（+${healed}，当前 ${G.hp}/${G.maxHp}）。`, 'good');
+          }
+        }
       } else if (tempCombatShield > 0) {
         G.startShieldBonus = prevStartShield;
       }
@@ -4915,6 +5025,7 @@
     const entering = !modal.classList.contains('open');
     if ((tab === 'refine' || tab === 'market') && !G.unlocks.workshopFull) {
       toast('第四章贾家商队到访后，开放炼蛊与商市。');
+      if (entering) return;
       tab = 'aperture';
     }
     if (entering) {
@@ -5413,9 +5524,9 @@
         .filter(([k, d]) => d > 0 && D.FOOD_SPECS && D.FOOD_SPECS[k])
         .map(([k, d]) => `${D.FOOD_SPECS[k].name} 余 ${d} 日`)
         .join(' · ');
-      body.innerHTML = (bufSummary ? `<p class="ws-entry-meta">当前食料缓冲：${bufSummary}</p>` : '') + (entries.length === 0
-        ? '<p class="ws-empty">行囊尚空。</p>'
-        : `<div class="item-grid">${entries.map(([id, cnt]) => {
+      body.innerHTML = (bufSummary ? `<p class="ws-entry-meta ws-bag-summary">当前食料缓冲：${bufSummary}</p>` : '') + (entries.length === 0
+        ? '<p class="ws-empty">行囊尚空，游历青茅或赴商市可添置食料与奇材。</p>'
+        : `<div class="item-grid${entries.length === 1 ? ' is-single' : ''}">${entries.map(([id, cnt]) => {
             const it = D.ITEMS[id];
             const isFood = Boolean(D.FOOD_SPECS && D.FOOD_SPECS[id]);
             const unsellable = Boolean(it.unsellable || id === 'stealth_stone');
@@ -5543,6 +5654,15 @@
 
   function applyCam() { clampCam(); $('map-world').style.transform = `translate(${mapCam.x}px, ${mapCam.y}px) scale(${mapCam.scale})`; }
 
+  function mapRightPadding(vp) {
+    if (vp.clientWidth <= 1050) return 20;
+    const tab = $('btn-toggle-folio');
+    const gap = 16 + tab.offsetWidth;
+    if ($('game-root').classList.contains('is-folio-collapsed')) return gap;
+    // Layout coordinates stay stable while the folio slides into place.
+    return vp.clientWidth - tab.parentElement.offsetLeft + gap;
+  }
+
   function focusMapOn(wx, wy, scale = 0.92) {
     const vp = $('map-viewport');
     if (!vp || !vp.clientWidth) return;
@@ -5553,11 +5673,8 @@
       ? (isShortDesk ? (isEdge ? minScale * 1.14 : minScale * 1.08) : (isEdge ? minScale * 1.18 : minScale * 1.12))
       : minScale;
     mapCam.scale = Math.min(1.85, Math.max(scale, safeBoost));
-    const rightCol = document.querySelector('.right-column');
-    const rightInset = isShortDesk ? 20 : Math.min(44, Math.max(20, vp.clientWidth * 0.026));
-    const rightColW = rightCol && rightCol.offsetWidth ? rightCol.offsetWidth : (isShortDesk ? 304 : 338);
     const leftPad = vp.clientWidth > 1050 ? 48 : 20;
-    const rightPad = vp.clientWidth > 1050 ? (rightColW + rightInset + 16) : 20;
+    const rightPad = mapRightPadding(vp);
     const topPad = isShortDesk ? 70 : 76;
     const bottomPad = isShortDesk ? 64 : 72;
     const centerX = leftPad + (vp.clientWidth - leftPad - rightPad) / 2;
@@ -5570,13 +5687,38 @@
   function centerMap() {
     cancelMapPan();
     const vp = $('map-viewport');
-    const isShortDesk = Boolean(vp && vp.clientWidth > 1050 && vp.clientHeight <= 760);
-    const targetScale = getMinMapScale() * (isShortDesk ? 1.08 : 1.12);
+    if (!vp || !vp.clientWidth || !vp.clientHeight) return;
+    if (vp.clientWidth > 1050) {
+      const points = D.LANDMARKS;
+      const west = Math.min(...points.map((p) => p.x));
+      const east = Math.max(...points.map((p) => p.x));
+      // Include the upper quest seal (96 + 26) and the lower caption in the overview.
+      const north = Math.min(...points.map((p) => p.y)) - 122;
+      const south = Math.max(...points.map((p) => p.y)) + 30;
+      const topPad = $('game-root').querySelector('.hud-strip').getBoundingClientRect().bottom + (vp.clientHeight <= 760 ? 6 : 12);
+      const bottomPad = Math.max(16, $('fate-tray').offsetHeight + 18);
+      const rightPad = mapRightPadding(vp);
+      const safeRight = vp.clientWidth - rightPad;
+      const baseScale = getMinMapScale();
+      let chosenScale = baseScale;
+      const eastEdgeWorld = east + 72;
+      if (eastEdgeWorld * baseScale > safeRight && vp.clientHeight >= 760) {
+        const neededPan = eastEdgeWorld * baseScale - safeRight;
+        const slackScale = (vp.clientWidth + neededPan) / 1400;
+        chosenScale = Math.min(baseScale * 1.12, Math.max(baseScale, slackScale));
+      }
+      mapCam.scale = chosenScale;
+      mapCam.x = (48 + safeRight - (west + east) * mapCam.scale) / 2;
+      mapCam.y = Math.max(topPad - north * mapCam.scale,
+        (topPad + vp.clientHeight - bottomPad - (north + south) * mapCam.scale) / 2);
+      applyCam();
+      return;
+    }
+    const targetScale = getMinMapScale() * 1.12;
     const ms = getCurrentMainStep();
     const lm = ms && D.LANDMARKS.find((l) => l.id === ms.nodeId);
     if (lm) focusMapOn(lm.x, lm.y, targetScale);
     else {
-      if (!vp) return;
       mapCam.scale = targetScale;
       mapCam.x = Math.round((vp.clientWidth - 1400 * mapCam.scale) / 2);
       mapCam.y = Math.round((vp.clientHeight - 1400 * mapCam.scale) / 2);
@@ -5584,7 +5726,20 @@
     }
   }
 
+  function setFolioCollapsed(collapsed) {
+    const root = $('game-root');
+    const folio = root.querySelector('.right-column');
+    const tab = $('btn-toggle-folio');
+    root.classList.toggle('is-folio-collapsed', collapsed);
+    folio.classList.toggle('is-folio-collapsed', collapsed);
+    folio.inert = collapsed;
+    tab.textContent = collapsed ? '展卷' : '收卷';
+    tab.title = collapsed ? '展开据点卷宗' : '收起据点卷宗';
+    tab.setAttribute('aria-expanded', String(!collapsed));
+  }
+
   function moveToNode(nodeId, isUnopened = false) {
+    setFolioCollapsed(false);
     const prevLoc = G.loc;
     selectedNodeId = nodeId;
     const movedAcross = !isUnopened && Boolean(prevLoc && prevLoc !== nodeId);
@@ -5619,7 +5774,12 @@
       const mx = (p1.x + p2.x) / 2 + (p2.y - p1.y) * 0.1;
       const my = (p1.y + p2.y) / 2 - (p2.x - p1.x) * 0.1;
       const activeLine = unlockedSet.has(a) && unlockedSet.has(b);
-      return `<path d="M ${p1.x} ${p1.y} Q ${mx} ${my} ${p2.x} ${p2.y}" fill="none" stroke="rgba(27,24,22,${activeLine ? 0.56 : 0.18})" stroke-width="3" stroke-dasharray="7 8" stroke-linecap="round"/>`;
+      const curve = `M ${p1.x} ${p1.y} Q ${mx} ${my} ${p2.x} ${p2.y}`;
+      const ink = activeLine ? 'rgba(44, 33, 24, 0.62)' : 'rgba(74, 58, 42, 0.22)';
+      return `<g fill="none" stroke-linecap="round">
+        <path d="${curve}" stroke="rgba(86, 68, 48, 0.14)" stroke-width="6"/>
+        <path d="${curve}" stroke="${ink}" stroke-width="2.2" stroke-dasharray="${activeLine ? '6 7' : '4 8'}"/>
+      </g>`;
     }).join('');
 
     const lmLayer = $('map-landmarks-layer');
@@ -5653,7 +5813,7 @@
 
     const pinTarget = ms && byId[ms.nodeId];
     $('map-pins-layer').innerHTML = pinTarget
-      ? `<img class="map-quest-pin" src="${D.ART}/ui/ui_map_pin_quest_v01.png" style="left:${pinTarget.x}px;top:${pinTarget.y - 104}px" alt="当前主线" />`
+      ? `<img class="map-quest-pin" src="${D.ART}/ui/ui_map_pin_quest_v01.png" style="left:${pinTarget.x}px;top:${pinTarget.y - 96}px" alt="当前主线" />`
       : '';
 
     const heroLoc = byId[G.loc] || byId.guyue;
@@ -5684,6 +5844,21 @@
       });
       tkLayer.appendChild(el);
     });
+  }
+
+  function isMainStepHighRisk(ms) {
+    if (!ms) return false;
+    if (ms.sceneId && S) {
+      const sc = S.resolveScene ? S.resolveScene(ms.sceneId, G) : (S.SCENES ? S.SCENES[ms.sceneId] : null);
+      if (sc && Array.isArray(sc.choices) && sc.choices.some((c) => c && c.combat && !c.whatIfEnd)) {
+        return true;
+      }
+    }
+    if (ms.eventId && D && D.EVENTS && D.EVENTS[ms.eventId]) {
+      const ev = D.EVENTS[ms.eventId];
+      if (Array.isArray(ev.choices) && ev.choices.some((c) => c && c.combat)) return true;
+    }
+    return false;
   }
 
   function renderInspector() {
@@ -5726,6 +5901,12 @@
       btn.textContent = ms.ctaText.replace(/\s*→\s*$/, '');
       btn.addEventListener('click', () => launchMainStep(ms));
       primWrap.appendChild(btn);
+      if (isMainStepHighRisk(ms) && G.hp < G.maxHp * 0.65) {
+        const tip = document.createElement('p');
+        tip.className = 'insp-hp-caution';
+        tip.textContent = `气血仅余 ${G.hp}/${G.maxHp}，宜先在据点休整再赴险`;
+        primWrap.appendChild(tip);
+      }
     }
 
     // 2. Three-Tier Grouped Sandbox Actions (UX C1: urgent / daily / combat)
@@ -6428,17 +6609,17 @@
 
   /* ==================== IN-GAME CODEX & GALLERY MODAL (全量防泄底 · QA-008) ==================== */
   const CODEX_CHARS = [
-    { key: 'fangyuan', name: '古月方源', role: '五百年重生魔头', rank: 6, alwaysOpen: true, img: `${D.ART}/portraits/portrait_fangyuan_v01.png`, desc: '以六转春秋蝉逆流五百年归来，冷峻算计、只问利弊，誓于五域求得永生。' },
-    { key: 'fangzheng', name: '古月方正', role: '胞弟 · 甲等天骄', rank: 1, minStep: 1, img: `${D.ART}/portraits/portrait_fang_zheng_v01.png`, desc: '开窍大典测出甲等资质，集家族宠爱于一身，与方源理念截然相悖。' },
-    { key: 'guyuebo', name: '古月博', role: '古月山寨族长', rank: 4, minStep: 1, img: `${D.ART}/portraits/portrait_guyue_bo_v01.png`, desc: '四转正道族长，城府深沉，在三寨鼎立与狼潮压境中力图保族存续。' },
-    { key: 'dongtu', name: '古月冻土', role: '舅父 · 执掌家产', rank: 2, minStep: 3, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.guyueDongtu : `${D.ART}/portraits/portrait_guyue_dongtu_v01.png`, desc: '古月山寨外戚掌事，刻薄寡恩、精于算计，早年侵吞方源父母遗留产业。' },
-    { key: 'jiajinsheng', name: '贾金生', role: '贾家二转商修', rank: 2, minStep: 4, img: `${D.ART}/portraits/portrait_jia_jinsheng_v01.png`, desc: '南疆贾氏商队少主，贪婪倨傲，因强买酒虫引出青茅山命案风云。' },
-    { key: 'flower_wine', name: '花酒行者', role: '五转魔道先辈', rank: 5, minStep: 7, img: `${D.ART}/portraits/portrait_flower_wine_monk_v01.png`, desc: '百年前重创古月四代族长的传奇魔修，临终布下秘碑遗藏【酒虫】与影璧残录。' },
-    { key: 'corpse_elder', name: '阴尸散人', role: '熊家暗坊三转魔修', rank: 3, minStep: 9, img: `${D.ART}/portraits/portrait_bone_elder_v01.png`, desc: '盘踞熊家黑坊深处的毒尸魔修，精通爱别离毒烟与游僵横练之术。' },
-    { key: 'bainingbing', name: '白凝冰', role: '北冥冰魄 · 十绝体', rank: 3, minStep: 10, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiMale : `${D.ART}/portraits/portrait_bai_ningbing_v01.png`, femaleImg: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiFemale : `${D.ART}/portraits_variants/portrait_bai_ningbing_female_v01.png`, desc: '白家寨绝世奇才，身负随时可能自爆冰封山河的十绝体，视生死如儿戏。' },
-    { key: 'tieruonan', name: '铁若男', role: '铁家神捕之女', rank: 3, minStep: 12, img: `${D.ART}/portraits/portrait_tie_ruonan_v01.png`, desc: '嫉恶如仇、明察秋毫，携铁家查案蛊深入青茅山追缉命案真凶。' },
-    { key: 'tiexueleng', name: '铁血冷', role: '南疆第一神捕 · 五转', rank: 5, minStep: 13, img: `${D.ART}/portraits/portrait_tie_xueleng_v01.png`, desc: '南疆闻名丧胆的铁家五转神捕，头戴青铜铁面镇压魔道数十载，于青茅血湖殉道托孤、以镇魔铁索锁住一代老祖。' },
-    { key: 'firstgen', name: '古月一代老祖', role: '古月开创者 · 五转血鬼飞僵', rank: 5, minStep: 13, img: `${D.ART}/portraits/portrait_first_gen_guyue_v01.png`, desc: '古月山寨创族先祖，五转修为暗藏地底血海之中，布下百年大局以图破境重登巅峰。' },
+    { key: 'fangyuan', name: '古月方源', faction: '古月山寨', role: '五百年重生魔头', rank: 6, alwaysOpen: true, img: `${D.ART}/portraits/portrait_fangyuan_v01.png`, desc: '以六转春秋蝉逆流五百年归来，冷峻算计、只问利弊，誓于五域求得永生。' },
+    { key: 'fangzheng', name: '古月方正', faction: '古月山寨', maskedTitle: '古月同脉 · 待逢', maskedSub: '古月山寨 · 同辈少年', maskedNote: '青茅春雨初歇，同居古月寨中的血脉近亲，静候开窍大典一线分流。', role: '胞弟 · 甲等天骄', rank: 1, minStep: 1, img: `${D.ART}/portraits/portrait_fang_zheng_v01.png`, desc: '开窍大典测出甲等资质，集家族宠爱于一身，与方源理念截然相悖。' },
+    { key: 'guyuebo', name: '古月博', faction: '古月山寨', maskedTitle: '山寨执印 · 待逢', maskedSub: '古月山寨 · 族中尊长', maskedNote: '家主阁青灯常明，统领古月一族数千口生计，正待今岁大典新秀涌现。', role: '古月山寨族长', rank: 4, minStep: 1, img: `${D.ART}/portraits/portrait_guyue_bo_v01.png`, desc: '四转正道族长，城府深沉，在三寨鼎立与狼潮压境中力图保族存续。' },
+    { key: 'dongtu', name: '古月冻土', faction: '古月外戚', maskedTitle: '宅门掌事 · 待逢', maskedSub: '古月山寨 · 族内旁支', maskedNote: '深宅账簿算珠轻响，掌管族中旧产与家事往来，待大典之后方见冷暖。', role: '舅父 · 执掌家产', rank: 2, minStep: 3, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.guyueDongtu : `${D.ART}/portraits/portrait_guyue_dongtu_v01.png`, desc: '古月山寨外戚掌事，刻薄寡恩、精于算计，早年侵吞方源父母遗留产业。' },
+    { key: 'jiajinsheng', name: '贾金生', faction: '南疆商帮', maskedTitle: '行商贵客 · 待逢', maskedSub: '山外商队 · 随队少主', maskedNote: '山脚商道铃声渐近，随南疆巨商车队入青茅采买奇材，行止尚在山雾之外。', role: '贾家二转商修', rank: 2, minStep: 4, img: `${D.ART}/portraits/portrait_jia_jinsheng_v01.png`, desc: '南疆贾氏商队少主，贪婪倨傲，因强买酒虫引出青茅山命案风云。' },
+    { key: 'flower_wine', name: '花酒行者', faction: '青茅旧闻', maskedTitle: '百载遗影 · 尘封', maskedSub: '青茅旧志 · 魔道残闻', maskedNote: '族史秘卷间偶见墨迹涂抹，百年前曾震动青茅一时的山野旧事，仍锁于后山岩雾之中。', role: '五转魔道先辈', rank: 5, minStep: 7, img: `${D.ART}/portraits/portrait_flower_wine_monk_v01.png`, desc: '百年前重创古月四代族长的传奇魔修，临终布下秘碑遗藏【酒虫】与影璧残录。' },
+    { key: 'corpse_elder', name: '阴尸散人', faction: '熊家黑坊', maskedTitle: '暗坊怪客 · 待逢', maskedSub: '熊家暗市 · 散修传闻', maskedNote: '黑坊暗灯深处偶传异响，有流亡南疆的散修潜迹其间，非入暗市难窥其影。', role: '熊家暗坊三转魔修', rank: 3, minStep: 9, img: `${D.ART}/portraits/portrait_bone_elder_v01.png`, desc: '盘踞熊家黑坊深处的毒尸魔修，精通爱别离毒烟与游僵横练之术。' },
+    { key: 'bainingbing', name: '白凝冰', faction: '白家山寨', maskedTitle: '北麓奇才 · 待逢', maskedSub: '青茅北麓 · 白家新秀', maskedNote: '北麓寒青石瓦之间风雪独盛，听闻白家近年出了一位惊才绝艳的冰道少年，尚未照面。', role: '北冥冰魄 · 十绝体', rank: 3, minStep: 10, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiMale : `${D.ART}/portraits/portrait_bai_ningbing_v01.png`, femaleImg: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiFemale : `${D.ART}/portraits_variants/portrait_bai_ningbing_female_v01.png`, desc: '白家寨绝世奇才，身负随时可能自爆冰封山河的十绝体，视生死如儿戏。' },
+    { key: 'tieruonan', name: '铁若男', faction: '南疆铁家', maskedTitle: '玄铁行客 · 待逢', maskedSub: '山外名门 · 缉查使者', maskedNote: '古道石关之外似有玄铁车辙南来，此人素以明察追缉闻名南疆，风波未至前犹在千里之外。', role: '铁家神捕之女', rank: 3, minStep: 12, img: `${D.ART}/portraits/portrait_tie_ruonan_v01.png`, desc: '嫉恶如仇、明察秋毫，携铁家查案蛊深入青茅山追缉命案真凶。' },
+    { key: 'tiexueleng', name: '铁血冷', faction: '南疆铁家', maskedTitle: '南疆名宿 · 尘封', maskedSub: '山外铁家 · 五转传说', maskedNote: '五域南疆妇孺皆闻其威名，唯以青铜铁面示人，非惊天大案不轻易踏入群山。', role: '南疆第一神捕 · 五转', rank: 5, minStep: 13, img: `${D.ART}/portraits/portrait_tie_xueleng_v01.png`, desc: '南疆闻名丧胆的铁家五转神捕，头戴青铜铁面镇压魔道数十载，于青茅血湖殉道托孤、以镇魔铁索锁住一代老祖。' },
+    { key: 'firstgen', name: '古月一代老祖', faction: '青茅初代', maskedTitle: '青茅初代 · 尘封秘闻', maskedSub: '古月祖志 · 百年旧卷', maskedNote: '宗祠族谱首叶泛黄残缺，开山立寨的初代旧事早已湮没于百载烟云，唯待地脉异动方显端倪。', role: '古月开创者 · 五转血鬼飞僵', rank: 5, minStep: 13, img: `${D.ART}/portraits/portrait_first_gen_guyue_v01.png`, desc: '古月山寨创族先祖，五转修为暗藏地底血海之中，布下百年大局以图破境重登巅峰。' },
   ];
 
   const CODEX_ENDINGS = [
@@ -6489,11 +6670,15 @@
         <div class="codex-grid" data-kind="chars">${CODEX_CHARS.map((c) => {
           const open = isCodexCharUnlocked(c);
           if (!open) {
+            const mTitle = c.maskedTitle || (c.faction ? `${c.faction} · 未逢` : '未遇人物');
+            const mRank = c.faction || '未录';
+            const mSub = c.maskedSub || '行迹未明';
+            const mDesc = c.maskedNote || '青茅山风云渐起，随主线相逢后方揭晓其名讳与来历。';
             return `<div class="codex-card locked is-masked">
               <div class="cx-art"><img src="${c.img}" alt="" /></div>
-              <div class="cx-name"><span>未遇人物</span><span class="cx-rank">未录</span></div>
-              <div class="cx-sub">行迹未明</div>
-              <div class="cx-desc">青茅山风云渐起，随主线相逢后方揭晓其名讳与来历。</div>
+              <div class="cx-name"><span>${mTitle}</span><span class="cx-rank">${mRank}</span></div>
+              <div class="cx-sub">${mSub}</div>
+              <div class="cx-desc">${mDesc}</div>
             </div>`;
           }
           const showBaiFemale = c.key === 'bainingbing' && (clearedVol1 || Boolean(G && (G.endingSeen || G.flags.bai_turned_female)));
@@ -6625,13 +6810,18 @@
   function refreshTitleMeta() {
     const latest = getLatestSave();
     const contBtn = $('btn-continue-game');
+    const newBtn = $('btn-new-game');
     if (latest) {
       contBtn.classList.remove('hidden');
+      contBtn.classList.add('primary');
+      if (newBtn) newBtn.classList.remove('primary');
       const d = latest.data;
       const rk = D.RANKS[d.rank] || D.RANKS[1];
       $('btn-continue-sub').textContent = `第${d.day}日 · ${rk.name.split(' · ')[0]}`;
     } else {
       contBtn.classList.add('hidden');
+      contBtn.classList.remove('primary');
+      if (newBtn) newBtn.classList.add('primary');
     }
     $('meta-gu-count').textContent = `${META.guSeen.length}/${Object.keys(D.GU_DB).length}`;
     const mainEndCount = META.endingsSeen.filter((id) => CODEX_ENDINGS.some((e) => e.kind === 'main' && e.id === id)).length;
@@ -6818,6 +7008,7 @@
     $('title-screen').classList.remove('in-origin');
     $('title-screen').classList.add('hidden');
     $('game-root').classList.remove('hidden');
+    setFolioCollapsed(false);
     syncAudioContext();
     setAudioMood('map');
     renderAll();
@@ -7001,8 +7192,13 @@
     }
   });
 
+  $('btn-toggle-folio').addEventListener('click', () => {
+    setFolioCollapsed(!$('game-root').classList.contains('is-folio-collapsed'));
+  });
+
   // 1-Click Golden Main Quest Navigation CTA!
   $('btn-go-main-quest').addEventListener('click', () => {
+    setFolioCollapsed(false);
     const ms = getCurrentMainStep();
     if (!ms) return;
     selectedNodeId = ms.nodeId;
@@ -7083,8 +7279,9 @@
 
   function restoreTheaterStageFocus() {
     if (!TH.open) return;
-    const firstChoice = !$('th-choices').classList.contains('hidden')
-      ? $('th-choices').querySelector('button:not(:disabled)')
+    const choicesEl = $('th-choices');
+    const firstChoice = choicesEl && !choicesEl.classList.contains('hidden') && !choicesEl.classList.contains('is-awaiting-type')
+      ? choicesEl.querySelector('button:not(:disabled)')
       : null;
     (firstChoice || $('th-stage')).focus({ preventScroll: true });
   }
@@ -7095,6 +7292,7 @@
   }
 
   $('th-menu-toggle').addEventListener('click', (e) => {
+    e.stopPropagation();
     const open = $('th-menu-actions').hidden;
     setTheaterMenu(open);
     if (open && e.detail === 0) $('th-log-btn').focus();
@@ -7139,7 +7337,7 @@
     e.stopPropagation();
     setTheaterMenu(false);
     $('th-stage').focus({ preventScroll: true });
-    renderTheaterFinalDecision();
+    renderTheaterFinalDecision({ fromSkip: true });
   });
   $('th-log-btn').addEventListener('click', (e) => {
     e.stopPropagation();
@@ -7222,7 +7420,7 @@
       commands[next]?.focus();
       return;
     }
-    if (/^[1-4]$/.test(e.key) && !e.repeat && (TH.phase === 'micro_choice' || TH.phase === 'final_choice') && !$('th-choices').classList.contains('hidden')) {
+    if (/^[1-4]$/.test(e.key) && !e.repeat && (TH.phase === 'micro_choice' || TH.phase === 'final_choice') && !$('th-choices').classList.contains('hidden') && !$('th-choices').classList.contains('is-awaiting-type')) {
       const idx = Number(e.key) - 1;
       const btns = [...$('th-choices').querySelectorAll('button.choice-btn')];
       const target = btns[idx];

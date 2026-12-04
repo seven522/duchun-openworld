@@ -574,7 +574,7 @@ window.GzrData = (() => {
       desc: '暗朱灯笼掩映下的地下销赃暗坊，南疆散修与流亡尸道怪客常在此出没，可购暗材亦可黑吃黑。',
     },
     {
-      id: 'stele', name: '花酒传承秘碑', tag: '魔道传承', x: 930, y: 475, fogKey: 'stele',
+      id: 'stele', name: '花酒传承秘碑', tag: '魔道传承', x: 830, y: 475, fogKey: 'stele',
       img: `${ART}/landmarks/map_landmark_inheritance_stele_v01.png`,
       fogDesc: '古月后山瀑布石缝深处偶闻异响，似藏尘封旧迹。',
       desc: '隐匿于古月后山瀑布石缝中的古老石窟，斑驳影壁与地下甬道间，埋藏着五转魔道先辈花酒行者的遗藏。',
@@ -643,13 +643,13 @@ window.GzrData = (() => {
     },
     gao_wan: {
       id: 'gao_wan', name: '高碗', title: '漠府凡人巅峰武者', rank: 1, tier: 1, audioTier: 1, isCultivator: false, enemyKind: 'mortal',
-      stage: `${ART}/story_bgs/bg_bamboo_path_moonlight_v01.png`, stageName: '宿舍后巷 · 夜雨堵门',
+      stage: `${ART}/story_bgs/bg_bamboo_path_moonlight_v01.png`, stageName: '青茅竹巷 · 夜雨堵门',
       hp: 720, ess: 88, essRegen: 7.4,
       img: `${ART}/portraits/portrait_gao_wan_v01.png`,
       damagedImg: `${ART}/portraits/portrait_gao_wan_v01.png`,
       sceneCtx: {
         kind: 'secluded_duel',
-        where: '宿舍夜巷 · 借族规私斗空档',
+        where: '青茅竹巷 · 借族规私斗空档',
         backing: '二转古月漠颜家奴（无执法通缉权）',
         pursuerRank: 1,
         pursuitDiff: 0,

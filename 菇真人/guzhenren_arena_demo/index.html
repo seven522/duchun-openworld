@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蛊真人 · 水墨演武试炼</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="arena.js"></script>
+</head>
+<body>
+<main id="game">
+<canvas id="field" aria-label="演武场"></canvas>
+<header class="toolbar"><span id="combo" hidden></span><button id="sound">音效开</button><button id="pause" hidden>暂停 P</button></header>
+<section id="hud" hidden aria-label="战斗状态">
+  <div class="boss"><div class="boss-name"><span id="bossName"></span><small id="bossPhase"></small></div><div class="meter hp"><i id="bossHp"></i></div><div class="meter poise"><i id="poise"></i></div></div>
+  <div class="vitals"><div id="avatar"></div><div class="gauges"><div class="vital-text"><span>方源</span><span id="hpText"></span></div><div class="meter hp"><i id="health"></i></div><div class="vital-text"><span>青铜真元</span><span id="essText"></span></div><div class="meter ess"><i id="essence"></i></div><div id="stones"></div></div></div>
+  <div id="slots"></div>
+</section>
+<div id="notice" aria-live="polite"></div>
+<div id="cut" hidden><img alt=""><div><small></small><strong></strong><p></p></div></div>
+<div id="overlay">
+  <section class="panel" id="menu">
+    <header class="heading"><small>青茅山 · 演武录</small><h1>蛊真人<span> · </span>水墨演武试炼</h1></header>
+    <div class="choices"><section><h2>择地试炼</h2><div id="encounters"></div></section><section><h2>配蛊入道</h2><div id="builds"></div></section></div>
+    <footer><button class="primary" id="enter">拔蛊入阵</button><p class="keys">WASD / 方向键 走位　　左键 主蛊　　右键 / Q 破招　　Space / Shift 闪避　　E 捏元石　　R 杀招</p></footer>
+  </section>
+  <section class="panel compact" id="break" hidden>
+    <header class="heading"><small>演武暂歇</small><h1>收息凝神</h1></header>
+    <label class="volume">音量 <input id="volume" type="range" min="0" max="100" value="55"></label>
+    <div class="actions"><button class="primary" id="resume">继续试炼</button><button id="restart">一键重开</button><button id="reselect">更换流派 / 试炼</button></div>
+  </section>
+  <section class="panel compact" id="result" hidden>
+    <header class="heading"><small>演武卷宗</small><h1 id="resultTitle"></h1></header>
+    <div id="rating"></div><dl id="record"></dl><p id="tip"></p>
+    <div class="actions"><button class="primary" id="again">再战一局</button><button id="change">更换流派</button><button id="next">下一试炼</button></div>
+  </section>
+</div>
+</main>
+</body>
+</html>

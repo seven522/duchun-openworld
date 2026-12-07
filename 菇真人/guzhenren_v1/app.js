@@ -68,6 +68,7 @@
       endingsSeen: [],
       whatIfSeen: [],
       seenRenzuIntro: false,
+      readConcepts: [],
       settings: {
         typeSpeed: 'fast',
         cbSpeed: 1,
@@ -93,6 +94,7 @@
         endingsSeen: Array.isArray(raw.endingsSeen) ? [...new Set(raw.endingsSeen)] : [],
         whatIfSeen: Array.isArray(raw.whatIfSeen) ? [...new Set(raw.whatIfSeen)] : [],
         seenRenzuIntro: Boolean(raw.seenRenzuIntro),
+        readConcepts: Array.isArray(raw.readConcepts) ? raw.readConcepts : [],
         settings: { ...def.settings, ...(raw.settings || {}) },
       };
     } catch (_) { return def; }
@@ -299,6 +301,7 @@
     const el = document.createElement('div');
     el.className = 'toast';
     el.textContent = sanitizeDisplayText(msg);
+    while (stack.childElementCount >= 3) stack.firstElementChild.remove();
     stack.appendChild(el);
     setTimeout(() => el.remove(), 3400);
   }
@@ -372,7 +375,12 @@
     if (!Array.isArray(raw.whatIfSeen)) raw.whatIfSeen = [];
     if (typeof raw.checkpoint === 'undefined') raw.checkpoint = null;
     if (typeof raw.pendingPursuitReward === 'undefined') raw.pendingPursuitReward = null;
-    raw.pendingStoryCombatEffect = null;
+    const pendingEnemy = D.ENEMIES[raw.pendingStoryCombatEffect?.enemyId];
+    if (raw.activeEncounter === undefined && pendingEnemy && raw.checkpoint?.label === `战前 · ${pendingEnemy.name}`) {
+      raw.activeEncounter = pendingEnemy.id;
+    }
+    raw.activeEncounter = D.ENEMIES[raw.activeEncounter]?.id || null;
+    if (raw.pendingStoryCombatEffect?.enemyId !== raw.activeEncounter) raw.pendingStoryCombatEffect = null;
     if (raw.flags.mochen_crippled && !raw.flags.mobei_crippled) {
       raw.flags.mobei_crippled = true;
     }
@@ -381,12 +389,16 @@
     if (!raw.unlocks) {
       raw.unlocks = {
         aperture: Boolean(raw.flags.did_awakening || raw.flags.got_flower_vault),
+        clanMarket: Boolean(raw.flags.did_awakening || raw.flags.got_flower_vault || raw.flags.caravan_resolved),
         fates: Boolean(raw.flags.got_flower_vault),
         workshopFull: Boolean(raw.flags.caravan_resolved),
       };
-    } else if (raw.flags.caravan_resolved && !raw.unlocks.workshopFull) {
-      raw.unlocks.workshopFull = true;
+    } else {
+      if (raw.flags.caravan_resolved && !raw.unlocks.workshopFull) raw.unlocks.workshopFull = true;
+      raw.unlocks.clanMarket = Boolean(raw.unlocks.clanMarket || raw.unlocks.aperture || raw.unlocks.workshopFull);
     }
+    if (!raw.guMastery || typeof raw.guMastery !== 'object') raw.guMastery = {};
+    if (typeof raw.lastCombatRecap === 'undefined') raw.lastCombatRecap = null;
     if (Array.isArray(raw.guBag)) {
       raw.guBag = [...new Set(raw.guBag.map(mapLegacyGuId).filter((id) => D.GU_DB[id]))];
       if (raw.originId === 'reborn_c' && !raw.guBag.includes('cicada_dormant')) raw.guBag.unshift('cicada_dormant');
@@ -419,9 +431,19 @@
     if (typeof raw.maxRankReached !== 'number') {
       raw.maxRankReached = Math.max(1, Number(raw.rank) || 1);
     }
-    if (!Number.isFinite(raw.maxHp) || raw.maxHp <= 0) {
+    if (typeof raw.flags.liquor_wall_unlocked !== 'boolean') {
+      raw.flags.liquor_wall_unlocked = Boolean(
+        raw.guBag.includes('liquor') || raw.guBag.includes('four_liquor') || (raw.wall || 0) > 72
+      );
+    }
+    {
       const rkDef = D.RANKS[raw.rank] || D.RANKS[1];
-      raw.maxHp = rkDef.maxHp + (raw.bonusHp || 0);
+      const st = D.resolveWallStage ? D.resolveWallStage(raw.wall || 0) : { code: 'early', hpM: 1 };
+      const stageMaxHp = Math.round(rkDef.maxHp * (st.hpM || 1)) + (raw.bonusHp || 0);
+      if (!Number.isFinite(raw.maxHp) || raw.maxHp < stageMaxHp) {
+        raw.maxHp = stageMaxHp;
+      }
+      if (!raw._lastWallStageCode) raw._lastWallStageCode = st.code;
     }
     if (!Number.isFinite(raw.hp) || raw.hp <= 0) {
       raw.hp = Math.max(20, Math.round(raw.maxHp * 0.25));
@@ -506,7 +528,9 @@
     G.checkpoint = { label, savedAt: Date.now(), state: clone };
   }
 
-  function rollbackCheckpoint() {
+  function rollbackCheckpoint(opts = {}) {
+    const autoCombat = opts.autoCombat !== false;
+    const openTab = opts.openTab || null;
     let rawState = (G && G.checkpoint && G.checkpoint.state) ? G.checkpoint.state : null;
     let label = (G && G.checkpoint && G.checkpoint.label) || '';
     if (!rawState) {
@@ -520,7 +544,13 @@
       toast('春秋蝉息微弱，未找到可回溯的前序节点。');
       return false;
     }
-    const restored = migrateSave(JSON.parse(JSON.stringify(rawState)));
+    const snapshot = JSON.parse(JSON.stringify(rawState));
+    // Older checkpoints stored the opponent only in their label and deferred story choice.
+    if (!snapshot.activeEncounter && label.startsWith('战前 · ')) {
+      const opponent = Object.values(D.ENEMIES).find(enemy => label === `战前 · ${enemy.name}`);
+      snapshot.activeEncounter = opponent?.id;
+    }
+    const restored = migrateSave(snapshot);
     const keepWhatIf = [...new Set([...((G && G.whatIfSeen) || []), ...(META.whatIfSeen || [])])];
     restored.whatIfSeen = keepWhatIf;
     restored.endingSeen = false;
@@ -535,8 +565,18 @@
     toast(label ? `春秋蝉微鸣 · 已回溯至【${label}】之前` : '春秋蝉微鸣 · 已回溯至岔路之前');
     syncAudioContext();
     setAudioMood('map');
+    if (!autoCombat) {
+      G.activeEncounter = null;
+      G.pendingStoryCombatEffect = null;
+    }
+    syncHeroMaxHpFromWall({ healDelta: false, announce: false });
     renderAll();
-    saveGame(true);
+    if (autoCombat && G.activeEncounter) {
+      launchWorldCombat(G.activeEncounter);
+    } else {
+      saveGame(true);
+      if (openTab) openWorkshop(openTab);
+    }
     return true;
   }
 
@@ -587,9 +627,211 @@
   function getWallCap() {
     const apt = D.APTITUDES[G.apt] || D.APTITUDES.C;
     let cap = apt.baseCap;
-    if (G.guBag.includes('liquor') || G.guBag.includes('four_liquor')) cap = Math.min(100, cap + 30);
+    if ((G.guBag.includes('liquor') || G.guBag.includes('four_liquor')) && G.flags && G.flags.liquor_wall_unlocked) {
+      cap = Math.min(100, cap + 30);
+    }
     if (G.relicBoostRank >= G.rank) cap = 100;
     return cap;
+  }
+
+  function canLiquorWallBreak(g = G) {
+    if (!g || g.apt !== 'C') return false;
+    const hasLiq = Boolean(g.guBag && (g.guBag.includes('liquor') || g.guBag.includes('four_liquor')));
+    if (!hasLiq) return false;
+    if (g.flags && g.flags.liquor_wall_unlocked) return false;
+    if ((g.relicBoostRank || 0) >= (g.rank || 1)) return false;
+    return true;
+  }
+
+  function performLiquorWallBreak() {
+    if (!canLiquorWallBreak(G)) return false;
+    let payDesc = '';
+    if ((G.items.bamboo_mash || 0) >= 1) {
+      addItem('bamboo_mash', -1);
+      payDesc = '耗【青竹陈酿糟】×1';
+    } else if ((G.items.bamboo_wine || 0) >= 1) {
+      addItem('bamboo_wine', -1);
+      payDesc = '耗【青竹酒葫芦】×1';
+    } else if (G.stones >= 10) {
+      G.stones -= 10;
+      payDesc = '耗 10 元石';
+    } else {
+      toast('酒虫酿窍破壁需备 1 份酒糟/竹酒，或 10 块元石。');
+      return false;
+    }
+    if (!G.flags) G.flags = {};
+    G.flags.liquor_wall_unlocked = true;
+    playAudio('breakthrough');
+    toast('酒虫酿窍破壁！丙等壁垒松动，本转上限 72% → 100%！');
+    addLog(`以酒虫提纯真元反冲窍壁（${payDesc}），丙等四成四死局应声而开，窍壁上限自 72% 升至 100%！`, 'fate');
+    renderAll();
+    if ($('workshop-modal').classList.contains('open')) renderWorkshopBody();
+    saveGame(true);
+    return true;
+  }
+
+  const WALL_STAGE_ORDER = { early: 0, mid: 1, high: 2, peak: 3 };
+  const WALL_NEXT_NAME = { 40: '中阶', 70: '高阶', 100: '巅峰' };
+
+  function calcHeroCombatStats(g = G) {
+    const rk = D.RANKS[g.rank] || D.RANKS[1];
+    const apt = D.APTITUDES[g.apt] || D.APTITUDES.C;
+    const ori = D.ORIGINS.find((o) => o.id === g.originId) || D.ORIGINS[0];
+    const stage = D.resolveWallStage ? D.resolveWallStage(g.wall || 0) : { code: 'early', name: '初阶', hpM: 1, essM: 1, dmgM: 1, nextThreshold: 40 };
+    const hasLotus = Boolean(
+      (g.guBag && g.guBag.includes('heavenly_lotus'))
+      || (g.flags && (g.flags.has_heavenly_lotus || g.flags.got_heavenly_lotus))
+    );
+    const hungerDays = typeof g.hungerDays === 'number' ? Math.max(0, g.hungerDays) : (g.guHungry ? 1 : 0);
+    const feedMult = 1 + (g.guFeedBonus || 0) + (g.flags && g.flags.boar_strength_mark ? 0.05 : 0);
+    const hungerDmgMult = [1.0, 0.88, 0.76, 0.65][Math.min(3, hungerDays)];
+    const hungerRegenMult = [1.0, 0.90, 0.80, 0.70][Math.min(3, hungerDays)];
+    const maxHp = Math.round(rk.maxHp * stage.hpM) + (g.bonusHp || 0);
+    const maxEss = Math.max(1, Math.round((rk.maxEss || rk.turnMaxEss || 46) * (apt.essMult || 1) * stage.essM));
+    const regenMult = stage.essM * (1 + ((rk.rank || 1) - 1) * 0.025) * hungerRegenMult * (apt.regenMult || 1) * (hasLotus ? 1.45 : 1);
+    const regenPctSec = Math.round(11 * regenMult * 10) / 10;
+    const dmgMult = (ori.bonus.dmgMult || 1.0) * (apt.dmgBonus || 1.0) * stage.dmgM * feedMult * hungerDmgMult;
+    return { rk, apt, stage, maxHp, maxEss, regenMult, regenPctSec, turnMaxEss: maxEss, turnRegen: regenPctSec, dmgMult, hasLotus, hungerDays };
+  }
+
+  function syncHeroMaxHpFromWall(opts = {}) {
+    if (!G) return null;
+    const healDelta = opts.healDelta !== false;
+    const announce = opts.announce !== false;
+    const stats = calcHeroCombatStats(G);
+    const prevMax = Number.isFinite(G.maxHp) ? G.maxHp : stats.maxHp;
+    const prevStage = G._lastWallStageCode || stats.stage.code;
+    const newMax = stats.maxHp;
+    G.maxHp = newMax;
+    if (newMax > prevMax && healDelta && G.hp > 0) {
+      G.hp = Math.min(newMax, Math.round(G.hp + (newMax - prevMax)));
+    } else if (G.hp > newMax) {
+      G.hp = newMax;
+    }
+    const crossedUp = (WALL_STAGE_ORDER[stats.stage.code] || 0) > (WALL_STAGE_ORDER[prevStage] || 0);
+    if (announce && crossedUp) {
+      const dHp = Math.max(0, newMax - prevMax);
+      addLog(`窍壁精进踏入【${stats.rk.short}${stats.stage.name}】！气血上限 +${dHp}（${newMax}），空窍真元海 ${stats.maxEss}（回元 ${stats.regenPctSec}%/秒），全蛊威能立涨！`, 'fate');
+      toast(`踏入【${stats.rk.short}${stats.stage.name}】！气血 +${dHp} · 真元与全蛊威能同步跃升`);
+    }
+    G._lastWallStageCode = stats.stage.code;
+    return stats;
+  }
+
+  function getGuMasteryPts(guId) {
+    return (G && G.guMastery && Number(G.guMastery[guId])) || 0;
+  }
+
+  function addGuMasteryPts(guId, delta = 1) {
+    if (!G || !guId || !D.GU_DB[guId] || D.GU_DB[guId].dormant || guId === 'heavenly_lotus') return;
+    if (!G.guMastery) G.guMastery = {};
+    const prevPts = Number(G.guMastery[guId] || 0);
+    const nextPts = Math.min(12, prevPts + delta);
+    G.guMastery[guId] = nextPts;
+    if (D.resolveGuMasteryStage) {
+      const prevSt = D.resolveGuMasteryStage(prevPts);
+      const nextSt = D.resolveGuMasteryStage(nextPts);
+      if (nextSt.stage > prevSt.stage) {
+        const gu = D.GU_DB[guId];
+        addLog(`【${gu.name}】日久通灵，升入【${nextSt.label}】（威能与护盾 +${Math.round(nextSt.bonus * 100)}%）！`, 'good');
+        toast(`【${gu.name}】升入${nextSt.label}（+${Math.round(nextSt.bonus * 100)}%）`);
+      }
+    }
+  }
+
+  const GU_RESELL_BY_RANK = { 1: 35, 2: 55, 3: 85, 4: 110 };
+  const PROTECTED_GU_IDS = new Set(['cicada_dormant', 'heavenly_lotus', 'blood_skull']);
+
+  function getActiveMortalGuCount(g = G) {
+    if (!g || !Array.isArray(g.guBag)) return 0;
+    return g.guBag.filter((id) => D.GU_DB[id] && !D.GU_DB[id].dormant && id !== 'heavenly_lotus').length;
+  }
+
+  function getGuResellPrice(guId) {
+    const gu = D.GU_DB[guId];
+    if (!gu) return 35;
+    return GU_RESELL_BY_RANK[gu.rank] || 35;
+  }
+
+  function canResellGu(guId) {
+    if (!G || !guId || PROTECTED_GU_IDS.has(guId)) return false;
+    const gu = D.GU_DB[guId];
+    if (!gu || gu.dormant) return false;
+    if (!G.guBag.includes(guId)) return false;
+    if (G.equippedGu.includes(guId)) return false;
+    return getActiveMortalGuCount(G) > 2;
+  }
+
+  function resellIdleGu(guId) {
+    if (!canResellGu(guId)) return false;
+    const gu = D.GU_DB[guId];
+    const price = getGuResellPrice(guId);
+    G.guBag = G.guBag.filter((id) => id !== guId);
+    G.equippedGu = G.equippedGu.filter((id) => id !== guId);
+    if (G.guInjured) delete G.guInjured[guId];
+    if (G.guMastery) delete G.guMastery[guId];
+    G.stones += price;
+    playAudio('coins');
+    toast(`商行转售闲置【${gu.name}】，折现 +${price} 元石`);
+    addLog(`于商行转售闲置凡蛊【${gu.name}】（${gu.rank}转），折现 +${price} 元石并减免空窍日耗。`, 'good');
+    wsDetailGu = G.equippedGu[0] || G.guBag[0] || null;
+    renderAll();
+    if ($('workshop-modal').classList.contains('open')) renderWorkshopBody();
+    saveGame(true);
+    return true;
+  }
+
+  const STORY_EVOLVED_GU_SPEC = {
+    white_jade:     { mothers: ['jade_skin', 'white_boar'], fallbackStones: 105, fallbackItem: 'jade_eye', markBoar: true },
+    four_liquor:    { mothers: ['liquor'], fallbackStones: 95, fallbackItem: 'bamboo_mash' },
+    stealth_scales: { mothers: [], fallbackStones: 100, fallbackItem: 'wild_herb' },
+    canopy:         { mothers: ['white_jade'], fallbackStones: 135, fallbackItem: 'ice_lotus' },
+    blood_moon:     { mothers: ['moon_blade'], fallbackStones: 140, fallbackItem: 'blood_vial' },
+  };
+
+  function grantStoryEvolvedGu(outId, motherIds, fallbackStones, fallbackItem) {
+    const gid = mapLegacyGuId(outId);
+    const outDef = D.GU_DB[gid];
+    if (!outDef) return false;
+    if (G.guBag.includes(gid)) {
+      const stonesGain = fallbackStones || 100;
+      G.stones += stonesGain;
+      if (fallbackItem && D.ITEMS[fallbackItem]) addItem(fallbackItem, 2);
+      const itemTxt = (fallbackItem && D.ITEMS[fallbackItem]) ? `与【${D.ITEMS[fallbackItem].name}】×2` : '';
+      playAudio('coins');
+      toast(`早先已自炼【${outDef.name}】！折赏 +${stonesGain} 石${itemTxt}`);
+      addLog(`空窍早已提前自炼【${outDef.name}】，此番造化改折为 +${stonesGain} 元石${itemTxt}！`, 'fate');
+      return false;
+    }
+    const mothers = Array.isArray(motherIds) ? motherIds : [];
+    let inheritedPts = 0;
+    let inheritSlot = -1;
+    const removedNames = [];
+    mothers.forEach((mid) => {
+      if (!G.guBag.includes(mid)) return;
+      inheritedPts = Math.max(inheritedPts, getGuMasteryPts(mid));
+      const idx = G.equippedGu.indexOf(mid);
+      if (idx >= 0 && inheritSlot < 0) inheritSlot = idx;
+      if (D.GU_DB[mid]) removedNames.push(D.GU_DB[mid].name);
+      G.guBag = G.guBag.filter((id) => id !== mid);
+      G.equippedGu = G.equippedGu.filter((id) => id !== mid);
+      if (G.guInjured) delete G.guInjured[mid];
+      if (G.guMastery) delete G.guMastery[mid];
+    });
+    if (gid === 'white_jade' && G.flags) G.flags.boar_strength_mark = true;
+    addGu(gid);
+    if (inheritedPts > 0) {
+      if (!G.guMastery) G.guMastery = {};
+      G.guMastery[gid] = Math.max(G.guMastery[gid] || 0, inheritedPts);
+    }
+    const maxSlots = getRankDef().slots;
+    if (inheritSlot >= 0 && !G.equippedGu.includes(gid) && G.equippedGu.length < maxSlots && outDef.rank <= G.rank + 1) {
+      G.equippedGu.splice(Math.min(inheritSlot, G.equippedGu.length), 0, gid);
+    }
+    if (removedNames.length > 0) {
+      addLog(`以【${removedNames.join('、')}】原地升炼替入【${outDef.name}】${inheritedPts > 0 ? '，并继承原有奇蛊灵蕴' : ''}！`, 'fate');
+    }
+    return true;
   }
 
   function getBloodClueCount() {
@@ -670,9 +912,13 @@
       mainStep: 0,
       unlocks: {
         aperture: false,
+        clanMarket: false,
         fates: false,
         workshopFull: false,
       },
+      guMastery: {},
+      lastCombatRecap: null,
+      _lastWallStageCode: 'early',
       bloodClues: { flower: false, record: false, key: false },
       guBag: [...startGu],
       equippedGu: startGu.filter((id) => D.GU_DB[id] && !D.GU_DB[id].dormant).slice(0, rk.slots),
@@ -734,9 +980,10 @@
     if (!sysKey || !G) return;
     if (sysKey === 'aperture' && !G.unlocks.aperture) {
       G.unlocks.aperture = true;
+      G.unlocks.clanMarket = true;
       playAudio('breakthrough');
-      toast('空窍温养与配蛊已开启，可在顶栏或右侧长笺查览');
-      addLog('空窍温养、五蛊战槽与行囊已开启。', 'fate');
+      toast('空窍工坊与族堂初阶商肆已开启（可温养破壁、购白豕/玉皮与食料）');
+      addLog('空窍温养、战槽与族堂初阶商肆已开启：可在商市添置第 3 只战蛊与常备食料。', 'fate');
     } else if (sysKey === 'fates' && !G.unlocks.fates) {
       G.unlocks.fates = true;
       playAudio('seal');
@@ -747,10 +994,11 @@
       addLog('天意垂落，宿命牌正式启封。限期内破除宿命可得重赏。', 'fate');
     } else if ((sysKey === 'workshop_full' || sysKey === 'workshopFull') && !G.unlocks.workshopFull) {
       G.unlocks.workshopFull = true;
+      G.unlocks.clanMarket = true;
       playAudio('breakthrough');
       ensureFateDrawn('fate_refine', 10);
-      toast('三足青铜蛊鼎炼蛊与商市行市已开放');
-      addLog('青茅风云已开：炼蛊鼎、贾家商队行市与熊家黑坊尽数开放。', 'fate');
+      toast('完整商队行市与三足青铜蛊鼎已开放！');
+      addLog('贾家商队大营既入：三足青铜蛊鼎炼蛊、完整行市与熊家黑坊全面开放。', 'fate');
     }
   }
 
@@ -857,7 +1105,7 @@
     const totalDays = Math.max(1, Number(opts.days) || 1);
     const skipHeal = Boolean(opts.skipHeal);
     let totalHeal = 0;
-    let gotStipend = false;
+    let stipendTotal = 0;
     let hitHunger = false;
 
     for (let step = 0; step < totalDays; step += 1) {
@@ -890,7 +1138,7 @@
         } else if (G.infamy < 45) {
           const stip = 20 + G.rank * 15;
           G.stones += stip;
-          gotStipend = true;
+          stipendTotal += stip;
           playAudio('coins');
           addLog(`第 ${G.day} 日 · 领取古月家族例俸 +${stip} 元石`, 'good');
         } else {
@@ -906,6 +1154,13 @@
           detail.usedFoodKeys.forEach((fk) => {
             if (buf[fk] > 0) buf[fk] = Math.max(0, buf[fk] - 1);
           });
+          if (detail.usedFoodKeys.length > 0) {
+            const usedSet = new Set(detail.usedFoodKeys);
+            G.guBag.forEach((gid) => {
+              const gDef = D.GU_DB[gid];
+              if (gDef && gDef.foodKey && usedSet.has(gDef.foodKey)) addGuMasteryPts(gid, 1);
+            });
+          }
         }
         const cost = detail.finalCost;
         if (cost > 0) {
@@ -950,6 +1205,7 @@
     saveGame(true);
 
     // Optional mid-game 《人祖传》 interlude once sandbox is open
+    if (stipendTotal) toast(`族堂例俸入账 · 元石 +${stipendTotal}`);
     if (willTriggerInterlude) {
       G.flags.seen_rules = true;
       openTheater('interlude_rules');
@@ -958,7 +1214,7 @@
     if (showDayVeil) {
       playMapDayTransition(oldDay, G.day, reason, {
         totalDays,
-        gotStipend,
+        gotStipend: stipendTotal > 0,
         hitHunger,
         durationMs: opts.dayVeilMs,
       });
@@ -1138,6 +1394,7 @@
     }
     G.wall = Math.min(cap, G.wall + gain);
     addLog(`${isXiong ? '黑坊暗室借地温养（耗 10 元石）' : '静坐温养空窍'}：窍壁 ${prev}% → ${G.wall}%（当前上限 ${cap}%）`, 'good');
+    syncHeroMaxHpFromWall({ healDelta: true, announce: true });
     advanceDay('温养空窍');
   }
 
@@ -1151,8 +1408,9 @@
     G.rank += 1;
     G.maxRankReached = Math.max(G.maxRankReached || 1, G.rank);
     G.wall = 15;
+    G._lastWallStageCode = 'early';
     const nrk = getRankDef();
-    G.maxHp = nrk.maxHp + (G.bonusHp || 0);
+    syncHeroMaxHpFromWall({ healDelta: false, announce: false });
     G.hp = G.maxHp;
     playAudio('breakthrough');
     toast(`破转成功 · ${nrk.name}，战槽 ${nrk.slots} 格。`);
@@ -1166,7 +1424,7 @@
   /* ==================== MULTI-BEAT STORY THEATER ENGINE (演义剧场) ==================== */
   function resolveActorVisual(actor) {
     if (!actor) return null;
-    if (S && S.CAST && (actor === S.CAST.fy_calm || actor === S.CAST.fy_stealth)) {
+    if (G && S && S.CAST && (actor === S.CAST.fy_calm || actor === S.CAST.fy_stealth)) {
       const ori = getOrigin();
       return {
         name: G.heroName,
@@ -1175,7 +1433,7 @@
         img: G.originId === 'reborn_c' ? actor.img : ori.img,
       };
     }
-    if (S && S.CAST && actor === S.CAST.fy_blood) {
+    if (G && S && S.CAST && actor === S.CAST.fy_blood) {
       const ori = getOrigin();
       return {
         name: G.heroName,
@@ -1238,6 +1496,8 @@
       TH.typeHeadNode = null;
     }
     $('th-box')?.classList.remove('is-typing');
+    $('th-actor-left')?.classList.remove('is-talking');
+    $('th-actor-right')?.classList.remove('is-talking');
     TH.typeContainer?.classList.remove('is-typing');
     TH.typeTarget?.classList.remove('is-typing');
     if (TH.typeTarget && TH.typeNodes.length > 0) {
@@ -1332,6 +1592,12 @@
     $('th-box')?.classList.add('is-typing');
     containerEl?.classList.add('is-typing');
     if (targetEl !== containerEl) targetEl.classList.add('is-typing');
+    if (opts.talkingSide === 'left' || opts.talkingSide === 'right') {
+      const talkActor = $(opts.talkingSide === 'left' ? 'th-actor-left' : 'th-actor-right');
+      if (talkActor && !talkActor.classList.contains('hidden')) {
+        talkActor.classList.add('is-talking');
+      }
+    }
 
     alignTheaterScrollOnStart(targetEl);
 
@@ -1407,18 +1673,350 @@
     return true;
   }
 
-  function applyTheaterActor(side, rawActor, isSpeaking) {
-    const wrap = $(side === 'left' ? 'th-actor-left' : 'th-actor-right');
+  /* ==================== 剧场微表情差分映射表 + 10 套情绪微姿态 + 180ms 叠化引擎 ==================== */
+  const ACTOR_EXPR_MAP = {
+    'portrait_fangyuan_v01.png': {
+      smirk: `${D.ART}/portraits_cutout/portrait_fangyuan_expr_smirk_v01.png`,
+      cold: `${D.ART}/portraits_cutout/portrait_fangyuan_expr_cold_v01.png`,
+      pensive: `${D.ART}/portraits_cutout/portrait_fangyuan_expr_pensive_v01.png`,
+    },
+    'portrait_fang_zheng_v01.png': {
+      timid: `${D.ART}/portraits_cutout/portrait_fang_zheng_expr_timid_v01.png`,
+      shock: `${D.ART}/portraits_cutout/portrait_fang_zheng_expr_shock_v01.png`,
+      proud: `${D.ART}/portraits_cutout/portrait_fang_zheng_expr_proud_v01.png`,
+    },
+  };
+  const TH_ACTOR_POSES = [
+    'bow', 'startle', 'lean_in', 'sneer', 'tremble',
+    'rage', 'sigh', 'nod', 'turn_away', 'step_back',
+  ];
+  const TH_ACTOR_POSE_CLASSES = TH_ACTOR_POSES.map((p) => `pose-${p}`);
+  const TH_ONESHOT_POSES = new Set(['startle', 'nod', 'rage']);
+
+  const TH_ACTOR_STATE = {
+    left: { baseKey: '', charKey: '', actorName: '', expr: null, pose: null, fadeTimer: null, enterTimer: null, fadeSeq: 0, bound: false },
+    right: { baseKey: '', charKey: '', actorName: '', expr: null, pose: null, fadeTimer: null, enterTimer: null, fadeSeq: 0, bound: false },
+  };
+  const exprPreloadCache = new Map();
+  const exprLoadedSet = new Set();
+  const exprFailedSet = new Set();
+
+  function getPortraitBasename(imgPath) {
+    if (!imgPath) return '';
+    const clean = String(imgPath).split('?')[0].split('#')[0];
+    const idx = clean.lastIndexOf('/');
+    return idx >= 0 ? clean.slice(idx + 1) : clean;
+  }
+
+  const EXPR_TO_BASE_MAP = {};
+  Object.entries(ACTOR_EXPR_MAP).forEach(([baseName, variants]) => {
+    Object.values(variants).forEach((url) => {
+      EXPR_TO_BASE_MAP[getPortraitBasename(url)] = baseName;
+    });
+  });
+
+  function normalizePortraitBaseKey(imgPath) {
+    const file = getPortraitBasename(imgPath);
+    if (!file) return '';
+    return EXPR_TO_BASE_MAP[file] || file.replace(/_expr_[a-z0-9_]+(?=_v\d+\.[a-z]+$)/i, '');
+  }
+
+  function resolveActorExpressionImg(actor, exprKey) {
+    if (!actor || !actor.img) return '';
+    if (!exprKey) return actor.img;
+    const baseName = normalizePortraitBaseKey(actor.img);
+    const map = ACTOR_EXPR_MAP[baseName];
+    if (!map) return actor.img;
+    const candidate = map[exprKey];
+    if (!candidate || exprFailedSet.has(candidate)) return actor.img;
+    return candidate;
+  }
+
+  function preloadExprUrl(url) {
+    if (!url || exprPreloadCache.has(url)) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => { exprLoadedSet.add(url); exprFailedSet.delete(url); };
+    img.onerror = () => { exprFailedSet.add(url); };
+    img.src = url;
+    exprPreloadCache.set(url, img);
+  }
+
+  function preloadTheaterExpressions(scene) {
+    Object.values(ACTOR_EXPR_MAP).forEach((variants) => {
+      Object.values(variants).forEach((url) => preloadExprUrl(url));
+    });
+    if (!scene) return;
+    const scanBeat = (b, fallback) => {
+      if (!b) return;
+      const lActor = resolveActorVisual(b.left !== undefined ? b.left : (fallback ? fallback.left : null));
+      const rActor = resolveActorVisual(b.right !== undefined ? b.right : (fallback ? fallback.right : null));
+      if (lActor && b.leftExpr) {
+        const u = resolveActorExpressionImg(lActor, b.leftExpr);
+        if (u) preloadExprUrl(u);
+      }
+      if (rActor && b.rightExpr) {
+        const u = resolveActorExpressionImg(rActor, b.rightExpr);
+        if (u) preloadExprUrl(u);
+      }
+    };
+    const beats = Array.isArray(scene.beats) ? scene.beats : [];
+    const lastBeat = beats.length ? beats[beats.length - 1] : null;
+    beats.forEach((b) => {
+      scanBeat(b, null);
+      if (Array.isArray(b.microChoices)) {
+        b.microChoices.forEach((mc) => {
+          if (Array.isArray(mc.replyBeats)) {
+            mc.replyBeats.forEach((rb) => scanBeat(rb, b));
+          }
+        });
+      }
+    });
+    if (Array.isArray(scene.choices)) {
+      scene.choices.forEach((ch) => {
+        if (Array.isArray(ch.afterBeats)) {
+          ch.afterBeats.forEach((ab) => scanBeat(ab, lastBeat));
+        }
+      });
+    }
+  }
+
+  function clearSideCrossfade(sideKey, opts = {}) {
+    const st = TH_ACTOR_STATE[sideKey];
+    if (!st) return;
+    st.fadeSeq += 1;
+    if (st.fadeTimer) {
+      clearTimeout(st.fadeTimer);
+      st.fadeTimer = null;
+    }
+    const currImg = $(`th-${sideKey}-img`);
+    const prevImg = $(`th-${sideKey}-prev`);
+    if (currImg) currImg.classList.remove('is-crossfading', 'is-crossfade-wait');
+    if (prevImg && !(opts && opts.keepPrevVisible)) {
+      prevImg.classList.remove('is-showing');
+    }
+  }
+
+  function clearActorCrossfades() {
+    clearSideCrossfade('left');
+    clearSideCrossfade('right');
+  }
+
+  function clearSideEnter(sideKey) {
+    const st = TH_ACTOR_STATE[sideKey];
+    if (!st) return;
+    if (st.enterTimer) {
+      clearTimeout(st.enterTimer);
+      st.enterTimer = null;
+    }
+    const wrap = $(sideKey === 'left' ? 'th-actor-left' : 'th-actor-right');
+    if (wrap) wrap.classList.remove('is-entering');
+  }
+
+  function resetTheaterActors() {
+    ['left', 'right'].forEach((sideKey) => {
+      clearSideCrossfade(sideKey);
+      clearSideEnter(sideKey);
+      const wrap = $(sideKey === 'left' ? 'th-actor-left' : 'th-actor-right');
+      const poseEl = $(`th-${sideKey}-pose`);
+      if (poseEl) poseEl.classList.remove(...TH_ACTOR_POSE_CLASSES);
+      if (wrap) {
+        wrap.classList.remove('speaking', 'dimmed', 'is-talking', 'is-entering');
+        wrap.classList.add('hidden');
+      }
+      const st = TH_ACTOR_STATE[sideKey];
+      st.baseKey = '';
+      st.charKey = '';
+      st.actorName = '';
+      st.expr = null;
+      st.pose = null;
+    });
+  }
+
+  function ensureActorImgHandlers(sideKey) {
+    const st = TH_ACTOR_STATE[sideKey];
+    if (!st || st.bound) return;
+    const currImg = $(`th-${sideKey}-img`);
+    const prevImg = $(`th-${sideKey}-prev`);
+    if (!currImg) return;
+    st.bound = true;
+    currImg.addEventListener('error', () => {
+      const failedSrc = currImg.getAttribute('src') || '';
+      const baseSrc = currImg.dataset.baseSrc || '';
+      if (failedSrc && failedSrc !== baseSrc) {
+        exprFailedSet.add(failedSrc);
+        clearSideCrossfade(sideKey);
+        if (baseSrc) currImg.src = baseSrc;
+      } else if (prevImg) {
+        prevImg.classList.remove('is-showing');
+      }
+    });
+    if (prevImg) {
+      prevImg.addEventListener('error', () => {
+        prevImg.classList.remove('is-showing');
+      });
+    }
+  }
+
+  function applyActorPose(sideKey, poseKey) {
+    const poseEl = $(`th-${sideKey}-pose`);
+    const st = TH_ACTOR_STATE[sideKey];
+    if (!poseEl || !st) return;
+    const validPose = (poseKey && TH_ACTOR_POSES.includes(poseKey)) ? poseKey : null;
+    if (validPose && !TH_ONESHOT_POSES.has(validPose) && st.pose === validPose && poseEl.classList.contains(`pose-${validPose}`)) {
+      return;
+    }
+    poseEl.classList.remove(...TH_ACTOR_POSE_CLASSES);
+    if (!validPose) {
+      st.pose = null;
+      return;
+    }
+    if (TH_ONESHOT_POSES.has(validPose)) {
+      void poseEl.offsetWidth;
+    }
+    poseEl.classList.add(`pose-${validPose}`);
+    st.pose = validPose;
+  }
+
+  function applyTheaterActor(side, rawActor, isSpeaking, opts = {}) {
+    const sideKey = side === 'right' ? 'right' : 'left';
+    const wrap = $(sideKey === 'left' ? 'th-actor-left' : 'th-actor-right');
+    const currImg = $(`th-${sideKey}-img`);
+    const prevImg = $(`th-${sideKey}-prev`);
+    const poseEl = $(`th-${sideKey}-pose`);
+    if (!wrap || !currImg) return;
+    ensureActorImgHandlers(sideKey);
+
+    const st = TH_ACTOR_STATE[sideKey];
     const actor = resolveActorVisual(rawActor);
-    if (!actor) { wrap.classList.add('hidden'); return; }
+    if (!actor) {
+      clearSideCrossfade(sideKey);
+      clearSideEnter(sideKey);
+      if (poseEl) poseEl.classList.remove(...TH_ACTOR_POSE_CLASSES);
+      wrap.classList.remove('speaking', 'dimmed', 'is-talking');
+      wrap.classList.add('hidden');
+      st.baseKey = '';
+      st.charKey = '';
+      st.actorName = '';
+      st.expr = null;
+      st.pose = null;
+      return;
+    }
+
     const ck = inferCharKeyFromActor(actor);
-    if (ck) recordMetChar(ck);
+    if (ck && G) recordMetChar(ck);
+
+    const exprKey = opts && typeof opts.expr === 'string' ? opts.expr : null;
+    const poseKey = opts && typeof opts.pose === 'string' ? opts.pose : null;
+    const baseSrc = actor.img || '';
+    const targetSrc = resolveActorExpressionImg(actor, exprKey);
+    const nextBaseKey = normalizePortraitBaseKey(baseSrc);
+    const nextName = String(actor.name || '');
+
+    const wasVisible = !wrap.classList.contains('hidden');
+    const sameBase = Boolean(st.baseKey && nextBaseKey && st.baseKey === nextBaseKey);
+    const samePerson = wasVisible && (
+      sameBase
+      || Boolean(
+        st.actorName && nextName && st.actorName === nextName
+        && ((st.charKey && ck && st.charKey === ck)
+          || nextName.includes('方源')
+          || (G && G.heroName && nextName === G.heroName))
+      )
+    );
+
+    const reducedMotion = Boolean(
+      typeof window !== 'undefined' && window.matchMedia
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+
     wrap.classList.remove('hidden', 'speaking', 'dimmed');
     wrap.classList.add(isSpeaking ? 'speaking' : 'dimmed');
-    const portrait = $(`th-${side}-img`);
-    if (portrait.getAttribute('src') !== actor.img) portrait.src = actor.img;
-    portrait.alt = actor.name || '';
+    if (!isSpeaking) wrap.classList.remove('is-talking');
+
+    const prevDisplayedSrc = (currImg.classList.contains('is-crossfade-wait') && prevImg && prevImg.classList.contains('is-showing'))
+      ? (prevImg.getAttribute('src') || '')
+      : (currImg.getAttribute('src') || '');
+
+    currImg.dataset.baseSrc = baseSrc;
+    currImg.alt = nextName;
+
+    if (samePerson) {
+      if (targetSrc && prevDisplayedSrc && prevDisplayedSrc !== targetSrc && prevImg && !reducedMotion) {
+        clearSideCrossfade(sideKey, { keepPrevVisible: true });
+        const seq = ++st.fadeSeq;
+        if (prevImg.getAttribute('src') !== prevDisplayedSrc) {
+          prevImg.src = prevDisplayedSrc;
+        }
+        prevImg.classList.add('is-showing');
+        currImg.classList.remove('is-crossfading', 'is-crossfade-wait');
+
+        const beginFade = () => {
+          if (st.fadeSeq !== seq) return;
+          currImg.classList.remove('is-crossfade-wait', 'is-crossfading');
+          void currImg.offsetWidth;
+          currImg.classList.add('is-crossfading');
+          st.fadeTimer = setTimeout(() => {
+            st.fadeTimer = null;
+            if (st.fadeSeq !== seq) return;
+            currImg.classList.remove('is-crossfading');
+            prevImg.classList.remove('is-showing');
+          }, 200);
+        };
+
+        currImg.classList.add('is-crossfade-wait');
+        currImg.src = targetSrc;
+        if (currImg.complete && currImg.naturalWidth > 0) {
+          beginFade();
+        } else {
+          const onLoad = () => {
+            currImg.removeEventListener('load', onLoad);
+            beginFade();
+          };
+          currImg.addEventListener('load', onLoad, { once: true });
+        }
+      } else {
+        clearSideCrossfade(sideKey);
+        if (targetSrc && currImg.getAttribute('src') !== targetSrc) {
+          currImg.src = targetSrc;
+        }
+      }
+    } else {
+      clearSideCrossfade(sideKey);
+      if (targetSrc && currImg.getAttribute('src') !== targetSrc) {
+        currImg.src = targetSrc;
+      }
+      if (!reducedMotion) {
+        clearSideEnter(sideKey);
+        void wrap.offsetWidth;
+        wrap.classList.add('is-entering');
+        st.enterTimer = setTimeout(() => {
+          st.enterTimer = null;
+          wrap.classList.remove('is-entering');
+        }, 280);
+      } else {
+        clearSideEnter(sideKey);
+      }
+    }
+
+    applyActorPose(sideKey, poseKey);
+
+    st.baseKey = nextBaseKey;
+    st.charKey = ck;
+    st.actorName = nextName;
+    st.expr = exprKey;
   }
+
+  window.GzrTheaterActor = {
+    apply: applyTheaterActor,
+    resolveExpr: resolveActorExpressionImg,
+    preload: preloadTheaterExpressions,
+    clearCrossfades: clearActorCrossfades,
+    reset: resetTheaterActors,
+    exprMap: ACTOR_EXPR_MAP,
+    poses: TH_ACTOR_POSES.slice(),
+    state: TH_ACTOR_STATE,
+  };
 
   /* 剧场水墨冲击资源表（Codex 新贴图落盘并通过美术质检后将 slapSweep/fistShock 填为路径即可零改逻辑切换，未落盘前零 404 安全兜底） */
   const TH_VFX_ASSETS = {
@@ -1454,9 +2052,12 @@
     return id;
   }
 
-  function clearStageFx() {
+  function clearStageFx(opts = {}) {
     thFxTimers.forEach((id) => clearTimeout(id));
     thFxTimers = [];
+    if (!opts || !opts.preserveCrossfade) {
+      clearActorCrossfades();
+    }
     const st = $('th-stage');
     if (st) st.classList.remove(...TH_STAGE_FX_CLASSES);
     ['th-actor-left', 'th-actor-right'].forEach((id) => {
@@ -1502,7 +2103,7 @@
   }
 
   function triggerStageFx(fx) {
-    clearStageFx();
+    clearStageFx({ preserveCrossfade: true });
     const st = $('th-stage');
     if (!st || !fx) return;
     const leftActor = $('th-actor-left');
@@ -2046,9 +2647,22 @@
     if (!inner) return;
     const syncNow = () => {
       inner.scrollTop = inner.scrollHeight;
-      if (focusTarget && typeof focusTarget.scrollIntoView === 'function') {
-        try { focusTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {}
+      if (focusTarget && typeof focusTarget.getBoundingClientRect === 'function' && inner.contains(focusTarget)) {
+        const innerRect = inner.getBoundingClientRect();
+        const targetRect = focusTarget.getBoundingClientRect();
+        if (innerRect.height > 0 && targetRect.height > 0) {
+          if (targetRect.bottom > innerRect.bottom) {
+            inner.scrollTop = Math.min(inner.scrollHeight - inner.clientHeight, inner.scrollTop + (targetRect.bottom - innerRect.bottom) + 8);
+          } else if (targetRect.top < innerRect.top) {
+            inner.scrollTop = Math.max(0, inner.scrollTop - (innerRect.top - targetRect.top) - 8);
+          }
+        }
       }
+      inner.scrollLeft = 0;
+      const boxEl = $('th-box');
+      if (boxEl) boxEl.scrollLeft = 0;
+      const stEl = $('th-stage');
+      if (stEl) stEl.scrollLeft = 0;
       if (typeof inner._syncScrollFade === 'function') inner._syncScrollFade();
     };
     requestAnimationFrame(() => requestAnimationFrame(syncNow));
@@ -2137,8 +2751,14 @@
     badge.hidden = !cleanName;
     badge.classList.toggle('inner', speaker === 'inner');
     badge.textContent = cleanName;
-    applyTheaterActor('left', beat.left, speaker === 'left' || speaker === 'inner');
-    applyTheaterActor('right', beat.right, speaker === 'right');
+    applyTheaterActor('left', beat.left, speaker === 'left' || speaker === 'inner', {
+      expr: beat.leftExpr || null,
+      pose: beat.leftPose || null,
+    });
+    applyTheaterActor('right', beat.right, speaker === 'right', {
+      expr: beat.rightExpr || null,
+      pose: beat.rightPose || null,
+    });
     if (speaker === 'inner') playAudio('whisper');
     if (beat.sfx) playAudio(beat.sfx);
     if (beat.mood) setAudioMood(beat.mood);
@@ -2147,7 +2767,7 @@
     startTypewriter(text, speaker === 'inner', () => {
       if (onComplete) onComplete();
       scrollTheaterFlowBottom();
-    });
+    }, { talkingSide: (speaker === 'left' || speaker === 'right') ? speaker : null });
   }
 
   function focusTheaterAction(action) {
@@ -2177,6 +2797,96 @@
     });
     if (ef.ascendClassA) parts.push('空窍蜕变甲等九成');
     return parts.join(' · ');
+  }
+
+  function inventorySnapshot() {
+    return { stones: G.stones, merit: G.merit, infamy: G.infamy, wall: G.wall,
+      gu: [...G.guBag], items: { ...G.items } };
+  }
+
+  function inventoryChanges(before) {
+    const parts = [];
+    const signed = n => n > 0 ? `+${n}` : String(n);
+    for (const [key, label] of [['stones', '元石'], ['merit', '族功'], ['infamy', '恶名'], ['wall', '窍壁']]) {
+      const delta = G[key] - before[key];
+      if (delta) parts.push(`${label} ${signed(delta)}${key === 'wall' ? '%' : ''}`);
+    }
+    for (const id of G.guBag) if (!before.gu.includes(id)) parts.push(`得【${D.GU_DB[id].name}】`);
+    for (const id of new Set([...Object.keys(G.items), ...Object.keys(before.items)])) {
+      const delta = (G.items[id] || 0) - (before.items[id] || 0);
+      if (delta && D.ITEMS[id]) parts.push(`${D.ITEMS[id].name} ${signed(delta)}`);
+    }
+    return parts;
+  }
+
+  let purseFrame = 0;
+  function updateTheaterPurse() {
+    const before = TH.inventory;
+    TH.inventory = inventorySnapshot();
+    const changes = before ? inventoryChanges(before) : [];
+    if (!changes.length) return;
+    const purse = $('th-purse');
+    const total = $('th-stone-total');
+    const gain = $('th-gain');
+    purse.hidden = false;
+    gain.textContent = changes.join(' · ');
+    clearTimeout(TH.gainTimer);
+    TH.gainTimer = setTimeout(() => { gain.textContent = ''; }, 4200);
+    cancelAnimationFrame(purseFrame);
+    const start = before.stones;
+    const end = G.stones;
+    total.textContent = end;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Carry the receipt from the dialogue folio to its persistent balance.
+    const folio = $('th-box').getBoundingClientRect();
+    const target = gain.getBoundingClientRect();
+    const x = folio.left + folio.width * .35 - target.left;
+    const y = folio.top - target.bottom;
+    gain.getAnimations().forEach(animation => animation.cancel());
+    gain.animate([
+      { opacity: 0, transform: `translate(${x}px, ${y}px) scale(.93)` },
+      { opacity: 1, offset: .24 },
+      { opacity: 1, transform: 'none' },
+    ], { duration: 600, easing: 'ease-out' });
+    if (start === end) return;
+    const t0 = performance.now();
+    const tick = now => {
+      const t = Math.min(1, (now - t0) / 520);
+      total.textContent = Math.round(start + (end - start) * t);
+      if (t < 1) purseFrame = requestAnimationFrame(tick);
+    };
+    purseFrame = requestAnimationFrame(tick);
+  }
+
+  function settleStoryBeat(beat) {
+    const entry = beat.settlement;
+    if (!entry || G.claimedSceneRewards[entry.id]) return;
+    if (entry.id === 'caravan_sell_toad' && G.flags && G.flags.did_canon_toad_gamble) {
+      G.claimedSceneRewards[entry.id] = true;
+      return;
+    }
+    const effect = { ...entry.effect };
+    let creditNote = '';
+    if (entry.creditKey) {
+      G.storyCredit ||= {};
+      if (effect.stones < -G.stones) {
+        const owed = -effect.stones - G.stones;
+        G.storyCredit[entry.creditKey] = owed;
+        effect.stones = -G.stones;
+        creditNote = `余款 ${owed} 石记账`;
+      } else if (effect.stones > 0 && G.storyCredit[entry.creditKey]) {
+        const owed = G.storyCredit[entry.creditKey];
+        effect.stones -= owed;
+        delete G.storyCredit[entry.creditKey];
+        creditNote = `抵清赊款 ${owed} 石`;
+      }
+    }
+    G.claimedSceneRewards[entry.id] = true;
+    applyEventEffect(effect);
+    const detail = [formatEffectSummary(effect), creditNote].filter(Boolean).join(' · ');
+    addLog(`${beat.speakerName || TH.scene.title}（${detail}）`, 'fate');
+    renderAll();
+    saveGame(true);
   }
 
   function renderVerdictWithDelta(el, text, delta) {
@@ -2568,21 +3278,20 @@
     const list = $('th-choices');
     list.replaceChildren();
 
-    const labels = ['紫金甲石', '紫金乙石', '紫金丙石', '紫金丁石', '紫金戊石'];
+    const labels = ['顶棱', '左脊', '底棱', '石腹', '右脊'];
     const stoneHints = ['石皮青褐', '纹裂微涩', '触手沉实', '隐有微温', '砂粒粗哑'];
-    const targetIdx = 3; // 4th stone carries the faint pulse of Toad Mud
+    const targetIdx = 3; // The warm face of the fifth fossil.
     let solved = false;
-    let cuts = 0;
 
     const panel = document.createElement('div');
     panel.className = 'th-ritual-panel';
     panel.innerHTML = `
-      <div class="th-ritual-head" id="rt-head">赌石截胡 · 五块紫金石</div>
+      <div class="th-ritual-head" id="rt-head">第五块紫金石 · 择处下刀</div>
       <div class="th-ritual-stones" id="rt-stones">
         ${labels.map((lb, idx) => `<button type="button" class="rt-stone-btn" data-si="${idx}"><span class="th-key-hint">${idx + 1}</span><span>${lb}</span><small>${stoneHints[idx] || '皮色沉晦'}</small></button>`).join('')}
       </div>
-      <p class="th-ritual-hint" id="rt-note">贾金生已看中这五块紫金原石。凭五百年先知眼力，切开暗含灵虫脉动的那块！</p>
-      <button type="button" class="th-ritual-btn hidden" id="rt-act-btn">售蛤蟆取五百石 · 带走第六石 ▸</button>
+      <p class="th-ritual-hint" id="rt-note">指腹沿石皮摸过。循着蛊虫的体温，从最暖的一处薄薄磨开。</p>
+      <button type="button" class="th-ritual-btn hidden" id="rt-act-btn">收住月光 · 细看石心 ▸</button>
     `;
     list.appendChild(panel);
     list.classList.remove('hidden');
@@ -2596,30 +3305,22 @@
         e.stopPropagation();
         if (solved || btn.disabled) return;
         const idx = Number(btn.dataset.si);
-        cuts += 1;
         playAudio('stone_crack');
-        if (idx === targetIdx || cuts >= 3) {
+        if (idx === targetIdx) {
           solved = true;
           btn.classList.add('cut-hit');
-          btn.querySelector('small').textContent = '癞土蛤蟆！';
+          btn.querySelector('small').textContent = '温热泥心';
           btns.forEach((b) => { b.disabled = true; });
-          playAudio('coins');
           triggerStageFx('flash');
-          noteEl.textContent = '石皮裂开刹那，泥黄宝光冲出——二转奇蛊【癞土蛤蟆】现世！贾金生急不可耐愿出五百元石收购，你顺手将无人问津的第六块残石纳入袖中。';
-          if (!G.flags.did_canon_toad_gamble) {
-            G.flags.did_canon_toad_gamble = true;
-            G.flags.laundered_liquor = true;
-            addLog('紫金石剖出二转【癞土蛤蟆】引发贾金生垂涎，并借第六块残石洗白酒虫来源！', 'fate');
-            renderAll(); saveGame(true);
-          }
+          noteEl.textContent = '石皮应声裂开，露出一团温热的黄泥。案边的折扇停了，贾金生正盯着你指间的石心。';
           actBtn.classList.remove('hidden');
           actBtn.focus({ preventScroll: true });
           scrollTheaterFlowBottom(actBtn);
         } else {
           btn.disabled = true;
           btn.classList.add('cut-empty');
-          btn.querySelector('small').textContent = '空石碎渣';
-          noteEl.textContent = '解石刀落，只见一捧风化空壳——沉住气，留意石脉微温之处再切！';
+          btn.querySelector('small').textContent = '石皮冰凉';
+          noteEl.textContent = '刀尖挑起少许冷石粉。你停住手，再探这块紫金石的别处。';
         }
       });
     });
@@ -2971,10 +3672,10 @@
           G.claimedSceneRewards.bamboo_perfect_bonus = true;
           G.merit += 15;
           G.stones += 25;
+          addLog('竹君子三问皆绿，族功 +15 · 元石 +25。', 'fate');
         }
         headEl.textContent = '三问皆绿 · 瞒天过海';
         noteEl.textContent = '“并无虚言。”贾富收回澄绿竹君子，反被你祸水东引牵扯心神——当堂三问滴水不漏，满堂暗自侧目。';
-        addLog('当堂三问瞒天过海，四转竹君子通体澄绿，贾富暗叹无可挑剔！（族功 +15 · 元石 +25）', 'fate');
       } else {
         headEl.textContent = '竹君子通体澄绿 · 贾富颔首放行';
         noteEl.textContent = '虽几度险象环生惹起微疑，你终究以六转蝉息死死镇住竹君子——贾富冷哼收回测谎蛊，颔首放行！';
@@ -3220,6 +3921,10 @@
     const visualBeat = {
       left: isTableau ? null : (nextBeat.left !== undefined ? nextBeat.left : (fallbackBeat ? fallbackBeat.left : null)),
       right: isTableau ? null : (nextBeat.right !== undefined ? nextBeat.right : (fallbackBeat ? fallbackBeat.right : null)),
+      leftExpr: isTableau ? null : (nextBeat.leftExpr !== undefined ? nextBeat.leftExpr : (nextBeat.left === undefined && fallbackBeat ? (fallbackBeat.leftExpr || null) : null)),
+      rightExpr: isTableau ? null : (nextBeat.rightExpr !== undefined ? nextBeat.rightExpr : (nextBeat.right === undefined && fallbackBeat ? (fallbackBeat.rightExpr || null) : null)),
+      leftPose: isTableau ? null : (nextBeat.leftPose !== undefined ? nextBeat.leftPose : null),
+      rightPose: isTableau ? null : (nextBeat.rightPose !== undefined ? nextBeat.rightPose : null),
       sfx: nextBeat.sfx,
       mood: nextBeat.mood,
     };
@@ -3238,8 +3943,8 @@
         if (!TH.open) return;
         clearTheaterFlow();
         commitVisuals();
-        applyTheaterActor('left', visualBeat.left, false);
-        applyTheaterActor('right', visualBeat.right, false);
+        applyTheaterActor('left', visualBeat.left, false, { expr: visualBeat.leftExpr, pose: null });
+        applyTheaterActor('right', visualBeat.right, false, { expr: visualBeat.rightExpr, pose: null });
       }, startLine);
       return;
     }
@@ -3265,7 +3970,7 @@
       : folioText(choice.seal || '');
     pushBacklog(displaySeal, displayVerdict);
     const verdictEl = $('th-verdict');
-    renderVerdictWithDelta(verdictEl, displayVerdict, '');
+    renderVerdictWithDelta(verdictEl, displayVerdict, TH.selectedDelta);
     const verdictSpan = verdictEl ? verdictEl.firstElementChild : null;
     $('th-seal-txt').textContent = displaySeal;
     $('th-seal').classList.add('stamped');
@@ -3315,7 +4020,9 @@
     }
     clearStageFx();
     const isTableau = beat.lens === 'tableau' || beat.lens === 'black';
-    const visualBeat = isTableau ? { left: null, right: null, sfx: beat.sfx, mood: beat.mood } : beat;
+    const visualBeat = isTableau
+      ? { left: null, right: null, leftExpr: null, rightExpr: null, leftPose: null, rightPose: null, sfx: beat.sfx, mood: beat.mood }
+      : beat;
     const microRewardKey = `${TH.scene.id}_b${TH.beatIdx}`;
     const afterLine = beat.ritual
       ? () => mountTheaterRitual(beat.ritual, beat)
@@ -3326,11 +4033,20 @@
             G.claimedMicroRewards[microRewardKey] = true;
             applyEventEffect(choice.effect);
             renderAll();
+            saveGame(true);
           }
           pushBacklog(G.heroName, folioText(choice.title));
           const replies = Array.isArray(choice.replyBeats) && choice.replyBeats.length > 0
             ? choice.replyBeats.slice()
-            : [{ speaker: choice.replySpeaker, speakerName: choice.replyName, text: choice.replyText }];
+            : [{
+              speaker: choice.replySpeaker,
+              speakerName: choice.replyName,
+              text: choice.replyText,
+              leftExpr: choice.replyLeftExpr,
+              rightExpr: choice.replyRightExpr,
+              leftPose: choice.replyLeftPose,
+              rightPose: choice.replyRightPose,
+            }];
           TH.replyQueue = replies;
           const first = TH.replyQueue.shift();
           playQueuedTheaterBeat(first, 'micro_reply', beat);
@@ -3349,6 +4065,7 @@
 
     const startLine = () => {
       if (!TH.open) return;
+      settleStoryBeat(beat);
       renderSpokenLine(visualBeat, beat.speaker, beat.speakerName, beat.text, onLineDone);
       triggerStageFx(beat.fx);
     };
@@ -3359,8 +4076,8 @@
         if (!TH.open) return;
         clearTheaterFlow();
         applyTheaterLens(beat, TH.scene.bg);
-        applyTheaterActor('left', visualBeat.left, false);
-        applyTheaterActor('right', visualBeat.right, false);
+        applyTheaterActor('left', visualBeat.left, false, { expr: visualBeat.leftExpr || null, pose: null });
+        applyTheaterActor('right', visualBeat.right, false, { expr: visualBeat.rightExpr || null, pose: null });
       }, startLine);
       return;
     }
@@ -3381,6 +4098,7 @@
     stopTypewriter();
     TH.replyQueue = [];
     const fromSkip = Boolean(opts && opts.fromSkip);
+    if (fromSkip) TH.scene.beats.forEach(settleStoryBeat);
     const lastBeat = TH.scene.beats.at(-1);
     const finalVis = lastBeat ? resolveBeatVisualKey(lastBeat, TH.scene.bg) : null;
     const prevBg = TH.lastRenderedBg || TH.currentBg || '';
@@ -3401,8 +4119,14 @@
     if (lastBeat) {
       applyTheaterLens(lastBeat, TH.scene.bg, true);
       const isTableau = lastBeat.lens === 'tableau' || lastBeat.lens === 'black';
-      applyTheaterActor('left', isTableau ? null : lastBeat.left, false);
-      applyTheaterActor('right', isTableau ? null : lastBeat.right, false);
+      applyTheaterActor('left', isTableau ? null : lastBeat.left, false, {
+        expr: isTableau ? null : (lastBeat.leftExpr || null),
+        pose: isTableau ? null : (lastBeat.leftPose && !TH_ONESHOT_POSES.has(lastBeat.leftPose) ? lastBeat.leftPose : null),
+      });
+      applyTheaterActor('right', isTableau ? null : lastBeat.right, false, {
+        expr: isTableau ? null : (lastBeat.rightExpr || null),
+        pose: isTableau ? null : (lastBeat.rightPose && !TH_ONESHOT_POSES.has(lastBeat.rightPose) ? lastBeat.rightPose : null),
+      });
     }
     $('th-current').className = 'th-current is-narrator';
     $('th-text').className = 'th-text';
@@ -3422,6 +4146,7 @@
       TH.pendingCombat = choice.combat ? mapLegacyEnemyId(choice.combat) : null;
       TH.pendingWhatIf = choice.whatIfEnd || (choice.effect && choice.effect.whatIfEnd) || null;
       const delta = formatEffectSummary(choice.effect);
+      const beforeChoice = inventorySnapshot();
       const sceneId = (TH.scene && TH.scene.id) ? TH.scene.id : 'scene';
       const claimKey = `${sceneId}_c${choiceIdx}`;
 
@@ -3469,7 +4194,7 @@
 
       pushBacklog(G.heroName, folioText(choice.title));
       TH.selectedChoice = choice;
-      TH.selectedDelta = TH.pendingCombat ? '' : delta;
+      TH.selectedDelta = TH.pendingCombat || TH.pendingWhatIf ? '' : inventoryChanges(beforeChoice).join(' · ');
       if (Array.isArray(choice.afterBeats) && choice.afterBeats.length > 0) {
         TH.afterQueue = choice.afterBeats.slice();
         const first = TH.afterQueue.shift();
@@ -3528,6 +4253,7 @@
 
   function closeTheater() {
     clearStageFx();
+    resetTheaterActors();
     clearTheaterTimeCard();
     cleanupTheaterRitual();
     stopTypewriter();
@@ -3643,6 +4369,8 @@
     clearTheaterTimeCard();
     clearMapDayTransition();
     clearMapTravelTransition();
+    resetTheaterActors();
+    preloadTheaterExpressions(sc);
     hudSnapshotBeforeTheater = captureHudSnapshot();
     TH.prevLoc = G ? G.loc : null;
     TH.open = true;
@@ -3663,6 +4391,18 @@
     TH.lastRenderedBg = '';
     TH.lastRenderedLens = '';
     TH.ritualPreGranted = new Set();
+    if (sc.id === 'act2_cicada_liquor' && G.flags.discovered_cicada_awake) {
+      for (const id of ['liquor', 'moonlight']) if (G.guBag.includes(id)) TH.ritualPreGranted.add(id);
+    }
+    if (sc.id === 'act4_caravan_jinsheng' && G && G.unlocks && !G.unlocks.workshopFull) {
+      triggerSystemUnlock('workshop_full');
+    }
+    TH.inventory = inventorySnapshot();
+    clearTimeout(TH.gainTimer);
+    cancelAnimationFrame(purseFrame);
+    $('th-purse').hidden = sc.id === 'act0_rebirth';
+    $('th-stone-total').textContent = G.stones;
+    $('th-gain').textContent = '';
     if ($('th-history')) $('th-history').replaceChildren();
 
     $('th-title').textContent = `${(sc.kicker || '').split(' · ')[0]} · ${(sc.title || '').split(' · ')[0]}`;
@@ -3673,7 +4413,13 @@
     if ($('th-prefs')) $('th-prefs').classList.add('hidden');
     $('theater-modal').classList.add('open');
     if (!$('theater-modal').open) $('theater-modal').showModal();
-    bindScrollFade($('th-box-inner'), $('th-box'));
+    const boxInnerEl = $('th-box-inner');
+    const boxEl = $('th-box');
+    const stEl = $('th-stage');
+    if (boxInnerEl) boxInnerEl.scrollLeft = 0;
+    if (boxEl) boxEl.scrollLeft = 0;
+    if (stEl) stEl.scrollLeft = 0;
+    bindScrollFade(boxInnerEl, boxEl);
     applySettings();
     $('th-stage').focus({ preventScroll: true });
 
@@ -3692,7 +4438,10 @@
     if (ef.merit) G.merit = Math.max(0, G.merit + ef.merit);
     if (ef.infamy) G.infamy = Math.max(0, G.infamy + ef.infamy);
     if (ef.praise) G.publicPraise = Math.max(0, (G.publicPraise || 0) + ef.praise);
-    if (ef.wall) G.wall = Math.min(getWallCap(), G.wall + ef.wall);
+    if (ef.wall) {
+      G.wall = Math.min(getWallCap(), G.wall + ef.wall);
+      syncHeroMaxHpFromWall({ healDelta: true, announce: true });
+    }
     if (typeof ef.hp === 'number') G.hp = Math.max(1, Math.min(G.maxHp, Math.round(G.hp + ef.hp)));
     if (ef.apt && D.APTITUDES[ef.apt]) G.apt = ef.apt;
     if (ef.fullHeal) { G.hp = G.maxHp; G.startShieldBonus = Math.max(G.startShieldBonus || 0, 150); }
@@ -3704,14 +4453,26 @@
     }
     if (ef.unlockStele) { G.unlockedFog.stele = true; addLog('拨开迷雾：已锁定【花酒传承秘碑】坐标！', 'good'); }
     if (ef.unlockBloodSpring) { G.unlockedFog.bloodspring = true; addLog('地底震动：【地底血泉秘窟】终局决战坐标已显现！', 'fate'); }
-    if (ef.addGu) addGu(ef.addGu);
-    if (ef.addGu2) addGu(ef.addGu2);
+    const grantOrEvolve = (rawId) => {
+      const gid = mapLegacyGuId(rawId);
+      const spec = STORY_EVOLVED_GU_SPEC[gid];
+      if (spec) grantStoryEvolvedGu(gid, spec.mothers, spec.fallbackStones, spec.fallbackItem);
+      else addGu(gid);
+    };
+    if (ef.addGu) grantOrEvolve(ef.addGu);
+    if (ef.addGu2) grantOrEvolve(ef.addGu2);
     if (ef.removeGu) {
       const rg = mapLegacyGuId(ef.removeGu);
       G.guBag = G.guBag.filter((id) => id !== rg);
       G.equippedGu = G.equippedGu.filter((id) => id !== rg);
     }
-    if (ef.addItem) addItem(ef.addItem, ef.addItemQty || 1);
+    if (ef.addItem) {
+      if (ef.addItem === 'toad_mud' && G.flags && (G.flags.did_canon_toad_gamble || G.flags.caravan_resolved)) {
+        addLog('紫金蛤蟆前番已当场售得五百元石，不作重复缴获。', 'good');
+      } else {
+        addItem(ef.addItem, ef.addItemQty || 1);
+      }
+    }
     if (ef.addItem2) addItem(ef.addItem2, 1);
     if (ef.addItem3) addItem(ef.addItem3, 1);
     if (ef.removeItem) addItem(ef.removeItem, -(ef.removeItemQty || 1));
@@ -3737,7 +4498,7 @@
       G.apt = 'A';
       G.wall = 100;
       G.bonusHp = (G.bonusHp || 0) + 150;
-      G.maxHp = getRankDef().maxHp + G.bonusHp;
+      syncHeroMaxHpFromWall({ healDelta: false, announce: false });
       G.hp = G.maxHp;
       if (!G.guBag.includes('blood_skull')) addGu('blood_skull');
       playAudio('breakthrough');
@@ -3760,6 +4521,27 @@
   /* ==================== LIGHT SANDBOX DOSSIER EVENTS & REBUILT STONE GAMBLING (QA-003) ==================== */
   function launchMainStep(ms) {
     if (!ms) return;
+    if (ms.sceneId === 'act4_caravan_jinsheng') {
+      if (G && G.unlocks && !G.unlocks.workshopFull) {
+        triggerSystemUnlock('workshop_full');
+        renderAll();
+        saveGame(true);
+      }
+      const brief = $('caravan-brief');
+      if (brief.open) return;
+      const enemy = D.ENEMIES.jia_jinsheng;
+      const enemyHp = Math.round(enemy.hp * (G.difficulty === 'hard' ? 1.22 : 1));
+      const stats = calcHeroCombatStats(G);
+      const slots = G.equippedGu.map(id => D.GU_DB[id]?.name).filter(Boolean).join('、');
+      $('caravan-brief-stats').textContent = `我方：${stats.rk.short}${stats.stage.name} · 气血 ${Math.round(G.hp)}/${stats.maxHp} · 已配 ${G.equippedGu.length}/${stats.rk.slots} 蛊（${slots || '月光蛊'}） | 敌方：${enemy.title} · 气血 ${enemyHp}`;
+      if ($('caravan-brief-hint')) {
+        $('caravan-brief-hint').textContent = `破局签：贾金生起商玉反震罩时，可贴近朝他按 [Q] 破招，或侧向走位避开扇形金钱镖。完整商队行市与三足蛊鼎已开启，点「回图备战」可先配第 3 蛊或温养！`;
+      }
+      brief.returnValue = '';
+      brief.onclose = () => { if (brief.returnValue === 'enter') openTheater(ms.sceneId); };
+      brief.showModal();
+      return;
+    }
     if (ms.eventId) openEvent(ms.eventId);
     else openTheater(ms.sceneId);
   }
@@ -3771,8 +4553,9 @@
       .trim();
   }
 
-  function showNarrativeFolio(id) {
+  function showNarrativeFolio(id, view = '') {
     const modal = $(id);
+    modal.dataset.view = view;
     const sheet = modal.firstElementChild;
     modal.classList.add('open');
     sheet.tabIndex = -1;
@@ -3860,10 +4643,10 @@
   }
 
   function openStoneGambling() {
-    // 1. One-time canon highlight: Five Purple-Gold Stones -> Toad Mud (160 stones, sell for 500 or keep)
-    if (!G.flags.did_canon_toad_gamble && G.unlocks.workshopFull) {
+    // 1. One-time canon highlight (QA-045: only fallback post-caravan_resolved so Ch4 pre-combat prep never double-dips toad sale!)
+    if (G.flags.caravan_resolved && !G.flags.did_canon_toad_gamble) {
       $('ev-title').textContent = '赌石坊 · 五块紫金石截胡';
-      $('ev-tag').textContent = '贾家商队 · 原著先知局（仅此一次）';
+      $('ev-tag').textContent = '贾家商队 · 先知奇石局（仅此一次）';
       $('ev-img').src = `${D.ART}/events/event_caravan_stone_gambling_v01.png`;
       if ($('ev-ctx')) {
         $('ev-ctx').innerHTML = `
@@ -4149,11 +4932,55 @@
   }
 
   /* ==================== COMBAT BRIDGE & POST-BATTLE 3-TIER VERDICT ==================== */
+  function openBattleReceipt() {
+    const report = G.battleReceipt;
+    const enemy = report && D.ENEMIES[report.enemyId];
+    if (!enemy) return;
+    const { res, next } = report;
+    if (report.pendingDisposition) {
+      openPostBattleVerdict(enemy, next.baseStones, res, next.advanced);
+      return;
+    }
+    $('ev-title').textContent = `斗法结算 · ${enemy.name}`;
+    $('ev-tag').textContent = res.outcome === 'flee' ? '遁离战场' : '胜';
+    $('ev-img').src = enemy.stage;
+    $('ev-seal').classList.remove('stamped');
+    $('ev-choices').replaceChildren();
+    $('ev-ctx').classList.add('hidden');
+    const rc = res.recap || {};
+    const duration = res.elapsedSec ?? rc.elapsedSec;
+    const time = Number.isFinite(duration) ? duration + ' 秒' : '旧战报';
+    $('ev-body').textContent = `交手　${time}　·　最高连击　${rc.maxCombo || 0}\n破招　${rc.breaks || 0} 次　·　极限闪避　${rc.dodges || 0} 次\n余血　${res.heroHp} / ${res.heroMaxHp}\n余元　${res.heroEss} / ${res.heroMaxEss}\n耗石　${res.stonesSpent || 0}`;
+    $('ev-verdict').textContent = report.changes.length ? report.changes.join('　·　') : (next.baseStones !== undefined ? '处置败者后清点余财' : '此战无额外收获');
+    const btn = $('ev-close-btn');
+    btn.textContent = next.baseStones !== undefined ? '处置败者' : (next.scene || next.ending ? '续读章回' : '收卷归图');
+    btn.classList.remove('hidden');
+    btn.onclick = () => {
+      $('event-modal').classList.remove('open');
+      btn.onclick = null;
+      if (next.baseStones !== undefined) {
+        report.pendingDisposition = true;
+        saveGame(true);
+        openPostBattleVerdict(enemy, next.baseStones, res, next.advanced);
+        return;
+      }
+      delete G.battleReceipt;
+      saveGame(true);
+      if (next.scene) openTheater(next.scene, next.ending ? () => showEnding(next.ending) : null);
+      else if (next.ending) showEnding(next.ending);
+      else if (next.day) advanceDay(next.day);
+      else renderAll();
+    };
+    showNarrativeFolio('event-modal', 'battle-receipt');
+    btn.focus({ preventScroll: true });
+  }
+
   function launchWorldCombat(rawEnemyId) {
     const enemyId = mapLegacyEnemyId(rawEnemyId);
     const edefCheck = D.ENEMIES[enemyId];
     if (!edefCheck) return;
     // QA-024: Always snapshot pre-battle checkpoint & live auto-save before ANY combat so defeat can retry cleanly
+    G.activeEncounter = enemyId;
     saveCheckpoint(`战前 · ${edefCheck.name}`);
     saveGame(true);
 
@@ -4168,9 +4995,17 @@
     }
 
     C.start(G, enemyId, (res) => {
+      G.activeEncounter = null;
       syncAudioContext();
       setAudioMood('map');
       G.stones = Math.max(0, G.stones - (res.stonesSpent || 0));
+      const beforeRewards = inventorySnapshot();
+      const finishWithReceipt = next => {
+        G.battleReceipt = { enemyId, res, changes: inventoryChanges(beforeRewards), next };
+        renderAll();
+        saveGame(true);
+        openBattleReceipt();
+      };
       const edef = D.ENEMIES[enemyId];
 
       if (res.outcome === 'flee') {
@@ -4189,7 +5024,7 @@
         } else {
           addLog(`你施展身法从【${edef.name}】手中抽身退避，可先备战再战。`, 'warn');
         }
-        renderAll(); saveGame(true);
+        finishWithReceipt({});
         return;
       }
       if (res.outcome === 'defeat') {
@@ -4197,6 +5032,21 @@
         G.pendingPursuitReward = null;
         G.pendingStoryCombatEffect = null;
         if (tempCombatShield > 0) G.startShieldBonus = prevStartShield;
+        const rkCur = getRankDef();
+        G.lastCombatRecap = {
+          ...(res.recap || {}),
+          turns: res.turns || (res.recap && res.recap.turns) || 1,
+          enemyName: edef.name,
+          enemyRank: edef.rank,
+          tacticHint: edef.tacticHint || '',
+          hungerDays: G.hungerDays || (G.guHungry ? 1 : 0),
+          emptySlots: Math.max(0, rkCur.slots - G.equippedGu.length),
+          wall: G.wall,
+          wallCap: getWallCap(),
+          canLiquorBreak: canLiquorWallBreak(G),
+          hasAperture: Boolean(G.unlocks && G.unlocks.aperture),
+          hasMarket: Boolean(G.unlocks && (G.unlocks.clanMarket || G.unlocks.workshopFull)),
+        };
         addLog(`败于【${edef.name}】之手，空窍震裂！`, 'warn');
         renderAll();
         // Do NOT overwrite auto-save with dead hp=0 state; keep pre-battle live save intact!
@@ -4204,9 +5054,10 @@
         return;
       }
 
-      // VICTORY! Strictly floor surviving HP >= 1
+      // VICTORY! Strictly floor surviving HP >= 1 & grant +1 Gu mastery to equipped Gu
       G.hp = Math.max(1, Math.round(res.heroHp || 0));
       G.defeated[enemyId] = (G.defeated[enemyId] || 0) + 1;
+      G.equippedGu.forEach((gid) => addGuMasteryPts(gid, 1));
 
       // QA-004: Settle deferred story-choice rewards / unlocks / advanceMainStep ONLY on genuine victory!
       if (G.pendingStoryCombatEffect && G.pendingStoryCombatEffect.enemyId === enemyId) {
@@ -4289,9 +5140,8 @@
       // Blood Spring Crypt Boss (First Gen Gu Yue) -> Auto-trigger Iconic Blood Skull Ascend Scene!
       if (edef.isBloodSkullBoss) {
         G.stones += baseStones;
-        renderAll(); saveGame(true);
         const skullScene = (S && S.SCENES && S.SCENES.hidden_blood_skull_ascend) ? 'hidden_blood_skull_ascend' : 'act13_blood_skull_ascend';
-        openTheater(skullScene);
+        finishWithReceipt({ scene: skullScene });
         return;
       }
 
@@ -4299,13 +5149,11 @@
       if (edef.isFinalBoss) {
         G.stones += baseStones;
         if (G.endingSeen) {
-          renderAll(); saveGame(true);
           const epScene = (S && S.SCENES && S.SCENES.act14_ice_seal_river)
             ? 'act14_ice_seal_river'
             : ((S && S.SCENES && S.SCENES.epilogue_qingmao_fall) ? 'epilogue_qingmao_fall' : null);
           const endingKind = G.flags.vol1_ending || 'demonic';
-          if (epScene) openTheater(epScene, () => showEnding(endingKind));
-          else showEnding(endingKind);
+          finishWithReceipt({ scene: epScene, ending: endingKind });
           return;
         }
         if (G.flags.fought_bai_third || (G.mainStep || 0) >= 13) {
@@ -4317,15 +5165,13 @@
           }
           addLog(`血湖三战白相仙蛇，以石窍巅峰正面压制【白凝冰】！（+${baseStones} 元石）地底血幕轰然合拢，五转古月一代老祖破血而出！`, 'fate');
           toast(`压制白相仙蛇！+${baseStones} 石 · 前往血幕终战`);
-          renderAll(); saveGame(true);
-          advanceDay('血湖退敌');
+          finishWithReceipt({ day: '血湖退敌' });
           return;
         }
         G.flags.sparred_bai_early = true;
         addLog(`交锋逼退【白凝冰】！他冰剑崩缺、十绝寒气隐隐反噬，冷眸扫你一眼便转身入雾（+${baseStones} 元石）。`, 'fate');
         toast(`逼退白凝冰！+${baseStones} 石`);
-        renderAll(); saveGame(true);
-        advanceDay('试探白家退敌');
+        finishWithReceipt({ day: '试探白家退敌' });
         return;
       }
 
@@ -4347,14 +5193,12 @@
         playAudio('coins');
         addLog(`血战击溃【${edef.name}】，杀出重围！（元石 +${baseStones + bonusSt}${bonusWall ? `、窍壁 +${bonusWall}%` : ''}）`, 'warn');
         toast(`杀出重围！击溃 ${edef.name}（+${baseStones + bonusSt}石）`);
-        renderAll(); saveGame(true);
-        advanceDay('击溃追兵');
+        finishWithReceipt({ day: '击溃追兵' });
         return;
       }
 
       if (edef.isCultivator) {
-        renderAll(); saveGame(true);
-        openPostBattleVerdict(edef, baseStones, res, (G.mainStep || 0) > prevMainStep);
+        finishWithReceipt({ baseStones, advanced: (G.mainStep || 0) > prevMainStep });
       } else {
         G.stones += baseStones;
         playAudio('coins');
@@ -4370,7 +5214,7 @@
             if (lm) focusMapOn(lm.x, lm.y);
           }
         }
-        advanceDay('凯旋休整');
+        finishWithReceipt({ day: '凯旋休整' });
       }
     });
   }
@@ -4556,7 +5400,7 @@
       total: 50, hpPct: Math.round((G.hp / G.maxHp) * 100), essPct: 50, tools: [], primaryMove: null, praiseBonus: 0,
     };
     const tier = edef.tier || 2;
-    const tierLabel = tier === 3 ? '原著主干重角 · 战后处置' : (tier === 1 ? '荒野除害 · 战后处置' : '因果分叉 · 战后处置');
+    const tierLabel = tier === 3 ? '青茅重角 · 战后处置' : (tier === 1 ? '荒野除害 · 战后处置' : '因果分叉 · 战后处置');
 
     $('ev-title').textContent = folioText(`胜局裁决 · ${edef.name} 败伏`);
     $('ev-tag').textContent = folioText(tierLabel);
@@ -4832,6 +5676,7 @@
     chWrap.querySelectorAll('.choice-btn').forEach((b) => {
       b.addEventListener('click', () => {
         const c = choices[Number(b.dataset.vi)];
+        delete G.battleReceipt;
         chWrap.querySelectorAll('.choice-btn').forEach((x) => { x.disabled = true; });
         if (!G.resolvedEnemies) G.resolvedEnemies = {};
         G.resolvedEnemies[edef.id] = true;
@@ -4960,15 +5805,63 @@
       <span><small>恶名</small><strong>${G.infamy}</strong></span>
       <span><small>族功</small><strong>${G.merit}</strong></span>
     `;
+    const recapEl = $('end-recap');
+    if (recapEl) {
+      if (kind === 'shatter' && G.lastCombatRecap) {
+        const rc = G.lastCombatRecap;
+        const bullets = [];
+        if ((rc.unguardedHeavyHits || 0) > 0) {
+          bullets.push(`本场吃下了 ${rc.unguardedHeavyHits} 次蓄势重击。红墨亮起时先横移出预警区，也可在临身时按 Space 闪避或朝来招按 Q 防反。`);
+        }
+        if ((rc.breaks || 0) === 0) {
+          bullets.push(`本场未触发破招反噬。等红墨蓄力将满，以 Q 或右键截断来招，再乘破防追击。`);
+        }
+        if (rc.hungerDays > 0) {
+          bullets.push(`空窍群蛊正处饥乏第 ${rc.hungerDays} 日（战力与回元受创），请先回空窍补饲或投喂对应食料再战。`);
+        }
+        if (rc.canLiquorBreak) {
+          bullets.push('窍壁仍锁在 72% 丙等壁垒——回空窍点击「以酒虫酿窍破壁」冲破上限至 100%，温养跨阶即刻涨血涨伤！');
+        }
+        if ((rc.emptySlots || 0) > 0) {
+          bullets.push(`战槽尚空余 ${rc.emptySlots} 格未填满，前往商市购置奇蛊补足护体、身法或输出。`);
+        }
+        if ((rc.enemyRank || 1) > (rc.heroRank || G.rank || 1) && bullets.length < 2) {
+          bullets.push(`敌将【${rc.enemyName || '强敌'}】境界高于我方（${rc.heroStageName || getRankDef().short}），建议先回空窍温养跨入下一小阶或破转后再战。`);
+        }
+        if (bullets.length === 0) {
+          bullets.push('拉开距离停手回元，危急时用 [E] 碎元石。等对手破防再按 [R] 释放已蓄满的杀招。');
+        }
+        const topTwo = bullets.slice(0, 2);
+        recapEl.innerHTML = `
+          <div class="end-recap-title">春秋蝉复盘 · 败因诊断（对阵 ${rc.enemyName || '强敌'} · ${Number.isFinite(rc.elapsedSec) ? rc.elapsedSec + ' 秒' : '旧战报'}）</div>
+          <ul class="end-recap-list">${topTwo.map((b) => `<li>${b}</li>`).join('')}</ul>
+          <div class="end-recap-hint">走位避开红墨，留一次闪避应对追击。</div>`;
+        recapEl.classList.remove('hidden');
+      } else {
+        recapEl.innerHTML = '';
+        recapEl.classList.add('hidden');
+      }
+    }
+
     $('btn-end-keep').hidden = !info.canKeep;
     const rb = $('btn-end-rollback');
+    const rbWs = $('btn-end-workshop');
+    const rbMk = $('btn-end-market');
     const liveFallback = readSlot(SLOT_DEFS[0]);
     const hasRetryState = Boolean((G && G.checkpoint && G.checkpoint.state) || (liveFallback && liveFallback.hp > 0));
     const showRb = Boolean(kind === 'shatter' && hasRetryState);
     if (rb) {
-      rb.textContent = '春秋蝉微鸣 · 回溯战前';
+      rb.textContent = '回溯再战';
       rb.classList.remove('hidden');
       rb.hidden = !showRb;
+    }
+    if (rbWs) {
+      const canWs = Boolean(showRb && G.unlocks && G.unlocks.aperture);
+      rbWs.hidden = !canWs;
+    }
+    if (rbMk) {
+      const canMk = Boolean(showRb && G.unlocks && (G.unlocks.clanMarket || G.unlocks.workshopFull));
+      rbMk.hidden = !canMk;
     }
     resetEndRestartArm(showRb);
     showNarrativeFolio('ending-modal');
@@ -5013,6 +5906,7 @@
     const modal = $('workshop-modal');
     if (!modal.classList.contains('open')) return;
     modal.classList.remove('open');
+    document.body.appendChild($('toast-stack'));
     const opener = workshopOpener?.isConnected && workshopOpener.getClientRects().length && workshopOpener !== document.body
       ? workshopOpener
       : $('btn-open-workshop');
@@ -5023,20 +5917,27 @@
   function openWorkshop(tab = 'aperture') {
     const modal = $('workshop-modal');
     const entering = !modal.classList.contains('open');
-    if ((tab === 'refine' || tab === 'market') && !G.unlocks.workshopFull) {
-      toast('第四章贾家商队到访后，开放炼蛊与商市。');
+    const hasMarket = Boolean(G.unlocks.clanMarket || G.unlocks.workshopFull);
+    if (tab === 'refine' && !G.unlocks.workshopFull) {
+      toast('第四章踏入贾家商队大营后，开放三足青铜蛊鼎炼蛊。');
+      if (entering) return;
+      tab = 'aperture';
+    }
+    if (tab === 'market' && !hasMarket) {
+      toast('第三章开启空窍后，开放族堂初阶商肆。');
       if (entering) return;
       tab = 'aperture';
     }
     if (entering) {
       workshopOpener = document.activeElement;
       wsDetailGu = null;
+      $('ws-body').before($('toast-stack'));
     }
     const newPage = entering || wsTab !== tab;
     wsTab = tab;
     modal.querySelectorAll('[data-ws]').forEach((button) => {
       const key = button.dataset.ws;
-      button.hidden = (key === 'refine' || key === 'market') && !G.unlocks.workshopFull;
+      button.hidden = (key === 'refine' && !G.unlocks.workshopFull) || (key === 'market' && !hasMarket);
       button.classList.toggle('hidden', button.hidden);
       button.classList.toggle('active', key === tab);
       button.setAttribute('aria-pressed', String(key === tab));
@@ -5082,6 +5983,8 @@
         breakTip = '已达当前版本最高四转';
       } else if (canBreak) {
         breakTip = '窍壁圆满、元石充足，可即刻冲窍破转';
+      } else if (canLiquorWallBreak(G)) {
+        breakTip = `丙等壁垒止步 ${cap}%，请先点上方「以酒虫酿窍破壁」撬开 100% 上限`;
       } else if (G.wall >= cap && cap < 100) {
         breakTip = `窍壁受限于 ${cap}% 资质上限，须凭酒虫或对应舍利蛊破限`;
       } else if (G.wall < 100) {
@@ -5118,16 +6021,83 @@
         ? `群蛊饥乏第 ${hDays} 日 · 战力 ${hungerPenTxt}（补饲 ${feedCost} 石）`
         : `日耗养蛊 ${upkeep} 石${upDetail.overload > 0 ? `（含超载 +${upDetail.overload}）` : ''}${upDetail.saved > 0 ? ` · 食料省 ${upDetail.saved}` : ''}${upDetail.lotusOffset > 0 ? ` · 宝莲抵 ${upDetail.lotusOffset}` : ''}${hasDormant ? ' · 仙蛊免饲' : ''}`;
 
+      const cStats = calcHeroCombatStats(G);
+      const showLiquorBreak = canLiquorWallBreak(G);
+      const liquorBreakCostLabel = (G.items.bamboo_mash || 0) >= 1 ? '耗酒糟×1'
+        : ((G.items.bamboo_wine || 0) >= 1 ? '耗竹酒×1' : '耗 10 元石');
+      const canPayLiquorBreak = (G.items.bamboo_mash || 0) >= 1 || (G.items.bamboo_wine || 0) >= 1 || G.stones >= 10;
+
+      const guidanceItems = [];
+      if (G.guHungry && upkeep > 0) {
+        guidanceItems.push({ urgent: true, text: `【紧急】群蛊饥乏第 ${hDays} 日（战力 ${hungerPenTxt}），立即补饲消除惩罚`, cta: `补饲 ${feedCost}石`, act: 'feed' });
+      }
+      if (showLiquorBreak) {
+        guidanceItems.push({ urgent: true, text: '丙等壁垒卡在 72%，可立即以酒虫酿窍撬开至 100%', cta: '酿窍破壁', act: 'liquor_break' });
+      }
+      if (G.equippedGu.length < rk.slots) {
+        const spare = G.guBag.some((id) => D.GU_DB[id] && !D.GU_DB[id].dormant && !G.equippedGu.includes(id) && D.GU_DB[id].rank <= G.rank + 1);
+        const hasMkt = Boolean(G.unlocks.clanMarket || G.unlocks.workshopFull);
+        guidanceItems.push({
+          urgent: false,
+          text: `战槽空余 ${rk.slots - G.equippedGu.length} 格，${spare ? '将背包奇蛊装入战槽立即提战' : (hasMkt ? '前往商市购置奇蛊填满轮转' : '随主线收服更多奇蛊')}`,
+          cta: spare ? '装入奇蛊' : (hasMkt ? '逛商市' : '查战槽'),
+          act: spare ? 'equip_spare' : (hasMkt ? 'market' : 'noop'),
+        });
+      }
+      if (canBreak) {
+        guidanceItems.push({ urgent: false, text: `窍壁已达巅峰，立即冲窍破入${wsRankName(G.rank + 1)}！`, cta: '立即破转', act: 'breakthrough' });
+      } else if (G.wall < cap && cStats.stage.nextThreshold && (cStats.stage.nextThreshold - G.wall) <= aptDef.medGain) {
+        const nextNm = WALL_NEXT_NAME[cStats.stage.nextThreshold] || '下一小阶';
+        guidanceItems.push({ urgent: false, text: `再温养 1 日即可跨入【${nextNm}】，气血、真元与全蛊威能立涨！`, cta: '温养 1 日', act: 'meditate' });
+      }
+      if (guidanceItems.length < 3) {
+        const unbufGu = G.guBag
+          .map((id) => D.GU_DB[id])
+          .find((gu) => gu && !gu.dormant && gu.foodKey && !(buf[gu.foodKey] > 0) && D.FOOD_SPECS && D.FOOD_SPECS[gu.foodKey]);
+        if (unbufGu) {
+          const fk = unbufGu.foodKey;
+          const hasInBag = (G.items[fk] || 0) > 0;
+          const hasMkt = Boolean(G.unlocks.clanMarket || G.unlocks.workshopFull);
+          guidanceItems.push({
+            urgent: false,
+            text: `【${unbufGu.name}】未投饲【${D.FOOD_SPECS[fk].name}】，投饲大省元石并每日养出灵蕴`,
+            cta: hasInBag ? '去行囊投饲' : (hasMkt ? '商市备食料' : '查行囊'),
+            act: hasInBag ? 'bag' : (hasMkt ? 'market' : 'bag'),
+          });
+        }
+      }
+      const topGuides = guidanceItems.slice(0, 3);
+      const dmgPctBonus = Math.round((cStats.dmgMult - 1) * 100);
+
       body.innerHTML = `
+        <div class="ws-v3-top">
+          <div class="ws-power-strip" aria-label="当前实战战力">
+            <span class="is-stage">境界 <strong>${rk.short}${cStats.stage.name}</strong></span>
+            <span>实战气血 <strong>${Math.round(G.hp)} / ${cStats.maxHp}</strong></span>
+            <span>空窍真元海 <strong>${cStats.maxEss}（回元 ${cStats.regenPctSec}%/秒）</strong></span>
+            <span>威能乘区 <strong>${dmgPctBonus >= 0 ? `+${dmgPctBonus}%` : `${dmgPctBonus}%`}</strong></span>
+            <span>共鸣 <strong>${syn ? syn.name : '未激活'}</strong></span>
+          </div>
+          ${topGuides.length > 0 ? `<div class="ws-guidance" aria-label="破局指路">
+            ${topGuides.map((gItem, idx) => `<div class="ws-guide-item ${gItem.urgent ? 'is-urgent' : ''}">
+              <span>${gItem.text}</span>
+              ${gItem.act !== 'noop' ? `<button type="button" class="ws-guide-btn" data-guide-act="${gItem.act}" data-guide-i="${idx}">${gItem.cta}</button>` : ''}
+            </div>`).join('')}
+          </div>` : ''}
+        </div>
         <div class="ws-grid-2">
           <section class="aperture-bench" aria-label="空窍修行">
-            <h3 class="ws-rank">${rk.name}</h3>
+            <h3 class="ws-rank">${rk.name} · ${cStats.stage.name}</h3>
             <div class="aperture-ring-big">
               <canvas id="ws-sea-canvas" width="200" height="200" aria-hidden="true"></canvas>
               <img src="${D.ART}/ui/ui_aperture_vessel_v01.png" alt="" />
               <div class="aperture-ring-pct"><strong>${G.wall}%</strong><small>上限 ${cap}%</small></div>
             </div>
-            <p class="ws-aptitude">${aptDef.name}${hasLiquor ? ' <span class="ws-bonus">酒虫驻窍 +30%</span>' : ''}${G.guFeedBonus > 0 ? ` <span class="ws-bonus">养蛊精纯 +${Math.round(G.guFeedBonus * 100)}%</span>` : ''}</p>
+            <p class="ws-aptitude">${aptDef.name}${hasLiquor && G.flags.liquor_wall_unlocked ? ' <span class="ws-bonus">酒虫破壁 +30%</span>' : (hasLiquor && showLiquorBreak ? ' <span class="ws-bonus">酒虫初驯·待酿窍</span>' : '')}${G.guFeedBonus > 0 ? ` <span class="ws-bonus">养蛊精纯 +${Math.round(G.guFeedBonus * 100)}%</span>` : ''}</p>
+            ${showLiquorBreak ? `<div class="ws-liquor-break-card">
+              <p>丙等四成四壁垒止步 72%！催动【酒虫】提纯青铜真元反冲窍壁，亲手撬开 100% 上限。</p>
+              <button type="button" class="ws-liquor-break-btn" id="ws-btn-liquor-break" ${canPayLiquorBreak ? '' : 'disabled'}>以酒虫酿窍破壁（72% → 100% · ${liquorBreakCostLabel}）</button>
+            </div>` : ''}
             ${(upkeep > 0 || upDetail.raw > 0) ? `<p class="ws-upkeep ${G.guHungry ? 'hungry' : ''}">${upSummary}</p>` : ''}
             ${foodEntries.length > 0 ? `<p class="ws-food-strip"><strong>食料缓冲</strong> · ${foodEntries.join(' · ')}</p>` : ''}
             ${G.apt === 'C' && clueCnt > 0 ? `<p class="ws-clue">${revealBloodName ? `先知暗线 · 血泉秘辛 ${clueCnt}/3` : `青茅暗秘 · 血脉疑云 ${clueCnt}/3`}</p>` : ''}
@@ -5151,14 +6121,16 @@
                 const gu = apertureGu(gid), eqIdx = G.equippedGu.indexOf(gid);
                 const tooHigh = !gu.dormant && gu.rank >= G.rank + 2;
                 const injDays = (G.guInjured && G.guInjured[gid]) || 0;
+                const mStage = (!gu.dormant && D.resolveGuMasteryStage) ? D.resolveGuMasteryStage(getGuMasteryPts(gid)) : { stage: 0, label: '' };
                 const status = gu.dormant ? '休眠' : tooHigh ? '越阶' : eqIdx >= 0 ? `槽${'壹贰叁肆伍'[eqIdx] || eqIdx + 1}` : '未装配';
                 const isInsp = (wsDetailGu || G.equippedGu[0] || G.guBag[0]) === gid;
                 return `<button type="button" class="ws-gu-card ${eqIdx >= 0 ? 'equipped' : ''} ${isInsp ? 'inspected' : ''} ${tooHigh || gu.dormant ? 'locked' : ''} ${gu.dormant ? 'dormant' : ''} ${injDays > 0 ? 'injured' : ''}" data-gid="${gid}" aria-describedby="ws-gu-detail">
+                    ${mStage.stage > 0 ? `<span class="ws-gu-mastery">${mStage.label}</span>` : ''}
                     <span class="ws-gu-art">${injDays > 0 ? `<span class="ws-gu-injured-tag">受创${injDays}日</span>` : ''}<img class="g" src="${gu.img}" alt="" /><img class="p" src="${gu.pathImg}" alt="" /></span>
                     <strong class="ws-gu-name">${gu.name}</strong>
                     <span class="ws-gu-caption">${gu.dormant
-                      ? `<small class="ws-gu-meta">${wsRankName(gu.rank)}仙蛊</small> · <span class="ws-gu-status">${status}</span>`
-                      : `<span class="ws-gu-status">${status}</span> · <small class="ws-gu-meta">${wsRankName(gu.rank)} · ${gu.cost}元</small>`}</span>
+                      ? `<small class="ws-gu-meta">${wsRankName(gu.rank)}${gid === 'heavenly_lotus' ? '元泉' : '仙蛊'}</small> · <span class="ws-gu-status">${status}</span>`
+                      : `<span class="ws-gu-status">${status}</span> · <small class="ws-gu-meta">${wsRankName(gu.rank)} · ${gu.daoLabel}</small>`}</span>
                   </button>`;
               }).join('')}
             </div>
@@ -5168,6 +6140,24 @@
 
       $('ws-btn-med').addEventListener('click', () => { meditateOneDay(); renderWorkshopBody(); });
       $('ws-btn-break').addEventListener('click', attemptBreakthrough);
+      if ($('ws-btn-liquor-break')) {
+        $('ws-btn-liquor-break').addEventListener('click', performLiquorWallBreak);
+      }
+      body.querySelectorAll('[data-guide-act]').forEach((gb) => {
+        gb.addEventListener('click', () => {
+          const act = gb.dataset.guideAct;
+          if (act === 'feed' && $('ws-btn-feed')) $('ws-btn-feed').click();
+          else if (act === 'liquor_break') performLiquorWallBreak();
+          else if (act === 'breakthrough') attemptBreakthrough();
+          else if (act === 'meditate') { meditateOneDay(); renderWorkshopBody(); }
+          else if (act === 'market') openWorkshop('market');
+          else if (act === 'bag') openWorkshop('bag');
+          else if (act === 'equip_spare') {
+            const spareId = G.guBag.find((id) => D.GU_DB[id] && !D.GU_DB[id].dormant && !G.equippedGu.includes(id) && D.GU_DB[id].rank <= G.rank + 1);
+            if (spareId) { G.equippedGu.push(spareId); playAudio('click'); toast(`已将【${D.GU_DB[spareId].name}】装入战槽`); renderAll(); renderWorkshopBody(); saveGame(true); }
+          }
+        });
+      });
       if ($('ws-btn-feed')) {
         $('ws-btn-feed').addEventListener('click', () => {
           if (G.stones < feedCost) { toast(`元石不足 ${feedCost} 块，无力补饲群蛊。`); return; }
@@ -5211,9 +6201,17 @@
         const eqIdx = G.equippedGu.indexOf(gid);
         const tooHigh = !gu.dormant && gu.rank >= G.rank + 2;
         const foodNote = gu.foodKey && D.FOOD_SPECS && D.FOOD_SPECS[gu.foodKey] ? ` · 食料：${D.FOOD_SPECS[gu.foodKey].name}` : '';
+        const mPts = getGuMasteryPts(gid);
+        const mStage = (!gu.dormant && D.resolveGuMasteryStage) ? D.resolveGuMasteryStage(mPts) : { stage: 0, label: '', bonus: 0, nextPts: 2 };
+        const statBits = [];
+        if (!gu.dormant && gid !== 'heavenly_lotus') {
+          statBits.push(`${wsRankName(gu.rank)} · ${gu.daoLabel}`);
+          statBits.push(mStage.stage > 0 ? `${mStage.label}（实战威能 +${Math.round(mStage.bonus * 100)}%，点 ${mPts}）` : `灵蕴 0 阶（${mPts}/2 点升壹阶）`);
+        }
+        const statNote = statBits.length ? ` [${statBits.join(' · ')}] ` : ' ';
         const nameEl = document.createElement('strong');
         nameEl.textContent = `【${gu.name}】`;
-        detail.replaceChildren(nameEl, document.createTextNode(`${gu.desc}${foodNote}`));
+        detail.replaceChildren(nameEl, document.createTextNode(`${statNote}${gu.desc}${foodNote}`));
         const actRow = document.createElement('div');
         actRow.className = 'ws-detail-actions';
         if (!gu.dormant && !tooHigh) {
@@ -5255,6 +6253,16 @@
             renderAll(); renderWorkshopBody(); saveGame(true);
           });
           actRow.append(injSpan, healBtn);
+        }
+        if (canResellGu(gid)) {
+          const sellBtn = document.createElement('button');
+          sellBtn.type = 'button';
+          sellBtn.className = 'ws-sell-btn';
+          const price = getGuResellPrice(gid);
+          sellBtn.textContent = `商行转售（+${price}石）`;
+          sellBtn.title = '折现淘汰闲置凡蛊，同步减免每日养蛊与超载开销';
+          sellBtn.addEventListener('click', (ev) => { ev.stopPropagation(); resellIdleGu(gid); });
+          actRow.append(sellBtn);
         }
         if (actRow.childNodes.length > 0) detail.append(actRow);
       };
@@ -5414,21 +6422,28 @@
           if (rate >= 100 || Math.random() * 100 < rate) {
             G.refinesSucceeded += 1;
             if (G.refineHeat) delete G.refineHeat[rc.id];
-            // Consume mother Gu(s) on successful升炼 and preserve slot position cleanly!
+            // Consume mother Gu(s) on successful升炼, preserving slot position & highest Gu mastery!
+            const inheritedMastery = Math.max(getGuMasteryPts(rc.reqGu), getGuMasteryPts(rc.reqGu2));
             let inheritSlot = -1;
             if (rc.reqGu) {
               inheritSlot = G.equippedGu.indexOf(rc.reqGu);
               G.guBag = G.guBag.filter((id) => id !== rc.reqGu);
               G.equippedGu = G.equippedGu.filter((id) => id !== rc.reqGu);
               if (G.guInjured) delete G.guInjured[rc.reqGu];
+              if (G.guMastery) delete G.guMastery[rc.reqGu];
             }
             if (rc.reqGu2) {
               G.guBag = G.guBag.filter((id) => id !== rc.reqGu2);
               G.equippedGu = G.equippedGu.filter((id) => id !== rc.reqGu2);
               if (G.guInjured) delete G.guInjured[rc.reqGu2];
+              if (G.guMastery) delete G.guMastery[rc.reqGu2];
             }
             if (rc.outGu === 'white_jade') G.flags.boar_strength_mark = true;
             addGu(rc.outGu);
+            if (inheritedMastery > 0) {
+              if (!G.guMastery) G.guMastery = {};
+              G.guMastery[rc.outGu] = Math.max(G.guMastery[rc.outGu] || 0, inheritedMastery);
+            }
             if (inheritSlot >= 0 && !G.equippedGu.includes(rc.outGu) && G.equippedGu.length < rk.slots && D.GU_DB[rc.outGu].rank <= G.rank + 1) {
               G.equippedGu.splice(Math.min(inheritSlot, G.equippedGu.length), 0, rc.outGu);
             }
@@ -5474,15 +6489,21 @@
         if (wantedActive) priceNotes.push('通缉在身 · 正道商市溢价 +25%（赴熊家黑坊可避）');
       }
       const isBlackItem = (st) => Boolean(st.blackOnly || st.scope === 'black');
+      const isClanBasicOnly = !G.unlocks.workshopFull;
       const stock = D.MARKET_STOCK
         .map((st, origIdx) => ({ st, origIdx }))
         .filter(({ st }) => {
+          if (isClanBasicOnly && !st.clanBasic) return false;
           if (isBlackItem(st) && !isBlack) return false;
           if (st.minRank && G.rank < st.minRank) return false;
           const obj = st.kind === 'gu' ? D.GU_DB[st.id] : D.ITEMS[st.id];
           return Boolean(obj);
         });
+      const tierNote = isClanBasicOnly
+        ? '<p class="ws-market-tier-note">族堂初阶商肆（第三章开放）· 先供一转白豕、玉皮奇蛊与常备食料；第四章踏入贾家商队大营（迎战贾金生前）即解锁完整行市与三足青铜蛊鼎。</p>'
+        : '';
       body.innerHTML = `
+        ${tierNote}
         ${priceNotes.length ? `<p class="ws-entry-meta">${priceNotes.join(' · ')}</p>` : ''}
         <div class="market-list">
           ${stock.map(({ st, origIdx }) => {
@@ -5594,6 +6615,7 @@
       addItem(id, -1);
       G.relicBoostRank = Math.max(G.relicBoostRank, 1);
       G.wall = Math.min(100, G.wall + 35);
+      syncHeroMaxHpFromWall({ healDelta: true, announce: true });
       playAudio('breakthrough');
       toast(`吞服青铜舍利蛊！一转窍壁直冲 ${G.wall}%（上限拉满 100%）`);
       addLog(`吞服【青铜舍利蛊】硬砸一转窍壁至 ${G.wall}%，上限拉满 100%！`, 'fate');
@@ -5601,12 +6623,15 @@
       addItem(id, -1);
       G.relicBoostRank = Math.max(G.relicBoostRank, 2);
       G.wall = Math.min(100, G.wall + 35);
+      syncHeroMaxHpFromWall({ healDelta: true, announce: true });
       playAudio('breakthrough');
       toast(`吞服赤铁舍利蛊！二转窍壁直冲 ${G.wall}%（上限拉满 100%）`);
       addLog(`吞服【赤铁舍利蛊】硬砸二转窍壁至 ${G.wall}%，上限拉满 100%！`, 'fate');
     } else if (id === 'ice_lotus') {
       addItem(id, -1);
-      G.hp = G.maxHp; G.wall = Math.min(getWallCap(), G.wall + 14);
+      G.wall = Math.min(getWallCap(), G.wall + 14);
+      syncHeroMaxHpFromWall({ healDelta: true, announce: true });
+      G.hp = G.maxHp;
       playAudio('refine_ok');
       toast('吞服寒玉冰莲！气血全满且窍壁 +14%');
     } else if (id === 'clan_tally') {
@@ -5622,7 +6647,9 @@
       addLog('凭【铁家玄铁令牌】压下风言风语，恶名 -18。', 'good');
     } else if (id === 'lifespan_gu') {
       addItem(id, -1);
-      G.bonusHp = (G.bonusHp || 0) + 120; G.maxHp += 120; G.hp = G.maxHp;
+      G.bonusHp = (G.bonusHp || 0) + 120;
+      syncHeroMaxHpFromWall({ healDelta: false, announce: false });
+      G.hp = G.maxHp;
       playAudio('breakthrough');
       toast('吞服百年寿蛊！永久气血上限 +120 且生机全满');
       addLog('吞服五域至宝【百年寿蛊】！气血上限永久 +120！', 'fate');
@@ -5948,7 +6975,7 @@
           acts.push({ group: 'urgent', label: '青茅暗秘 · 潜入宗祠暗阁', sub: '宗祠秘钥', fn: () => openEvent('clan_blood_key') });
         }
         if ((G.mainStep || 0) >= 11 && !G.flags.did_extort_mochen && !G.flags.extorted_mochen_iron && D.EVENTS.wolf_medicine_extort) {
-          acts.push({ group: 'urgent', label: '狼潮暗算 · 敲诈漠脉伤药', sub: '原著支线', fn: () => openEvent('wolf_medicine_extort') });
+          acts.push({ group: 'urgent', label: '狼潮暗算 · 敲诈漠脉伤药', sub: '狼潮暗算', fn: () => openEvent('wolf_medicine_extort') });
         }
         if (G.unlocks.aperture && !G.flags.did_market_bully) {
           acts.push({ group: 'urgent', label: '青茅西街 · 当街强抢风波', sub: '市井风波', fn: () => openEvent('market_bully_clash') });
@@ -5968,6 +6995,9 @@
         }
         if (G.unlocks.aperture && !(G.wanted && G.wanted.clan)) {
           acts.push({ group: 'daily', label: '族堂静室温养空窍', sub: '+1日 · 推进窍壁并回血', fn: meditateOneDay });
+        }
+        if (G.unlocks.clanMarket && !G.unlocks.workshopFull) {
+          acts.push({ group: 'daily', label: '逛族堂初阶商肆添置奇蛊与食料', sub: '族堂商肆', fn: () => openWorkshop('market') });
         }
         if (G.unlocks.workshopFull) {
           acts.push({ group: 'daily', label: '开启三足蛊鼎合炼奇蛊', sub: '炼蛊工坊', fn: () => openWorkshop('refine') });
@@ -5997,6 +7027,7 @@
               if (cnt < 2) {
                 G.steleMedCountByRank[G.rank] = cnt + 1;
                 G.wall = Math.min(cap, G.wall + 20);
+                syncHeroMaxHpFromWall({ healDelta: true, announce: true });
                 addLog(`借花酒密窟灵泉苦修（本转第 ${cnt + 1}/2 次），窍壁大进至 ${G.wall}%！`, 'good');
                 advanceDay('密窟苦修');
               } else {
@@ -6010,7 +7041,7 @@
           acts.push({ group: 'urgent', label: '商队夜市 · 识破废纸古材', sub: '夜市散摊', fn: () => openEvent('caravan_night_recipe') });
         }
         if (G.unlocks.workshopFull) {
-          acts.push({ group: 'daily', label: '商队赌石坊 · 剖石见蛊', sub: G.flags.did_canon_toad_gamble ? `余 ${Math.max(0, 6 - (G.gambleTotal || 0))}/6 次` : '紫金五石先知局', fn: openStoneGambling });
+          acts.push({ group: 'daily', label: '商队赌石坊 · 剖石见蛊', sub: (G.flags.caravan_resolved && !G.flags.did_canon_toad_gamble) ? '紫金五石先知局' : `余 ${Math.max(0, 6 - (G.gambleTotal || 0))}/6 次`, fn: openStoneGambling });
           acts.push({ group: 'daily', label: '进入商队行市买卖蛊材', sub: '商队行市', fn: () => openWorkshop('market') });
         }
         if (G.flags.caravan_resolved && !G.defeated.jia_jinsheng && !resMap.jia_jinsheng && (!G.killed || !G.killed.jia_jinsheng)) {
@@ -6311,9 +7342,29 @@
     goBtn.title = ms.ctaText.replace(/\s*→\s*$/, '');
   }
 
+  function renderConceptSlip() {
+    const concepts = [
+      ['day', '日数', '休整、温养和部分剧情会推进日数。宿命牌启封后，先看牌上的期限再安排下一天。'],
+      ['infamy', '恶名', '杀人、勒索会积下恶名，影响遇到的事件。若遭通缉，顶栏会标出追捕你的势力。'],
+      ['aperture', '空窍', '点顶栏「空窍工坊」可温养窍壁、调配战槽。放进战槽的蛊才能在斗法中催动。'],
+      ['fates', '宿命', '点舆图下方宿命牌可看破命条件。限期内达成条件可领赏，逾期将损失气血和元石。'],
+    ];
+    const next = concepts.find(([key]) => !META.readConcepts.includes(key) &&
+      (key === 'day' || key === 'infamy' || G.unlocks[key]));
+    const slip = $('concept-slip');
+    slip.hidden = !next;
+    if (next && slip.dataset.concept !== next[0]) {
+      slip.dataset.concept = next[0];
+      $('concept-copy').textContent = `${next[1]} · ${next[2]}`;
+    }
+  }
+
   function renderAll() {
     if (!G) return;
+    syncHeroMaxHpFromWall({ healDelta: false, announce: false });
+    if (TH.open) updateTheaterPurse();
     const rk = getRankDef();
+    const cStage = D.resolveWallStage ? D.resolveWallStage(G.wall || 0) : { name: '初阶' };
     const cap = getWallCap();
     const ms = getCurrentMainStep();
 
@@ -6321,7 +7372,7 @@
     const day = `第${G.day}日`;
     const health = `${Math.round(G.hp)}/${G.maxHp}`;
     const reputation = G.infamy >= 45 ? '通缉魔头' : G.infamy >= 20 ? '魔道暗涌' : '正道潜锋';
-    setHudReading('hud-day', day, `${day} · ${SHICHEN[G.day % SHICHEN.length]} · ${ms ? ms.actLabel : '自由游历'}`);
+    setHudReading('hud-day', day, `${day} · ${SHICHEN[G.day % SHICHEN.length]} · ${ms ? ms.actLabel : '自由游历'}。休整和温养会消耗日数。`);
     setHudReading('hud-hp', health, `气血 ${health} · ${rk.name} · ${D.APTITUDES[G.apt].name}`);
     const upDetail = G.unlocks.aperture && D.calcGuUpkeepDetail ? D.calcGuUpkeepDetail(G) : { finalCost: 0, saved: 0 };
     const upkeep = upDetail.finalCost;
@@ -6332,20 +7383,21 @@
     if (G.wanted && G.wanted.clan) wantedList.push('古月执法堂通缉');
     if (G.wanted && G.wanted.tie) wantedList.push('铁家神捕通缉');
     const praiseTxt = G.publicPraise > 0 ? ` · 市井民望 +${G.publicPraise}` : '';
-    const repLabel = wantedList.length > 0 ? `通缉·恶名${G.infamy}` : `恶名${G.infamy}`;
+    const repLabel = wantedList.length > 0 ? `${G.infamy}·通缉` : String(G.infamy);
     const repDetail = wantedList.length > 0
       ? `遭【${wantedList.join(' / ')}】 · 恶名 ${G.infamy}${praiseTxt}`
       : `恶名 ${G.infamy} · ${reputation}${praiseTxt}`;
-    setHudReading('hud-rep', repLabel, repDetail);
+    setHudReading('hud-rep', repLabel, repDetail + '。恶名会改变沿途的遭遇。');
+    renderConceptSlip();
 
     // Progressive Topbar & Sidebar Visibility
     $('btn-open-workshop').classList.toggle('hidden', !G.unlocks.aperture);
     $('hud-gu').textContent = `空窍工坊 · ${G.guBag.length}蛊`;
-    $('btn-open-workshop').title = `窍壁 ${G.wall}% · ${G.unlocks.workshopFull ? '温养、配蛊、炼蛊、商市与行囊' : '温养、配蛊与行囊'}`;
+    $('btn-open-workshop').title = `窍壁 ${G.wall}%（${cStage.name}） · ${G.unlocks.workshopFull ? '温养、配蛊、炼蛊、商市与行囊' : (G.unlocks.clanMarket ? '温养、配蛊、族堂商肆与行囊' : '温养、配蛊与行囊')}`;
     $('hud-day-btn').classList.toggle('hidden', !G.unlocks.aperture);
     $('mini-aperture-panel').classList.toggle('hidden', !G.unlocks.aperture);
 
-    $('mini-rank-label').textContent = rk.short;
+    $('mini-rank-label').textContent = `${rk.short}${cStage.name}`;
     $('mini-wall-txt').textContent = `${G.wall}% / ${cap}%`;
     $('mini-apt-txt').textContent = D.APTITUDES[G.apt].name.split(' · ')[0];
     const wallFill = $('mini-wall-fill');
@@ -6380,6 +7432,13 @@
             ? `窍壁圆满 · 可冲窍破转（${rk.breakCost}石）`
             : `窍壁圆满 · 破转尚需 ${rk.breakCost} 石`,
           cta: '入坊破转',
+          tab: 'aperture',
+        });
+      } else if (canLiquorWallBreak(G)) {
+        rows.push({
+          tone: 'gold',
+          text: `丙等壁垒止步 ${cap}% · 可凭酒虫酿窍破壁至 100%`,
+          cta: '入坊破壁',
           tab: 'aperture',
         });
       } else if (G.wall >= cap && cap < 100) {
@@ -6613,8 +7672,8 @@
     { key: 'fangzheng', name: '古月方正', faction: '古月山寨', maskedTitle: '古月同脉 · 待逢', maskedSub: '古月山寨 · 同辈少年', maskedNote: '青茅春雨初歇，同居古月寨中的血脉近亲，静候开窍大典一线分流。', role: '胞弟 · 甲等天骄', rank: 1, minStep: 1, img: `${D.ART}/portraits/portrait_fang_zheng_v01.png`, desc: '开窍大典测出甲等资质，集家族宠爱于一身，与方源理念截然相悖。' },
     { key: 'guyuebo', name: '古月博', faction: '古月山寨', maskedTitle: '山寨执印 · 待逢', maskedSub: '古月山寨 · 族中尊长', maskedNote: '家主阁青灯常明，统领古月一族数千口生计，正待今岁大典新秀涌现。', role: '古月山寨族长', rank: 4, minStep: 1, img: `${D.ART}/portraits/portrait_guyue_bo_v01.png`, desc: '四转正道族长，城府深沉，在三寨鼎立与狼潮压境中力图保族存续。' },
     { key: 'dongtu', name: '古月冻土', faction: '古月外戚', maskedTitle: '宅门掌事 · 待逢', maskedSub: '古月山寨 · 族内旁支', maskedNote: '深宅账簿算珠轻响，掌管族中旧产与家事往来，待大典之后方见冷暖。', role: '舅父 · 执掌家产', rank: 2, minStep: 3, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.guyueDongtu : `${D.ART}/portraits/portrait_guyue_dongtu_v01.png`, desc: '古月山寨外戚掌事，刻薄寡恩、精于算计，早年侵吞方源父母遗留产业。' },
-    { key: 'jiajinsheng', name: '贾金生', faction: '南疆商帮', maskedTitle: '行商贵客 · 待逢', maskedSub: '山外商队 · 随队少主', maskedNote: '山脚商道铃声渐近，随南疆巨商车队入青茅采买奇材，行止尚在山雾之外。', role: '贾家二转商修', rank: 2, minStep: 4, img: `${D.ART}/portraits/portrait_jia_jinsheng_v01.png`, desc: '南疆贾氏商队少主，贪婪倨傲，因强买酒虫引出青茅山命案风云。' },
-    { key: 'flower_wine', name: '花酒行者', faction: '青茅旧闻', maskedTitle: '百载遗影 · 尘封', maskedSub: '青茅旧志 · 魔道残闻', maskedNote: '族史秘卷间偶见墨迹涂抹，百年前曾震动青茅一时的山野旧事，仍锁于后山岩雾之中。', role: '五转魔道先辈', rank: 5, minStep: 7, img: `${D.ART}/portraits/portrait_flower_wine_monk_v01.png`, desc: '百年前重创古月四代族长的传奇魔修，临终布下秘碑遗藏【酒虫】与影璧残录。' },
+    { key: 'jiajinsheng', name: '贾金生', faction: '南疆商帮', maskedTitle: '行商贵客 · 待逢', maskedSub: '山外商队 · 随队少主', maskedNote: '山脚商道铃声渐近，随南疆巨商车队入青茅采买奇材，行止尚在山雾之外。', role: '贾家二转商修', rank: 2, minStep: 4, img: `${D.ART}/portraits/portrait_jia_jinsheng_v02.png`, desc: '南疆贾氏商队少主，贪婪倨傲，因强买酒虫引出青茅山命案风云。' },
+    { key: 'flower_wine', name: '花酒行者', faction: '青茅旧闻', maskedTitle: '百载遗影 · 尘封', maskedSub: '青茅旧志 · 魔道残闻', maskedNote: '族史秘卷间偶见墨迹涂抹，百年前曾震动青茅一时的山野旧事，仍锁于后山岩雾之中。', role: '五转魔道先辈', rank: 5, minStep: 7, img: `${D.ART}/portraits/portrait_flower_wine_monk_v02.png`, desc: '百年前重创古月四代族长的传奇魔修，临终布下秘碑遗藏【酒虫】与影璧残录。' },
     { key: 'corpse_elder', name: '阴尸散人', faction: '熊家黑坊', maskedTitle: '暗坊怪客 · 待逢', maskedSub: '熊家暗市 · 散修传闻', maskedNote: '黑坊暗灯深处偶传异响，有流亡南疆的散修潜迹其间，非入暗市难窥其影。', role: '熊家暗坊三转魔修', rank: 3, minStep: 9, img: `${D.ART}/portraits/portrait_bone_elder_v01.png`, desc: '盘踞熊家黑坊深处的毒尸魔修，精通爱别离毒烟与游僵横练之术。' },
     { key: 'bainingbing', name: '白凝冰', faction: '白家山寨', maskedTitle: '北麓奇才 · 待逢', maskedSub: '青茅北麓 · 白家新秀', maskedNote: '北麓寒青石瓦之间风雪独盛，听闻白家近年出了一位惊才绝艳的冰道少年，尚未照面。', role: '北冥冰魄 · 十绝体', rank: 3, minStep: 10, img: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiMale : `${D.ART}/portraits/portrait_bai_ningbing_v01.png`, femaleImg: D.PORTRAIT_ASSETS ? D.PORTRAIT_ASSETS.baiFemale : `${D.ART}/portraits_variants/portrait_bai_ningbing_female_v01.png`, desc: '白家寨绝世奇才，身负随时可能自爆冰封山河的十绝体，视生死如儿戏。' },
     { key: 'tieruonan', name: '铁若男', faction: '南疆铁家', maskedTitle: '玄铁行客 · 待逢', maskedSub: '山外名门 · 缉查使者', maskedNote: '古道石关之外似有玄铁车辙南来，此人素以明察追缉闻名南疆，风波未至前犹在千里之外。', role: '铁家神捕之女', rank: 3, minStep: 12, img: `${D.ART}/portraits/portrait_tie_ruonan_v01.png`, desc: '嫉恶如仇、明察秋毫，携铁家查案蛊深入青茅山追缉命案真凶。' },
@@ -6889,7 +7948,7 @@
       body.replaceChildren(desc);
     } else {
       $('origin-folio-title').textContent = '命格';
-      subtitle.textContent = `${origin.heroName} · ${$('origin-apt-trigger').textContent}`;
+      subtitle.textContent = `${origin.heroName} · 丙等四成四`;
       image.removeAttribute('src');
       image.alt = '';
       body.innerHTML = `<p class="origin-folio-stats">元石 ${origin.stones} · 炼蛊 +${origin.bonus.refineMaster}% · 仙蛊古方 ${D.IMMORTAL_RECIPES.length}卷</p>
@@ -7003,7 +8062,7 @@
     if (G && (!Number.isFinite(G.hp) || G.hp <= 0)) {
       G.hp = Math.max(20, Math.round((G.maxHp || 320) * 0.25));
     }
-    if (G) G.pendingStoryCombatEffect = null;
+    if (G && !G.activeEncounter) G.pendingStoryCombatEffect = null;
     selectedNodeId = G.loc || 'guyue';
     $('title-screen').classList.remove('in-origin');
     $('title-screen').classList.add('hidden');
@@ -7013,6 +8072,8 @@
     setAudioMood('map');
     renderAll();
     centerMap();
+    if (G.activeEncounter) launchWorldCombat(G.activeEncounter);
+    else if (G.battleReceipt) openBattleReceipt();
   }
 
   function showTitleScreen() {
@@ -7057,6 +8118,12 @@
   $('btn-ingame-codex').addEventListener('click', () => openCodex('chars'));
   $('btn-ingame-settings').addEventListener('click', openSettings);
   $('hud-day-btn').addEventListener('click', () => advanceDay('主动休整'));
+  $('concept-dismiss').addEventListener('click', () => {
+    const key = $('concept-slip').dataset.concept;
+    if (!META.readConcepts.includes(key)) META.readConcepts.push(key);
+    saveMeta();
+    renderConceptSlip();
+  });
   $('btn-open-workshop').addEventListener('click', () => openWorkshop('aperture'));
   $('btn-quick-aperture').addEventListener('click', () => openWorkshop('aperture'));
 
@@ -7461,7 +8528,13 @@
   });
   $('btn-end-keep').addEventListener('click', () => { resetEndRestartArm(false); $('ending-modal').classList.remove('open'); });
   if ($('btn-end-rollback')) {
-    $('btn-end-rollback').addEventListener('click', () => rollbackCheckpoint());
+    $('btn-end-rollback').addEventListener('click', () => rollbackCheckpoint({ autoCombat: true }));
+  }
+  if ($('btn-end-workshop')) {
+    $('btn-end-workshop').addEventListener('click', () => rollbackCheckpoint({ autoCombat: false, openTab: 'aperture' }));
+  }
+  if ($('btn-end-market')) {
+    $('btn-end-market').addEventListener('click', () => rollbackCheckpoint({ autoCombat: false, openTab: 'market' }));
   }
   document.addEventListener('click', (e) => {
     const reading = document.querySelector('.hud-reading[open]');
@@ -7502,7 +8575,7 @@
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || TH.open || document.querySelector('dialog[open]')) return;
+    if ($('combat-modal').classList.contains('open') || e.defaultPrevented || TH.open || document.querySelector('dialog[open]')) return;
     const current = menuTrail.at(-1);
     if (current && e.key === 'Tab') {
       const controls = [...current.sheet.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled)')].filter((el) => el.getClientRects().length);

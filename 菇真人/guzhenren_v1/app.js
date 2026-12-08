@@ -4,6 +4,7 @@
   const D = window.GzrData;
   const S = window.GzrStory;
   const C = window.GzrCombat;
+  const W = window.GzrWorld;
   const SAVE_KEY = 'gzr_v1_slot_auto';
   const LEGACY_KEYS = ['gzr_v1_qingmao_save_v2', 'gzr_v1_qingmao_save_v1'];
   const META_KEY = 'gzr_v1_meta_v1';
@@ -21,7 +22,6 @@
   let deskNote = null;
   let notePinned = false;
   let selectedDifficulty = 'normal';
-  let mapCam = { x: -160, y: -180, scale: 0.72, dragging: false, sx: 0, sy: 0 };
   let wsTab = 'aperture';
   let wsRefineView = 'mortal';
   let wsRefineUseIncense = true;
@@ -345,6 +345,9 @@
     if (!raw.savedAt) raw.savedAt = Date.now();
     if (!raw.flags) raw.flags = {};
     if (!raw.defeated) raw.defeated = {};
+    raw.gauntletBest = normalizeGauntletBest(raw.gauntletBest);
+    if (!raw.sparRecords || typeof raw.sparRecords !== 'object' || Array.isArray(raw.sparRecords)) raw.sparRecords = {};
+    if (!raw.encounteredEnemies || typeof raw.encounteredEnemies !== 'object') raw.encounteredEnemies = {};
     if (!raw.killed) raw.killed = {};
     if (!raw.items) raw.items = {};
     if (!raw.unlockedFog) raw.unlockedFog = { stele: false, bloodspring: false };
@@ -380,6 +383,7 @@
       raw.activeEncounter = pendingEnemy.id;
     }
     raw.activeEncounter = D.ENEMIES[raw.activeEncounter]?.id || null;
+    if (!raw.activeEncounter) raw.worldEncounter = null;
     if (raw.pendingStoryCombatEffect?.enemyId !== raw.activeEncounter) raw.pendingStoryCombatEffect = null;
     if (raw.flags.mochen_crippled && !raw.flags.mobei_crippled) {
       raw.flags.mobei_crippled = true;
@@ -565,14 +569,17 @@
     toast(label ? `春秋蝉微鸣 · 已回溯至【${label}】之前` : '春秋蝉微鸣 · 已回溯至岔路之前');
     syncAudioContext();
     setAudioMood('map');
+    const grace = !autoCombat && G.worldEncounter?.kind;
     if (!autoCombat) {
       G.activeEncounter = null;
+      G.worldEncounter = null;
       G.pendingStoryCombatEffect = null;
     }
     syncHeroMaxHpFromWall({ healDelta: false, announce: false });
     renderAll();
+    if (grace) W.grantGrace(grace);
     if (autoCombat && G.activeEncounter) {
-      launchWorldCombat(G.activeEncounter);
+      launchWorldCombat(G.activeEncounter, G.worldEncounter);
     } else {
       saveGame(true);
       if (openTab) openWorkshop(openTab);
@@ -926,6 +933,9 @@
       unlockedFog: { stele: false, bloodspring: false },
       flags: {},
       defeated: {},
+      sparRecords: {},
+      gauntletBest: normalizeGauntletBest(),
+      encounteredEnemies: {},
       resolvedEnemies: {},
       fates: [],
       brokenFates: 0,
@@ -1239,23 +1249,6 @@
     const key = tieRisk ? 'tie' : 'clan';
     openWantedPatrolAmbush(key);
     return true;
-  }
-
-  function maybeTriggerCheckpointAmbush(destNodeId) {
-    if (!G || !G.wanted || G.endingSeen) return false;
-    if (TH.open || $('event-modal').classList.contains('open')) return false;
-    const highAlert = destNodeId === 'guyue' || destNodeId === 'caravan' || destNodeId === 'tiepost';
-    if (!highAlert) return false;
-    const triggeredByTie = G.wanted.tie && (destNodeId === 'tiepost' || destNodeId === 'guyue' || destNodeId === 'caravan');
-    const triggeredByClan = G.wanted.clan && (destNodeId === 'guyue' || destNodeId === 'caravan');
-    if (!triggeredByTie && !triggeredByClan) return false;
-    if (G.lastCheckpointDay === G.day) return false;
-    G.lastCheckpointDay = G.day;
-    if (Math.random() < 0.35) {
-      openWantedPatrolAmbush(triggeredByTie ? 'tie' : 'clan');
-      return true;
-    }
-    return false;
   }
 
   function openWantedPatrolAmbush(wantedKey) {
@@ -1684,6 +1677,21 @@
       timid: `${D.ART}/portraits_cutout/portrait_fang_zheng_expr_timid_v01.png`,
       shock: `${D.ART}/portraits_cutout/portrait_fang_zheng_expr_shock_v01.png`,
       proud: `${D.ART}/portraits_cutout/portrait_fang_zheng_expr_proud_v01.png`,
+    },
+    'portrait_bai_ningbing_v01.png': {
+      cold: `${D.ART}/portraits_cutout/portrait_bai_ningbing_expr_cold_v01.png`,
+      smirk: `${D.ART}/portraits_cutout/portrait_bai_ningbing_expr_smirk_v01.png`,
+      shock: `${D.ART}/portraits_cutout/portrait_bai_ningbing_expr_shock_v01.png`,
+    },
+    'portrait_tie_ruonan_v01.png': {
+      stern: `${D.ART}/portraits_cutout/portrait_tie_ruonan_expr_stern_v01.png`,
+      shock: `${D.ART}/portraits_cutout/portrait_tie_ruonan_expr_shock_v01.png`,
+      cold: `${D.ART}/portraits_cutout/portrait_tie_ruonan_expr_cold_v01.png`,
+    },
+    'portrait_jia_jinsheng_v02.png': {
+      smirk: `${D.ART}/portraits_cutout/portrait_jia_jinsheng_expr_smirk_v02.png`,
+      cold: `${D.ART}/portraits_cutout/portrait_jia_jinsheng_expr_cold_v02.png`,
+      shock: `${D.ART}/portraits_cutout/portrait_jia_jinsheng_expr_shock_v02.png`,
     },
   };
   const TH_ACTOR_POSES = [
@@ -2206,7 +2214,6 @@
   };
   let thTimeCardSeq = 0;
   let mapDayState = { seq: 0, timers: [] };
-  let mapTravelState = { seq: 0, timers: [], rafId: null };
 
   function isMinimalTransPace() {
     return Boolean(META && META.settings && META.settings.transPace === 'minimal');
@@ -2455,179 +2462,11 @@
     return durationMs;
   }
 
-  function cancelMapPan() {
-    $('map-world')?.classList.remove('is-panning');
-  }
+  function clearMapTravelTransition() { W.clearTravel(); }
 
-  function clearMapTravelTransition() {
-    mapTravelState.seq += 1;
-    mapTravelState.timers.forEach((id) => clearTimeout(id));
-    mapTravelState.timers = [];
-    if (mapTravelState.rafId) {
-      cancelAnimationFrame(mapTravelState.rafId);
-      mapTravelState.rafId = null;
-    }
-    cancelMapPan();
-    const svg = $('map-travel-svg');
-    if (svg) {
-      svg.classList.remove('is-fading');
-      svg.replaceChildren();
-    }
-    const heroEl = document.querySelector('#map-tokens-layer [data-token="hero_self"]');
-    if (heroEl) heroEl.classList.remove('is-traveling');
-  }
-
-  function getHeroTokenPosForNode(nodeId) {
-    const lm = D.LANDMARKS.find((l) => l.id === nodeId) || D.LANDMARKS[0];
-    const unlockedSet = G ? getUnlockedNodeSet() : new Set();
-    const overlapWest = (nodeId === 'tiepost' && unlockedSet.has('tiepost')) || (nodeId === 'wolfden' && unlockedSet.has('wolfden'));
-    return { x: lm.x - 94, y: overlapWest ? lm.y - 60 : lm.y + 4 };
-  }
-
-  function playMapTravelTransition(fromNodeId, toNodeId, opts = {}) {
-    clearMapTravelTransition();
-    const fromLm = D.LANDMARKS.find((l) => l.id === fromNodeId);
-    const toLm = D.LANDMARKS.find((l) => l.id === toNodeId);
-    if (!fromLm || !toLm || fromNodeId === toNodeId) {
-      if (toLm) focusMapOn(toLm.x, toLm.y, opts.scale || 0.92);
-      return false;
-    }
-
-    const seq = ++mapTravelState.seq;
-    const minimal = isMinimalTransPace();
-    const holdMs = typeof opts.holdMs === 'number' ? opts.holdMs : (minimal ? 40 : 140);
-    const panMs = typeof opts.panMs === 'number' ? opts.panMs : (minimal ? 350 : 680);
-    const drawMs = Math.max(180, Math.round(panMs * 0.91));
-    const fadeDelayMs = minimal ? 180 : 450;
-
-    const fromHero = getHeroTokenPosForNode(fromNodeId);
-    const toHero = getHeroTokenPosForNode(toNodeId);
-    const mx = Math.round((fromLm.x + toLm.x) / 2 + (toLm.y - fromLm.y) * 0.14);
-    const my = Math.round((fromLm.y + toLm.y) / 2 - (toLm.x - fromLm.x) * 0.14);
-    const hmx = Math.round((fromHero.x + toHero.x) / 2 + (toHero.y - fromHero.y) * 0.14);
-    const hmy = Math.round((fromHero.y + toHero.y) / 2 - (toHero.x - fromHero.x) * 0.14);
-
-    if (opts.frameFromFirst) {
-      cancelMapPan();
-      focusMapOn(fromLm.x, fromLm.y, opts.scale || 0.92);
-    }
-
-    const setHeroAt = (pt, traveling) => {
-      const heroEl = document.querySelector('#map-tokens-layer [data-token="hero_self"]');
-      if (!heroEl) return;
-      heroEl.classList.toggle('is-traveling', Boolean(traveling));
-      heroEl.style.left = `${Math.round(pt.x)}px`;
-      heroEl.style.top = `${Math.round(pt.y)}px`;
-    };
-    setHeroAt(fromHero, true);
-
-    const pushTimer = (delay, fn) => {
-      const id = setTimeout(() => {
-        mapTravelState.timers = mapTravelState.timers.filter((t) => t !== id);
-        if (mapTravelState.seq !== seq) return;
-        fn();
-      }, delay);
-      mapTravelState.timers.push(id);
-      return id;
-    };
-
-    pushTimer(holdMs, () => {
-      const svg = $('map-travel-svg');
-      const d = `M ${fromLm.x} ${fromLm.y} Q ${mx} ${my} ${toLm.x} ${toLm.y}`;
-      const approxLen = Math.max(96, Math.round(Math.hypot(toLm.x - fromLm.x, toLm.y - fromLm.y) * 1.18));
-      if (svg) {
-        const maskId = `map-travel-mask-${seq}`;
-        svg.classList.remove('is-fading');
-        svg.innerHTML = `<defs><mask id="${maskId}"><path class="map-travel-draw" d="${d}" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${approxLen}" stroke-dashoffset="${approxLen}" style="--travel-draw-ms:${drawMs}ms" /></mask></defs>`
-          + `<path class="map-travel-ink map-travel-draw" d="${d}" stroke-dasharray="${approxLen}" stroke-dashoffset="${approxLen}" style="--travel-draw-ms:${drawMs}ms" />`
-          + `<path class="map-travel-gold" d="${d}" mask="url(#${maskId})" />`;
-        const inkPath = svg.querySelector('.map-travel-ink');
-        if (inkPath && typeof inkPath.getTotalLength === 'function') {
-          try {
-            const exactLen = Math.ceil(inkPath.getTotalLength());
-            if (exactLen > 0) {
-              svg.querySelectorAll('.map-travel-draw').forEach((p) => {
-                p.setAttribute('stroke-dasharray', String(exactLen));
-                p.setAttribute('stroke-dashoffset', String(exactLen));
-              });
-            }
-          } catch (_) {}
-        }
-      }
-
-      playAudio('ink_wipe');
-
-      const world = $('map-world');
-      if (world) {
-        world.style.setProperty('--map-pan-ms', `${panMs}ms`);
-        world.classList.add('is-panning');
-        void world.offsetWidth;
-      }
-      focusMapOn(toLm.x, toLm.y, opts.scale || 0.92);
-
-      const t0 = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
-      const stepHero = (now) => {
-        if (mapTravelState.seq !== seq) return;
-        const elapsed = Math.max(0, (now || Date.now()) - t0);
-        const u = Math.min(1, elapsed / Math.max(1, panMs));
-        const e = 1 - Math.pow(1 - u, 3);
-        const inv = 1 - e;
-        const hx = inv * inv * fromHero.x + 2 * inv * e * hmx + e * e * toHero.x;
-        const hy = inv * inv * fromHero.y + 2 * inv * e * hmy + e * e * toHero.y;
-        setHeroAt({ x: hx, y: hy }, u < 1);
-        if (u < 1) {
-          mapTravelState.rafId = requestAnimationFrame(stepHero);
-        } else {
-          mapTravelState.rafId = null;
-        }
-      };
-      if (typeof requestAnimationFrame === 'function') {
-        mapTravelState.rafId = requestAnimationFrame(stepHero);
-      }
-    });
-
-    pushTimer(holdMs + panMs, () => {
-      if (mapTravelState.rafId) {
-        cancelAnimationFrame(mapTravelState.rafId);
-        mapTravelState.rafId = null;
-      }
-      cancelMapPan();
-      setHeroAt(toHero, false);
-
-      const svg = $('map-travel-svg');
-      if (svg) {
-        const ns = 'http://www.w3.org/2000/svg';
-        const makeRing = (cls) => {
-          const c = document.createElementNS(ns, 'circle');
-          c.setAttribute('cx', String(toLm.x));
-          c.setAttribute('cy', String(toLm.y));
-          c.setAttribute('r', '18');
-          c.setAttribute('class', cls);
-          return c;
-        };
-        svg.appendChild(makeRing('map-travel-ripple'));
-        svg.appendChild(makeRing('map-travel-ripple-inner'));
-      }
-
-      if (G && selectedNodeId === toNodeId) {
-        renderInspector();
-        restartClass($('node-inspector'), 'is-folio-refresh');
-      }
-    });
-
-    pushTimer(holdMs + panMs + fadeDelayMs, () => {
-      const svg = $('map-travel-svg');
-      if (svg) svg.classList.add('is-fading');
-    });
-
-    pushTimer(holdMs + panMs + fadeDelayMs + 380, () => {
-      const svg = $('map-travel-svg');
-      if (svg) {
-        svg.classList.remove('is-fading');
-        svg.replaceChildren();
-      }
-    });
-
+  function playMapTravelTransition(fromNodeId, toNodeId) {
+    if (!W.teleportTo(toNodeId, { notify: false })) return false;
+    delete G.worldPosition;
     return true;
   }
 
@@ -4303,22 +4142,11 @@
       const locChanged = Boolean(prevLoc && targetLoc && targetLoc !== prevLoc);
       selectedNodeId = targetLoc;
       G.loc = targetLoc;
+      if (locChanged) delete G.worldPosition;
       renderAll();
       if (locChanged) {
         const minimal = isMinimalTransPace();
         if (dayDelta > 0) {
-          const fromLm = D.LANDMARKS.find((l) => l.id === prevLoc);
-          if (fromLm) {
-            cancelMapPan();
-            focusMapOn(fromLm.x, fromLm.y);
-          }
-          const heroEl = document.querySelector('#map-tokens-layer [data-token="hero_self"]');
-          if (heroEl) {
-            const startPt = getHeroTokenPosForNode(prevLoc);
-            heroEl.classList.add('is-traveling');
-            heroEl.style.left = `${Math.round(startPt.x)}px`;
-            heroEl.style.top = `${Math.round(startPt.y)}px`;
-          }
           const duskMs = minimal ? 260 : 600;
           playAudio('night_bell');
           playMapDayTransition(prevSnap.day, G.day, '岁序迁流', {
@@ -4343,8 +4171,6 @@
           });
         }
       } else {
-        const lm = D.LANDMARKS.find((l) => l.id === nextMs.nodeId);
-        if (lm) focusMapOn(lm.x, lm.y);
         if (dayDelta > 0) {
           playAudio('night_bell');
           playMapDayTransition(prevSnap.day, G.day, '岁序迁流', { totalDays: dayDelta });
@@ -4530,7 +4356,9 @@
       const brief = $('caravan-brief');
       if (brief.open) return;
       const enemy = D.ENEMIES.jia_jinsheng;
-      const enemyHp = Math.round(enemy.hp * (G.difficulty === 'hard' ? 1.22 : 1));
+      const v4Mult = enemy.aiArchetype === 'brawler_tutorial' ? 3.2 : (enemy.rank >= 5 ? 7.2 : enemy.rank >= 3 ? 6.0 : enemy.rank === 2 ? 5.0 : 4.2);
+      const hardHp = ['hard', 'asura'].includes(G.difficulty) ? 1.22 : 1;
+      const enemyHp = Math.round(enemy.hp * v4Mult * hardHp);
       const stats = calcHeroCombatStats(G);
       const slots = G.equippedGu.map(id => D.GU_DB[id]?.name).filter(Boolean).join('、');
       $('caravan-brief-stats').textContent = `我方：${stats.rk.short}${stats.stage.name} · 气血 ${Math.round(G.hp)}/${stats.maxHp} · 已配 ${G.equippedGu.length}/${stats.rk.slots} 蛊（${slots || '月光蛊'}） | 敌方：${enemy.title} · 气血 ${enemyHp}`;
@@ -4630,8 +4458,7 @@
           if (nextMs && !ch.combat) {
             selectedNodeId = nextMs.nodeId;
             G.loc = nextMs.nodeId;
-            const lm = D.LANDMARKS.find((l) => l.id === nextMs.nodeId);
-            if (lm) focusMapOn(lm.x, lm.y, 0.78);
+            delete G.worldPosition;
           }
           renderAll(); saveGame(true);
           if (ch.combat) launchWorldCombat(ch.combat);
@@ -4950,7 +4777,9 @@
     const rc = res.recap || {};
     const duration = res.elapsedSec ?? rc.elapsedSec;
     const time = Number.isFinite(duration) ? duration + ' 秒' : '旧战报';
-    $('ev-body').textContent = `交手　${time}　·　最高连击　${rc.maxCombo || 0}\n破招　${rc.breaks || 0} 次　·　极限闪避　${rc.dodges || 0} 次\n余血　${res.heroHp} / ${res.heroMaxHp}\n余元　${res.heroEss} / ${res.heroMaxEss}\n耗石　${res.stonesSpent || 0}`;
+    const grade = res.grade || rc.grade;
+    const highlights = [rc.reflects && '借力打力 ' + rc.reflects + ' 次', rc.executes && '断脉处决 ' + rc.executes + ' 次'].filter(Boolean);
+    $('ev-body').textContent = `交手　${time}　·　最高连击　${rc.maxCombo || 0}\n破招　${rc.breaks || 0} 次　·　极限闪避　${rc.dodges || 0} 次${highlights.length ? '\n' + highlights.join('　·　') : ''}${grade ? '\n战评　' + grade + '印\n连携　' + (rc.reactions || 0) + ' 次　·　机关　' + (rc.terrainTriggers || 0) + ' 次' + ((res.gradeTags || rc.gradeTags || []).length ? '\n勋签　' + (res.gradeTags || rc.gradeTags).join(' · ') : '') : ''}\n余血　${res.heroHp} / ${res.heroMaxHp}\n余元　${res.heroEss} / ${res.heroMaxEss}\n耗石　${res.stonesSpent || 0}`;
     $('ev-verdict').textContent = report.changes.length ? report.changes.join('　·　') : (next.baseStones !== undefined ? '处置败者后清点余财' : '此战无额外收获');
     const btn = $('ev-close-btn');
     btn.textContent = next.baseStones !== undefined ? '处置败者' : (next.scene || next.ending ? '续读章回' : '收卷归图');
@@ -4975,17 +4804,20 @@
     btn.focus({ preventScroll: true });
   }
 
-  function launchWorldCombat(rawEnemyId) {
+  function launchWorldCombat(rawEnemyId, field = null) {
     const enemyId = mapLegacyEnemyId(rawEnemyId);
     const edefCheck = D.ENEMIES[enemyId];
     if (!edefCheck) return;
+    W.pause();
+    G.worldEncounter = field || null;
     // QA-024: Always snapshot pre-battle checkpoint & live auto-save before ANY combat so defeat can retry cleanly
+    (G.encounteredEnemies ||= {})[enemyId] = true;
     G.activeEncounter = enemyId;
     saveCheckpoint(`战前 · ${edefCheck.name}`);
     saveGame(true);
 
     const prevMainStep = G.mainStep || 0;
-    const pendingStory = (G.pendingStoryCombatEffect && G.pendingStoryCombatEffect.enemyId === enemyId)
+    const pendingStory = (!field && G.pendingStoryCombatEffect && G.pendingStoryCombatEffect.enemyId === enemyId)
       ? G.pendingStoryCombatEffect
       : null;
     const prevStartShield = G.startShieldBonus || 0;
@@ -4996,6 +4828,11 @@
 
     C.start(G, enemyId, (res) => {
       G.activeEncounter = null;
+      G.worldEncounter = null;
+      if (field) {
+        W.grantGrace(field.kind);
+        if (field.kind === 'patrol' && res.outcome !== 'defeat') G.worldPatrolDay = G.day;
+      }
       syncAudioContext();
       setAudioMood('map');
       G.stones = Math.max(0, G.stones - (res.stonesSpent || 0));
@@ -5013,7 +4850,7 @@
         // QA-004: Clear deferred story & pursuit rewards on flee; restore any temp pre-combat shield
         G.pendingStoryCombatEffect = null;
         if (tempCombatShield > 0) G.startShieldBonus = prevStartShield;
-        if (edef.isPursuer || G.pendingPursuitReward) {
+        if (edef.isPursuer || G.pendingPursuitReward || field?.kind === 'patrol') {
           G.pendingPursuitReward = null;
           const wound = Math.max(24, Math.round(G.maxHp * 0.22));
           const drop = Math.min(35, G.stones);
@@ -5056,6 +4893,25 @@
 
       // VICTORY! Strictly floor surviving HP >= 1 & grant +1 Gu mastery to equipped Gu
       G.hp = Math.max(1, Math.round(res.heroHp || 0));
+      if (field) {
+        if (field.kind === 'roam' && field.day === G.day) {
+          const record = G.worldRoam?.day === G.day ? G.worldRoam
+            : (G.worldRoam = { day: G.day, clearedIds: [], rewardedCount: 0 });
+          if (!record.clearedIds.includes(field.id)) {
+            record.clearedIds.push(field.id);
+            if (record.rewardedCount < 2) {
+              record.rewardedCount++;
+              const reward = [0, 15, 27, 44][Math.min(3, G.rank)] || 15;
+              G.stones += reward;
+              if (field.food) addItem(field.food);
+              addLog('野外猎获 · 元石 +' + reward, 'good');
+            }
+          }
+        }
+        G.equippedGu.forEach(gid => addGuMasteryPts(gid, 1));
+        finishWithReceipt({});
+        return;
+      }
       G.defeated[enemyId] = (G.defeated[enemyId] || 0) + 1;
       G.equippedGu.forEach((gid) => addGuMasteryPts(gid, 1));
 
@@ -5162,6 +5018,7 @@
           if (nextMs) {
             selectedNodeId = nextMs.nodeId;
             G.loc = nextMs.nodeId;
+            delete G.worldPosition;
           }
           addLog(`血湖三战白相仙蛇，以石窍巅峰正面压制【白凝冰】！（+${baseStones} 元石）地底血幕轰然合拢，五转古月一代老祖破血而出！`, 'fate');
           toast(`压制白相仙蛇！+${baseStones} 石 · 前往血幕终战`);
@@ -5210,8 +5067,7 @@
           if (nextMs) {
             selectedNodeId = nextMs.nodeId;
             G.loc = nextMs.nodeId;
-            const lm = D.LANDMARKS.find((l) => l.id === nextMs.nodeId);
-            if (lm) focusMapOn(lm.x, lm.y);
+            delete G.worldPosition;
           }
         }
         finishWithReceipt({ day: '凯旋休整' });
@@ -5718,8 +5574,7 @@
             if (nextMs) {
               selectedNodeId = nextMs.nodeId;
               G.loc = nextMs.nodeId;
-              const lm = D.LANDMARKS.find((l) => l.id === nextMs.nodeId);
-              if (lm) focusMapOn(lm.x, lm.y);
+              delete G.worldPosition;
             }
           }
           advanceDay('战后整顿');
@@ -5950,12 +5805,15 @@
   }
 
   function renderWorkshopBody() {
+    $('btn-ws-dojo').title = C.describeSynergies(G.equippedGu).map(recipe => recipe.name + ' · ' + recipe.hint).join('\n') || '以当前实蛊登台试招';
     const body = $('ws-body');
     const scrollTop = body.scrollTop;
+    const gridScroll = body.querySelector('.ws-gu-grid')?.scrollTop || 0;
+    const benchScroll = body.querySelector('.aperture-bench')?.scrollTop || 0;
     const previous = document.activeElement;
     let selector = '';
     if (body.contains(previous)) {
-      const hook = ['data-gid', 'data-rec', 'data-buy', 'data-use', 'data-sell', 'data-feed'].find((key) => previous.hasAttribute(key));
+      const hook = ['data-gid', 'data-slot-gu', 'data-eject-gu', 'data-rec', 'data-buy', 'data-use', 'data-sell', 'data-feed'].find((key) => previous.hasAttribute(key));
       if (previous.id) selector = `#${previous.id}`;
       else if (hook) selector = `[${hook}="${previous.getAttribute(hook)}"]`;
     }
@@ -5963,6 +5821,10 @@
     $('ws-stones').textContent = `元石 ${G.stones}`;
     renderWorkshopPage(body);
     body.scrollTop = scrollTop;
+    if (wsTab === 'aperture') {
+      body.querySelector('.ws-gu-grid').scrollTop = gridScroll;
+      body.querySelector('.aperture-bench').scrollTop = benchScroll;
+    }
     if (selector && !document.querySelector('dialog[open]')) {
       const replacement = body.querySelector(selector);
       const nextFocus = replacement && !replacement.disabled ? replacement : $('workshop-modal').querySelector(`[data-ws="${wsTab}"]`);
@@ -6016,6 +5878,10 @@
         if (gid !== 'blood_skull' || revealBloodName) return gu;
         return { ...gu, name: '未鉴血蛊', img: `${D.ART}/ui/ui_icon_gu_box_v01.png`, desc: '四转血道奇蛊，噬血回生，来历待考。' };
       };
+      const slotName = (idx) => `槽${'壹贰叁肆伍'[idx] || idx + 1}`;
+      const selectedGu = (wsDetailGu && G.guBag.includes(wsDetailGu)) ? wsDetailGu : (G.equippedGu[0] || G.guBag[0]);
+      const slotChange = body.wsSlotChange;
+      delete body.wsSlotChange;
       const hungerPenTxt = hDays >= 3 ? '-35%·噬主' : (hDays === 2 ? '-24%' : '-12%');
       const upSummary = G.guHungry
         ? `群蛊饥乏第 ${hDays} 日 · 战力 ${hungerPenTxt}（补饲 ${feedCost} 石）`
@@ -6106,7 +5972,7 @@
               <button type="button" class="ws-action" id="ws-btn-break" title="${breakTip}" aria-describedby="ws-action-hint" ${canBreak ? '' : 'disabled'}>冲窍破转 <small>${rk.breakCost}石</small></button>
               ${G.guHungry && upkeep > 0 ? `<button type="button" class="ws-action" id="ws-btn-feed" ${G.stones >= feedCost ? '' : 'disabled'}>补饲 <small>${feedCost}石</small></button>` : ''}
             </div>
-            ${G.rank < 4 ? `<p class="ws-break-hint${canBreak ? ' is-ready' : ''}" id="ws-action-hint">${breakTip}</p>` : ''}
+            <p class="ws-break-hint${canBreak ? ' is-ready' : ''}" id="ws-action-hint">${breakTip}</p>
           </section>
           <section class="ws-roster" aria-label="蛊虫战槽">
             <div class="ws-roster-head">
@@ -6114,7 +5980,22 @@
                 <strong>战槽已配 ${G.equippedGu.length} / ${rk.slots}</strong>
                 <span class="ws-roster-tip">单击检视 · 双击或点底栏装卸</span>
               </div>
-              <button type="button" class="ws-syn-tag ${syn ? 'active' : ''} ${canSwitchSyn ? 'can-switch' : ''}" id="ws-syn-tag" aria-describedby="ws-gu-detail">${syn ? `共鸣 · ${syn.name}「${syn.km.shortName}」${canSwitchSyn ? '（点切主修）' : ''}` : '同道双蛊可激前世残招'}</button>
+              <div class="ws-syn-control"><button type="button" class="ws-syn-tag ${syn ? 'active' : ''} ${canSwitchSyn ? 'can-switch' : ''}" id="ws-syn-tag" aria-describedby="ws-syn-note">${syn ? `共鸣 · ${syn.name}「${syn.km.shortName}」${canSwitchSyn ? '（点切主修）' : ''}` : '同道双蛊可激前世残招'}</button><div class="ws-syn-note" id="ws-syn-note" role="tooltip"></div></div>
+            </div>
+            <div class="ws-active-slots" role="group" aria-label="出战战槽" style="--ws-slot-count: ${rk.slots}">
+              ${Array.from({ length: rk.slots }, (_, idx) => {
+                const gid = G.equippedGu[idx];
+                const gu = apertureGu(gid);
+                const changed = slotChange?.idx === idx;
+                return `<div class="ws-slot-pill ${gu ? 'is-filled' : 'is-empty'} ${changed ? 'is-just-changed' : ''}" data-slot-idx="${idx}">
+                  ${gu ? `<button type="button" class="ws-slot-inspect" data-slot-gu="${gid}" aria-pressed="false" aria-describedby="ws-gu-detail">
+                    <img src="${gu.img}" alt="" /><span class="ws-slot-label">${slotName(idx)}</span><strong>${gu.name}</strong>
+                  </button>
+                  <span class="ws-slot-warning" hidden>待替</span>
+                  <button type="button" class="ws-slot-eject" data-eject-gu="${gid}" aria-label="卸出${gu.name}" ${G.equippedGu.length <= 1 ? 'disabled title="战槽须留一蛊"' : ''}>卸</button>`
+                    : `<span>${slotName(idx)} · 待配</span>`}
+                </div>`;
+              }).join('')}
             </div>
             <div class="ws-gu-grid">
               ${G.guBag.filter((gid) => D.GU_DB[gid]).map((gid) => {
@@ -6122,19 +6003,21 @@
                 const tooHigh = !gu.dormant && gu.rank >= G.rank + 2;
                 const injDays = (G.guInjured && G.guInjured[gid]) || 0;
                 const mStage = (!gu.dormant && D.resolveGuMasteryStage) ? D.resolveGuMasteryStage(getGuMasteryPts(gid)) : { stage: 0, label: '' };
-                const status = gu.dormant ? '休眠' : tooHigh ? '越阶' : eqIdx >= 0 ? `槽${'壹贰叁肆伍'[eqIdx] || eqIdx + 1}` : '未装配';
-                const isInsp = (wsDetailGu || G.equippedGu[0] || G.guBag[0]) === gid;
-                return `<button type="button" class="ws-gu-card ${eqIdx >= 0 ? 'equipped' : ''} ${isInsp ? 'inspected' : ''} ${tooHigh || gu.dormant ? 'locked' : ''} ${gu.dormant ? 'dormant' : ''} ${injDays > 0 ? 'injured' : ''}" data-gid="${gid}" aria-describedby="ws-gu-detail">
-                    ${mStage.stage > 0 ? `<span class="ws-gu-mastery">${mStage.label}</span>` : ''}
+                const status = gu.dormant ? '休眠' : tooHigh ? '越阶' : eqIdx >= 0 ? slotName(eqIdx) : '未装配';
+                const isInsp = selectedGu === gid;
+                return `<button type="button" class="ws-gu-card ${eqIdx >= 0 ? 'equipped' : ''} ${isInsp ? 'inspected' : ''} ${tooHigh || gu.dormant ? 'locked' : ''} ${gu.dormant ? 'dormant' : ''} ${injDays > 0 ? 'injured' : ''} ${slotChange?.gid === gid ? 'is-just-changed' : ''}" data-gid="${gid}" aria-pressed="${isInsp}" aria-describedby="ws-gu-detail">
+                    ${gu.dormant || tooHigh ? `<span class="ws-gu-lock-badge">${status}</span>` : ''}
+                    ${eqIdx >= 0 ? `<span class="ws-gu-slot-badge">${slotName(eqIdx)}</span>` : ''}
                     <span class="ws-gu-art">${injDays > 0 ? `<span class="ws-gu-injured-tag">受创${injDays}日</span>` : ''}<img class="g" src="${gu.img}" alt="" /><img class="p" src="${gu.pathImg}" alt="" /></span>
                     <strong class="ws-gu-name">${gu.name}</strong>
+                    ${mStage.stage > 0 ? `<span class="ws-gu-mastery">${mStage.label}</span>` : ''}
                     <span class="ws-gu-caption">${gu.dormant
-                      ? `<small class="ws-gu-meta">${wsRankName(gu.rank)}${gid === 'heavenly_lotus' ? '元泉' : '仙蛊'}</small> · <span class="ws-gu-status">${status}</span>`
-                      : `<span class="ws-gu-status">${status}</span> · <small class="ws-gu-meta">${wsRankName(gu.rank)} · ${gu.daoLabel}</small>`}</span>
+                      ? `<small class="ws-gu-meta">${wsRankName(gu.rank)}${gid === 'heavenly_lotus' ? '元泉' : '仙蛊'}</small>`
+                      : `${eqIdx < 0 && !tooHigh ? `<span class="ws-gu-status">${status} ·</span>` : ''} <small class="ws-gu-meta">${wsRankName(gu.rank)} · ${gu.daoLabel}</small>`}</span>
                   </button>`;
               }).join('')}
             </div>
-            <p class="ws-gu-detail" id="ws-gu-detail"></p>
+            <div class="ws-gu-detail" id="ws-gu-detail"></div>
           </section>
         </div>`;
 
@@ -6154,7 +6037,7 @@
           else if (act === 'bag') openWorkshop('bag');
           else if (act === 'equip_spare') {
             const spareId = G.guBag.find((id) => D.GU_DB[id] && !D.GU_DB[id].dormant && !G.equippedGu.includes(id) && D.GU_DB[id].rank <= G.rank + 1);
-            if (spareId) { G.equippedGu.push(spareId); playAudio('click'); toast(`已将【${D.GU_DB[spareId].name}】装入战槽`); renderAll(); renderWorkshopBody(); saveGame(true); }
+            if (spareId && G.equippedGu.length < rk.slots) toggleEquipGu(spareId);
           }
         });
       });
@@ -6172,9 +6055,10 @@
       }
 
       const detail = $('ws-gu-detail');
-      const roster = body.querySelector('.ws-roster');
       const grid = body.querySelector('.ws-gu-grid');
-      const defaultGu = () => (wsDetailGu && G.guBag.includes(wsDetailGu)) ? wsDetailGu : (G.equippedGu[0] || G.guBag[0]);
+      const slots = body.querySelector('.ws-active-slots');
+      const slotPills = slots.querySelectorAll('.ws-slot-pill');
+      const cards = grid.querySelectorAll('[data-gid]');
       const toggleEquipGu = (gid) => {
         const gu = apertureGu(gid);
         if (!gu) return;
@@ -6191,11 +6075,26 @@
           const slotCn = '壹贰叁肆伍'[G.equippedGu.length - 1] || G.equippedGu.length;
           toast(`已将【${gu.name}】装入槽${slotCn}`);
         }
+        const wsLastChangedGu = gid;
+        body.wsSlotChange = { gid: wsLastChangedGu, idx: idx >= 0 ? idx : G.equippedGu.indexOf(gid) };
+        wsDetailGu = gid;
         playAudio('click');
         renderAll(); renderWorkshopBody(); saveGame(true);
       };
       const showDetail = (gid) => {
         const gu = apertureGu(gid);
+        const replace = Boolean(gu && !gu.dormant && gu.rank <= G.rank + 1 &&
+          !G.equippedGu.includes(gid) && G.equippedGu.length >= rk.slots);
+        slots.classList.remove('is-preview-replace');
+        slotPills.forEach((pill, idx) => {
+          const inspect = pill.querySelector('[data-slot-gu]');
+          const inspected = Boolean(inspect && inspect.dataset.slotGu === gid);
+          pill.classList.toggle('is-inspected', inspected);
+          inspect?.setAttribute('aria-pressed', String(inspected));
+          pill.classList.toggle('is-replace-target', replace && idx === 0);
+          const warning = pill.querySelector('.ws-slot-warning');
+          if (warning) warning.hidden = !(replace && idx === 0);
+        });
         if (!gu) { detail.textContent = '空窍中尚无蛊虫。'; return; }
         const injDays = (G.guInjured && G.guInjured[gid]) || 0;
         const eqIdx = G.equippedGu.indexOf(gid);
@@ -6218,13 +6117,17 @@
           const eqBtn = document.createElement('button');
           eqBtn.type = 'button';
           eqBtn.className = `ws-eq-btn ws-slot-toggle-btn ${eqIdx >= 0 ? 'is-unequip' : ''}`;
-          const slotsFull = G.equippedGu.length >= rk.slots;
           if (eqIdx >= 0) {
             eqBtn.disabled = G.equippedGu.length <= 1;
             eqBtn.textContent = eqBtn.disabled ? '卸出战槽（须留一蛊）' : '卸出战槽';
             if (eqBtn.disabled) eqBtn.title = '战槽至少须保留一只可催动蛊虫';
           } else {
-            eqBtn.textContent = slotsFull ? '装入战槽（替换槽壹）' : '装入战槽';
+            const replacedGu = replace ? apertureGu(G.equippedGu[0]) : null;
+            eqBtn.textContent = replacedGu ? `装入战槽（替换槽壹 · ${replacedGu.name}）` : '装入战槽';
+            if (replacedGu) {
+              const preview = () => slots.classList.toggle('is-preview-replace', eqBtn.matches(':hover, :focus-visible'));
+              ['pointerenter', 'pointerleave', 'focus', 'blur'].forEach((event) => eqBtn.addEventListener(event, preview));
+            }
           }
           eqBtn.addEventListener('click', (ev) => { ev.stopPropagation(); wsDetailGu = gid; toggleEquipGu(gid); });
           actRow.append(eqBtn);
@@ -6266,19 +6169,18 @@
         }
         if (actRow.childNodes.length > 0) detail.append(actRow);
       };
-      const showSynDetail = () => {
-        if (syn) {
-          const allTxt = allSyns.length > 1 ? `（当前双共鸣：${allSyns.map((s) => s.name).join(' / ')}，点此切换主修）` : '';
-          detail.textContent = `【${syn.name}】${syn.passive}。斗法 [R] 杀招为「${syn.km.name}」：${syn.km.desc}${allTxt}`;
-        } else {
-          detail.textContent = '【前世残招雏形】战槽同配两只同道蛊（血道/力道/毒尸/雷月），可激活流派被动并解锁专属 [R] 杀招。';
-        }
-      };
-      showDetail(defaultGu());
+      const synNote = $('ws-syn-note');
+      if (syn) {
+        const allTxt = allSyns.length > 1 ? `（当前双共鸣：${allSyns.map((s) => s.name).join(' / ')}，点此切换主修）` : '';
+        synNote.textContent = `【${syn.name}】${syn.passive}。斗法 [R] 杀招为「${syn.km.name}」：${syn.km.desc}${allTxt}`;
+      } else {
+        synNote.textContent = '【前世残招雏形】战槽同配两只同道蛊（血道/力道/毒尸/雷月），可激活流派被动并解锁专属 [R] 杀招。';
+      }
+      showDetail(selectedGu);
       const synBtn = $('ws-syn-tag');
       if (synBtn) {
-        synBtn.addEventListener('pointerenter', showSynDetail);
-        synBtn.addEventListener('focus', showSynDetail);
+        synBtn.addEventListener('blur', () => synBtn.classList.remove('is-open'));
+        synBtn.addEventListener('pointerleave', () => synBtn.classList.remove('is-open'));
         synBtn.addEventListener('click', () => {
           if (allSyns.length > 1) {
             const curIdx = allSyns.findIndex((s) => s.id === (syn && syn.id));
@@ -6289,24 +6191,30 @@
             renderWorkshopBody();
             saveGame(true);
           } else {
-            showSynDetail();
+            synBtn.classList.toggle('is-open');
           }
         });
-        synBtn.addEventListener('pointerleave', () => showDetail(defaultGu()));
       }
       // QA-029: Single-click ONLY selects & inspects Gu (never silently unequips); explicit button or dblclick toggles equip!
-      grid.querySelectorAll('[data-gid]').forEach((card) => {
-        const gid = card.dataset.gid;
-        card.addEventListener('click', () => {
-          wsDetailGu = gid;
-          grid.querySelectorAll('[data-gid]').forEach((c) => c.classList.toggle('inspected', c.dataset.gid === gid));
-          showDetail(gid);
-          playAudio('click');
+      const inspectGu = (gid) => {
+        wsDetailGu = gid;
+        cards.forEach((card) => {
+          const inspected = card.dataset.gid === gid;
+          card.classList.toggle('inspected', inspected);
+          card.setAttribute('aria-pressed', String(inspected));
         });
-        card.addEventListener('dblclick', () => {
-          wsDetailGu = gid;
-          toggleEquipGu(gid);
-        });
+        showDetail(gid);
+        playAudio('click');
+      };
+      cards.forEach((card) => {
+        card.addEventListener('click', () => inspectGu(card.dataset.gid));
+        card.addEventListener('dblclick', () => toggleEquipGu(card.dataset.gid));
+      });
+      slots.querySelectorAll('[data-slot-gu]').forEach((button) => {
+        button.addEventListener('click', () => inspectGu(button.dataset.slotGu));
+      });
+      slots.querySelectorAll('[data-eject-gu]').forEach((button) => {
+        button.addEventListener('click', () => toggleEquipGu(button.dataset.ejectGu));
       });
 
       const cv = $('ws-sea-canvas'), ctx = cv.getContext('2d');
@@ -6384,12 +6292,12 @@
             const heat = G.refineHeat[rc.id] || 0;
             const rate = Math.min(100, rc.baseRate + masterBonus + hasRecipeBonus + heat + (wsRefineUseIncense && hasIncense ? 22 : 0));
             const canGo = !ownOut && materials.every((m) => m.ready) && G.stones >= rc.stones;
-            return `<article class="recipe-card">
+            return `<article class="recipe-card ${canGo ? 'is-ready' : ''}">
               <img class="ws-art" src="${out.img}" alt="" />
               <div class="ws-entry-copy">
                 <h3 class="ws-entry-name">${out.name} <small>${wsRankName(out.rank)}</small>${heat > 0 ? `<span class="ws-heat-tag">火候 +${heat}%</span>` : ''}</h3>
                 <p class="ws-entry-meta">成率 ${rate}% · 需 ${rc.stones}石${rc.reqGu ? ' · 功成消耗母蛊升炼' : ''}</p>
-                <div class="ws-materials">${materials.map((m) => `<span class="${m.ready ? '' : 'missing'}" aria-label="${m.name}，${m.ready ? '已备' : '缺少'}">${m.ready ? '✓' : '✗'} ${m.name}</span>`).join('')}</div>
+                <div class="ws-materials">${materials.map((m) => `<span class="${m.ready ? '' : 'missing'}" aria-label="${m.name}，${m.ready ? '已备' : '缺少'}">${m.ready ? '已备' : '缺少'} ${m.name}</span>`).join('')}</div>
               </div>
               <div class="ws-entry-actions"><button type="button" class="ws-action" data-rec="${rc.id}" ${canGo ? '' : 'disabled'}>${ownOut ? '已入窍' : '起炉'}</button></div>
             </article>`;
@@ -6561,7 +6469,7 @@
                 <div class="ws-entry-actions">
                   ${isFood ? `<button type="button" class="ws-action" data-feed="${id}">投饲</button>` : ''}
                   ${(!isFood && it.usable) ? `<button type="button" class="ws-action" data-use="${id}">使用</button>` : ''}
-                  ${unsellable ? '' : `<button type="button" class="ws-action" data-sell="${id}">售 ${sellVal}石</button>`}
+                  ${unsellable ? '' : `<button type="button" class="ws-action is-secondary" data-sell="${id}">售 ${sellVal}石</button>`}
                 </div>
               </article>`;
           }).join('')}</div>`);
@@ -6660,98 +6568,7 @@
   }
 
   /* ==================== MAP & FOCUSED INSPECTOR RENDERING (UX C1-C3) ==================== */
-  function getMinMapScale() {
-    const vp = $('map-viewport');
-    if (!vp || !vp.clientWidth || !vp.clientHeight) return 0.92;
-    return Math.max(vp.clientWidth / 1400, vp.clientHeight / 1400, 0.86);
-  }
-
-  function clampCam() {
-    const vp = $('map-viewport');
-    if (!vp || !vp.clientWidth || !vp.clientHeight) return;
-    const minScale = getMinMapScale();
-    if (mapCam.scale < minScale) mapCam.scale = minScale;
-    const w = 1400 * mapCam.scale;
-    const h = 1400 * mapCam.scale;
-    if (w <= vp.clientWidth) mapCam.x = Math.round((vp.clientWidth - w) / 2);
-    else mapCam.x = Math.max(vp.clientWidth - w, Math.min(0, Math.round(mapCam.x)));
-    if (h <= vp.clientHeight) mapCam.y = Math.round((vp.clientHeight - h) / 2);
-    else mapCam.y = Math.max(vp.clientHeight - h, Math.min(0, Math.round(mapCam.y)));
-  }
-
-  function applyCam() { clampCam(); $('map-world').style.transform = `translate(${mapCam.x}px, ${mapCam.y}px) scale(${mapCam.scale})`; }
-
-  function mapRightPadding(vp) {
-    if (vp.clientWidth <= 1050) return 20;
-    const tab = $('btn-toggle-folio');
-    const gap = 16 + tab.offsetWidth;
-    if ($('game-root').classList.contains('is-folio-collapsed')) return gap;
-    // Layout coordinates stay stable while the folio slides into place.
-    return vp.clientWidth - tab.parentElement.offsetLeft + gap;
-  }
-
-  function focusMapOn(wx, wy, scale = 0.92) {
-    const vp = $('map-viewport');
-    if (!vp || !vp.clientWidth) return;
-    const minScale = getMinMapScale();
-    const isShortDesk = vp.clientWidth > 1050 && vp.clientHeight <= 760;
-    const isEdge = wx > 940 || wx < 430 || wy < 510 || wy > 940;
-    const safeBoost = vp.clientWidth > 1050
-      ? (isShortDesk ? (isEdge ? minScale * 1.14 : minScale * 1.08) : (isEdge ? minScale * 1.18 : minScale * 1.12))
-      : minScale;
-    mapCam.scale = Math.min(1.85, Math.max(scale, safeBoost));
-    const leftPad = vp.clientWidth > 1050 ? 48 : 20;
-    const rightPad = mapRightPadding(vp);
-    const topPad = isShortDesk ? 70 : 76;
-    const bottomPad = isShortDesk ? 64 : 72;
-    const centerX = leftPad + (vp.clientWidth - leftPad - rightPad) / 2;
-    const centerY = topPad + (vp.clientHeight - topPad - bottomPad) * (isShortDesk ? 0.58 : 0.52);
-    mapCam.x = centerX - wx * mapCam.scale;
-    mapCam.y = centerY - wy * mapCam.scale;
-    applyCam();
-  }
-
-  function centerMap() {
-    cancelMapPan();
-    const vp = $('map-viewport');
-    if (!vp || !vp.clientWidth || !vp.clientHeight) return;
-    if (vp.clientWidth > 1050) {
-      const points = D.LANDMARKS;
-      const west = Math.min(...points.map((p) => p.x));
-      const east = Math.max(...points.map((p) => p.x));
-      // Include the upper quest seal (96 + 26) and the lower caption in the overview.
-      const north = Math.min(...points.map((p) => p.y)) - 122;
-      const south = Math.max(...points.map((p) => p.y)) + 30;
-      const topPad = $('game-root').querySelector('.hud-strip').getBoundingClientRect().bottom + (vp.clientHeight <= 760 ? 6 : 12);
-      const bottomPad = Math.max(16, $('fate-tray').offsetHeight + 18);
-      const rightPad = mapRightPadding(vp);
-      const safeRight = vp.clientWidth - rightPad;
-      const baseScale = getMinMapScale();
-      let chosenScale = baseScale;
-      const eastEdgeWorld = east + 72;
-      if (eastEdgeWorld * baseScale > safeRight && vp.clientHeight >= 760) {
-        const neededPan = eastEdgeWorld * baseScale - safeRight;
-        const slackScale = (vp.clientWidth + neededPan) / 1400;
-        chosenScale = Math.min(baseScale * 1.12, Math.max(baseScale, slackScale));
-      }
-      mapCam.scale = chosenScale;
-      mapCam.x = (48 + safeRight - (west + east) * mapCam.scale) / 2;
-      mapCam.y = Math.max(topPad - north * mapCam.scale,
-        (topPad + vp.clientHeight - bottomPad - (north + south) * mapCam.scale) / 2);
-      applyCam();
-      return;
-    }
-    const targetScale = getMinMapScale() * 1.12;
-    const ms = getCurrentMainStep();
-    const lm = ms && D.LANDMARKS.find((l) => l.id === ms.nodeId);
-    if (lm) focusMapOn(lm.x, lm.y, targetScale);
-    else {
-      mapCam.scale = targetScale;
-      mapCam.x = Math.round((vp.clientWidth - 1400 * mapCam.scale) / 2);
-      mapCam.y = Math.round((vp.clientHeight - 1400 * mapCam.scale) / 2);
-      applyCam();
-    }
-  }
+  function centerMap() { W.focusOnHero(); }
 
   function setFolioCollapsed(collapsed) {
     const root = $('game-root');
@@ -6765,112 +6582,76 @@
     tab.setAttribute('aria-expanded', String(!collapsed));
   }
 
-  function moveToNode(nodeId, isUnopened = false) {
+
+  function moveToNode(nodeId) {
     setFolioCollapsed(false);
-    const prevLoc = G.loc;
+    if (!W.teleportTo(nodeId)) return;
+    selectWorldNode(nodeId);
+    $('world-canvas').focus({ preventScroll: true });
+  }
+
+  function selectWorldNode(nodeId) {
+    if (selectedNodeId === nodeId && G.loc === nodeId) return;
     selectedNodeId = nodeId;
-    const movedAcross = !isUnopened && Boolean(prevLoc && prevLoc !== nodeId);
-    if (!isUnopened) {
-      G.loc = nodeId;
-      if (prevLoc !== nodeId) {
-        playAudio('click');
-        syncAudioContext();
-      }
-    }
+    G.loc = nodeId;
+    delete G.worldPosition;
+    syncAudioContext();
     renderMap();
     renderInspector();
-    if (movedAcross) {
-      const minimal = isMinimalTransPace();
-      playMapTravelTransition(prevLoc, nodeId, {
-        frameFromFirst: false,
-        holdMs: minimal ? 30 : 90,
-        panMs: minimal ? 320 : 640,
-        scale: mapCam.scale || 0.92,
-      });
-      maybeTriggerCheckpointAmbush(nodeId);
-    }
   }
 
   function renderMap() {
-    const byId = Object.fromEntries(D.LANDMARKS.map((l) => [l.id, l]));
-    const unlockedSet = getUnlockedNodeSet();
+    const host = $('map-viewport');
+    W.mount(host, {
+      canRun: isWorldMapInteractable,
+      insets() {
+        const r = host.getBoundingClientRect();
+        const folio = $('world-folio').getBoundingClientRect();
+        const tray = $('fate-tray').getBoundingClientRect();
+        return {
+          right: folio.width && !$('game-root').classList.contains('is-folio-collapsed') && folio.left > r.left
+            ? r.right - folio.left + 24 : 0,
+          top: $('quest-banner').getBoundingClientRect().bottom - r.top,
+          bottom: tray.height ? r.bottom - tray.top : 26,
+        };
+      },
+      onNearby: selectWorldNode,
+      onInteract(nodeId) {
+        selectWorldNode(nodeId);
+        setFolioCollapsed(false);
+        const primary = $('insp-primary').querySelector('button:not(:disabled)');
+        const action = $('insp-extra-box').querySelector('button.act-btn:not(:disabled)');
+        (primary || action)?.click();
+      },
+      onForage(pickup, slotIds) {
+        const record = G.worldForage?.day === G.day ? G.worldForage
+          : (G.worldForage = { day: G.day, takenIds: [] });
+        if (record.takenIds.includes(pickup.id)) return false;
+        record.slotIds = [...new Set([...(record.slotIds || []), ...slotIds])];
+        record.takenIds.push(pickup.id);
+        if (pickup.item) addItem(pickup.item);
+        else G.stones += pickup.cost;
+        playAudio('click');
+        addLog(pickup.item ? '野外拾得【' + D.ITEMS[pickup.item].name + '】' : '拾得碎元石 +' + pickup.cost, 'good');
+        renderAll();
+        saveGame(true);
+        return true;
+      },
+      onEncounter(encounter, kind, groupIds) {
+        if (!isWorldMapInteractable()) return;
+        if (kind === 'roam') {
+          const record = G.worldRoam?.day === G.day ? G.worldRoam
+            : (G.worldRoam = { day: G.day, clearedIds: [], rewardedCount: 0 });
+          record.groupIds ||= [...new Set([...record.clearedIds, ...groupIds])].slice(0, 3);
+        }
+        G.worldPosition = W.getPosition();
+        toast(kind === 'patrol' ? '被执法卫识破！' : '狭路相逢！');
+        launchWorldCombat(encounter.enemy, { id: encounter.id, kind, food: encounter.food, day: G.day });
+      },
+    });
     const ms = getCurrentMainStep();
-
-    $('map-routes-svg').innerHTML = D.ROUTES.map(([a, b]) => {
-      const p1 = byId[a], p2 = byId[b];
-      const mx = (p1.x + p2.x) / 2 + (p2.y - p1.y) * 0.1;
-      const my = (p1.y + p2.y) / 2 - (p2.x - p1.x) * 0.1;
-      const activeLine = unlockedSet.has(a) && unlockedSet.has(b);
-      const curve = `M ${p1.x} ${p1.y} Q ${mx} ${my} ${p2.x} ${p2.y}`;
-      const ink = activeLine ? 'rgba(44, 33, 24, 0.62)' : 'rgba(74, 58, 42, 0.22)';
-      return `<g fill="none" stroke-linecap="round">
-        <path d="${curve}" stroke="rgba(86, 68, 48, 0.14)" stroke-width="6"/>
-        <path d="${curve}" stroke="${ink}" stroke-width="2.2" stroke-dasharray="${activeLine ? '6 7' : '4 8'}"/>
-      </g>`;
-    }).join('');
-
-    const lmLayer = $('map-landmarks-layer');
-    lmLayer.innerHTML = '';
-    D.LANDMARKS.forEach((lm) => {
-      const fogLocked = lm.fogKey && !G.unlockedFog[lm.fogKey];
-      const storyVeiled = !fogLocked && !unlockedSet.has(lm.id);
-      const isMainTarget = ms && ms.nodeId === lm.id;
-      const isUnopened = (fogLocked || storyVeiled) && !isMainTarget;
-
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.dataset.landmark = lm.id;
-      el.setAttribute('aria-label', isUnopened ? '查看未知地域' : `查看${lm.name}`);
-      el.className = `map-landmark ${selectedNodeId === lm.id ? 'selected' : ''} ${fogLocked ? 'locked' : ''} ${storyVeiled ? 'story-veiled' : ''} ${isUnopened ? 'is-mystery' : ''} ${isMainTarget ? 'main-target' : ''}`;
-      el.style.left = lm.x + 'px'; el.style.top = lm.y + 'px';
-      el.innerHTML = isUnopened
-        ? `<img src="${lm.img}" alt="" /><span class="lm-mystery-q" aria-hidden="true">?</span>`
-        : `<img src="${lm.img}" alt="${lm.name}" /><div class="lm-tag">${lm.name}</div>`;
-      el.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        moveToNode(lm.id, isUnopened);
-        if (ev.detail === 0) lmLayer.querySelector(`[data-landmark="${lm.id}"]`)?.focus({ preventScroll: true });
-      });
-      lmLayer.appendChild(el);
-    });
-
-    const fogLayer = $('map-fog-layer');
-    fogLayer.innerHTML = D.LANDMARKS.filter((l) => l.fogKey && !G.unlockedFog[l.fogKey])
-      .map((l) => `<img class="map-fog-cloud" src="${D.ART}/ui/ui_fog_of_war_cloud_v01.png" style="left:${l.x}px;top:${l.y - 40}px" alt="" />`).join('');
-
-    const pinTarget = ms && byId[ms.nodeId];
-    $('map-pins-layer').innerHTML = pinTarget
-      ? `<img class="map-quest-pin" src="${D.ART}/ui/ui_map_pin_quest_v01.png" style="left:${pinTarget.x}px;top:${pinTarget.y - 96}px" alt="当前主线" />`
-      : '';
-
-    const heroLoc = byId[G.loc] || byId.guyue;
-    const ori = getOrigin();
-    const rk = getRankDef();
-    const heroOverlapWest = (G.loc === 'tiepost' && unlockedSet.has('tiepost')) || (G.loc === 'wolfden' && unlockedSet.has('wolfden'));
-    const worldTokens = [
-      { id: 'hero_self', name: G.heroName, title: rk.short, rank: G.rank, img: ori.img, x: heroLoc.x - 94, y: heroOverlapWest ? heroLoc.y - 60 : heroLoc.y + 4, clickNode: G.loc, show: true },
-      { id: 'tk_caravan', name: '贾家商队', title: '行商营地', rank: 1, img: `${D.ART}/tokens/token_caravan_v01.png`, x: byId.caravan.x + 98, y: byId.caravan.y - 4, clickNode: 'caravan', show: unlockedSet.has('caravan') },
-      { id: 'tk_bnb', name: '白凝冰', title: '北冥冰魄', rank: 3, img: D.ENEMIES.bai_ningbing.img, x: byId.bai.x + 94, y: byId.bai.y - 4, clickNode: 'bai', show: unlockedSet.has('bai') },
-      { id: 'tk_tie', name: G.flags.tie_gravely_wounded ? '铁家缉凶卫' : '铁若男', title: G.flags.tie_gravely_wounded ? '封关缉拿' : '铁家神捕', rank: 3, img: G.flags.tie_gravely_wounded ? D.ENEMIES.tie_pursuer.img : D.ENEMIES.tie_ruonan.img, x: byId.tiepost.x - 96, y: byId.tiepost.y - 4, clickNode: 'tiepost', show: unlockedSet.has('tiepost') },
-      { id: 'tk_wolf', name: '青茅狼潮', title: '兽潮血窟', rank: 3, img: `${D.ART}/tokens/token_wolf_tide_v01.png`, x: byId.wolfden.x - 96, y: byId.wolfden.y - 4, clickNode: 'wolfden', show: unlockedSet.has('wolfden') },
-    ];
-    const tkLayer = $('map-tokens-layer');
-    tkLayer.innerHTML = '';
-    worldTokens.filter((t) => t.show).forEach((tk) => {
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.dataset.token = tk.id;
-      el.setAttribute('aria-label', `查看${tk.name}所在据点`);
-      el.className = `map-token${tk.id === 'hero_self' ? ' is-hero' : ''}${selectedNodeId === tk.clickNode ? ' selected' : ''}`;
-      el.style.left = tk.x + 'px'; el.style.top = tk.y + 'px';
-      el.innerHTML = `<span class="tk-seal" aria-hidden="true"><img src="${tk.img}" alt="${tk.name}" /></span><span class="tk-name">${tk.name}</span>`;
-      el.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        moveToNode(tk.clickNode, false);
-        if (ev.detail === 0) tkLayer.querySelector(`[data-token="${tk.id}"]`)?.focus({ preventScroll: true });
-      });
-      tkLayer.appendChild(el);
-    });
+    W.sync({ game: G, unlockedSet: getUnlockedNodeSet(), mainTarget: ms?.nodeId, mainStep: G.mainStep || 0, selectedNodeId });
+    W.resume();
   }
 
   function isMainStepHighRisk(ms) {
@@ -7198,9 +6979,8 @@
               }
               return;
             }
-            const targetLm = D.LANDMARKS.find((l) => l.id === dest);
             moveToNode(dest, false);
-            if (targetLm) focusMapOn(targetLm.x, targetLm.y, 0.92);
+
             const nextBox = $('insp-extra-box');
             if (nextBox && !nextBox.classList.contains('hidden')) nextBox.open = true;
             const rc = document.querySelector('.right-column');
@@ -8072,11 +7852,12 @@
     setAudioMood('map');
     renderAll();
     centerMap();
-    if (G.activeEncounter) launchWorldCombat(G.activeEncounter);
+    if (G.activeEncounter) launchWorldCombat(G.activeEncounter, G.worldEncounter);
     else if (G.battleReceipt) openBattleReceipt();
   }
 
   function showTitleScreen() {
+    W.pause();
     clearTheaterTimeCard();
     clearMapDayTransition();
     clearMapTravelTransition();
@@ -8097,6 +7878,403 @@
     const latest = getLatestSave();
     if (latest) { G = latest.data; enterGameView(); toast(`续写前尘：第 ${G.day} 日`); }
   });
+
+  const DOJO_KEY = 'gzr_dojo_records_v1';
+  const GAUNTLET_KEY = 'gzr_gauntlet_best_v1';
+  const GAUNTLET_ROUNDS = [
+    {scale: .55, pool: ['gao_wan', 'clan_genius', 'market_bully', 'hunter_wanger']},
+    {scale: .70, pool: ['stone_monkey_pack', 'wolf_pack']},
+    {scale: .78, pool: ['jia_jinsheng', 'wang_da', 'fang_zheng_exam', 'xiong_jiang', 'jade_monkey_king']},
+    {scale: .85, pool: ['tie_ruonan', 'wolf_king', 'wild_chainsaw', 'corpse_elder']},
+    {scale: .92, pool: ['first_gen_guyue', 'bai_ningbing']}
+  ];
+  const GAUNTLET_AWARDS = [0, 20, 55];
+  const gauntletTier = round => round >= 5 ? 2 : Number(round >= 3);
+  function normalizeGauntletBest(raw) {
+    const count = value => Math.max(0, Math.trunc(Number(value) || 0));
+    return {
+      maxRound: Math.min(5, count(raw?.maxRound)),
+      rewardTier: Math.min(2, count(raw?.rewardTier)),
+      clears: count(raw?.clears)
+    };
+  }
+  const DOJO_GRADE = { 丙: 0, 乙: 1, 甲: 2 };
+  const DOJO_AWARDS = [0, 15, 25];
+  const DOJO_RESIDENTS = new Set(['gao_wan', 'wolf_pack', 'jia_jinsheng']);
+  const DOJO_BUILDS = {
+    lotus: { rank: 2, apt: 'B', ids: ['moon_blade', 'four_liquor', 'jade_skin', 'stealth_scales'] },
+    bone: { rank: 2, apt: 'B', ids: ['white_boar', 'black_boar', 'love_parting', 'white_jade'] },
+    chain: { rank: 3, apt: 'B', ids: ['shadow_wound', 'love_parting', 'hairy_zombie', 'thunder_wings', 'four_liquor'] },
+    eclipse: { rank: 3, apt: 'A', ids: ['blood_moon', 'blood_skull', 'love_parting', 'canopy', 'thunder_wings'] }
+  };
+  let dojo;
+  function dojoRecords() {
+    if (dojo.game) return dojo.game.sparRecords || {};
+    try { return JSON.parse(localStorage.getItem(DOJO_KEY)) || {}; } catch { return {}; }
+  }
+  function dojoUnlocked(id) {
+    const game = dojo.game;
+    return !game || DOJO_RESIDENTS.has(id) || game.encounteredEnemies?.[id] ||
+      game.defeated?.[id] || game.killed?.[id] || game.resolvedEnemies?.[id];
+  }
+  function openDojo(opener, game) {
+    if (dojo?.run && dojo.game === game) {
+      dojo.opener = opener;
+      dojo.mode = 'gauntlet';
+    } else dojo = {
+      opener, game, rankFilter: 0, enemyId: 'gao_wan', free: false,
+      build: game ? 'real' : 'lotus', custom: [], difficulty: game?.difficulty === 'asura' || game?.difficulty === 'hard' ? 'asura' : 'normal',
+      result: null, lastFight: null, mode: 'single', run: null, gauntletResult: null
+    };
+    renderDojo();
+    $('dojo-modal').showModal();
+    $('dojo-close').focus();
+  }
+  function dojoBuild() {
+    if (dojo.build === 'real') {
+      const {equippedGu, rank, wall, apt} = dojo.game;
+      return {ids: equippedGu, rank, wall, apt};
+    }
+    const preset = DOJO_BUILDS[dojo.build] || {rank: 3, apt: 'A', ids: dojo.custom};
+    return {...preset, wall: 100};
+  }
+  function dojoGuIcon(id) {
+    const icon = document.createElement('img');
+    icon.className = 'dojo-gu-icon';
+    icon.src = D.GU_DB[id].img;
+    icon.alt = '';
+    return icon;
+  }
+  function grantDojoMastery(game, records, equippedGu) {
+    const gauntletCount = game.gauntletMastery?.day === game.day ? game.gauntletMastery.count : 0;
+    const earnedToday = Object.values(records).filter(item => item?.lastMasteryDay === game.day).length;
+    if (gauntletCount + earnedToday >= 2) return;
+    const masteryId = equippedGu.filter(id => D.GU_DB[id] && !D.GU_DB[id].dormant && id !== 'heavenly_lotus' && getGuMasteryPts(id) < 12)
+      .sort((first, second) => getGuMasteryPts(first) - getGuMasteryPts(second))[0];
+    if (masteryId) addGuMasteryPts(masteryId);
+    return masteryId;
+  }
+
+  function getGauntletBest() {
+    if (dojo.game) return normalizeGauntletBest(dojo.game.gauntletBest);
+    try { return normalizeGauntletBest(JSON.parse(localStorage.getItem(GAUNTLET_KEY))); }
+    catch { return normalizeGauntletBest(); }
+  }
+
+  function renderGauntlet(run, report) {
+    const cleared = run?.cleared ?? report?.cleared ?? 0;
+    const route = run?.route ?? report?.route;
+    $('dojo-route').replaceChildren(...GAUNTLET_ROUNDS.map(({scale}, i) => {
+      const node = document.createElement('li'), title = document.createElement('strong'), info = document.createElement('small');
+      node.dataset.state = i < cleared ? 'clear' : run && i === cleared ? 'next' : 'waiting';
+      if (node.dataset.state === 'next') node.setAttribute('aria-current', 'step');
+      title.textContent = '第 ' + (i + 1) + ' 关' + (i < cleared ? ' · 已破' : '');
+      info.textContent = (route ? D.ENEMIES[route[i]].name + ' · ' : '') + scale.toFixed(2) + '× 气血';
+      node.append(title, info);
+      return node;
+    }));
+    $('dojo-run-note').textContent = run
+      ? '续战气血 ' + run.hp + ' / ' + run.maxHp + (run.boons.length ? ' ｜ ' + run.boons.map(id => C.BOONS.find(card => card.id === id).name).join(' · ') : '')
+      : '每过一关回复 35% 最大气血。三关刻破阵印，五关刻血战魁首印。';
+    $('dojo-boons').replaceChildren(...(run?.offers || []).map(card => {
+      const button = document.createElement('button'), name = document.createElement('strong');
+      const tag = document.createElement('small'), detail = document.createElement('span');
+      button.type = 'button'; button.dataset.boon = card.id;
+      name.textContent = card.name; tag.textContent = card.tag; detail.textContent = card.desc;
+      button.append(tag, name, detail);
+      return button;
+    }));
+    if (!report) return;
+    $('dojo-gauntlet-title').textContent = '连斗终局 · ' + ({victory: '闯关告捷', defeat: '战败', flee: '遁走'}[report.outcome]);
+    $('dojo-gauntlet-stats').textContent = '已破 ' + cleared + ' / 5 关 ｜ 累计 ' + report.seconds.toFixed(1) + ' 秒';
+    $('dojo-gauntlet-picks').textContent = '本局残招　' + (report.picks.join(' · ') || '无');
+    const gains = [];
+    if (cleared >= 3) gains.push('破阵印');
+    if (cleared === 5) gains.push('血战魁首印');
+    if (report.award) gains.push('首通赏 +' + report.award + ' 元石');
+    if (report.masteryId) gains.push(D.GU_DB[report.masteryId].name + ' 灵蕴 +1');
+    $('dojo-gauntlet-awards').textContent = gains.join(' · ') || '本局无印赏';
+  }
+
+  function renderDojo(focusSelector) {
+    const gauntlet = dojo.mode === 'gauntlet';
+    const run = gauntlet ? dojo.run : null, report = gauntlet ? dojo.gauntletResult : null;
+    for (const button of $('dojo-tabs').children) button.setAttribute('aria-pressed', String(button.dataset.mode === dojo.mode));
+    $('dojo-roster').hidden = gauntlet;
+    $('dojo-route-panel').hidden = !gauntlet;
+    $('dojo-boon-panel').hidden = !run?.offers.length;
+    $('dojo-build-panel').hidden = Boolean(run);
+    $('dojo-difficulty').hidden = $('dojo-difficulty-label').hidden = Boolean(run);
+    $('dojo-gauntlet-result').hidden = !report;
+    if (gauntlet) renderGauntlet(run, report);
+    const records = dojoRecords();
+    $('dojo-progress').textContent = '甲印 ' + Object.keys(D.ENEMIES).filter(id => records[id]?.grade === '甲').length + ' / 22';
+    if (gauntlet) $('dojo-progress').textContent = '纪录 ' + getGauntletBest().maxRound + ' / 5 关';
+    $('dojo-mode').textContent = dojo.game ? (gauntlet ? '主线连斗' : '主线切磋') : '自由试招';
+    $('dojo-free-label').hidden = !dojo.game;
+    $('dojo-free').checked = dojo.free;
+    $('dojo-difficulty').value = dojo.difficulty;
+    for (const button of $('dojo-filters').children) button.setAttribute('aria-pressed', String(Number(button.dataset.rank) === dojo.rankFilter));
+    for (const button of $('dojo-builds').children) {
+      button.hidden = button.dataset.build === 'real' && !dojo.game;
+      button.setAttribute('aria-pressed', String(button.dataset.build === dojo.build));
+    }
+    const roster = $('dojo-enemies');
+    const scroll = roster.scrollTop;
+    const enemies = Object.values(D.ENEMIES).filter(e => !dojo.rankFilter || Math.min(3, e.rank) === dojo.rankFilter);
+    const available = enemies.filter(e => dojo.free || dojoUnlocked(e.id));
+    if (!available.some(e => e.id === dojo.enemyId)) dojo.enemyId = available[0]?.id;
+    roster.replaceChildren(...enemies.map(enemy => {
+      const record = records[enemy.id], terrain = C.describeTerrain(enemy.id);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.enemy = enemy.id;
+      button.disabled = !dojo.free && !dojoUnlocked(enemy.id);
+      button.setAttribute('aria-pressed', String(enemy.id === dojo.enemyId));
+      const img = document.createElement('img');
+      img.src = enemy.img; img.alt = ''; img.loading = 'lazy';
+      const name = document.createElement('span');
+      const title = document.createElement('strong');
+      title.textContent = enemy.id === 'bai_ningbing_mid' ? '白凝冰 · 独臂' : enemy.id === 'bai_ningbing' ? '白凝冰 · 终战' : enemy.name;
+      const detail = document.createElement('small');
+      const rankTag = D.RANKS[enemy.rank]?.name.split(' · ')[0] || (enemy.rank === 5 ? '五转' : enemy.rank + '转');
+      detail.textContent = [rankTag, terrain?.hint, button.disabled ? '未遭遇' : ''].filter(Boolean).join(' · ');
+      name.append(title, detail);
+      const score = document.createElement('span');
+      score.className = 'dojo-record';
+      if (record?.grade) {
+        const seal = document.createElement('b');
+        seal.className = 'battle-grade'; seal.dataset.grade = seal.textContent = record.grade;
+        score.append(seal);
+        if (Number.isFinite(record.bestSec)) score.append(record.bestSec + ' 秒');
+      }
+      button.append(img, name, score);
+      return button;
+    }));
+    roster.scrollTop = scroll;
+    const {ids, rank, wall, apt} = dojoBuild();
+    $('dojo-build-note').textContent = D.RANKS[rank].name + ' · ' + D.resolveWallStage(wall).name + ' · ' +
+      (apt === 'A' ? '甲等 · ' : '') + (dojo.build === 'custom' ? '已选 ' + ids.length + ' / 5' : '出战 ' + ids.length + ' 蛊');
+    const guGrid = $('dojo-gu');
+    guGrid.classList.toggle('is-custom', dojo.build === 'custom');
+    guGrid.replaceChildren(...(dojo.build === 'custom' ? Object.keys(D.GU_DB) : ids).filter(id => D.GU_DB[id]).map(id => {
+      const cell = document.createElement(dojo.build === 'custom' ? 'button' : 'span');
+      const label = document.createElement('small');
+      label.textContent = D.GU_DB[id].name;
+      if (cell.tagName === 'BUTTON') {
+        cell.type = 'button'; cell.dataset.gu = id;
+        cell.setAttribute('aria-pressed', String(ids.includes(id)));
+        cell.setAttribute('aria-disabled', String(ids.length === 5 && !ids.includes(id)));
+      }
+      cell.append(dojoGuIcon(id), label);
+      return cell;
+    }));
+    const recipes = C.describeSynergies(ids);
+    $('dojo-synergies').replaceChildren(...(recipes.length ? recipes : [{name: '暂无已激活连携'}]).map(recipe => {
+      const item = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = recipe.name;
+      item.append(name);
+      if (recipe.hint) item.append('　' + recipe.hint);
+      return item;
+    }));
+    $('dojo-start').textContent = !gauntlet ? '登台试招' : run ? '再赴第 ' + (run.cleared + 1) + ' 关' : report ? '再开一局连斗' : '开启血战连斗';
+    $('dojo-start').disabled = gauntlet ? Boolean(run?.offers.length) : !dojo.enemyId;
+    $('dojo-result').hidden = gauntlet || !dojo.result;
+    if (!gauntlet && dojo.result) {
+      const {res, enemyId, award, masteryId} = dojo.result, rc = res.recap;
+      const seal = $('dojo-grade');
+      seal.dataset.grade = seal.textContent = res.grade;
+      $('dojo-result-title').textContent = D.ENEMIES[enemyId].name + ' · ' + ({victory:'胜', defeat:'败', flee:'离场'}[res.outcome]) + ' · ' + res.gradeScore + ' 分';
+      $('dojo-result-stats').textContent = res.elapsedSec + ' 秒　最高连击 ' + rc.maxCombo +
+        '　破招 ' + rc.breaks + '　极限闪避 ' + rc.dodges + '　连携 ' + rc.reactions + '　机关 ' + rc.terrainTriggers;
+      $('dojo-result-tags').textContent = [...res.gradeTags, ...(award ? ['首通赏 +' + award + ' 元石'] : []),
+        ...(masteryId ? [D.GU_DB[masteryId].name + ' 灵蕴 +1'] : [])].join(' · ');
+    }
+    if (focusSelector) $('dojo-modal').querySelector(focusSelector)?.focus({preventScroll:true});
+  }
+  function settleDojo(fight, res) {
+    const {enemyId, eligible, equippedGu} = fight;
+    const records = dojoRecords();
+    let award = 0, masteryId;
+    if (res.outcome !== 'flee') {
+      const previous = records[enemyId] || {};
+      const record = {...previous};
+      if (eligible || !dojo.game) {
+        if (!record.grade || DOJO_GRADE[res.grade] > DOJO_GRADE[record.grade]) record.grade = res.grade;
+        if (res.outcome === 'victory') record.bestSec = Math.min(record.bestSec ?? Infinity, res.elapsedSec);
+      }
+      if (eligible && res.outcome === 'victory') {
+        const game = dojo.game;
+        const oldTier = DOJO_AWARDS[record.rewardTier] === undefined ? 0 : record.rewardTier;
+        const newTier = Math.max(oldTier, DOJO_GRADE[res.grade]);
+        award = DOJO_AWARDS[newTier] - DOJO_AWARDS[oldTier];
+        if (award) game.stones += award;
+        record.rewardTier = newTier;
+        if (record.lastMasteryDay !== game.day) {
+          masteryId = grantDojoMastery(game, records, equippedGu);
+          if (masteryId) record.lastMasteryDay = game.day;
+        }
+      }
+      records[enemyId] = record;
+      if (dojo.game) {
+        dojo.game.sparRecords = records;
+        saveGame(true);
+        if (award || masteryId) {
+          renderAll();
+          if ($('workshop-modal').classList.contains('open')) renderWorkshopBody();
+        }
+      } else {
+        try { localStorage.setItem(DOJO_KEY, JSON.stringify(records)); } catch {}
+      }
+    }
+    dojo.result = {res, enemyId, award, masteryId};
+    setAudioMood(dojo.game ? 'map' : 'title');
+    renderDojo();
+    $('dojo-modal').showModal();
+    $('dojo-retry').focus();
+  }
+  function makeDojoHero(difficulty) {
+    const {ids, rank, wall, apt} = dojoBuild();
+    const equippedGu = [...ids];
+    return {...(dojo.build === 'real' ? dojo.game : {rank, wall, apt, guBag: equippedGu}), equippedGu, difficulty};
+  }
+
+  function recordGauntletRound(run) {
+    const {game} = dojo;
+    const best = getGauntletBest();
+    best.maxRound = Math.max(best.maxRound, run.cleared);
+    if (run.cleared === 5) best.clears++;
+    if (!game) {
+      try { localStorage.setItem(GAUNTLET_KEY, JSON.stringify(best)); } catch {}
+      return;
+    }
+    if (!run.eligible) return;
+    const tier = Math.max(best.rewardTier, gauntletTier(run.cleared));
+    const award = GAUNTLET_AWARDS[tier] - GAUNTLET_AWARDS[best.rewardTier];
+    game.stones += award; run.award += award;
+    best.rewardTier = tier;
+    game.gauntletBest = best;
+    if (run.cleared === 3) {
+      run.masteryId = grantDojoMastery(game, dojoRecords(), run.hero.equippedGu);
+      if (run.masteryId) {
+        const previous = game.gauntletMastery?.day === game.day ? game.gauntletMastery.count : 0;
+        game.gauntletMastery = {day: game.day, count: previous + 1};
+      }
+    }
+    saveGame(true);
+    if (award || run.masteryId && run.cleared === 3) {
+      renderAll();
+      if ($('workshop-modal').classList.contains('open')) renderWorkshopBody();
+    }
+  }
+
+  function settleGauntlet(run, res) {
+    run.seconds += res.elapsedSec;
+    if (res.outcome === 'victory') {
+      run.cleared++;
+      recordGauntletRound(run);
+    }
+    if (res.outcome === 'victory' && run.cleared < GAUNTLET_ROUNDS.length) {
+      run.maxHp = res.heroMaxHp;
+      run.hp = Math.min(run.maxHp, res.heroHp + Math.round(run.maxHp * .35));
+      run.carriedIronBody = run.boons.includes('iron_body');
+      const pool = C.BOONS.filter(card => !run.seen.has(card.id));
+      run.offers = Array.from({length: 3}, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      for (const card of run.offers) run.seen.add(card.id);
+    } else {
+      dojo.gauntletResult = {route: run.route, cleared: run.cleared, outcome: res.outcome,
+        seconds: run.seconds, award: run.award, masteryId: run.masteryId,
+        picks: run.boons.map(id => C.BOONS.find(card => card.id === id).name)};
+      run.boons.length = run.offers.length = 0;
+      run.seen.clear();
+      dojo.run = null;
+    }
+    setAudioMood(dojo.game ? 'map' : 'title');
+    renderDojo();
+    $('dojo-modal').showModal();
+    ($('dojo-boons').firstElementChild || $('dojo-start')).focus({preventScroll: true});
+  }
+
+  function launchGauntlet() {
+    const run = dojo.run || {
+      hero: makeDojoHero(dojo.difficulty), eligible: Boolean(dojo.game && dojo.build === 'real'),
+      route: GAUNTLET_ROUNDS.map(({pool}) => pool[Math.floor(Math.random() * pool.length)]),
+      cleared: 0, seconds: 0, award: 0, boons: [], offers: [], seen: new Set()
+    };
+    if (run.offers.length) return;
+    const round = run.cleared;
+    if (C.start(run.hero, run.route[round], res => settleGauntlet(run, res), {
+      spar: true, hpScale: GAUNTLET_ROUNDS[round].scale, startHp: run.hp, boons: run.boons,
+      carriedIronBody: run.carriedIronBody, roundLabel: '血战连斗 · 第 ' + (round + 1) + ' / 5 关'
+    })) {
+      dojo.run = run;
+      dojo.gauntletResult = null;
+      $('dojo-modal').close();
+      $('cb-field').focus({preventScroll: true});
+    }
+  }
+
+  function launchDojo(fight = null) {
+    if (!fight) {
+      const {enemyId, difficulty, build, game, free} = dojo;
+      if (!enemyId || !free && !dojoUnlocked(enemyId)) return;
+      const hero = makeDojoHero(difficulty);
+      fight = {enemyId, equippedGu: hero.equippedGu, hero,
+        eligible: Boolean(game && build === 'real' && !free && dojoUnlocked(enemyId))};
+    }
+    if (C.start(fight.hero, fight.enemyId, res => settleDojo(fight, res), {spar:true})) {
+      dojo.lastFight = fight;
+      $('dojo-modal').close();
+      $('cb-field').focus({preventScroll:true});
+    }
+  }
+  for (const id of ['btn-open-dojo', 'btn-open-dojo-map', 'btn-ws-dojo']) {
+    $(id).addEventListener('click', event => openDojo(event.currentTarget, id === 'btn-open-dojo' ? null : G));
+  }
+  $('dojo-close').addEventListener('click', () => $('dojo-modal').close());
+  $('dojo-modal').addEventListener('close', () => {
+    if (!C._debug.getActive() && !$('dojo-modal').open) dojo.opener?.focus({preventScroll:true});
+  });
+  $('dojo-filters').addEventListener('click', event => {
+    const button = event.target.closest('[data-rank]');
+    if (button) { dojo.rankFilter = Number(button.dataset.rank); renderDojo(); }
+  });
+  $('dojo-builds').addEventListener('click', event => {
+    const button = event.target.closest('[data-build]');
+    if (button) { dojo.build = button.dataset.build; renderDojo(); }
+  });
+  $('dojo-enemies').addEventListener('click', event => {
+    const button = event.target.closest('[data-enemy]');
+    if (button) { dojo.enemyId = button.dataset.enemy; renderDojo('[data-enemy="' + dojo.enemyId + '"]'); }
+  });
+  $('dojo-gu').addEventListener('click', event => {
+    const button = event.target.closest('[data-gu]');
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    const id = button.dataset.gu;
+    dojo.custom = dojo.custom.includes(id) ? dojo.custom.filter(gu => gu !== id) : [...dojo.custom, id];
+    renderDojo('[data-gu="' + id + '"]');
+  });
+  $('dojo-free').addEventListener('change', event => { dojo.free = event.target.checked; renderDojo(); });
+  $('dojo-difficulty').addEventListener('change', event => { dojo.difficulty = event.target.value; });
+  $('dojo-tabs').addEventListener('click', event => {
+    const button = event.target.closest('button[data-mode]');
+    if (!button) return;
+    dojo.mode = button.dataset.mode;
+    renderDojo();
+  });
+  $('dojo-boons').addEventListener('click', event => {
+    const id = event.target.closest('button[data-boon]')?.dataset.boon;
+    const run = dojo.run;
+    if (!run?.offers.some(card => card.id === id)) return;
+    run.boons.push(id);
+    run.offers = [];
+    renderDojo();
+    $('dojo-start').focus({preventScroll: true});
+  });
+  $('dojo-start').addEventListener('click', () => dojo.mode === 'gauntlet' ? launchGauntlet() : launchDojo());
+  $('dojo-retry').addEventListener('click', () => launchDojo(dojo.lastFight));
+
   $('btn-open-saves').addEventListener('click', openSaveBook);
   $('btn-open-codex').addEventListener('click', () => openCodex('chars'));
   $('btn-open-settings').addEventListener('click', openSettings);
@@ -8229,7 +8407,7 @@
     } else if (!deskNote?.contains(e.target)) closeDeskNote();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !deskNote) return;
+    if (e.key !== 'Escape' || !deskNote || $('dojo-modal').open) return;
     e.preventDefault();
     e.stopPropagation();
     closeDeskNote();
@@ -8268,13 +8446,7 @@
     setFolioCollapsed(false);
     const ms = getCurrentMainStep();
     if (!ms) return;
-    selectedNodeId = ms.nodeId;
-    G.loc = ms.nodeId;
-    const lm = D.LANDMARKS.find((l) => l.id === ms.nodeId);
-    if (lm) focusMapOn(lm.x, lm.y, 0.78);
-    renderMap();
-    renderInspector();
-    launchMainStep(ms);
+    moveToNode(ms.nodeId);
   });
 
   // Fullscreen Story Theater Interactions (QA-016 + UX B2/B3 + P1-1)
@@ -8543,39 +8715,15 @@
   });
 
   // Event Modal & World Map Global Keyboard Shortcuts (UX B1 + B2)
-  const mapPanKeys = new Set();
-  let mapPanRaf = null;
-  function clearMapPanKeys() {
-    mapPanKeys.clear();
-    if (mapPanRaf) { cancelAnimationFrame(mapPanRaf); mapPanRaf = null; }
-  }
   function isWorldMapInteractable() {
-    if (!G || TH.open) return false;
+    if (!G || TH.open || G.activeEncounter || document.hidden) return false;
     if ($('game-root').classList.contains('hidden')) return false;
     if (menuTrail.length > 0) return false;
     if (document.querySelector('.modal-backdrop.open, dialog[open]')) return false;
     return true;
   }
-  function stepMapPan() {
-    if (!mapPanKeys.size || !isWorldMapInteractable()) { clearMapPanKeys(); return; }
-    const spd = 12;
-    let dx = 0; let dy = 0;
-    if (mapPanKeys.has('ArrowLeft') || mapPanKeys.has('KeyA')) dx += spd;
-    if (mapPanKeys.has('ArrowRight') || mapPanKeys.has('KeyD')) dx -= spd;
-    if (mapPanKeys.has('ArrowUp') || mapPanKeys.has('KeyW')) dy += spd;
-    if (mapPanKeys.has('ArrowDown') || mapPanKeys.has('KeyS')) dy -= spd;
-    if (dx || dy) { cancelMapPan(); mapCam.x += dx; mapCam.y += dy; applyCam(); }
-    mapPanRaf = requestAnimationFrame(stepMapPan);
-  }
-  window.addEventListener('blur', clearMapPanKeys);
-  window.addEventListener('keyup', (e) => {
-    if (mapPanKeys.delete(e.code) && mapPanKeys.size === 0 && mapPanRaf) {
-      cancelAnimationFrame(mapPanRaf); mapPanRaf = null;
-    }
-  });
-
   window.addEventListener('keydown', (e) => {
-    if ($('combat-modal').classList.contains('open') || e.defaultPrevented || TH.open || document.querySelector('dialog[open]')) return;
+    if ($('dojo-modal').open || $('combat-modal').classList.contains('open') || e.defaultPrevented || TH.open || document.querySelector('dialog[open]')) return;
     const current = menuTrail.at(-1);
     if (current && e.key === 'Tab') {
       const controls = [...current.sheet.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled)')].filter((el) => el.getClientRects().length);
@@ -8640,17 +8788,11 @@
       return;
     }
 
-    // World Map Full Keyboard Controls (WASD/Arrows pan, +/- zoom, 0/Home center, G workshop, M chronicle)
+    // World Map Full Keyboard Controls (WASD/Arrows walk, +/- zoom, 0/Home center, G workshop, M chronicle)
     if (!isWorldMapInteractable()) return;
     if (e.target.closest?.('input, select, textarea')) return;
 
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
-      if (e.target.closest?.('details, summary')) return;
-      e.preventDefault();
-      mapPanKeys.add(e.code);
-      if (!mapPanRaf) mapPanRaf = requestAnimationFrame(stepMapPan);
-      return;
-    }
+    if (W.keydown(e)) return;
     if ((e.key === '+' || e.key === '=') && !e.repeat) {
       e.preventDefault(); zoomAtCenter(1.16); pulseKeyFeedback($('zoom-in')); return;
     }
@@ -8692,52 +8834,12 @@
     openOriginPicker();
   });
 
-  // Map Pan & Zoom
-  const vp = $('map-viewport');
-  function zoomAtCenter(factor) {
-    cancelMapPan();
-    const minScale = getMinMapScale();
-    const ns = Math.max(minScale, Math.min(1.85, mapCam.scale * factor));
-    const folioW = vp.clientWidth > 1050 ? 356 : 0;
-    const cx = (vp.clientWidth - folioW) / 2;
-    const cy = vp.clientHeight / 2;
-    mapCam.x = cx - (cx - mapCam.x) * (ns / mapCam.scale);
-    mapCam.y = cy - (cy - mapCam.y) * (ns / mapCam.scale);
-    mapCam.scale = ns;
-    applyCam();
-  }
-  vp.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.map-landmark, .map-token, .map-zoom-controls, .map-compass-btn')) return;
-    cancelMapPan();
-    mapCam.dragging = true; mapCam.sx = e.clientX - mapCam.x; mapCam.sy = e.clientY - mapCam.y;
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!mapCam.dragging) return;
-    mapCam.x = e.clientX - mapCam.sx; mapCam.y = e.clientY - mapCam.sy; applyCam();
-  });
-  window.addEventListener('pointerup', () => { mapCam.dragging = false; });
-  vp.addEventListener('wheel', (e) => {
+  function zoomAtCenter(factor) { if (isWorldMapInteractable()) W.zoomBy(factor); }
+  $('world-canvas').addEventListener('wheel', e => {
+    if (!isWorldMapInteractable()) return;
     e.preventDefault();
-    cancelMapPan();
-    const minScale = getMinMapScale();
-    const ns = Math.max(minScale, Math.min(1.85, mapCam.scale * (e.deltaY < 0 ? 1.1 : 0.91)));
-    const r = vp.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-    mapCam.x = mx - (mx - mapCam.x) * (ns / mapCam.scale);
-    mapCam.y = my - (my - mapCam.y) * (ns / mapCam.scale);
-    mapCam.scale = ns; applyCam();
+    zoomAtCenter(e.deltaY < 0 ? 1.1 : .91);
   }, { passive: false });
-  let mapResizeTimer = null;
-  window.addEventListener('resize', () => {
-    if (!G || $('game-root').classList.contains('hidden')) return;
-    if (mapResizeTimer) clearTimeout(mapResizeTimer);
-    mapResizeTimer = setTimeout(() => {
-      mapResizeTimer = null;
-      if (!G || $('game-root').classList.contains('hidden')) return;
-      const lm = D.LANDMARKS.find((l) => l.id === selectedNodeId);
-      if (lm) focusMapOn(lm.x, lm.y, mapCam.scale);
-      else centerMap();
-    }, 120);
-  });
   $('zoom-in').addEventListener('click', () => zoomAtCenter(1.16));
   $('zoom-out').addEventListener('click', () => zoomAtCenter(0.86));
   $('zoom-reset').addEventListener('click', centerMap);

@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>《蛊真人 · 卷一：青茅山血劫》五域蛊录</title>
-<link rel="stylesheet" href="styles.css?v=20261207v4b" />
+<link rel="stylesheet" href="styles.css?v=20261208v6" />
 </head>
 <body>
 
@@ -27,6 +27,7 @@
       <nav class="title-nav" aria-label="主菜单">
         <button type="button" class="menu-item hidden" id="btn-continue-game">续写前尘 <small id="btn-continue-sub"></small></button>
         <button type="button" class="menu-item primary" id="btn-new-game">启封新局</button>
+        <button type="button" class="menu-item" id="btn-open-dojo" aria-haspopup="dialog">青茅演武</button>
         <button type="button" class="menu-item" id="btn-open-saves">密录档案</button>
         <button type="button" class="menu-item" id="btn-open-codex">五域图鉴</button>
         <button type="button" class="menu-item" id="btn-open-settings">卷轴设置</button>
@@ -137,6 +138,7 @@
       <button type="button" id="concept-dismiss">收签</button>
     </aside>
     <div class="topbar-actions">
+      <button class="topbar-link" type="button" id="btn-open-dojo-map" aria-haspopup="dialog">演武</button>
       <button class="topbar-link" type="button" id="btn-open-chronicle" aria-haspopup="dialog" title="展开青茅密录">密录</button>
       <button class="scroll-menu-trigger" type="button" id="btn-scroll-menu" aria-haspopup="dialog" aria-controls="scroll-menu-modal" aria-expanded="false" title="卷轴菜单（Esc）">卷轴</button>
     </div>
@@ -158,15 +160,12 @@
 
       <!-- Full-Viewport Interactive Qingmao Ancient Cartography -->
       <div class="map-frame" id="map-viewport">
-        <div class="map-world" id="map-world">
-          <img class="map-bg" src="../sultan_art_pack/maps/map_southern_border_v01.png" alt="南疆青茅山古舆图" />
-          <svg class="map-routes" id="map-routes-svg" viewBox="0 0 1400 1400"></svg>
-          <svg class="map-travel-svg" id="map-travel-svg" viewBox="0 0 1400 1400" aria-hidden="true"></svg>
-          <div id="map-landmarks-layer"></div>
-          <div id="map-pins-layer"></div>
-          <div id="map-tokens-layer"></div>
-          <div id="map-fog-layer"></div>
+        <canvas id="world-canvas" tabindex="0" aria-label="青茅山实景舆图"></canvas>
+        <div class="world-navigation">
+          <canvas id="world-minimap" width="196" height="140" aria-label="缩略舆图，点击已解锁据点传送"></canvas>
+          <div class="world-controls-hint">WASD 行走 · Shift 潜步 · E 交互</div>
         </div>
+        <div id="world-interaction" role="status" hidden></div>
 
         <button class="map-compass-btn" type="button" id="map-compass-reset" title="点击司南罗盘复位舆图视野">
           <img src="../sultan_art_pack/ui/ui_compass_five_domains_v01.png" alt="司南罗盘" />
@@ -195,7 +194,7 @@
 
     <!-- Single Floating Right Song-Edition Double-Hairline Ink Folio -->
     <div class="folio-dock">
-      <button id="btn-toggle-folio" type="button" aria-controls="world-folio" aria-expanded="true" title="收起据点卷宗">收卷</button>
+      <button id="btn-toggle-folio" type="button" aria-label="折叠或展开右侧据点卷宗" aria-controls="world-folio" aria-expanded="true" title="收起据点卷宗">收卷</button>
       <aside id="world-folio" class="right-column" aria-label="据点与空窍概览">
         <span class="folio-rule top" aria-hidden="true"></span>
         <span class="folio-rule bottom" aria-hidden="true"></span>
@@ -621,12 +620,82 @@
       </div>
       <div class="ws-head-actions">
         <span id="ws-stones"></span>
+        <button type="button" class="ws-close" id="btn-ws-dojo" aria-haspopup="dialog">演武试招</button>
         <button type="button" class="ws-close" id="btn-close-workshop">收卷</button>
       </div>
     </div>
-    <div class="ws-body" id="ws-body"></div>
+    <div class="ws-body" id="ws-body" role="region" aria-label="工坊分卷内容"></div>
   </div>
 </div>
+
+
+<dialog id="dojo-modal" aria-labelledby="dojo-title">
+  <div class="dojo-sheet">
+    <header class="dojo-header">
+      <h2 id="dojo-title">青茅演武台</h2>
+      <span id="dojo-progress"></span>
+      <span id="dojo-mode"></span>
+      <button type="button" id="dojo-close">收卷</button>
+    </header>
+    <nav id="dojo-tabs" class="dojo-options" aria-label="演武模式">
+      <button type="button" data-mode="single" aria-pressed="true">单敌切磋</button>
+      <button type="button" data-mode="gauntlet" aria-pressed="false">血战连斗 · 5 关试炼</button>
+    </nav>
+    <div class="dojo-columns">
+      <section class="dojo-roster" id="dojo-roster" aria-labelledby="dojo-roster-title">
+        <h3 id="dojo-roster-title">敌方名录</h3>
+        <div class="dojo-options" id="dojo-filters" aria-label="按敌方境界筛选">
+          <button type="button" data-rank="0">全部</button>
+          <button type="button" data-rank="1">一转</button>
+          <button type="button" data-rank="2">二转</button>
+          <button type="button" data-rank="3">三转·终局</button>
+        </div>
+        <label id="dojo-free-label"><input type="checkbox" id="dojo-free"> 全敌自由试招（不计首通赏与灵蕴）</label>
+        <div id="dojo-enemies" aria-label="敌方名录"></div>
+      </section>
+      <section id="dojo-route-panel" class="dojo-roster" aria-labelledby="dojo-route-title" hidden>
+        <h3 id="dojo-route-title">血战路线</h3>
+        <ol id="dojo-route"></ol>
+        <p id="dojo-run-note" aria-live="polite"></p>
+      </section>
+      <section id="dojo-boon-panel" aria-labelledby="dojo-boon-title" hidden>
+        <h3 id="dojo-boon-title">魔道残招 · 三选一</h3>
+        <div id="dojo-boons"></div>
+      </section>
+      <section id="dojo-build-panel" class="dojo-build" aria-labelledby="dojo-build-title">
+        <h3 id="dojo-build-title">构筑试招</h3>
+        <div class="dojo-options" id="dojo-builds" aria-label="配蛊方案">
+          <button type="button" data-build="real">当前实蛊</button>
+          <button type="button" data-build="lotus">月酒青莲</button>
+          <button type="button" data-build="bone">双猪碎骨</button>
+          <button type="button" data-build="chain">雷毒链爆</button>
+          <button type="button" data-build="eclipse">血颅吞天</button>
+          <button type="button" data-build="custom">自由配蛊</button>
+        </div>
+        <p id="dojo-build-note"></p>
+        <div id="dojo-gu" aria-label="奇蛊"></div>
+        <h3>化学连携</h3>
+        <ul id="dojo-synergies" aria-live="polite"></ul>
+      </section>
+    </div>
+    <section id="dojo-result" aria-label="本次战评" aria-live="polite" hidden>
+      <strong class="battle-grade" id="dojo-grade"></strong>
+      <div><strong id="dojo-result-title"></strong><div id="dojo-result-stats"></div><div id="dojo-result-tags"></div></div>
+      <button type="button" id="dojo-retry">再战一局</button>
+    </section>
+    <section id="dojo-gauntlet-result" aria-labelledby="dojo-gauntlet-title" aria-live="polite" hidden>
+      <h3 id="dojo-gauntlet-title"></h3>
+      <p id="dojo-gauntlet-stats"></p>
+      <p id="dojo-gauntlet-picks"></p>
+      <p id="dojo-gauntlet-awards"></p>
+    </section>
+    <footer class="dojo-footer">
+      <label id="dojo-difficulty-label" for="dojo-difficulty">难度</label>
+      <select id="dojo-difficulty"><option value="normal">正统</option><option value="asura">修罗</option></select>
+      <button type="button" id="dojo-start">登台试招</button>
+    </footer>
+  </div>
+</dialog>
 
 <!-- ======================== 斗法台 ======================== -->
 <dialog class="battle-brief" id="caravan-brief" aria-labelledby="caravan-brief-title">
@@ -638,7 +707,7 @@
 <div class="modal-backdrop" id="combat-modal" role="dialog" aria-modal="true" aria-labelledby="cb-heading">
   <section class="combat-dialog">
     <header class="cb-arena-top">
-      <div class="cb-arena-title"><h2 id="cb-heading"></h2><span id="cb-stage"></span></div>
+      <div class="cb-arena-title"><h2 id="cb-heading"></h2><div class="cb-arena-signs"><span id="cb-stage"></span><span id="cb-synergy" hidden></span></div></div>
       <div class="cb-arena-boss">
         <span id="cb-boss-phase"></span>
         <div class="cb-meter" aria-label="敌方气血"><i id="cb-boss-hp"></i></div>
@@ -703,10 +772,11 @@
 <!-- Toast Notification Stack -->
 <div class="toast-stack" id="toast-stack"></div>
 
-<script src="audio.js?v=20261207v4b"></script>
-<script src="data.js?v=20261207v4b"></script>
-<script src="story.js?v=20261207v4b"></script>
-<script src="combat.js?v=20261207v4b"></script>
-<script src="app.js?v=20261207v4b"></script>
+<script src="audio.js?v=20261208v6"></script>
+<script src="data.js?v=20261208v6"></script>
+<script src="story.js?v=20261208v6"></script>
+<script src="combat.js?v=20261208v6"></script>
+<script src="world.js?v=20261208v6"></script>
+<script src="app.js?v=20261208v6"></script>
 </body>
 </html>

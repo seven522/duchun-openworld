@@ -29,7 +29,7 @@ const overrides = {
   xiong_jiang: { adds: 3, beast: '电狼', minionArt: D.ENEMIES.wolf_pack.img },
   stone_monkey_pack: { waves: [5, 6], beast: '玉眼石猴' },
   wolf_pack: { waves: [6, 7], beast: '豪电狼' },
-  wolf_king: { type: 'king', img: unit('wolf_king'), waves: [5], beast: '豪电狼', minionArt: D.ENEMIES.wolf_pack.img },
+  wolf_king: { type: 'king', img: unit('wolf_king'), phase: '狂雷突进', line: '雷冠怒啸，电走八荒。', waves: [5], beast: '豪电狼', minionArt: D.ENEMIES.wolf_pack.img },
   wild_chainsaw: { img: unit('chainsaw_centipede') },
   bai_ningbing_mid: { img: portrait('bai_ningbing_v01'), phase: '北冥螺旋冰幕', line: '有点意思，再来！' },
   tie_ruonan: { img: portrait('tie_ruonan_v01'), phase: '铁血合围', line: '玄铁成阵，你还能往何处遁？' },
@@ -79,7 +79,7 @@ function configure(G) {
     (G.guInjured?.[attackGu]>0?.8:1);
   const dashMode = has('thunder_wings')?'雷翼疾闪':has('stealth_scales')?'隐鳞潜步':boars?'蛮猪撞阵':'青茅身法步';
   const ultMode = has('blood_skull')?'skull':form.kind==='blood'||poisonGu?'blood':boars||has('bear_strength')||form.kind==='saw'?'force':'moon';
-  return {...form, ids, has, hasPassive, rank, stage, power, damage, attackGu, shieldGu, poisonGu, dashMode, ultMode, boars, hunger,
+  return {...form, synergies:describeSynergies(ids), ids, has, hasPassive, rank, stage, power, damage, attackGu, shieldGu, poisonGu, dashMode, ultMode, boars, hunger,
     guardMode: shieldGu?'shell':poisonGu?'mist':'slash',
     guardName: shieldGu?D.GU_DB[shieldGu].name+'反震罩':poisonGu?D.GU_DB[poisonGu].name+'诡阵':'月华截脉',
     ultName: {skull:'血颅吞天阵',blood:'血月蚀骨·漫天',force:'双猪震岳·碎',moon:'残月九重斩'}[ultMode],
@@ -90,8 +90,248 @@ function configure(G) {
     stone:hasPassive('heavenly_lotus')?.75:1.5,
     toxin: poisonGu==='love_parting'?2:poisonGu?1:0};
 }
+
+const terrains = {
+  bamboo_alley: {name:'青竹冷巷', hint:'劈竹爆霰', color:'#83b088', kind:'bamboo', nodes:[[330,355,27,140],[790,355,27,140],[560,445,27,140]], enemies:'gao_wan clan_genius market_bully clan_enforcer fang_zheng_exam guyue_manshi'},
+  cave_miasma: {name:'秘洞瘴泉', hint:'诱敌入毒', color:'#9cbd79', kind:'stone', nodes:[[355,315,25],[765,315,25],[420,445,58,0,'spring'],[700,445,58,0,'spring']], enemies:'jia_jinsheng hunter_wanger demonic_raider wang_da corpse_elder'},
+  wolf_mist: {name:'青茅狼雾', hint:'点盆驱狼', color:'#e4ad62', kind:'fire', nodes:[[365,385,26],[755,385,26]], enemies:'stone_monkey_pack wolf_pack jade_monkey_king xiong_jiang wild_chainsaw wolf_king'},
+  frost_peak: {name:'玄冰绝巅', hint:'碎晶破防', color:'#a5d8ed', kind:'frost', nodes:[[330,340,27,155],[790,340,27,155],[560,455,27,155]], enemies:'tie_pursuer tie_ruonan bai_ningbing_mid bai_ningbing'},
+  blood_lake: {name:'血湖祭阵', hint:'毁眼断泉', color:'#d15c61', kind:'blood', nodes:[[340,355,29,210],[780,355,29,210]], enemies:'first_gen_guyue'}
+};
+const terrainByEnemy = Object.fromEntries(Object.entries(terrains).flatMap(([id,t])=>t.enemies.split(' ').map(enemy=>[enemy,id])));
+function describeTerrain(enemyId) {
+  const id=terrainByEnemy[D.resolveEnemy(enemyId)?.id];
+  return id ? {id,name:terrains[id].name,hint:terrains[id].hint} : null;
+}
+const BOONS = Object.freeze([
+  ['split_moon','残月裂影','弹幕爽感','主攻额外附发 1 枚偏角 ±0.16、42% 威能的侧翼月刃。'],
+  ['lotus_chain','酒火连环','连携强化','五大化学连携冷却 2.6s → 1.5s，连携范围 +30%。'],
+  ['reflect_fury','借力翻天','弹反专精','弹反金红弹与破招反噬伤害 ×1.8，额外战意 +20。'],
+  ['exec_leech','断脉嗜血','处决续航','断脉处决额外回复 14% 最大气血并刷新 Q 冷却。'],
+  ['dash_nova','疾电残影','身法爆发','Space 留下 1.8s 雷毒残影，爆出 85 × 威能伤害并叠 2 层毒。'],
+  ['stone_haste','碎石成海','爆发续航','演武虚石 6 → 8 枚，E 捏石后 3.5s 攻速 +30%。'],
+  ['terrain_master','破阵专家','机关流','机关重生时间减半，触发任意机关使全场敌人易伤 +20%，持续 4s。'],
+  ['ult_echo','万劫杀意','大招流','R 杀招伤害 +35%，释放后立即返还 25% 战意。'],
+  ['iron_body','铁骨护元','稳健容错','最大气血 +25% 并立即等额回血，Q 护罩盾值 +40%。'],
+  ['combo_demon','嗜血魔躯','连击滚雪球','每 10 连击攻击力 +5%，封顶 +35%，暴击率 +18%。'],
+  ['plague_spread','剧毒蔓延','毒尸流','毒上限 8 → 14 层，毒伤 ×1.5，击杀带毒敌人向 200px 内传染 3 层毒。'],
+  ['all_in','孤注一掷','魔道豪赌','全伤害 +32%，自身承伤 +20%。']
+].map(([id,name,tag,desc])=>Object.freeze({id,name,tag,desc})));
+const boon = id => active?.boons.has(id);
+const reactionRange = radius => radius*(boon('lotus_chain')?1.3:1);
+const reactions = [
+  {id:'lotus',name:'酒火青莲',hint:'酒雾遇主攻或破招化作莲焰',color:'#b6d89a',groups:[['moonlight','moon_blade','blood_moon'],['liquor','four_liquor']]},
+  {id:'bone',name:'碎骨震爆',hint:'力道重击引爆毒、破防、寒滞或脆弱',color:'#c78e60',groups:[['white_boar','black_boar','bear_strength']]},
+  {id:'chain',name:'雷毒链爆',hint:'雷翼掠过毒印或自身诡阵，引雷串敌',color:'#76e2cf',groups:[['thunder_wings'],['love_parting','shadow_wound','hairy_zombie']]},
+  {id:'eclipse',name:'血月蚀魂',hint:'血月暴击或隐鳞破隐蚀毒回血',color:'#e27d81',groups:[['blood_moon','blood_skull'],['love_parting','shadow_wound','stealth_scales']]},
+  {id:'jade',name:'玉碎天惊',hint:'玉罩破招迸发八针，返还一息冷却',color:'#cff1e1',groups:[['jade_skin','white_jade','canopy']]}
+];
+function describeSynergies(guIds=[]) {
+  const ids=new Set(guIds.map(id=>D.LEGACY_GU_MAP[id]||id));
+  return reactions.filter(r=>r.groups.every(group=>group.some(id=>ids.has(id))))
+    .map(({id,name,hint,color})=>({id,name,hint,color}));
+}
+let terrain, obstacles;
+const solid = o=>o.kind!=='spring'&&!o.reviveAt&&!o.broken&&(!o.boss||o.boss.hp>0);
+const formationNode = o=>o.kind==='jade_seal'||o.kind==='iron_pillar';
+const ultNode = o=>formationNode(o)||o.kind==='blood'&&phaseBoss()?.type==='blood_sovereign';
+const revival = seconds => seconds*(boon('terrain_master')?.5:1);
+const phaseBoss = () => enemies.find(e=>e.hp>0&&e.transformed);
+const isFrostBoss = e => e?.type==='frost_ten_extreme';
+const frostVertical = depth => Math.min(depth,(H-58-450)/2);
+const frostClearance = p => Math.min(p.x-38-frostDepth,W-38-p.x-frostDepth,
+  p.y-29-frostVertical(frostDepth),H-29-p.y-frostVertical(frostDepth),
+  (756-Math.abs(p.x-W/2)-Math.abs(p.y-H/2))/Math.SQRT2-frostDepth);
+const inFrost = p => frostDepth>0&&frostClearance(p)<0;
+function addPoison(e,levels) {
+  e.poison=Math.min(boon('plague_spread')?14:8,e.poison+levels);
+  e.decay=5;
+}
+function onEnemyDeath(e) {
+  if (boon('plague_spread')&&e.poison) {
+    for (const other of live()) if (dist(e,other)<=200) addPoison(other,3);
+  }
+  interrupt(e);
+}
+const springPhase = o=>(elapsed+o.offset)%9.5;
+const springActive = o=>o.kind==='spring'&&springPhase(o)>=1.4&&springPhase(o)<5;
+const inFire = p=>obstacles.some(o=>o.litUntil>elapsed&&dist(o,p)<=172);
+function resolveObstacles(p) {
+  for (const o of obstacles) {
+    if (!solid(o)||o.boss===p||o.kind==='jade_seal') continue;
+    const d=dist(o,p), radius=o.r+p.r;
+    if (d>=radius) continue;
+    const a=d>.001?angle(o,p):0;
+    Object.assign(p,offset(o,a,radius+.01));
+  }
+}
+function strikeTerrain(o,amount,hero,{force=false}={}) {
+  if (!solid(o)) return;
+  if (o.kind==='fire') {
+    if (!hero||!force&&elapsed<o.readyAt) return;
+    o.litUntil=elapsed+9.5; o.readyAt=o.litUntil+revival(3); o.tickAt=elapsed;
+    terrainBurst(o,'点盆驱狼','fire',172);
+    return;
+  }
+  if (!o.maxHp||!hero&&(o.kind==='blood'||formationNode(o))) return;
+  o.hp=force?0:o.hp-amount*(hero?attackMultiplier():1);
+  if (o.hp>0) return;
+  if (formationNode(o)) {
+    const e=o.boss, jade=o.kind==='jade_seal';
+    o.broken=true;
+    if (!obstacles.some(n=>n.boss===e&&solid(n))) e.formationAt=elapsed+revival(jade?16:15);
+    damage(e,0,jade?30:35,0,o,{toxin:0,combo:false,direct:true,noLeech:true});
+    if (jade) {
+      player.jadeUntil=elapsed+5;
+      restore(12);
+    } else {
+      shots=shots.filter(s=>!s.hostile||s.pattern!=='needles'||dist(o,s)>260);
+      charge(15);
+    }
+    terrainBurst(o,jade?'碎玉破法':'断链破阵','counter',118);
+    return;
+  }
+  const b=build(), frost=o.kind==='frost', blood=o.kind==='blood', boss=phaseBoss();
+  const radius=frost?185:blood?190:170;
+  o.reviveAt=elapsed+revival(frost?15:blood?16:14);
+  terrainBurst(o,frost?'寒晶裂阵':blood?'断泉反噬':'裂竹飞霰',frost?'ice':blood?'blood':'bamboo',radius);
+  if (blood) charge(22);
+  if (blood&&boss?.type==='blood_sovereign') boss.severedUntil=elapsed+4;
+  if (frost&&isFrostBoss(boss)) {
+    frostDepth=Math.max(0,frostDepth-75); frostHold=elapsed+5;
+  }
+  for (const e of live()) {
+    if (dist(o,e)>radius+e.r) {
+      if (blood&&e.type!=='wolf') damage(e,0,38,0,o,{toxin:0,combo:false,direct:true,noLeech:true});
+      continue;
+    }
+    damage(e,(frost?112:blood?125:88)*b.power,frost?34:blood?38:28,440,o,
+      {toxin:0,combo:false,direct:true,cap:e.type==='wolf'?Infinity:e.maxHp*.10,noLeech:true});
+    if (frost) { e.vulnerableUntil=elapsed+1.5; e.frostUntil=elapsed+1.5; }
+  }
+  if (blood&&boss?.type==='blood_sovereign') callout('血脉断绝');
+  if (frost&&isFrostBoss(boss)) callout('碎晶退霜');
+}
+function terrainBurst(o,name,sfx,radius) {
+  stats.terrainTriggers++;
+  if (boon('terrain_master')) for (const e of live()) e.terrainWeakUntil=elapsed+4;
+  paint('ring',o,nodeColor(o),.65,radius);
+  splash(o,nodeColor(o),radius*.65);
+  impactStop(.055); callout(name); sound(sfx);
+}
+const nodeColor = o => o.kind==='jade_seal'?'#8cc8a0':o.kind==='iron_pillar'?'#ab8b68':terrain.color;
+function activateFormation(e) {
+  e.transformed=true;
+  if (encounterId==='jia_jinsheng'||encounterId==='tie_ruonan') {
+    const jade=encounterId==='jia_jinsheng', hp=jade?260:950;
+    for (let i=0;i<2;i++) {
+      const point=jade?offset(e,elapsed*1.5+i*Math.PI,95):{x:i===0?290:830,y:340};
+      obstacles.push({...point,r:jade?20:24,hp,maxHp:hp,kind:jade?'jade_seal':'iron_pillar',boss:e,orbit:i*Math.PI});
+    }
+  }
+  if (encounterId==='first_gen_guyue') for (const o of obstacles) if (o.kind==='blood') {
+    o.hp=o.maxHp=520; o.reviveAt=0; o.tickAt=elapsed+2.5;
+  }
+}
+function updateTerrain(dt) {
+  const boss=phaseBoss();
+  if (isFrostBoss(boss)&&elapsed>=frostHold) frostDepth=Math.min(115,frostDepth+6*dt);
+  for (const o of obstacles) if (formationNode(o)) {
+    if (o.kind==='jade_seal') Object.assign(o,offset(o.boss,elapsed*1.5+o.orbit,95));
+    if (o.broken&&o.boss.formationAt&&elapsed>=o.boss.formationAt) {
+      o.hp=o.maxHp; o.broken=false;
+    }
+  }
+  if (boss&&boss.formationAt&&elapsed>=boss.formationAt) boss.formationAt=0;
+  for (const o of obstacles) {
+    if (o.reviveAt&&elapsed>=o.reviveAt) {
+      o.reviveAt=0; o.hp=o.maxHp;
+      if (o.kind==='blood'&&boss?.type==='blood_sovereign') o.tickAt=elapsed+2.5;
+      resolveObstacles(player);
+      for (const e of live()) resolveObstacles(e);
+    }
+    if (o.kind==='spring'&&springActive(o)) {
+      for (const e of live()) {
+        if (dist(e,o)>o.r+e.r*.4||elapsed<(o.contacts.get(e.id)||0)) continue;
+        o.contacts.set(e.id,elapsed+1);
+        addPoison(e,2);
+        e.vulnerableUntil=Math.max(e.vulnerableUntil||0,elapsed+2.6);
+        if (!o.triggered) { o.triggered=true; terrainBurst(o,'瘴泉蚀甲','fist',o.r); }
+      }
+    } else if (o.kind==='spring') {
+      o.contacts.clear(); o.triggered=false;
+    }
+    if (o.kind==='fire'&&o.litUntil>elapsed&&elapsed>=o.tickAt) {
+      o.tickAt=elapsed+1;
+      for (const e of live()) if (dist(o,e)<=172+e.r) {
+        damage(e,34*build().power,0,90,o,{toxin:0,combo:false,noLeech:true});
+      }
+    }
+    if (o.kind==='blood'&&solid(o)&&elapsed>=o.tickAt) {
+      const owner=live().find(e=>e.type!=='wolf');
+      o.tickAt=elapsed+(owner?.transformed?2.5:3.5);
+      if (owner?.transformed) {
+        healEnemy(owner,owner.maxHp*.0085);
+      } else if (owner) {
+        owner.poise=Math.min(100,owner.poise+6);
+        paint('slash',o,terrain.color,.44,dist(o,owner),angle(o,owner));
+      }
+    }
+  }
+}
+function react(id,e,action) {
+  const recipe=build().synergies.find(r=>r.id===id);
+  if (!recipe||elapsed<(e.reactionAt||0)) return false;
+  e.reactionAt=elapsed+(boon('lotus_chain')?1.5:2.6);
+  stats.reactions++;
+  impactStop(.055); callout(recipe.name);
+  paint(id==='lotus'?'lotus':id==='chain'?'bolt':id==='eclipse'?'mist':'ring',e,recipe.color,.54,id==='chain'?110:138);
+  splash(e,recipe.color,75);
+  sound({lotus:'fire',bone:'fist',chain:'thunder',eclipse:'blood',jade:'counter'}[id]);
+  action(recipe.color);
+  return true;
+}
+function hitReaction(e,hit) {
+  const b=build();
+  if (hit.infused&&b.synergies.some(r=>r.id==='lotus')) e.wineUntil=elapsed+2.8;
+  else if (hit.main&&e.wineUntil>elapsed) react('lotus',e,()=>{
+    e.wineUntil=0; charge(5);
+    for (const other of live()) if (dist(e,other)<=reactionRange(138)+other.r) {
+      damage(other,76*b.power,16,100,e,{toxin:0,combo:false,noLeech:true});
+    }
+  });
+  if (hit.force&&(e.poison||e.stun>0||e.vulnerableUntil>elapsed)) react('bone',e,()=>{
+    damage(e,hit.damage*1.42,24,500,player,{toxin:0,combo:false,noLeech:true});
+    shake=Math.max(shake,8);
+  });
+  if (e.poison&&(hit.breakCloak||hit.kind==='blood'&&hit.crit)) react('eclipse',e,()=>{
+    e.poison=Math.max(0,e.poison-2); charge(10);
+    const amount=92*b.power;
+    heal(Math.min(28,player.maxHp*.045,amount*.12));
+    for (const other of live()) if (dist(e,other)<=reactionRange(145)+other.r) {
+      damage(other,amount,12,95,e,{toxin:0,combo:false,noLeech:true});
+    }
+  });
+}
+function thunderReaction(e) {
+  react('chain',e,color=>{
+    const visited=new Set();
+    let target=e;
+    for (let i=0;i<4&&target;i++) {
+      visited.add(target.id);
+      damage(target,64*build().power,8,0,player,{toxin:1,combo:false,noLeech:true});
+      target.dizzy=Math.max(target.dizzy,.45);
+      const next=live().filter(other=>!visited.has(other.id)&&dist(target,other)<=reactionRange(330))
+        .sort((a,b)=>dist(target,a)-dist(target,b))[0];
+      paint('bolt',target,color,.38,95);
+      if (next) paint('link',target,color,.38,dist(target,next),angle(target,next));
+      target=next;
+    }
+  });
+}
+
 let active = null, player, enemies, shots, warnings, effects, tasks, hazards, stats;
-let phase = 'idle', elapsed, world, wave, serial, opening, intermission;
+let phase = 'idle', elapsed, world, wave, serial, opening, intermission, frostDepth, frostHold;
 let freeze, timeScale, shake, noticeUntil, cutUntil, cutAction, raf, prior, hudAt;
 let encounter, encounterId, buildData, canvas, ctx, view, held, fireBuffer, auto, guideStep;
 let seenGuide = false, seenGao = false, muted = false, defaultSpeed = 1;
@@ -105,13 +345,13 @@ const heal = n => { player.hp = Math.min(player.maxHp,player.hp+n); };
 const schedule = (delay,action) => tasks.push({at:elapsed+delay,action});
 function spawn(type,x,y,wait=.85,minion=false) {
   const base = encounter.def;
-  const v4Mult = type === 'brawler_tutorial' ? 1.65 : (base.rank >= 3 ? 2.85 : base.rank === 2 ? 2.45 : 2.25);
-  const hp = Math.round(base.hp * (minion ? (encounter.waves?.length === 2 ? 0.14 : 0.16) : v4Mult) * encounter.hardHp);
+  const v4Mult = type === 'brawler_tutorial' ? 3.2 : (base.rank >= 5 ? 7.2 : base.rank >= 3 ? 6.0 : base.rank === 2 ? 5.0 : 4.2);
+  const hp = Math.max(1,Math.round(base.hp * (minion ? (encounter.waves?.length === 2 ? 0.14 : 0.16) : v4Mult) * encounter.hardHp * encounter.hpScale));
   const e = {type,x,y,hp,maxHp:hp,id:++serial,stage:1,poise:100,cool:wait,index:0,stun:0,flash:0,
     poison:0,decay:0,kx:0,ky:0,face:0,veil:0,shell:0,dizzy:0,r:minion?17:base.rank>=3?32:28,
     speed:minion?177:type==='berserk_shredder'?202:145,name:minion?encounter.beast:base.name,
     art:minion?(encounter.minionArt||(encounter.waves?.length===2?encounter.img:null)):encounter.img};
-  confine(e);
+  resolveObstacles(e); confine(e);
   enemies.push(e);
   return e;
 }
@@ -134,25 +374,32 @@ function start(G,enemyId,onFinish,opts={}) {
   if (!def) return false;
   if (active) return false;
   const headless = Boolean(opts.headless);
-  const tutorial = def.id==='gao_wan' && !G.defeated?.gao_wan;
+  const spar=opts.spar===true;
+  const tutorial = !spar && def.id==='gao_wan' && !G.defeated?.gao_wan;
   const hard = ['hard','asura'].includes(G.difficulty);
   encounterId = def.id;
   const override = overrides[encounterId];
-  encounter = {def,type:def.aiArchetype,img:def.img,...override,hardHp:hard?1.22:1,hard};
+  const hpScale=Number.isFinite(opts.hpScale)&&opts.hpScale>0?opts.hpScale:1;
+  const boons=new Set(spar&&Array.isArray(opts.boons)?opts.boons.filter(id=>BOONS.some(card=>card.id===id)):[]);
+  encounter = {def,type:def.aiArchetype,img:def.img,...override,hardHp:hard?1.22:1,hard,hpScale};
   buildData = configure(G);
   const b = build();
-  const maxHp = Math.max(1,G.maxHp || Math.round(b.rank.maxHp*b.stage.hpM));
-  const paid = Math.min(6,Math.max(0,Math.trunc(G.stones || 0)));
-  const free = Number(tutorial && paid===0);
-  player = {x:W/2,y:H*.75,r:24,hp:clamp(G.hp??maxHp,0,maxHp),maxHp,ess:b.maxEss,maxEss:b.maxEss,
+  const baseHp = Math.max(1,G.maxHp || Math.round(b.rank.maxHp*b.stage.hpM));
+  const maxHp = boons.has('iron_body')?Math.round(baseHp*1.25):baseHp;
+  const startHp = Number.isFinite(opts.startHp)?opts.startHp:(spar?baseHp:G.hp??baseHp);
+  const paid = spar?0:Math.min(6,Math.max(0,Math.trunc(G.stones || 0)));
+  const free = spar?(boons.has('stone_haste')?8:6):Number(tutorial && paid===0);
+  player = {x:W/2,y:H*.75,r:24,hp:clamp(startHp+(opts.carriedIronBody?0:maxHp-baseHp),0,maxHp),maxHp,ess:b.maxEss,maxEss:b.maxEss,
     stones:paid+free,free,ult:0,combo:0,comboTime:0,attack:0,attackIdle:2,q:0,dash:0,stone:0,
-    guard:0,shield:G.startShieldBonus>0?8:0,shieldHp:Math.max(0,G.startShieldBonus||0),inv:0,cloak:0,
+    guard:0,shield:!spar&&G.startShieldBonus>0?8:0,shieldHp:spar?0:Math.max(0,G.startShieldBonus||0),inv:0,cloak:0,
     crit:0,dashTime:0,castCount:0,face:-Math.PI/2,flash:0,kx:0,ky:0,slow:0,aura:0};
-  G.startShieldBonus = 0;
-  active = {onFinish, headless, tutorial, rank:G.rank||1, speed:defaultSpeed, listeners:[], observer:null};
+  if (!spar) G.startShieldBonus = 0;
+  terrain=terrains[terrainByEnemy[encounterId]];
+  obstacles=(terrain?.nodes||[]).map(([x,y,r,hp=0,kind=terrain.kind],i)=>({x,y,r,hp,maxHp:hp,kind,offset:i%2*4.75,reviveAt:0,litUntil:0,readyAt:0,tickAt:3.5,contacts:new Map()}));
+  active = {onFinish, headless, tutorial, spar, boons, roundLabel:opts.roundLabel, rank:G.rank||1, speed:defaultSpeed, listeners:[], observer:null};
   enemies=[]; shots=[]; warnings=[]; effects=[]; tasks=[]; hazards=[];
-  stats={hits:0,dodges:0,counters:0,stonesUsed:0,heavyHitsTaken:0,maxCombo:0};
-  elapsed=world=serial=intermission=freeze=timeScale=shake=noticeUntil=cutUntil=hudAt=0;
+  stats={hits:0,dodges:0,counters:0,reflects:0,executes:0,stonesUsed:0,heavyHitsTaken:0,maxCombo:0,reactions:0,terrainTriggers:0,damageTaken:0};
+  elapsed=world=serial=intermission=frostDepth=frostHold=freeze=timeScale=shake=noticeUntil=cutUntil=hudAt=0;
   opening=.85; cutAction=null; prior=null; wave=1; phase='battle';
   aim.x=W/2; aim.y=H*.31;
   auto=headless && opts.auto!==false;
@@ -166,7 +413,7 @@ function finish(outcome) {
   if (!active) return;
   const fight=active;
   if (outcome!=='flee') sound(outcome==='victory'?'win':'lose');
-  active=null; phase='idle'; clearInput(); cutAction=null;
+  active=null; fight.boons.clear(); phase='idle'; clearInput(); cutAction=null;
   if (raf!=null) cancelAnimationFrame(raf);
   raf=null;
   fight.observer?.disconnect();
@@ -178,10 +425,25 @@ function finish(outcome) {
     canvas=ctx=null;
   }
   const elapsedSec=Number(elapsed.toFixed(1)), turns=Math.max(1,Math.round(elapsed/6));
+  const activity=stats.counters+stats.dodges+stats.reactions+stats.terrainTriggers+stats.reflects+stats.executes;
+  const parSec = encounter.def.rank >= 3 ? 60 : encounter.def.rank === 2 ? 42 : 28;
+  const gradeScore = Math.round(clamp(100 - Math.min(46, stats.damageTaken / player.maxHp * 56) - Math.max(0, elapsed - parSec) * 0.35 + Math.min(18, stats.counters * 6) + Math.min(15, stats.dodges * 5) + Math.min(16, stats.reactions * 4) + Math.min(10, stats.terrainTriggers * 5) + Math.min(14, stats.executes * 7), 0, 100));
+  const grade=outcome!=='victory'?'丙':gradeScore>=82&&activity?'甲':gradeScore>=58?'乙':'丙';
+  const gradeTags=[];
+  if (outcome==='victory') {
+    if (!stats.damageTaken) gradeTags.push('无伤');
+    if (stats.reactions>=2) gradeTags.push('连携大师');
+    if (stats.counters>=2) gradeTags.push('破招高手');
+    if (stats.terrainTriggers) gradeTags.push('机关破局');
+    if (elapsed <= Math.round(parSec * 0.68)) gradeTags.push('速破');
+  }
+  if (stats.reflects) gradeTags.push('借力打力');
+  if (stats.executes) gradeTags.push('断脉处决');
   fight.onFinish?.({
+    grade,gradeScore,gradeTags,
     outcome, heroHp:Math.round(player.hp), heroMaxHp:Math.round(player.maxHp),
-    heroEss:Math.round(player.ess), heroMaxEss:Math.round(player.maxEss), stonesSpent:stats.stonesUsed,
-    elapsedSec, turns, recap:{elapsedSec,turns,breaks:stats.counters,dodges:stats.dodges,
+    heroEss:Math.round(player.ess), heroMaxEss:Math.round(player.maxEss), stonesSpent:fight.spar?0:stats.stonesUsed,
+    elapsedSec, turns, recap:{grade,gradeTags,reactions:stats.reactions,terrainTriggers:stats.terrainTriggers,damageTaken:Math.round(stats.damageTaken),elapsedSec,turns,breaks:stats.counters,dodges:stats.dodges,reflects:stats.reflects,executes:stats.executes,
       unguardedHeavyHits:stats.heavyHitsTaken,maxCombo:stats.maxCombo,stonesUsed:stats.stonesUsed,
       heroRank:fight.rank,heroStageName:build().stage.name}
   });
@@ -215,7 +477,31 @@ const KILLER_MOVES_BY_RANK = {
     },
   };
 
-let audio, master, volume=.36;
+let audio, master, noise, volume=.36;
+const transients={
+  bamboo:['highpass',1900,.12,.27], ice:['bandpass',4700,.19,.23],
+  fist:['lowpass',230,.20,.29], counter:['bandpass',3600,.13,.16],
+  fire:['lowpass',580,.27,.24], thunder:['bandpass',1550,.19,.25],
+  blood:['lowpass',360,.17,.19]
+};
+function transient(type) {
+  const spec=transients[type];
+  if (!spec) return;
+  if (!noise) {
+    noise=audio.createBuffer(1,Math.ceil(audio.sampleRate*.28),audio.sampleRate);
+    const samples=noise.getChannelData(0);
+    for (let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+  }
+  const [mode,hz,duration,level]=spec, at=audio.currentTime;
+  const source=audio.createBufferSource(), filter=audio.createBiquadFilter(), gain=audio.createGain();
+  source.buffer=noise; filter.type=mode;
+  filter.frequency.setValueAtTime(hz,at);
+  filter.frequency.exponentialRampToValueAtTime(hz*.54,at+duration);
+  gain.gain.setValueAtTime(level,at);
+  gain.gain.exponentialRampToValueAtTime(.001,at+duration);
+  source.connect(filter).connect(gain).connect(master);
+  source.start(at); source.stop(at+duration);
+}
 const voices={
   moon:[[400,95,.11,'triangle']],blood:[[200,63,.13,'triangle']],fist:[[96,32,.19,'sine']],
   hit:[[130,46,.08,'triangle']],dash:[[520,150,.11,'sine']],
@@ -228,13 +514,14 @@ function sound(type) {
   if (muted||active?.headless) return;
   const soundId={moon:'cast',blood:'cast',fist:'cast',hit:'hit',counter:'break',dash:'unsheathe',stone:'stone_crack',
     ice:'ice_crack',thunder:'hit',ult:'km',win:'seal',lose:'break'}[type];
-  window.GzrAudio?.play?.(soundId);
+  if (soundId) window.GzrAudio?.play?.(soundId);
   const Audio=window.AudioContext||window.webkitAudioContext;
   if (!Audio||!volume) return;
   try {
     if (!audio) { audio=new Audio(); master=audio.createGain(); master.connect(audio.destination); }
     if (audio.state==='suspended') audio.resume().catch(()=>{});
     master.gain.value=volume*.25;
+    transient(type);
     for (const [start,end,duration,waveform] of voices[type]||voices.hit) {
       const osc=audio.createOscillator(), gain=audio.createGain(), at=audio.currentTime;
       osc.type=waveform;
@@ -263,7 +550,7 @@ function direction() {
   return x||y?Math.atan2(y,x):null;
 }
 function shift(p,a,d) {
-  p.x+=Math.cos(a)*d; p.y+=Math.sin(a)*d; confine(p);
+  p.x+=Math.cos(a)*d; p.y+=Math.sin(a)*d; resolveObstacles(p); confine(p);
 }
 function impactStop(duration,scale=0) {
   if (duration>=freeze) { freeze=duration; timeScale=scale; }
@@ -300,34 +587,71 @@ function splash(p,color,r=25) {
 }
 
 
-function damage(e,amount,poise,knock,from,{crit=0,toxin=build().toxin,leech=false,combo=true,direct=false}={}) {
+function attackMultiplier() {
+  return (boon('all_in')?1.32:1)*(player.jadeUntil>elapsed?1.18:1)*
+    (boon('combo_demon')?1+Math.min(7,Math.floor(player.combo/10))*.05:1);
+}
+function phaseFloor(e) {
+  return e.type!=='wolf'&&e.stage===1&&encounter.phase?e.maxHp*.5:0;
+}
+function enemyDamageMultiplier(e) {
+  return (e.severedUntil>elapsed?1.15:1)*(e.terrainWeakUntil>elapsed?1.20:1)*
+    (encounterId==='jia_jinsheng'&&e.transformed&&obstacles.some(o=>o.boss===e&&solid(o))?.72:1);
+}
+function healEnemy(e,amount) {
+  if (e.hp>0&&!(e.severedUntil>elapsed)) e.hp=Math.min(e.maxHp,e.hp+amount);
+}
+function openExecution(e) {
+  if (e.type==='wolf'||e.hp<=0||elapsed<(e.executeCooldown||0)) return;
+  e.executeUntil=elapsed+1.8;
+  e.executeCooldown=elapsed+8;
+}
+function executeNearby(from=player) {
+  const e=live().find(e=>e.executeUntil>elapsed&&segmentDistance(e,from.x,from.y,player.x,player.y)<=125);
+  if (!e) return false;
+  e.executeUntil=0;
+  if (from!==player) player.dashHit.add(e.id);
+  damage(e,Math.round(clamp(165*build().power,e.maxHp*.085,e.maxHp*.10)),0,0,player,
+    {direct:true,noLeech:true,toxin:0,combo:false,precision:true});
+  restore(25); charge(18); player.dash=0;
+  if (boon('exec_leech')) { heal(player.maxHp*.14); player.q=0; }
+  stats.executes++;
+  for (const a of [-.67,.67]) paint('slash',e,'#d95842',.5,192,a);
+  paint('ring',e,'#f0c574',.48,110);
+  impactStop(.14); shake=10; callout('断脉破势'); sound('thunder');
+  return true;
+}
+const rollBoonCrit = () => boon('combo_demon')&&Math.random()<.18?1.5:1;
+function damage(e,amount,poise,knock,from,{crit=0,toxin=build().toxin,leech=false,combo=true,direct=false,cap=Infinity,noLeech=false,precision=false,lethal=false}={}) {
   if (e.hp<=0) return;
   const b=build();
   const blocked=e.shell>0&&!direct;
-  const dealt=amount*(e.stun>0?1.2:1)*(crit||1)*(blocked?.26:1)*(e.veil>0?.67:1);
-  const phaseFloor=e.type!=='wolf'&&e.stage===1&&encounter.phase ? e.maxHp*.5 : 0;
-  e.hp=Math.max(phaseFloor,e.hp-dealt); e.flash=.11;
+  const hitCrit=crit||(amount>0&&!precision?rollBoonCrit():1);
+  const exposure=precision?1:(e.vulnerableUntil>elapsed?(e.frostUntil>elapsed?1.25:1.22):1)*
+    (e.stun>0?1.2:1)*hitCrit*(blocked?.26:1)*(e.veil>0?.67:1);
+  const dealt=Math.min(cap,amount*exposure*enemyDamageMultiplier(e)*attackMultiplier());
+  e.hp=Math.max(phaseFloor(e),lethal?0:e.hp-dealt); e.flash=.11;
   e.poise=Math.max(0,e.poise-poise*(blocked&&b.kind!=='saw'?.55:1));
   if (blocked && poise>=19) e.shell=Math.max(0,e.shell-poise*.055);
   if (e.poise===0&&e.stun<=0) {
     e.stun=e.type==='wolf'?.55:1.05;
-    e.shell=0; interrupt(e);
+    e.shell=0; interrupt(e); openExecution(e);
   }
   if (knock) {
     const a=angle(from,e), weight=e.type==='wolf'?1:.42;
     e.kx+=Math.cos(a)*knock*weight; e.ky+=Math.sin(a)*knock*weight;
   }
-  if (toxin) { e.poison=Math.min(8,e.poison+toxin); e.decay=5; }
+  if (toxin) addPoison(e,toxin);
   if (leech) heal(dealt*.06);
-  if (b.has('blood_skull')) heal(dealt*.075+(e.hp===0?player.maxHp*.035:0));
+  if (!noLeech&&dealt>0&&b.has('blood_skull')) heal(dealt*.075+(e.hp===0?player.maxHp*.035:0));
   if (combo) {
     player.combo++; stats.hits++; player.comboTime=2.25;
     stats.maxCombo=Math.max(stats.maxCombo,player.combo);
     charge(e.type==='wolf'?4:3.6);
   }
-  splash(e,crit?'#ede0c8':b.color);
-  if (crit||knock>=320) { impactStop(.045,.22); shake=Math.max(shake,4); }
-  if (e.hp===0) interrupt(e);
+  splash(e,hitCrit>1?'#ede0c8':b.color);
+  if (hitCrit>1||knock>=320) { impactStop(.045,.22); shake=Math.max(shake,4); }
+  if (e.hp===0) onEnemyDeath(e);
 }
 function interrupt(e) {
   e.rush=null; e.spiral=null; e.ambush=null; e.veil=0; e.cool=Math.max(e.cool,.62);
@@ -336,7 +660,7 @@ function interrupt(e) {
 function resistanceHit(amount,source,color,heavy=false,debuff='') {
   if (player.inv>0||player.hp<=0) return;
   const b=build(), a=angle(source,player);
-  let dealt=amount*(encounter.hard?1.12:1)*(b.has('hairy_zombie')?.82:1);
+  let dealt=amount*(encounter.hard?1.12:1)*(b.has('hairy_zombie')?.82:1)*(boon('all_in')?1.2:1);
   if (player.shield>0&&player.shieldHp>0) {
     const absorbed=Math.min(player.shieldHp,dealt);
     player.shieldHp-=absorbed; dealt-=absorbed;
@@ -345,7 +669,8 @@ function resistanceHit(amount,source,color,heavy=false,debuff='') {
   }
   if (heavy) stats.heavyHitsTaken++;
   if (debuff==='seal') player.slow=1.4;
-  if (debuff==='leech') { restore(-16); if (source.owner) source.owner.hp=Math.min(source.owner.maxHp,source.owner.hp+dealt*.65); }
+  if (debuff==='leech') { restore(-16); if (source.owner) healEnemy(source.owner,dealt*.65); }
+  stats.damageTaken+=Math.min(player.hp,dealt);
   player.hp=Math.max(0,player.hp-dealt);
   player.flash=.17; player.inv=.34; player.combo=0;
   player.kx=Math.cos(a)*165; player.ky=Math.sin(a)*165;
@@ -357,19 +682,20 @@ function projectile(source,a,kind,opt={}) {
   shots.push({...p,px:p.x,py:p.y,a,kind,speed:opt.speed||650,hostile,color:opt.color||build().color,
     life:opt.life??1.45,age:0,r:opt.r||14,damage:opt.damage||32,poise:opt.poise||10,
     knock:opt.knock||0,pierce:opt.pierce,crit:opt.crit,toxin:opt.toxin??build().toxin,
-    home:opt.home||0,owner:opt.owner,curve:opt.curve||0,debuff:opt.debuff,hit:new Set(),tail:[]});
+    home:opt.home||0,owner:opt.owner,reflectable:opt.reflectable,pattern:opt.pattern,terrainPower:opt.terrainPower,curve:opt.curve||0,debuff:opt.debuff,main:opt.main,infused:opt.infused,breakCloak:opt.breakCloak,terrainHit:new Set(),hit:new Set(),tail:[]});
 }
 function shock(a,damage,r,poise,crit) {
-  projectile(player,a,'fist',{speed:640,r,life:.44,damage,poise,knock:395,pierce:true,crit,color:'#d3b379'});
+  projectile(player,a,'fist',{speed:640,r,life:.44,damage,poise,knock:395,pierce:true,crit,main:true,breakCloak:player.cloak>0,color:'#d3b379'});
   paint('slash',player,'#d3b379',.31,r*2,a);
   paint('ring',offset(player,a,36),'#a3713f',.27,r*1.55);
 }
 function mainAttack() {
   const b=build(), cost=player.maxEss*b.cost/100;
+  if (fireBuffer>0&&executeNearby()) { fireBuffer=0; return; }
   if (player.attack>0||player.dashTime>0||player.ess<cost) return;
-  fireBuffer=0; player.attack=b.rate; player.attackIdle=0; player.ess-=cost;
+  fireBuffer=0; player.attack=b.rate/((inFire(player)?1.16:1)*(player.hasteUntil>elapsed?1.3:1)); player.attackIdle=0; player.ess-=cost;
   const count=++player.castCount, a=angle(player,aim), crit=player.crit;
-  player.crit=0;
+  const breakCloak=player.cloak>0;
   const infused=b.elixir&&count%b.elixir===0;
   const resonance=b.boars===2?1.3:1;
   if (b.kind==='fist') {
@@ -378,20 +704,25 @@ function mainAttack() {
     for (const spread of infused?[-.26,0,.26]:[0]) projectile(player,a+spread,b.kind,{
       damage:b.damage*(infused?.72:1),r:b.r*(infused?1.22:1),speed:b.kind==='blood'?660:b.kind==='saw'?730:b.pierce?990:840,
       life:b.kind==='saw'?.58:1.45,poise:infused?6:b.kind==='saw'?14:10,
-      pierce:b.pierce||infused,crit,color:infused?'#9bc498':b.color,
-      toxin:b.toxin+Number(b.kind==='blood'||b.kind==='saw'),home:b.kind==='blood'?(infused?.55:1.1):0,curve:.22
+      pierce:b.pierce||infused,crit,main:true,infused,breakCloak,color:infused?'#9bc498':b.color,
+      toxin:b.toxin+Number(b.kind==='blood'||b.kind==='saw'||breakCloak),home:b.kind==='blood'?(infused?.55:1.1):0,curve:.22
     });
     if (b.boars&&count%2===0) shock(a,b.damage*.63,41*resonance,22*resonance,crit);
   }
+  if (boon('split_moon')) projectile(player,a+(count%2?.16:-.16),'moon',
+    {damage:b.damage*.42,speed:840,poise:5,main:true});
   if (b.has('bear_strength')&&count%3===0) {
     const center=offset(player,a,115);
     paint('ring',center,'#d3b379',.54,181);
     for (const e of live()) {
       if (dist(center,e)>147+e.r) continue;
+      hitReaction(e,{force:true,main:true,damage:70*b.power,breakCloak});
       damage(e,70*b.power,36,310,center,{crit});
       e.stun=Math.max(e.stun,.28); interrupt(e);
     }
   }
+  player.crit=0;
+  if (breakCloak) player.cloak=0;
   sound(b.kind==='saw'?'fist':b.kind);
 }
 function canParry() { return player.guard>0; }
@@ -404,10 +735,15 @@ function counter(e) {
   if (!e||e.hp<=0||player.countered) return;
   player.countered=true;
   interrupt(e);
-  e.shell=0; e.stun=e.stage===2?1.65:1.45;
-  shots=shots.filter(s=>s.owner!==e||!s.hostile||dist(s,player)>220);
-  stats.counters++; restore(22); charge(16);
-  damage(e,(e.type==='wolf'?94:68)*build().power,100,180,player,{direct:true});
+  e.shell=0; e.stun=e.stage===2?1.65:1.45; openExecution(e);
+  shots=shots.filter(s=>s.owner!==e||!s.hostile||s.reflectable||dist(s,player)>220);
+  stats.counters++; restore(22); charge(16+(boon('reflect_fury')?20:0));
+  if (e.wineUntil>elapsed) hitReaction(e,{main:true});
+  if (build().guardMode==='shell') react('jade',e,color=>{
+    player.q=Math.max(0,player.q-1);
+    for (let i=0;i<8;i++) projectile(player,angle(player,e)+i*TAU/8,'jade',{damage:42*build().power,pierce:true,life:.72*reactionRange(1),speed:860,r:11,color,toxin:0});
+  });
+  damage(e,(e.type==='wolf'?94:68)*build().power*(boon('reflect_fury')?1.8:1),100,180,player,{direct:true});
   paint('ring',e,'#d95842',.50,136);
   impactStop(.14,.18); shake=8; callout('破招反噬'); sound('counter');
 }
@@ -420,13 +756,14 @@ function guard() {
   if (b.guardMode==='shell') {
     player.shield=Math.max(player.shield,1.35);
     const strength={jade_skin:.15,white_jade:.21,canopy:.28}[b.shieldGu];
-    player.shieldHp=Math.max(player.shieldHp,player.maxHp*strength);
+    player.shieldHp=Math.max(player.shieldHp,player.maxHp*strength*(boon('iron_body')?1.4:1));
     paint('ring',player,'#87b790',.51,112);
   }
-  if (b.guardMode==='mist') paint('mist',player.guardPoint,'#87b790',.78,151);
+  if (b.guardMode==='mist') { player.mistUntil=elapsed+.78; paint('mist',player.guardPoint,'#87b790',.78,151); }
   const targets=live().filter(e=>withinGuard(e));
   const exposed=targets.find(e=>e.shell>0||e.rush||warnings.some(w=>w.owner===e&&!w.fired&&w.eta<=.42));
   if (exposed) counter(exposed);
+  for (const o of obstacles) if (withinGuard(o)) strikeTerrain(o,65*b.power,true);
   if (b.guardMode==='mist') for (const e of targets) damage(e,31*b.power,14,50,player.guardPoint,{toxin:3});
   sound(b.guardMode==='shell'?'stone':'dash');
 }
@@ -440,7 +777,18 @@ function imminent(p) {
 function dash(heading) {
   if (player.dash>0) return;
   const b=build(), a=heading??direction()??angle(player,aim), danger=imminent(player);
-  player.dash=b.dash; player.inv=.24; player.dashAngle=a; player.dashHit=new Set();
+  player.dash=b.dash; player.inv=.24;
+  if (boon('dash_nova')) {
+    const origin={x:player.x,y:player.y};
+    paint('mist',origin,'#76baae',1.8,127);
+    schedule(1.8,()=>{
+      paint('bolt',origin,'#76e2cf',.4,127);
+      paint('ring',origin,'#94bf97',.46,127);
+      sound('thunder');
+      for (const e of live()) if (dist(origin,e)<=127+e.r) damage(e,85*b.power,0,0,origin,{toxin:2,combo:false});
+      for (const o of obstacles) if (dist(origin,o)<=127+o.r) strikeTerrain(o,85*b.power,true);
+    });
+  } player.dashAngle=a; player.dashHit=new Set(); player.dashMist=false;
   player.kx=player.ky=0; player.slow=0; player.dashTime=.21; player.dashTrail=0;
   if (b.dashMode==='隐鳞潜步') { player.cloak=.85; player.crit=1.65; }
   if (b.dashMode==='雷翼疾闪') paint('bolt',player,'#a9c9df',.31,126);
@@ -455,13 +803,15 @@ function stone() {
   player.stone=build().stone; player.stones--;
   if (player.free) player.free--;
   else stats.stonesUsed++;
+  if (boon('stone_haste')) player.hasteUntil=elapsed+3.5;
   restore(46);
   paint('ring',player,'#d3b379',.6,130); splash(player,'#d3b379',40); sound('stone');
 }
 function ultimate() {
   if (player.ult<100||cutAction) return;
   const b=build(), a=angle(player,aim);
-  player.ult=0;
+  const echo=boon('ult_echo')?1.35:1;
+  player.ult=boon('ult_echo')?25:0;
   cut(art.blood,b.ultName,'方源 · 流派杀招','',.18,()=>{
     player.inv=Math.max(player.inv,.68);
     shake=10; sound('ult');
@@ -470,13 +820,14 @@ function ultimate() {
       for (let wave=0;wave<3;wave++) schedule(wave*.15,()=>{
         paint('slash',player,b.color,.45,260,a);
         for (const spread of [-.38,0,.38]) projectile(player,a+spread+(wave-1)*.12,'moon',
-          {damage:106*b.power,r:65,speed:870,pierce:true,life:1.8,poise:24,home:.54});
-        for (const e of live()) damage(e,32*b.power,9,0,player,{combo:false,direct:true});
+          {damage:106*b.power*echo,terrainPower:true,r:65,speed:870,pierce:true,life:1.8,poise:24,home:.54});
+        for (const e of live()) damage(e,32*b.power*echo,9,0,player,{combo:false,direct:true});
       });
     } else if (b.ultMode==='force') {
       for (let wave=0;wave<3;wave++) schedule(wave*.17,()=>{
         paint('ring',player,b.color,.53,1190);
-        for (const e of live()) damage(e,118*b.power,38,210,player,{combo:false,direct:true});
+        for (const e of live()) damage(e,118*b.power*echo,38,210,player,{combo:false,direct:true});
+        for (const o of obstacles) if (ultNode(o)) strikeTerrain(o,118*b.power*echo,true);
       });
     } else {
       const skull=b.ultMode==='skull';
@@ -484,10 +835,11 @@ function ultimate() {
       for (const e of live()) {
         const levels=e.poison; e.poison=0;
         heal(levels*(skull?9:4));
-        damage(e,(skull?430:310)*b.power+levels*25,83,220,player,{combo:false,direct:true});
+        damage(e,((skull?430:310)*b.power+levels*25)*echo,83,220,player,{combo:false,direct:true});
       }
+      for (const o of obstacles) if (ultNode(o)) strikeTerrain(o,(skull?430:310)*b.power*echo,true);
       for (let i=0;i<12;i++) projectile(player,a+i*TAU/12,'blood',
-        {damage:89*b.power,r:23,speed:770,pierce:true,life:1.65,poise:26,color:'#ca8176'});
+        {damage:89*b.power*echo,terrainPower:true,r:23,speed:770,pierce:true,life:1.65,poise:26,color:'#ca8176'});
     }
   });
 }
@@ -597,10 +949,10 @@ const missiles = {
   frostFan:['ice','#8ed8f2',440,36,5,.26],
   bats:['blood','#b33b2e',363,38,7,.27]
 };
-function enemyShot(e,a,type,speedFactor=1) {
+function enemyShot(e,a,type,speedFactor=1,reflectable=false) {
   const [kind,color,speed,damage,,,debuff]=missiles[type];
-  projectile(e,a,kind,{hostile:true,owner:e,speed:speed*speedFactor*(encounter.hard?1.13:1),
-    r:type==='sawFan'?17:12,damage:damage*(.88+encounter.def.rank*.12),life:4.2,color,debuff});
+  projectile(e,a,kind,{hostile:true,owner:e,pattern:type,reflectable,speed:speed*speedFactor*(encounter.hard?1.13:1)*(reflectable?.85:1),
+    r:reflectable?18:type==='sawFan'?17:12,damage:damage*(.88+encounter.def.rank*.12),life:4.2,color,debuff});
 }
 const areaHits={
   slam:[67,'#d3b379'], thunder:[59,'#d3b379'], arc:[34,'#d3b379'],
@@ -611,12 +963,13 @@ const areaHits={
 function resolveWarning(w) {
   const e=w.owner, style=w.style;
   if (rushSpeeds[style]) {
-    e.rush={a:w.a,speed:rushSpeeds[style]*(encounter.hard?1.1:1),left:w.length,style,hit:false,track:0,bends:0};
+    if (style==='lightRush'&&e.transformed) callout('狂雷突进');
+    e.rush={a:w.a,speed:rushSpeeds[style]*(encounter.hard?1.1:1),left:w.length,style,hit:false,track:0,bends:0,terrainHit:new Set()};
     paint('slash',e,style==='frostRush'?'#8ed8f2':'#b33b2e',.31,105,w.a);
     return;
   }
   if (style==='spiral'||style==='bloodStorm') {
-    e.spiral={n:0,t:0,a:w.a,blood:style==='bloodStorm'};
+    e.spiral={n:0,emitted:0,t:0,a:w.a,blood:style==='bloodStorm'};
     callout(style==='spiral'?'北冥螺旋冰幕':'血海风暴');
     sound(style==='spiral'?'ice':'thunder');
     return;
@@ -624,12 +977,13 @@ function resolveWarning(w) {
   if (missiles[style]) {
     const [,color,,,count,spread]=missiles[style];
     const n=count+(encounter.hard?2:0);
-    for (let i=0;i<n;i++) enemyShot(e,w.a+(i-(n-1)/2)*spread,style);
+    for (let i=0;i<n;i++) enemyShot(e,w.a+(i-(n-1)/2)*spread,style,1,style!=='duelFan'&&i===Math.floor(n/2));
     paint('slash',e,color,.3,95,w.a);
     sound(style==='frostFan'?'ice':'fist');
     return;
   }
   const [hit,color,debuff]=areaHits[style];
+  for (const o of obstacles) if (inWarning(w,o,o.r)) strikeTerrain(o,hit,false);
   if (inWarning(w,player,player.r*.55)) {
     if (canParry()&&withinGuard(weakSpot(w))&&!player.countered) counter(e);
     else resistanceHit(hit,w,color,true,debuff);
@@ -671,26 +1025,27 @@ function enemyUpdate(e,dt) {
   e.flash=Math.max(0,e.flash-dt); e.shell=Math.max(0,e.shell-dt);
   e.dizzy=Math.max(0,e.dizzy-dt); e.veil=Math.max(0,e.veil-dt);
   if (e.poison) {
-    const phaseFloor=e.type!=='wolf'&&e.stage===1&&encounter.phase ? e.maxHp*.5 : 0;
-    e.hp=Math.max(phaseFloor,e.hp-e.poison*6.8*dt);
+    e.hp=Math.max(phaseFloor(e),e.hp-e.poison*6.8*dt*(boon('plague_spread')?1.5:1)*
+      attackMultiplier()*enemyDamageMultiplier(e));
     e.decay-=dt;
-    if (e.decay<=0) e.poison=0;
     if (!e.hp) {
       if (build().has('blood_skull')) heal(player.maxHp*.035);
-      interrupt(e); return;
+      onEnemyDeath(e); return;
     }
+    if (e.decay<=0) e.poison=0;
   }
   if (e.stage===1&&encounter.phase&&e.type!=='wolf'&&e.hp<=e.maxHp*.5) {
     e.stage=2; e.index=0; interrupt(e);
-    shots=shots.filter(s=>s.owner!==e);
+    shots=shots.filter(s=>s.owner!==e||!s.hostile);
     if (e.type==='frost_ten_extreme') e.art=art.frost;
     cut(e.art,encounter.phase,e.name,encounter.line,.55,()=>{
       e.cool=.15; e.stun=0; e.poise=100;
+      activateFormation(e);
     });
     return;
   }
   e.x+=e.kx*dt; e.y+=e.ky*dt;
-  e.kx*=Math.exp(-9*dt); e.ky*=Math.exp(-9*dt); confine(e);
+  e.kx*=Math.exp(-9*dt); e.ky*=Math.exp(-9*dt); resolveObstacles(e); confine(e);
   if (e.stun>0) {
     e.stun-=dt;
     if (e.stun<=0) e.poise=100;
@@ -712,6 +1067,26 @@ function enemyUpdate(e,dt) {
   }
   if (e.rush) {
     const r=e.rush, step=Math.min(r.left,r.speed*dt), from={x:e.x,y:e.y};
+    const next={...offset(e,r.a,step),r:e.r};
+    if (e.transformed&&r.style==='lightRush') {
+      const brazier=obstacles.find(o=>o.kind==='fire'&&segmentDistance(o,e.x,e.y,next.x,next.y)<=o.r+e.r+12);
+      if (brazier||confine(next)) {
+        if (!brazier) { e.x=next.x; e.y=next.y; }
+        interrupt(e); e.stun=1.8; e.kx=e.ky=0; openExecution(e);
+        if (brazier?.litUntil>elapsed) {
+          damage(e,e.maxHp*.06,0,0,brazier,{direct:true,noLeech:true,toxin:0,combo:false,precision:true});
+          terrainBurst(brazier,'引狼撞火','fire',182);
+        } else {
+          paint('bolt',e,'#f0c574',.44,108);
+          impactStop(.09); callout('引狼撞阵'); sound('thunder');
+        }
+        return;
+      }
+    }
+    for (const o of obstacles) {
+      if (r.style==='bite'||!solid(o)||r.terrainHit.has(o)||dist(offset(e,r.a,step),o)>=e.r+o.r) continue;
+      r.terrainHit.add(o); strikeTerrain(o,85,false);
+    }
     e.face=r.a; shift(e,r.a,step); r.left-=step; r.track+=step;
     if (r.track>=110&&(r.style==='lightRush'||r.style==='frostRush')) {
       r.track-=110;
@@ -733,8 +1108,9 @@ function enemyUpdate(e,dt) {
     const s=e.spiral; s.t-=dt;
     if (s.t<=0) {
       const a=s.a+s.n*(s.blood?.41:.32), type=s.blood?'bats':'frostFan';
-      enemyShot(e,a,type,.66); enemyShot(e,a+Math.PI,type,.66);
-      if (s.blood||encounter.hard) enemyShot(e,a+2.1,type,.82);
+      enemyShot(e,a,type,.66,++s.emitted%9===0);
+      enemyShot(e,a+Math.PI,type,.66,++s.emitted%9===0);
+      if (s.blood||encounter.hard) enemyShot(e,a+2.1,type,.82,++s.emitted%9===0);
       if (s.blood&&s.n%7===0) warning(e,'circle',player,.72,64,'bloodPillar');
       s.n++; s.t+=.075;
       if (s.n>=29) e.spiral=null;
@@ -748,15 +1124,56 @@ function enemyUpdate(e,dt) {
   if (e.cool<=0&&d<=reach) { attackEnemy(e); return; }
   const ideal=e.type==='wolf'?84:far?245:128;
   const heading=d>ideal+31?a:d<ideal-22?a+Math.PI:a+(e.id%2?1:-1)*1.35;
-  shift(e,heading,e.speed*(e.poison?.76:1)*(player.cloak>0?.78:1)*(e.dizzy>0?.55:1)*dt);
+  const route=avoidTerrain(e,heading);
+  shift(e,route,e.speed*(e.frostUntil>elapsed?.72:1)*(e.poison?.76:1)*(player.cloak>0?.78:1)*(e.dizzy>0?.55:1)*dt);
 }
 
 
+function avoidTerrain(actor,heading) {
+  let best=heading, bestScore=-Infinity;
+  for (const bend of [0,.52,-.52,1.04,-1.04,1.57,-1.57]) {
+    const a=heading+bend, next=offset(actor,a,78);
+    let score=-Math.abs(bend);
+    for (const o of obstacles) if (solid(o)&&segmentDistance(o,actor.x,actor.y,next.x,next.y)<o.r+actor.r) {
+      score-=5+(dist(o,actor)-dist(o,next))/40;
+    }
+    if (score>bestScore) { bestScore=score; best=a; }
+  }
+  return best;
+}
+function shotTerrain(s) {
+  const hits=obstacles.filter(o=>solid(o)&&!s.terrainHit.has(o)&&
+    segmentDistance(o,s.px,s.py,s.x,s.y)<=o.r+s.r*.65).sort((a,b)=>dist(a,{x:s.px,y:s.py})-dist(b,{x:s.px,y:s.py}));
+  for (const o of hits) {
+    s.terrainHit.add(o);
+    if (s.hostile) {
+      if (s.pierce) continue;
+      strikeTerrain(o,s.damage*.3,false);
+      splash(o,terrain.color,20);
+      s.life=0;
+      return true;
+    }
+    if (s.reflected) strikeTerrain(o,s.damage,true,{force:true});
+    else if (s.main||s.terrainPower&&ultNode(o)) strikeTerrain(o,s.damage,true);
+    if (!s.pierce&&solid(o)) { s.life=0; return true; }
+  }
+  return false;
+}
+function reflect(s) {
+  Object.assign(s,{hostile:false,reflected:true,pierce:true,a:angle(s,s.owner),
+    speed:s.speed*1.55,r:21,life:1.6,color:'#f0c574'});
+  s.hit.clear(); s.terrainHit.clear();
+  player.q=Math.max(0,player.q-.8);
+  restore(18); charge(14+(boon('reflect_fury')?20:0)); stats.reflects++;
+  paint('ring',s,'#f0c574',.42,74); splash(s,'#e6ad62',29);
+  impactStop(.11,.16); callout('借力打力'); sound('counter');
+}
 function updateShots(dt) {
   const frame=shots.slice();
   for (const s of frame) {
     if (s.life<=0||!shots.includes(s)) continue;
     s.life-=dt; s.age+=dt;
+    if (s.reflected&&s.owner.hp>0&&!s.hit.has(s.owner.id)) s.a=angle(s,s.owner);
     if (s.home) {
       let closest=null, score=Infinity;
       for (const e of live()) {
@@ -772,17 +1189,31 @@ function updateShots(dt) {
       if (s.tail.length>10) s.tail.pop();
     }
     if (s.x < -90||s.x>W+90||s.y < -90||s.y>H+90) s.life=0;
+    const parried=s.hostile&&canParry()&&(withinGuard(s)||withinGuard({x:s.px,y:s.py}));
+    if (parried&&s.reflectable) { reflect(s); continue; }
+    if (shotTerrain(s)) continue;
     if (s.hostile) {
-      if (canParry()&&(withinGuard(s)||withinGuard({x:s.px,y:s.py}))) {
+      if (parried) {
         s.life=0; splash(s,'#8ed8f2',16); counter(s.owner);
       } else if (segmentDistance(player,s.px,s.py,s.x,s.y)<player.r*.70+s.r*.70) {
         s.life=0; resistanceHit(s.damage,s,s.color,false,s.debuff);
+      }
+    } else if (s.reflected) {
+      const e=s.owner;
+      if (e.hp>0&&!s.hit.has(e.id)&&segmentDistance(e,s.px,s.py,s.x,s.y)<=e.r+s.r) {
+        s.hit.add(e.id);
+        const amount=e.type==='wolf'?e.hp+99:Math.round(clamp(120*build().power,e.maxHp*.065,e.maxHp*.08));
+        damage(e,amount*(boon('reflect_fury')?1.8:1),42,0,s,
+          {toxin:0,combo:false,direct:true,precision:true,lethal:e.type==='wolf'});
+        sound('counter');
       }
     } else {
       for (const e of live()) {
         if (s.hit.has(e.id)||segmentDistance(e,s.px,s.py,s.x,s.y)>e.r+s.r) continue;
         s.hit.add(e.id);
-        damage(e,s.damage,s.poise,s.knock,s,{crit:s.crit,toxin:s.toxin,leech:s.kind==='blood'});
+        const crit=s.crit||rollBoonCrit();
+        if (s.main) hitReaction(e,{...s,crit:crit>1,force:s.kind==='fist'});
+        damage(e,s.damage,s.poise,s.knock,s,{crit,toxin:s.toxin,leech:s.kind==='blood'});
         sound('hit');
         if (!s.pierce) { s.life=0; break; }
       }
@@ -805,14 +1236,23 @@ function steer() {
   const p=player, b=build();
   const target=live().sort((a,b)=>dist(a,p)-dist(b,p))[0];
   if (!target||opening>0) { held=false; return; }
-  aim.x=target.x; aim.y=target.y;
-  const a=angle(p,target), d=dist(p,target), ideal=b.kind==='fist'?150:b.kind==='saw'?212:258;
-  const desired=d>ideal+38?a:d<ideal-42?a+Math.PI:a+Math.PI*.54;
+  const focus=obstacles.filter(o=>solid(o)&&(formationNode(o)||o.kind==='blood'&&target.transformed||
+      o.kind==='frost'&&frostDepth>=65&&isFrostBoss(target))).sort((a,b)=>dist(p,a)-dist(p,b))[0];
+  const execution=target.executeUntil>elapsed, goal=execution?target:focus||target;
+  aim.x=goal.x; aim.y=goal.y;
+  const a=angle(p,goal), d=dist(p,goal), ideal=execution?85:b.kind==='fist'?150:b.kind==='saw'?212:258;
+  const desired=d>ideal+(execution?10:38)?a:d<ideal-42?a+Math.PI:a+Math.PI*.54;
   let bestAngle=desired, best=-Infinity;
   for (let i=0;i<12;i++) {
     const heading=desired+i*TAU/12, next={...offset(p,heading,105),r:p.r};
     const wall=confine(next);
     let score=15*Math.cos(turn(desired,heading))-(wall?17:0);
+    if (frostDepth) score-=Math.max(0,12-frostClearance(next))*.62;
+    for (const o of obstacles) {
+      if (solid(o)&&segmentDistance(o,p.x,p.y,next.x,next.y)<p.r+o.r) score-=26;
+      if (springActive(o)&&dist(next,o)<o.r+24) score-=24;
+      if (o.litUntil>elapsed&&dist(next,o)<172) score+=9;
+    }
     for (const w of warnings) if (w.shape!=='cast'&&inWarning(w,next,30)) score-=30*(1.2-w.eta*.4);
     for (const h of hazards) if (inWarning(h,next,18)) score-=28;
     for (const s of shots) if (s.hostile&&segmentDistance(next,s.x,s.y,
@@ -820,12 +1260,20 @@ function steer() {
     if (score>best) { best=score; bestAngle=heading; }
   }
   const incoming=imminent(p);
-  if (p.q<=0&&(target.shell>0||incoming||warnings.some(w=>w.owner===target&&w.eta<=.30))) guard();
-  if (incoming&&!p.countered&&p.dash<=0) dash(bestAngle);
+  const lethal=shots.find(s=>s.hostile&&s.reflectable&&segmentDistance(p,s.x,s.y,
+    s.x+Math.cos(s.a)*s.speed*.18,s.y+Math.sin(s.a)*s.speed*.18)<s.r+p.r+22);
+  if (p.q<=0&&(lethal||target.shell>0||incoming||warnings.some(w=>w.owner===target&&w.eta<=.30))) {
+    aim.x=(lethal||target).x; aim.y=(lethal||target).y;
+    guard(); aim.x=goal.x; aim.y=goal.y;
+  }
+  if (execution&&d<=125) fireBuffer=.18;
+  else if (incoming&&!p.countered&&p.dash<=0) dash(bestAngle);
   if (p.stones&&p.ess<p.maxEss*.36) stone();
   if (p.ult>=100) ultimate();
   if (p.ess<p.maxEss*.12) p.recovering=true;
   if (p.ess>p.maxEss*.44) p.recovering=false;
+  const interact=!execution&&!focus&&obstacles.find(o=>solid(o)&&dist(o,p)<225&&(o.kind==='fire'&&elapsed>=o.readyAt||o.maxHp&&(o.kind==='blood'||dist(o,target)<175))&&segmentDistance(o,p.x,p.y,aim.x,aim.y)<o.r+90);
+  if (interact) { aim.x=interact.x; aim.y=interact.y; }
   held=!p.recovering&&d<(b.kind==='fist'?283:b.kind==='saw'?418:950);
   return bestAngle;
 }
@@ -839,26 +1287,37 @@ function update(dt) {
   if (!p.comboTime) p.combo=0;
   fireBuffer=Math.max(0,fireBuffer-dt);
   p.attackIdle+=dt;
-  restore((p.attackIdle>.62?11:3.8)*b.regen*dt);
+  restore((p.attackIdle>.62?11:3.8)*b.regen*(inFire(p)?1.20:1)*dt);
   const move=auto?steer():direction();
   if (cutAction) return;
   p.face=angle(p,aim);
   p.x+=p.kx*dt; p.y+=p.ky*dt;
-  p.kx*=Math.exp(-12*dt); p.ky*=Math.exp(-12*dt); confine(p);
+  p.kx*=Math.exp(-12*dt); p.ky*=Math.exp(-12*dt); resolveObstacles(p); confine(p);
   if (p.dashTime>0) {
+    const from={x:p.x,y:p.y};
     shift(p,p.dashAngle,885*Math.min(dt,p.dashTime));
     p.dashTime=Math.max(0,p.dashTime-dt);
     p.dashTrail-=dt;
     if (p.dashTrail<=0) { paint('ghost',p,b.color,.28,25); p.dashTrail=.047; }
+    executeNearby(from);
     if (b.dashMode==='蛮猪撞阵'||b.dashMode==='雷翼疾闪') for (const e of live()) {
       if (p.dashHit.has(e.id)||dist(e,p)>p.r+e.r+26) continue;
       p.dashHit.add(e.id);
       const thunder=b.dashMode==='雷翼疾闪';
+      if (thunder&&e.poison) thunderReaction(e);
+      if (!thunder) hitReaction(e,{force:true,damage:49*b.power});
       damage(e,(thunder?32:49)*b.power,28,thunder?105:520,p);
       if (thunder) { e.dizzy=.82; paint('bolt',e,'#a9c9df',.28,93); }
     }
+    if (b.dashMode==='雷翼疾闪'&&p.mistUntil>elapsed&&!p.dashMist&&
+      segmentDistance(p.guardPoint,from.x,from.y,p.x,p.y)<=reactionRange(151)) {
+      const target=live().filter(e=>dist(e,p)<=reactionRange(330)).sort((a,b)=>dist(a,p)-dist(b,p))[0];
+      if (target) { p.dashMist=true; thunderReaction(target); }
+    }
   } else if (move!=null) {
-    shift(p,move,b.speed*(p.slow>0?.52:1)*dt);
+    const iron=obstacles.some(o=>o.kind==='iron_pillar'&&solid(o)&&dist(o.boss,p)>360);
+    shift(p,move,b.speed*(iron?.86:1)*(inFrost(p)?.72:1)*(p.slow>0?.52:1)*
+      (obstacles.some(o=>springActive(o)&&dist(o,p)<o.r)?.82:1)*dt);
     if (Math.floor(elapsed*23)!==Math.floor((elapsed-dt)*23)) {
       paint('fleck',offset(p,move+Math.PI,19),'#8a6f45',.35,14,move+Math.PI);
     }
@@ -867,18 +1326,25 @@ function update(dt) {
     opening=Math.max(0,opening-dt);
     return;
   }
+  const pillar=obstacles.find(o=>o.kind==='iron_pillar'&&solid(o)&&dist(o.boss,p)>360);
+  if (pillar) shift(p,angle(p,pillar.boss),58*dt);
+  if (inFrost(p)) {
+    const cold=Math.min(p.hp,12*dt*(boon('all_in')?1.2:1));
+    p.hp-=cold; stats.damageTaken+=cold;
+    if (p.hp<=0) { finish('defeat'); return; }
+  }
   if (held||fireBuffer>0) mainAttack();
   if (b.has('hairy_zombie')&&p.aura<=0) {
     p.aura=.6;
     for (const e of live()) if (dist(e,p)<95+e.r) {
       paint('mist',p,'#87a673',.38,95);
-      damage(e,16*b.power,5,0,p,{combo:false});
+      damage(e,16*b.power,5,0,p,{combo:false,toxin:Math.max(1,b.toxin)});
     }
   }
   const due=tasks.filter(t=>t.at<=elapsed);
   tasks=tasks.filter(t=>t.at>elapsed);
   for (const task of due) task.action();
-  updateWarnings(dt); updateShots(dt);
+  updateTerrain(dt); updateWarnings(dt); updateShots(dt);
   const hostiles=live();
   for (const e of hostiles) {
     if (e.hp>0) enemyUpdate(e,dt);
@@ -948,7 +1414,9 @@ function mount() {
   for (const src of [...Object.values(art),encounter.img,encounter.minionArt,encounter.def.stage]) loadImage(src);
   window.GzrAudio?.setMood?.('combat',{enemyId:encounterId,tier:encounter.def.audioTier});
   $('heading').textContent=encounter.def.name;
-  $('stage').textContent=encounter.def.stageName;
+  $('stage').textContent=[active.roundLabel,terrain?terrain.name+' · '+terrain.hint:encounter.def.stageName].filter(Boolean).join(' ｜ ');
+  $('synergy').textContent=b.synergies.map(r=>r.name).join(' · ');
+  $('synergy').hidden=!b.synergies.length;
   $('heading').title=encounter.def.title;
   $('heading').dataset.tacticHint=encounter.def.tacticHint||'';
   $('notice').textContent='';
@@ -960,6 +1428,7 @@ function mount() {
   $('auto').title=active.tutorial?'高碗首战需亲自出手':'自动走位与催蛊';
   let guide=!seenGuide||(active.tutorial&&!seenGao);
   try { guide=!localStorage.getItem('gzr-arena-guide')||(active.tutorial&&!seenGao); } catch {}
+  guide=guide&&!active.spar;
   active.guide=guide;
   seenGuide=true;
   if (active.tutorial) seenGao=true;
@@ -1078,9 +1547,9 @@ function configureSlots() {
 function hud() {
   const b=build(), p=player, hostiles=live(), boss=hostiles.find(e=>e.type!=='wolf');
   const waveCap = encounter.waves ? encounter.waves[wave - 1] : hostiles.length;
-  const waveMax = enemies.filter(e => e.type === 'wolf').slice(-Math.max(1, waveCap)).reduce((sum, e) => sum + e.maxHp, 0) || 1;
+  const waveMax = enemies.filter(e => e.type === 'wolf').slice(-Math.max(1, waveCap || hostiles.length)).reduce((sum, e) => sum + e.maxHp, 0) || 1;
   const hp = boss ? boss.hp / boss.maxHp : hostiles.length ? hostiles.reduce((sum, e) => sum + e.hp, 0) / waveMax : 0;
-  $('boss-phase').textContent=opening>0?'起势蓄力':boss?(boss.stun>0?'破防':boss.shell>0?'反震罩':boss.stage===2?(encounter.phase||'杀意炽盛'):'交锋'):
+  $('boss-phase').textContent=opening>0?'起势蓄力':boss?(boss.executeUntil>elapsed?'朱砂破印 · 近身处决':boss.severedUntil>elapsed?'血脉断绝':boss.stun>0?'破防':boss.shell>0?'反震罩':boss.stage===2?(encounter.phase||'杀意炽盛'):'交锋'):
     hostiles.length?'第 '+wave+' 波 · 余 '+hostiles.length:'战阵将变';
   $('boss-hp').style.width=100*clamp(hp,0,1)+'%';
   $('boss-poise').style.width=(boss?boss.poise:0)+'%';
@@ -1088,7 +1557,7 @@ function hud() {
   $('essence').style.width=100*p.ess/p.maxEss+'%';
   $('hp-text').textContent=Math.ceil(p.hp)+' / '+p.maxHp;
   $('ess-text').textContent=Math.floor(p.ess)+' / '+p.maxEss;
-  $('stones').textContent='[E] 元石 ×'+p.stones+(p.free?' · 教学赠石':'');
+  $('stones').textContent='[E] 元石 ×'+p.stones+(active.spar?' · 演武赠石':p.free?' · 教学赠石':'');
   $('combo').textContent='连击 '+p.combo;
   const left=[p.attack,p.q,p.dash,p.stone,100-p.ult], full=[b.rate,3,b.dash,b.stone,100];
   slots.forEach(({cell,sweep},i)=>{
@@ -1129,9 +1598,10 @@ function cover(img,x,y,w,h) {
 function arc(x,y,r,start=0,end=TAU) {
   ctx.beginPath(); ctx.arc(x,y,r,start,end);
 }
-function octagon(pad) {
-  const x=38+pad,y=29+pad,r=W-x,b=H-y,k=77;
-  ctx.beginPath(); ctx.moveTo(x+k,y); ctx.lineTo(r-k,y); ctx.lineTo(r,y+k);
+function octagon(pad,vertical=pad,begin=true) {
+  const x=38+pad,y=29+vertical,r=W-x,b=H-y,k=77+Math.SQRT2*pad-pad-vertical;
+  if (begin) ctx.beginPath();
+  ctx.moveTo(x+k,y); ctx.lineTo(r-k,y); ctx.lineTo(r,y+k);
   ctx.lineTo(r,b-k); ctx.lineTo(r-k,b); ctx.lineTo(x+k,b);
   ctx.lineTo(x,b-k); ctx.lineTo(x,y+k); ctx.closePath();
 }
@@ -1234,6 +1704,10 @@ function telegraph(w) {
       ctx.stroke();
     }
     ctx.strokeStyle=edge;ctx.beginPath();ctx.moveTo(w.length*ratio,-w.r);ctx.lineTo(w.length*ratio,w.r);ctx.stroke();
+    if (w.style==='lightRush'&&w.owner.transformed) for (const x of [18,w.length-26]) {
+      ctx.strokeStyle='#f0c574'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(x+4,-17); ctx.lineTo(x-6,1); ctx.lineTo(x+6,-2); ctx.lineTo(x-3,16); ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -1298,6 +1772,22 @@ function blade(r) {
   ctx.bezierCurveTo(.22*r,.63*r,.22*r,-.63*r,-.78*r,-1.28*r);ctx.closePath();
 }
 function shotArt(s) {
+  if (s.reflectable) {
+    ctx.save();
+    for (let i=0;i<s.tail.length;i++) {
+      const p=offset(s.tail[i],world*8+i,4+i*.6);
+      ctx.globalAlpha=(1-i/11)*.8; ctx.fillStyle='#f0c574';
+      arc(p.x,p.y,3-i*.22); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle=s.reflected?'#b55a30':'#591e1b'; ctx.strokeStyle='#f0c574'; ctx.lineWidth=3;
+    arc(s.x,s.y,s.r); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle='#e76d51'; ctx.lineWidth=2;
+    arc(s.x,s.y,s.r*.68); ctx.stroke();
+    ctx.strokeStyle='#ffeeaf'; arc(s.x,s.y,s.r*1.16,world*6,world*6+Math.PI*.72); ctx.stroke();
+    ctx.restore();
+    return;
+  }
   ctx.save(); ctx.translate(s.x,s.y);ctx.rotate(s.a);
   const r=s.r;
   if (['moon','blood','saw'].includes(s.kind)) {
@@ -1365,6 +1855,17 @@ function effectArt(f) {
       arc(0,0,r*(.96+.035*Math.sin(i*3.1)),a,a+.62);ctx.stroke();
     }
     ctx.globalAlpha=fade*.34;ctx.lineWidth=1.2;arc(0,0,r*.92);ctx.stroke();
+  } else if (f.type==='link') {
+    ctx.rotate(f.a); ctx.globalAlpha=fade; ctx.lineWidth=1+fade*4;
+    ctx.beginPath(); ctx.moveTo(0,0);
+    for (let i=1;i<8;i++) ctx.lineTo(f.r*i/8,Math.sin(i*4+f.seed)*14*fade);
+    ctx.lineTo(f.r,0); ctx.stroke();
+  } else if (f.type==='lotus') {
+    ctx.globalAlpha=fade; ctx.lineWidth=1+fade*3;
+    for (let i=0;i<8;i++) {
+      const a=i*TAU/8+grow*.5, radius=f.r*(.2+.8*grow);
+      ctx.beginPath(); ctx.ellipse(Math.cos(a)*radius*.62,Math.sin(a)*radius*.62,radius*.44,radius*.17,a,0,TAU); ctx.stroke();
+    }
   } else if (f.type==='bolt') {
     ctx.globalAlpha=fade*.87;ctx.lineWidth=1.4+fade*2.2;
     for (let i=0;i<4;i++) {
@@ -1397,11 +1898,105 @@ function effectArt(f) {
   }
   ctx.restore();
 }
+
+function drawBattlefieldRites() {
+  if (frostDepth>0) {
+    const vertical=frostVertical(frostDepth);
+    octagon(0); octagon(frostDepth,vertical,false);
+    ctx.fillStyle='#b8e4ee42'; ctx.fill('evenodd');
+    octagon(frostDepth,vertical); ctx.strokeStyle='#c9eced82'; ctx.lineWidth=1.5; ctx.stroke();
+  }
+  const boss=phaseBoss();
+  for (const o of obstacles) if (solid(o)&&(o.kind==='iron_pillar'||o.kind==='blood'&&boss?.type==='blood_sovereign')) {
+    ctx.save();
+    const blood=o.kind==='blood', owner=o.boss||boss;
+    ctx.strokeStyle=blood?'#d85d65':'#413b35';
+    ctx.globalAlpha=blood?.52+.23*Math.sin(world*6):.85;
+    ctx.lineWidth=blood?2:5;
+    if (!blood) ctx.setLineDash([10,5,3,5]);
+    ctx.beginPath(); ctx.moveTo(o.x,o.y-14);
+    ctx.quadraticCurveTo((o.x+owner.x)/2,(o.y+owner.y)/2+20,owner.x,owner.y);
+    ctx.stroke(); ctx.restore();
+  }
+  for (const e of live()) if (e.executeUntil>elapsed) {
+    ctx.save(); ctx.translate(e.x,e.y+13); ctx.scale(1,.68);
+    ctx.rotate(world*.85); ctx.strokeStyle='#c44936'; ctx.lineWidth=4;
+    ctx.setLineDash([27,4,12,6]); arc(0,0,e.r+21); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle='#f0c574'; ctx.lineWidth=1.7;
+    arc(0,0,e.r+26+2*Math.sin(world*13),world*3,world*3+4); ctx.stroke();
+    ctx.rotate(-world*.85); ctx.fillStyle='#df593e'; ctx.font='bold 34px serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('破',0,0);
+    ctx.restore();
+  }
+}
+function drawTerrain() {
+  for (const o of obstacles) {
+    if (formationNode(o)&&!solid(o)) continue;
+    const spring=o.kind==='spring', lit=o.litUntil>elapsed;
+    const warning=spring&&springPhase(o)<1.4;
+    const activeSpring=springActive(o), color=nodeColor(o);
+    ctx.save();
+    if (lit||spring) {
+      const radius=lit?172:o.r;
+      ctx.fillStyle=color+(lit||activeSpring?'30':'10');
+      ctx.strokeStyle=color+(lit||activeSpring||warning?'bb':'50');
+      ctx.lineWidth=warning?3:1.5;
+      if (warning) ctx.setLineDash([5,6]);
+      arc(o.x,o.y,radius); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+      if (activeSpring||warning||lit) for (let i=0;i<8;i++) {
+        const p=offset(o,i*TAU/8+world*.24,radius*(.28+.16*(i%3)));
+        arc(p.x,p.y,2+Math.sin(world*8+i)); ctx.stroke();
+      }
+    }
+    ctx.translate(o.x,o.y);
+    ctx.fillStyle='#141811bb'; ctx.strokeStyle=color; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(0,3,o.r,o.r*.53,0,0,TAU);ctx.fill();ctx.stroke();
+    if (!spring&&solid(o)) {
+      ctx.fillStyle=lit?'#b26a32':color+'80';
+      if (o.kind==='jade_seal') {
+        ctx.rotate(Math.sin(world*2+o.orbit)*.3); ctx.fillStyle='#264f3e';
+        ctx.fillRect(-15,-33,30,36); ctx.strokeRect(-15,-33,30,36);
+        ctx.fillStyle=color; ctx.textAlign='center'; ctx.font='18px serif'; ctx.fillText('护',0,-8);
+      } else if (o.kind==='iron_pillar') {
+        ctx.fillStyle='#3c352d'; ctx.fillRect(-14,-58,28,62); ctx.strokeRect(-14,-58,28,62);
+        for (const y of [-55,-41,-17,0]) { ctx.fillRect(-19,y,38,6); ctx.strokeRect(-19,y,38,6); }
+        ctx.fillStyle=color; ctx.textAlign='center'; ctx.font='19px serif'; ctx.fillText('锁',0,-21);
+      } else if (o.kind==='bamboo') {
+        for (let i=-1;i<=1;i++) {
+          const x=i*12;
+          ctx.fillRect(x-4,-51+i*7,8,57-i*7);
+          for (let y=-35+i*7;y<6;y+=15) ctx.fillRect(x-6,y,12,2);
+        }
+      } else if (o.kind==='frost'||o.kind==='stone') {
+        ctx.beginPath(); ctx.moveTo(-o.r*.8,4);ctx.lineTo(-15,-35);ctx.lineTo(2,-54);
+        ctx.lineTo(20,-36);ctx.lineTo(o.r*.83,3);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.moveTo(2,-54);ctx.lineTo(1,8);ctx.lineTo(20,-36);ctx.stroke();
+      } else {
+        ctx.beginPath();ctx.moveTo(-21,-19);ctx.lineTo(-12,3);ctx.lineTo(12,3);
+        ctx.lineTo(21,-19);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.ellipse(0,-19,21,8,0,0,TAU);ctx.fill();ctx.stroke();
+        if (lit||o.kind==='blood') {
+          ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-9,-18);
+          ctx.quadraticCurveTo(-17,-30,3*Math.sin(world*13),-44);
+          ctx.quadraticCurveTo(16,-24,9,-18);ctx.fill();
+        }
+      }
+      if (o.maxHp) {
+        ctx.fillStyle='#201811';ctx.fillRect(-18,16,36,3);
+        ctx.fillStyle=color;ctx.fillRect(-18,16,36*clamp(o.hp/o.maxHp,0,1),3);
+      }
+    }
+    ctx.restore();
+  }
+}
 function render() {
   ground();
   if (phase!=='menu'&&player) {
     for (const f of effects) if (f.type==='stain'||f.type==='ghost'||f.type==='mist') effectArt(f);
     ctx.save();octagon(0);ctx.clip();
+    drawBattlefieldRites();
+    drawTerrain();
     for (const h of hazards) {
       ctx.fillStyle=h.color+'29'; arc(h.x,h.y,h.r); ctx.fill();
       ctx.strokeStyle=h.color+'a0'; ctx.lineWidth=1.4; ctx.stroke();
@@ -1422,7 +2017,7 @@ function render() {
 
 
 window.GzrCombat = {
-  start,
+  start, BOONS,
   setPrefs({sfx,defaultSpeed:speed}={}) {
     if (typeof sfx==='boolean') {
       muted=!sfx;
@@ -1431,6 +2026,7 @@ window.GzrCombat = {
     if (Number.isFinite(speed)&&speed>0) defaultSpeed=clamp(speed,.5,3);
   },
   KILLER_MOVES_BY_RANK,
+  describeSynergies, describeTerrain,
   _debug: {
     getActive:()=>Boolean(active),
     getState:()=>player?{
@@ -1440,6 +2036,8 @@ window.GzrCombat = {
       warnings:warnings.map(({owner,...w})=>({...w,owner:owner.id})),
       shots:shots.map(({owner,hit,...s})=>({...s,owner:owner?.id})),
       hazards:hazards.map(({owner,...h})=>({...h,owner:owner.id})),
+      terrain:describeTerrain(encounterId), frostDepth, frostHold, boons:[...(active?.boons||[])],
+      obstacles:obstacles.map(({contacts,boss,...o})=>({...o,boss:boss?.id})),
       equipped:build().ids.slice()
     }:null,
     startHeadless:(G,id,cb,opts)=>start(G,id,cb,{...opts,headless:true}),
